@@ -32,4 +32,7 @@ internal sealed class HarvestRotationZone
 
     /// <summary>Gets or sets whether the activity left the zone since the rotation was drawn: once every zone was, it is drawn again.</summary>
     public bool Done { get; set; }
+
+    /// <summary>Gets or sets whether the zone lengthened the rotation once every zone of it would wait, kept when it is drawn again (D588).</summary>
+    public bool Spare { get; set; }
 }

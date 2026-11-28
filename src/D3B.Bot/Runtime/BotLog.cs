@@ -94,6 +94,9 @@ internal static partial class BotLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: tour {Round} goes round, {Journeys} journeys in a row arrived with nothing harvested and no map gone through, the last on map {Map}: its other maps are left for this tour")]
     public static partial void TourGoneRound(ILogger logger, long character, int round, long map, int journeys);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: every zone of the rotation would wait, which {Count} more sub-areas lengthen: {SubAreas}")]
+    public static partial void RotationLengthened(ILogger logger, long character, int count, IReadOnlyList<int> subAreas);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: travels from map {From}, {Changes} map changes away")]
     public static partial void Travelling(ILogger logger, long character, long from, int changes);
 

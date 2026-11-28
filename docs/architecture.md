@@ -315,8 +315,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   drawn at random, the richer likelier, an unreachable one replaced by the next. Each zone of the rotation has its own tour
   (`HarvestRotationZone`); a tour done or held back by growing resources, `HarvestRotation.Next` goes, of the zones that have
   maps to go through, to the nearest not yet gone to since the draw, by the world graph's map changes from where the character
-  stands, the zone just left last, else to the one left longest ago (D506), and the activity waits only when none has
-  (`WakeAt`); once every zone was left, the rotation is drawn again at the character's levels. A journey to the zone's maps
+  stands, the zone just left last, else to the one left longest ago (D506); when none has, even hurried (D587), the five
+  richest reachable sub-areas the rotation lacks lengthen it once a run (`PlaceRotation.Beyond`, `HarvestRotationZone.Spare`,
+  kept at the next draw, D588), and the activity waits only when none has still (`WakeAt`); once every zone was left, the rotation is drawn again at the character's levels. A journey to the zone's maps
   that ends with no way, asked again of the graph with no way left out and from a zone of a map the graph leaves, marks them
   `HarvestTour.NoWay`: left out of this tour and the next ones until a level, the subscription or the zaaps known change (`Know`),
   the zone kept in the rotation, the activity ending unreachable, a failure the run restarts from, once nothing of it is left

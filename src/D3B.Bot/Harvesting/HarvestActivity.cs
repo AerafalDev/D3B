@@ -98,6 +98,7 @@ public sealed class HarvestActivity : BotActivity
     private FightKind? _fight;
     private int? _fightItem;
     private bool _regaining;
+    private bool _lengthened;
 
     private HarvestZone? Zone => _current?.Zone;
 
@@ -455,6 +456,7 @@ public sealed class HarvestActivity : BotActivity
         _bankings.Reset();
         _skipped.Clear();
         _rotation = [];
+        _lengthened = false;
         _current = null;
         _skippedOn = default;
         _unarrivedOn = null;
@@ -581,6 +583,13 @@ public sealed class HarvestActivity : BotActivity
         if (drawn.Count is 0)
             return;
 
+        // The zones that lengthened the rotation stay in it: drawn again, the rotation would wait as it did before them (D588).
+        foreach (var spare in _rotation.Where(member => member.Spare && !drawn.Contains(member)))
+        {
+            spare.Done = false;
+            drawn.Add(spare);
+        }
+
         _rotation = drawn;
 
         if (_current is null || !drawn.Contains(_current))
@@ -590,9 +599,8 @@ public sealed class HarvestActivity : BotActivity
     // The sub-areas richest in what the character can harvest now, the rotation drawn from the best ten it can travel to (D166, D391).
     private IReadOnlyList<int> PlacesOf(BotContext context)
     {
-        var state = context.State;
-        var levels = state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level);
-        var ranking = AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics);
+        var levels = context.State.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level);
+        var ranking = RankingOf(context);
 
         if (ranking.Candidates.Count is 0)
             return [];
@@ -606,6 +614,48 @@ public sealed class HarvestActivity : BotActivity
 
         // None reachable: the richest, which the journey will say it cannot reach.
         return drawn.Count > 0 ? drawn : [ranking.Candidates[0].SubAreaId];
+    }
+
+    private PlaceRanking RankingOf(BotContext context)
+    {
+        var state = context.State;
+        var levels = state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level);
+
+        return AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics);
+    }
+
+    // Every zone of the rotation would wait, even hurried: the next richest sub-areas it lacks lengthen it, once a run, so that the
+    // character harvests poorer ones rather than wait for nothing (D588). A rotation of one is the owner's choice to stay.
+    private bool Lengthen(BotContext context)
+    {
+        if (_lengthened || _settings.Place is not HarvestPlace.Automatic || _settings.Rotation <= 1)
+            return false;
+
+        _lengthened = true;
+
+        var ranking = RankingOf(context);
+        var beyond = PlaceRotation.Beyond(
+            ranking.Candidates.Select(candidate => new RotationCandidate(candidate.SubAreaId, candidate.Score)),
+            _rotation.Select(member => member.SubAreaId).OfType<int>(),
+            HarvestRotation.Spares,
+            SubAreaReach.Of(context, _atlas));
+        var added = new List<int>();
+
+        foreach (var subArea in beyond)
+        {
+            var zone = HarvestZone.Of(_settings, _atlas, _graph, _tables.Jobs, _maps, chosen: [subArea]);
+
+            if (zone.Maps.Count is 0 || zone.Targets.Count is 0)
+                continue;
+
+            _rotation.Add(new HarvestRotationZone(subArea, zone, NewTour()) { Spare = true });
+            added.Add(subArea);
+        }
+
+        if (added.Count > 0)
+            BotLog.RotationLengthened(context.Log, context.State.Key.CharacterId, added.Count, added);
+
+        return added.Count > 0;
     }
 
     private FrozenSet<int> DepositedItems()
@@ -923,6 +973,13 @@ public sealed class HarvestActivity : BotActivity
         if ((NextOf(context, current) ?? HarvestRotation.Hurry(_rotation, now, current, (_, remaining) => ChangesTo(context, remaining))) is { } next)
         {
             _current = next;
+
+            return;
+        }
+
+        if (Lengthen(context) && NextOf(context, current) is { } spare)
+        {
+            _current = spare;
 
             return;
         }

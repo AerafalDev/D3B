@@ -1156,3 +1156,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The harvest hurries rather than wait (D587)
 
 - [D587](decisions/d587-harvest-hurries.md#d587-when-every-zone-of-the-rotation-would-wait-the-harvest-goes-to-the-maps-whose-resources-shortest-time-known-is-past-and-the-bound-from-below-stays-within-a-quarter-over-that-time) When every zone of the rotation would wait, the harvest goes to the maps whose resources' shortest time known is past, and the bound from below stays within a quarter over that time (2026-11-28)
+
+## The rotation lengthened rather than wait (D588)
+
+- [D588](decisions/d588-rotation-lengthened.md#d588-when-every-zone-of-the-harvests-rotation-would-wait-even-hurried-five-more-sub-areas-lengthen-it-once-a-run-the-richest-reachable-it-lacks-the-quarter-of-the-richest-not-asked) When every zone of the harvest's rotation would wait, even hurried, five more sub-areas lengthen it once a run, the richest reachable it lacks, the quarter of the richest not asked (2026-11-28)

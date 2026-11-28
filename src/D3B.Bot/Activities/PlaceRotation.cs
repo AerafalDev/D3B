@@ -86,6 +86,27 @@ public static class PlaceRotation
         return chosen;
     }
 
+    /// <summary>Finds the sub-areas a rotation is lengthened with when every one of its own would wait (D588).</summary>
+    /// <param name="ranked">The sub-areas the character may go to, the richest first.</param>
+    /// <param name="taken">The sub-areas the rotation already holds.</param>
+    /// <param name="count">How many to find.</param>
+    /// <param name="reachable">Whether the character can travel to a sub-area.</param>
+    /// <returns>The richest reachable sub-areas the rotation lacks, the richest first; fewer when the ranking holds fewer.</returns>
+    /// <remarks>
+    /// The pool's quarter of the richest is not asked of them: a character whose few rich sub-areas all grow back would otherwise
+    /// find none, and a poorer sub-area harvested beats a wait for nothing.
+    /// </remarks>
+    public static IReadOnlyList<int> Beyond(IEnumerable<RotationCandidate> ranked, IEnumerable<int> taken, int count, Func<int, bool> reachable)
+    {
+        ArgumentNullException.ThrowIfNull(ranked);
+        ArgumentNullException.ThrowIfNull(taken);
+        ArgumentNullException.ThrowIfNull(reachable);
+
+        var held = taken.ToHashSet();
+
+        return [.. ranked.Select(candidate => candidate.SubAreaId).Where(id => !held.Contains(id) && reachable(id)).Distinct().Take(count)];
+    }
+
     private static int IndexOf(List<RotationCandidate> rest, Random random)
     {
         var total = rest.Sum(candidate => candidate.Score);
