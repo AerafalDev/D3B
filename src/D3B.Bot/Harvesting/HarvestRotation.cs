@@ -3,6 +3,9 @@ namespace D3B.Bot.Harvesting;
 /// <summary>Which zone of the harvest's rotation comes next, and when to wake if none can be gone through yet (D391, D506).</summary>
 internal static class HarvestRotation
 {
+    /// <summary>How many sub-areas lengthen a rotation once every one of its zones would wait, even hurried (D588).</summary>
+    public const int Spares = 5;
+
     /// <summary>
     /// Finds the zone to go through next, of those with maps to go through now and not swept for nothing a moment ago: the nearest of
     /// the round's not yet gone to, else the one left longest ago.

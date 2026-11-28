@@ -96,4 +96,20 @@ public sealed class PlaceRotationTests
 
         Assert.Equal(2, drawn.Distinct().Count());
     }
+
+    [Fact]
+    public void TheSubAreasBeyondARotationAreTheRichestReachableItLacksEvenUnderAQuarterOfTheRichest()
+    {
+        RotationCandidate[] ranked = [new(1, 100), new(2, 60), new(3, 50), new(4, 10), new(5, 5), new(6, 1), new(7, 0.5)];
+
+        Assert.Equal([3, 5, 6], PlaceRotation.Beyond(ranked, [1, 2], 3, subArea => subArea != 4));
+    }
+
+    [Fact]
+    public void FewerSubAreasAreBeyondARotationWhenTheRankingLacksThem()
+    {
+        Assert.Equal([3], PlaceRotation.Beyond([new(1, 10), new(2, 9), new(3, 8)], [1, 2], 5, Anywhere));
+        Assert.Empty(PlaceRotation.Beyond([new(1, 10), new(2, 9)], [2, 1], 5, Anywhere));
+        Assert.Empty(PlaceRotation.Beyond(_twelve, [], 5, _ => false));
+    }
 }
