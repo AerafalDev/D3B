@@ -1160,3 +1160,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The rotation lengthened rather than wait (D588)
 
 - [D588](decisions/d588-rotation-lengthened.md#d588-when-every-zone-of-the-harvests-rotation-would-wait-even-hurried-five-more-sub-areas-lengthen-it-once-a-run-the-richest-reachable-it-lacks-the-quarter-of-the-richest-not-asked) When every zone of the harvest's rotation would wait, even hurried, five more sub-areas lengthen it once a run, the richest reachable it lacks, the quarter of the richest not asked (2026-11-28)
+
+## The app's 1.2.1 (D589)
+
+- [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
