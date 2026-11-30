@@ -73,7 +73,9 @@ pub async fn find_items(app: tauri::AppHandle, query: String, ids: Vec<i32>) -> 
 fn lookup(data: &LoadedData, query: &str, ids: &[i32]) -> Result<Vec<ItemView>, AtlasError> {
     match (&data.0, data.1.as_deref()) {
         (Ok(game), Some(folder)) => Ok(found(&game.items, folder, query, ids)),
-        (Err(reason), _) => Err(AtlasError::NoData { reason: reason.clone() }),
+        (Err(reason), _) => Err(AtlasError::NoData {
+            reason: reason.to_string(),
+        }),
         (Ok(_), None) => Err(AtlasError::NoData {
             reason: "the game data's folder is unknown".into(),
         }),
@@ -83,6 +85,7 @@ fn lookup(data: &LoadedData, query: &str, ids: &[i32]) -> Result<Vec<ItemView>, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ipc::shared::Unloaded;
 
     fn read<T: serde::de::DeserializeOwned>(text: &str) -> Vec<T> {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -115,7 +118,7 @@ mod tests {
 
     #[test]
     fn without_game_data_the_search_says_why() {
-        let none = LoadedData(Err("no data folder".into()), None);
+        let none = LoadedData(Err(Unloaded::NoResources("no data folder".into())), None);
         let found = lookup(&none, "ble", &[]);
         assert_eq!(
             found,

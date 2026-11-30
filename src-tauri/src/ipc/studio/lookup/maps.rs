@@ -39,7 +39,9 @@ fn loaded(data: &LoadedData) -> Result<&World, AtlasError> {
     data.0
         .as_ref()
         .map(|game| &game.world)
-        .map_err(|reason| AtlasError::NoData { reason: reason.clone() })
+        .map_err(|reason| AtlasError::NoData {
+            reason: reason.to_string(),
+        })
 }
 
 /// The map a click at `x`, `y` on `world` takes: the one with the priority there, else the first by id; `None` where
@@ -73,10 +75,11 @@ fn maps_of(world: &World, ids: &[u32]) -> Vec<MapView> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ipc::shared::Unloaded;
 
     #[test]
     fn without_game_data_a_map_says_why() {
-        let none = LoadedData(Err("no data folder".into()), None);
+        let none = LoadedData(Err(Unloaded::NoResources("no data folder".into())), None);
         assert_eq!(
             loaded(&none).err(),
             Some(AtlasError::NoData {

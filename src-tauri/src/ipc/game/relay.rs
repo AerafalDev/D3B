@@ -10,7 +10,7 @@ use tauri::Manager;
 use tauri_specta::Event;
 
 use crate::data::{GameData, MapPosition};
-use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::{LoadedData, Unfinished, blocking};
 use crate::protocol::{ProtocolState, Session};
 use crate::relay::{self, Relay};
 
@@ -155,6 +155,20 @@ impl RelayStatus {
     }
 }
 
+/// Why the client's configuration was not put back.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum RestoreError {
+    /// The relay could not stop or write the client's file back, or it stopped before it ended: its own words.
+    NotRestored { reason: String },
+}
+
+impl Unfinished for RestoreError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotRestored { reason }
+    }
+}
+
 /// The relay's status now.
 #[tauri::command]
 #[specta::specta]
@@ -167,12 +181,14 @@ pub fn relay_status(relay: tauri::State<'_, Relay>, data: tauri::State<'_, Loade
 /// could not, when the `version` file stayed redirected. Off the main thread, since a refused write is tried again.
 #[tauri::command]
 #[specta::specta]
-pub async fn relay_restore(relay: tauri::State<'_, Relay>) -> Result<(), String> {
+pub async fn relay_restore(relay: tauri::State<'_, Relay>) -> Result<(), RestoreError> {
     let relay = relay.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || relay.stop())
-        .await
-        .map_err(|error| error.to_string())?
-        .map_err(|error| error.to_string())
+    blocking(move || {
+        relay.stop().map_err(|error| RestoreError::NotRestored {
+            reason: error.to_string(),
+        })
+    })
+    .await
 }
 
 /// Makes the app's relay, which tells the webview each change, and starts it on the installed client.

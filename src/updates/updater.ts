@@ -4,6 +4,7 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { create } from "zustand";
 
 import { commands } from "@/bindings.ts";
+import { reasonOf } from "@/lib/reason.ts";
 
 /** Where the update of the running app stands. */
 export type UpdateState =
@@ -44,7 +45,7 @@ async function restoreClient(): Promise<void> {
 }
 
 function fail(context: string, error: unknown): string {
-  const text = error instanceof Error ? error.message : String(error);
+  const text = error instanceof Error ? error.message : reasonOf(error);
   void logError(`update: ${context}: ${text}`).catch(() => {});
   return text;
 }

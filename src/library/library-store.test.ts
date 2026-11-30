@@ -196,9 +196,14 @@ describe("the Library's list", () => {
     expect(useLibrary.getState().blueprints).toEqual([harvest]);
   });
 
-  it("says in a notification when the list could not be read", async () => {
-    backEnd.blueprints.mockRejectedValueOnce("the task panicked");
+  it("says in a notification when the list could not be read, in the back end's words", async () => {
+    backEnd.blueprints.mockRejectedValueOnce({ kind: "notListed", reason: "the task panicked" });
     await useLibrary.getState().refresh();
-    expect(backEnd.toasts).toEqual(["La Bibliothèque n'a pas pu être lue : the task panicked"]);
+    backEnd.blueprints.mockRejectedValueOnce({ kind: "givenUnread", reason: "line 3" });
+    await useLibrary.getState().refresh();
+    expect(backEnd.toasts).toEqual([
+      "La Bibliothèque n'a pas pu être lue : the task panicked",
+      "La Bibliothèque n'a pas pu être lue : D3B's blueprints do not read: line 3",
+    ]);
   });
 });

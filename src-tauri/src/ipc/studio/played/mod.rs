@@ -17,7 +17,7 @@ use tauri_specta::Event;
 use crate::game::{Sex, View, Who};
 use crate::ipc::game::character::{CharacterSex, Place, breed, place};
 use crate::ipc::shared::Names;
-use crate::ipc::shared::{LoadedData, PlayersFiles};
+use crate::ipc::shared::{LoadedData, PlayersFiles, Unfinished, blocking};
 use crate::ipc::studio::blueprints::KeptFile;
 use crate::storage::{CHARACTER_SCHEMA, Played, StorageError};
 
@@ -176,6 +176,26 @@ pub enum ForgetError {
     },
 }
 
+impl Unfinished for ForgetError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotForgotten { reason }
+    }
+}
+
+/// Why the characters played were not listed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum PlayedError {
+    /// The list stopped before it ended: a bug, in the system's words.
+    NotListed { reason: String },
+}
+
+impl Unfinished for PlayedError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotListed { reason }
+    }
+}
+
 /// The characters played and the files kept as they are.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 pub struct PlayedList {
@@ -246,13 +266,13 @@ fn listed(files: &PlayersFiles, data: Option<&LoadedData>) -> PlayedList {
 /// The characters played, the most recently seen first, and their files kept.
 #[tauri::command]
 #[specta::specta]
-pub async fn played_characters(app: tauri::AppHandle) -> Result<PlayedList, String> {
-    let read = tauri::async_runtime::spawn_blocking(move || {
+pub async fn played_characters(app: tauri::AppHandle) -> Result<PlayedList, PlayedError> {
+    blocking(move || {
         let files = app.state::<PlayersFiles>();
         let data = app.try_state::<LoadedData>();
-        listed(&files, data.as_deref())
-    });
-    read.await.map_err(|error| error.to_string())
+        Ok(listed(&files, data.as_deref()))
+    })
+    .await
 }
 
 /// Sends `path` to the system's trash (a character forgotten, a blueprint deleted), on a thread of its own so the trash's COM set-up on Windows meets no thread
@@ -282,7 +302,7 @@ pub(super) fn to_trash(path: &std::path::Path) -> std::io::Result<()> {
 #[specta::specta]
 pub async fn forget_character(app: tauri::AppHandle, key: String) -> Result<(), ForgetError> {
     let handle = app.clone();
-    let forgotten = tauri::async_runtime::spawn_blocking(move || {
+    let forgotten = blocking(move || {
         let files = app.state::<PlayersFiles>();
         let store = files.store().ok_or(ForgetError::NoFolder)?;
         match store.forget(&key, to_trash) {
@@ -292,12 +312,8 @@ pub async fn forget_character(app: tauri::AppHandle, key: String) -> Result<(), 
                 reason: error.to_string(),
             }),
         }
-    });
-    let forgotten = forgotten.await.unwrap_or_else(|error| {
-        Err(ForgetError::NotForgotten {
-            reason: error.to_string(),
-        })
-    });
+    })
+    .await;
     if forgotten.is_ok() {
         let _ = PlayedChanged.emit(&handle);
     }
@@ -308,6 +324,7 @@ pub async fn forget_character(app: tauri::AppHandle, key: String) -> Result<(), 
 mod tests {
     use super::*;
     use crate::game::Who;
+    use crate::ipc::shared::Unloaded;
     use crate::storage::Store;
     use crate::storage::tests::Folder;
 
@@ -416,7 +433,7 @@ mod tests {
         std::fs::write(folder.path().join("characters/1-2.json"), "{").unwrap_or_else(|error| panic!("{error}"));
         let list = listed(
             &PlayersFiles::new(Some(store)),
-            Some(&LoadedData(Err("no data".into()), None)),
+            Some(&LoadedData(Err(Unloaded::NoResources("no data".into())), None)),
         );
         let character = list.characters.first().unwrap_or_else(|| panic!("{list:?}"));
         assert_eq!(character.key, format!("294-{KALYX}"));

@@ -7,7 +7,7 @@ use specta::Type;
 use tauri::Manager;
 
 use super::played::to_trash;
-use crate::ipc::shared::PlayersFiles;
+use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::ipc::studio::blueprints::KeptFile;
 use crate::storage::{StorageError, Store, Zone, ZoneState};
 
@@ -55,6 +55,12 @@ pub enum ZoneError {
     EmptyName,
     /// The system could not read or write its file, or it is kept as it is: why, in its own words.
     NotSaved { reason: String },
+}
+
+impl Unfinished for ZoneError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
 }
 
 impl From<StorageError> for ZoneError {
@@ -150,12 +156,7 @@ async fn with_files<T: Send + 'static>(
     app: tauri::AppHandle,
     work: impl FnOnce(&PlayersFiles) -> Result<T, ZoneError> + Send + 'static,
 ) -> Result<T, ZoneError> {
-    let done = tauri::async_runtime::spawn_blocking(move || work(&app.state::<PlayersFiles>()));
-    done.await.unwrap_or_else(|error| {
-        Err(ZoneError::NotSaved {
-            reason: error.to_string(),
-        })
-    })
+    blocking(move || work(&app.state::<PlayersFiles>())).await
 }
 
 /// My zones and the files kept.

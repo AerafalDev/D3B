@@ -99,11 +99,17 @@ describe("the character's map", () => {
   });
 
   it("says why it cannot be drawn when the data lacks the map", async () => {
-    backEnd.read.mockRejectedValue("no map 88213271 in the game data");
+    backEnd.read.mockRejectedValue({ kind: "noSuchMap" });
     render(<CharacterMap view={exploring} />);
     await waitFor(() =>
       expect(screen.getByText("The map cannot be drawn: no map 88213271 in the game data")).toBeTruthy(),
     );
+  });
+
+  it("says why in the back end's words when the map does not read", async () => {
+    backEnd.read.mockRejectedValue({ kind: "notRead", reason: "shard 7 is not valid" });
+    render(<CharacterMap view={exploring} />);
+    await waitFor(() => expect(screen.getByText("The map cannot be drawn: shard 7 is not valid")).toBeTruthy());
   });
 
   it("says positions in fights are not read yet", () => {

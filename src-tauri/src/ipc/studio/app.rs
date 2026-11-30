@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::Manager;
 
-use crate::ipc::shared::{LoadedData, PlayersFiles};
+use crate::ipc::shared::{LoadedData, PlayersFiles, Unfinished, blocking};
 use crate::storage::AppSettings;
 
 /// What the About dialog and the status bar show.
@@ -28,7 +28,7 @@ pub struct AppInfo {
 pub fn app_info(data: tauri::State<'_, LoadedData>) -> AppInfo {
     let (game_build, data_error) = match &data.0 {
         Ok(data) => (Some(data.manifest.build.clone()), None),
-        Err(error) => (None, Some(error.clone())),
+        Err(error) => (None, Some(error.to_string())),
     };
     AppInfo {
         version: env!("CARGO_PKG_VERSION").to_owned(),
@@ -72,6 +72,12 @@ pub enum SettingsError {
     NotSaved { reason: String },
 }
 
+impl Unfinished for SettingsError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
+}
+
 /// The app's settings as read at start, and why their file is kept as it is when it does not read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -79,6 +85,15 @@ pub struct SettingsRead {
     pub settings: Settings,
     /// Why `settings.json` does not read: the settings are then the defaults, and the file is never written over.
     pub kept: Option<String>,
+}
+
+impl Unfinished for SettingsRead {
+    fn unfinished(reason: String) -> Self {
+        Self {
+            settings: Settings::default(),
+            kept: Some(reason),
+        }
+    }
 }
 
 /// The settings of the player's folder; the defaults when it has none, or when its file does not read, which is
@@ -117,11 +132,9 @@ fn save_settings(files: &PlayersFiles, settings: &Settings) -> Result<(), Settin
 #[tauri::command]
 #[specta::specta]
 pub async fn app_settings(app: tauri::AppHandle) -> SettingsRead {
-    let read = tauri::async_runtime::spawn_blocking(move || read_settings(&app.state::<PlayersFiles>()));
-    read.await.unwrap_or_else(|error| SettingsRead {
-        settings: Settings::default(),
-        kept: Some(error.to_string()),
-    })
+    // A read that stopped gives the defaults with why, as a file that does not read.
+    let read = blocking(move || Ok::<_, SettingsRead>(read_settings(&app.state::<PlayersFiles>())));
+    read.await.unwrap_or_else(|stopped| stopped)
 }
 
 /// Saves the app's settings whole, away from the webview's thread, behind any blueprint being saved. The front end
@@ -129,12 +142,7 @@ pub async fn app_settings(app: tauri::AppHandle) -> SettingsRead {
 #[tauri::command]
 #[specta::specta]
 pub async fn set_app_settings(app: tauri::AppHandle, settings: Settings) -> Result<(), SettingsError> {
-    let saved = tauri::async_runtime::spawn_blocking(move || save_settings(&app.state::<PlayersFiles>(), &settings));
-    saved.await.unwrap_or_else(|error| {
-        Err(SettingsError::NotSaved {
-            reason: error.to_string(),
-        })
-    })
+    blocking(move || save_settings(&app.state::<PlayersFiles>(), &settings)).await
 }
 
 #[cfg(test)]

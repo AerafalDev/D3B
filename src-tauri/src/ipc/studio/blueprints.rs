@@ -11,8 +11,24 @@ use tauri_plugin_dialog::DialogExt;
 
 use super::graph::ProblemView;
 use crate::bot::{self, Blueprint, Id, ReadError};
-use crate::ipc::shared::PlayersFiles;
+use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::{self, ShareError, StorageError, Store, Why};
+
+/// Why the Library's blueprints were not listed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum ListError {
+    /// D3B's own blueprints do not read: a bug of this version, in its own words.
+    GivenUnread { reason: String },
+    /// The list stopped before it ended: a bug, in the system's words.
+    NotListed { reason: String },
+}
+
+impl Unfinished for ListError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotListed { reason }
+    }
+}
 
 /// A blueprint as the Library lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -173,6 +189,12 @@ pub enum DuplicateError {
     NotSaved { reason: String },
 }
 
+impl Unfinished for DuplicateError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
+}
+
 fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
     BlueprintSummary {
         id: blueprint.id.0.clone(),
@@ -213,8 +235,10 @@ fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
 
 /// D3B's blueprints, then mine in the order of their files, and the files kept; an error only for a bug of this
 /// version, D3B's own not reading.
-fn list(store: Option<&Store>) -> Result<BlueprintList, String> {
-    let given = bot::given().map_err(|error| format!("D3B's blueprints do not read: {error}"))?;
+fn list(store: Option<&Store>) -> Result<BlueprintList, ListError> {
+    let given = bot::given().map_err(|error| ListError::GivenUnread {
+        reason: error.to_string(),
+    })?;
     Ok(listed(&given, store))
 }
 
@@ -271,6 +295,12 @@ pub enum DeleteError {
     NotDeleted { reason: String },
 }
 
+impl Unfinished for DeleteError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotDeleted { reason }
+    }
+}
+
 fn delete(
     store: Option<&Store>,
     id: &str,
@@ -289,10 +319,9 @@ fn delete(
 /// The Library's blueprints and the files kept.
 #[tauri::command]
 #[specta::specta]
-pub async fn blueprints(files: tauri::State<'_, PlayersFiles>) -> Result<BlueprintList, String> {
+pub async fn blueprints(files: tauri::State<'_, PlayersFiles>) -> Result<BlueprintList, ListError> {
     let store = files.0.clone();
-    let listed = tauri::async_runtime::spawn_blocking(move || list(store.as_ref())).await;
-    listed.map_err(|error| error.to_string())?
+    blocking(move || list(store.as_ref())).await
 }
 
 /// Duplicate: a copy of the blueprint `id` among mine, named and worded by `texts`; its id.
@@ -304,12 +333,7 @@ pub async fn duplicate_blueprint(
     files: tauri::State<'_, PlayersFiles>,
 ) -> Result<String, DuplicateError> {
     let store = files.0.clone();
-    let saved = tauri::async_runtime::spawn_blocking(move || duplicate(store.as_ref(), &id, texts)).await;
-    saved.unwrap_or_else(|error| {
-        Err(DuplicateError::NotSaved {
-            reason: error.to_string(),
-        })
-    })
+    blocking(move || duplicate(store.as_ref(), &id, texts)).await
 }
 
 /// Delete: the file of my blueprint `id` goes to the system's trash, as Forget sends a character's; the characters
@@ -318,12 +342,7 @@ pub async fn duplicate_blueprint(
 #[specta::specta]
 pub async fn delete_blueprint(id: String, files: tauri::State<'_, PlayersFiles>) -> Result<(), DeleteError> {
     let store = files.0.clone();
-    let deleted = tauri::async_runtime::spawn_blocking(move || delete(store.as_ref(), &id, super::played::to_trash));
-    deleted.await.unwrap_or_else(|error| {
-        Err(DeleteError::NotDeleted {
-            reason: error.to_string(),
-        })
-    })
+    blocking(move || delete(store.as_ref(), &id, super::played::to_trash)).await
 }
 
 /// A `.d3b` file read, as the import's preview shows it before anything is saved.
@@ -379,6 +398,12 @@ pub enum ShareFailure {
     NotSaved {
         reason: String,
     },
+}
+
+impl Unfinished for ShareFailure {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
 }
 
 impl From<ShareError> for ShareFailure {
@@ -466,17 +491,6 @@ fn preview(path: &Path) -> Result<SharedPreview, ShareFailure> {
 fn import(store: Option<&Store>, path: &Path) -> Result<String, ShareFailure> {
     let store = store.ok_or(ShareFailure::NoFolder)?;
     Ok(store.import(storage::read_shared(path)?)?.0)
-}
-
-/// Runs `job` off the async runtime: the dialogs and the files block.
-async fn blocking<T: Send + 'static>(
-    job: impl FnOnce() -> Result<T, ShareFailure> + Send + 'static,
-) -> Result<T, ShareFailure> {
-    tauri::async_runtime::spawn_blocking(job).await.unwrap_or_else(|error| {
-        Err(ShareFailure::NotSaved {
-            reason: error.to_string(),
-        })
-    })
 }
 
 /// Export: the blueprint `id`, D3B's (worded by `texts`, the player's words for its translations) or mine, written
@@ -570,7 +584,7 @@ mod tests {
 
     #[test]
     fn the_library_lists_d3bs_blueprints_first_without_problems() {
-        let list = list(None).unwrap_or_else(|error| panic!("{error}"));
+        let list = list(None).unwrap_or_else(|error| panic!("{error:?}"));
         let ids: Vec<_> = list
             .blueprints
             .iter()
@@ -627,7 +641,7 @@ mod tests {
             Ok("recolte-automatique-copie-2".to_owned()),
             "an id taken gets a number"
         );
-        let list = list(Some(&store)).unwrap_or_else(|error| panic!("{error}"));
+        let list = list(Some(&store)).unwrap_or_else(|error| panic!("{error:?}"));
         let mine: Vec<_> = list.blueprints.iter().filter(|it| !it.given).collect();
         assert_eq!(mine.len(), 2);
         let first = mine
@@ -688,7 +702,7 @@ mod tests {
         let folder = Folder::new("ipc-kept");
         std::fs::create_dir_all(folder.path().join("blueprints")).unwrap_or_else(|error| panic!("{error}"));
         std::fs::write(folder.path().join("blueprints/broken.json"), "{").unwrap_or_else(|error| panic!("{error}"));
-        let list = list(Some(&Store::new(folder.path().to_path_buf()))).unwrap_or_else(|error| panic!("{error}"));
+        let list = list(Some(&Store::new(folder.path().to_path_buf()))).unwrap_or_else(|error| panic!("{error:?}"));
         assert_eq!(list.kept.len(), 1);
         assert!(list.kept[0].path.ends_with("broken.json"), "{:?}", list.kept);
         assert!(
@@ -765,7 +779,7 @@ mod tests {
             Ok("recolte-automatique-2".into()),
             "never over a file"
         );
-        let list = list(Some(&store)).unwrap_or_else(|error| panic!("{error}"));
+        let list = list(Some(&store)).unwrap_or_else(|error| panic!("{error:?}"));
         let mine: Vec<_> = list.blueprints.iter().filter(|it| !it.given).collect();
         assert_eq!(mine.len(), 2);
         assert_eq!(
