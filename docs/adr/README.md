@@ -35,3 +35,5 @@ Smaller choices are in their pull requests. An ADR is never rewritten: a later o
 | [0028](0028-acts-are-an-open-trait-tested-on-a-fake-game-at-the-view.md) | Acts are an open trait, each family's deadlines in its own table, tested on a fake game at the view | accepted |
 | [0029](0029-each-workstream-adds-through-its-own-files.md) | Each workstream adds through its own files: ipc folders, the shell's contributions, the catalogue by family | accepted |
 | [0030](0030-fights-are-a-domain-of-their-own-and-groups-belong-to-them.md) | Fights are a domain of their own, and the groups belong to the fight workstream | accepted |
+| [0031](0031-the-interface-speaks-the-clients-five-languages-french-says-tu.md) | The interface speaks the client's five languages, and its French says « tu » | accepted |
+| [0032](0032-an-ended-or-blocked-run-stays-connected-and-says-so.md) | An ended or blocked run stays connected, sends nothing and says so | accepted |
