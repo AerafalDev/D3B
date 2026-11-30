@@ -20,12 +20,13 @@ if (typeof format !== "number" || !Number.isInteger(format)) {
 const target = "data";
 const asset = `client-${build}-format${format}.tar.gz`;
 const archive = join(target, asset);
+// A fresh clone has no data/ yet: make it before emptying it.
+mkdirSync(target, { recursive: true });
 for (const entry of readdirSync(target)) {
   if (entry !== "README.md") {
     rmSync(join(target, entry), { recursive: true, force: true });
   }
 }
-mkdirSync(target, { recursive: true });
 
 function run(command: string, args: string[]): void {
   const result = spawnSync(command, args, { stdio: "inherit" });
