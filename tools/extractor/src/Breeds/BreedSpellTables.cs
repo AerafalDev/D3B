@@ -10,7 +10,8 @@ namespace D3B.Extractor.Breeds;
 /// Format 7 (the owner, 2026-11-30): which spells each breed has, in pairs of which a character uses one, so that a
 /// fight's settings offer a breed's spells to use or to forbid, with their icons and descriptions; and the Roublard's
 /// bombs and walls, a mechanism of their own (D290). A bomb or a wall naming a spell or a wall the client lacks is kept
-/// as it is and counted: two bombs and a wall of 3.7.14.18 do.
+/// as it is and counted: on 3.7.14.18, bombs 3103, 6737 and 8337 name spells, 3103 and 8337 walls, and wall 12 a spell
+/// the client lacks, 12 references.
 /// </remarks>
 internal static class BreedSpellTables
 {

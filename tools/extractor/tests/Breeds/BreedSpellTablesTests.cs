@@ -10,7 +10,8 @@ public sealed class BreedSpellTablesTests
     private static readonly SpellVariant _iop = new() { Id = 33, BreedId = 8, SpellIds = [201, 202] };
     private static readonly SpellVariant _everyone = new() { Id = 481, BreedId = 19, SpellIds = [32763, 413] };
 
-    // The fixture names the spells of the spells' fixture, which the app checks.
+    // The fixture names the spells of the spells' fixture, which the app checks; that 32763 has no name or description,
+    // which the extractor refuses for a breed's spell, the app does not check.
     private static readonly SpellVariant _fixture = new() { Id = 33, BreedId = 8, SpellIds = [201, 32763] };
 
     private static readonly SpellBomb _bomb = new() { Id = 3112, ChainReactionSpellId = 13457, ExplodSpellId = 13455, WallId = 2, InstantSpellId = 13456, ComboCoeff = 0 };

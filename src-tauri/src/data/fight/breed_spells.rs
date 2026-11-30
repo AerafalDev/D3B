@@ -27,7 +27,8 @@ pub struct SpellVariant {
     pub spell_ids: [i32; 2],
 }
 
-/// A Roublard's bomb, keyed by the monster it is.
+/// A Roublard's bomb, keyed by the monster it is. Its spells and wall are not checked: on 3.7.14.18, bombs 3103, 6737
+/// and 8337 name spells, and 3103 and 8337 walls, the client lacks, and wall 12 a spell it lacks.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpellBomb {
@@ -37,8 +38,7 @@ pub struct SpellBomb {
     pub chain_reaction_spell_id: i32,
     /// The spell it casts when it explodes.
     pub explod_spell_id: i32,
-    /// The wall it draws with a bomb of its kind. Two bombs of 3.7.14.18 name spells or a wall the client lacks: the
-    /// references are not checked.
+    /// The wall it draws with a bomb of its kind, an id of `spell-bomb-walls.json`.
     pub wall_id: i32,
     pub instant_spell_id: i32,
     /// The client's `comboCoeff`, 100 on one bomb.
@@ -67,7 +67,7 @@ pub fn icon_file(spell: &Spell) -> String {
 }
 
 /// Refuses the variants when one names a spell the folder lacks, a spell is in two, or a spell's icon is missing from
-/// `manifest`.
+/// `manifest`. That a breed's spell is named and described is the extractor's to check: it fails on one that is not.
 pub fn check(variants: &[SpellVariant], spells: &[Spell], manifest: &Manifest) -> Result<(), DataError> {
     let icons: HashSet<&str> = manifest
         .tables

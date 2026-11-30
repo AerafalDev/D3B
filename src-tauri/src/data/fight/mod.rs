@@ -361,6 +361,37 @@ mod tests {
     }
 
     #[test]
+    fn refuses_a_breeds_spells_id_held_twice() {
+        let mut twice = fixtures();
+        twice.variants.push(twice.variants[0].clone());
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spell variants",
+                id: 33
+            })
+        ));
+        let mut twice = fixtures();
+        twice.bombs.push(twice.bombs[0].clone());
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spell bombs",
+                id: 3112
+            })
+        ));
+        let mut twice = fixtures();
+        twice.bomb_walls.push(twice.bomb_walls[0].clone());
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spell bomb walls",
+                id: 2
+            })
+        ));
+    }
+
+    #[test]
     fn refuses_a_missing_opposite_or_an_id_held_twice() {
         let mut lacking = fixtures();
         lacking.effects.remove(2);
