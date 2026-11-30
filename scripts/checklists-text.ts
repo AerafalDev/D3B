@@ -42,8 +42,13 @@ export function workstreamOf(checklist: Checklist): Workstream | undefined {
   if (isWorkstream(prefix)) {
     return prefix;
   }
-  const line = /^Workstream: ([a-z]+)\r?$/m.exec(checklist.text)?.[1];
+  const line = lineOf(checklist);
   return isWorkstream(line) ? line : undefined;
+}
+
+/** The word of a checklist's `Workstream: …` line, if it has one. */
+function lineOf(checklist: Checklist): string | undefined {
+  return /^Workstream: ([a-z]+)\r?$/m.exec(checklist.text)?.[1];
 }
 
 /** Whether a Conventional Commits title is a feature's. */
@@ -83,6 +88,12 @@ export function checklistProblems(input: { now: NowPages; checklists: Checklist[
       continue;
     }
     const workstream = workstreamOf(checklist);
+    const line = lineOf(checklist);
+    if (line !== undefined && line !== workstream) {
+      problems.push(
+        `docs/checklists/${checklist.name}: its Workstream line says ${line}, its workstream is ${workstream ?? "none"}`,
+      );
+    }
     if (status === "open") {
       if (workstream === undefined) {
         problems.push(

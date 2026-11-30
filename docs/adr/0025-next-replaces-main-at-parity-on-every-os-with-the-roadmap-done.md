@@ -19,7 +19,7 @@ and better.
   features), measured by the owner on Windows x64 and by testers on macOS and Linux, x64 and ARM64.
 - **`next`'s roadmap, steps 4 to 7** of `ROADMAP.md`: acting, harvest and bank, fights, then several accounts and
   groups, the marketplace and crafting, treasure hunts and dungeons, the profession scripts as the acceptance test.
-- **The blueprints finished**: the editor complete ((14) to (21), listed in `docs/now.md` and designed in `docs/bot.md`: variables, functions, events,
+- **The blueprints finished**: the editor complete ((14) to (21), listed in `docs/now/studio.md` and designed in `docs/bot.md`: variables, functions, events,
   comments, align and search, the keyboard, routes) and ergonomic, measured by the owner, not only coded.
 - **The owner's list of quality-of-life improvements and new features**, kept in `ROADMAP.md`, "Before the switch":
   the owner adds and removes its items; the switch waits for each of them.

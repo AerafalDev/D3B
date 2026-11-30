@@ -97,6 +97,17 @@ describe("checklistProblems", () => {
     ]);
   });
 
+  it("refuses a Workstream line that disagrees with the name, or names no workstream", () => {
+    const checklists = [
+      file("game-a.md", "open", "Workstream: studio\n"),
+      file("platforms.md", "waiting", "Workstream: ui\n"),
+    ];
+    expect(checklistProblems({ now: pagesOf(checklists), checklists }).problems).toEqual([
+      "docs/checklists/game-a.md: its Workstream line says studio, its workstream is game",
+      "docs/checklists/platforms.md: its Workstream line says ui, its workstream is none",
+    ]);
+  });
+
   it("refuses an open checklist of no workstream", () => {
     const checklists = [file("a.md", "open")];
     expect(checklistProblems({ now: pagesOf(checklists), checklists }).problems).toEqual([
