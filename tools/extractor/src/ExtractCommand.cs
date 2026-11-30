@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Reflection;
 using D3B.Extractor.Breeds;
 using D3B.Extractor.Code;
+using D3B.Extractor.Dungeons;
 using D3B.Extractor.Effects;
 using D3B.Extractor.Graph;
 using D3B.Extractor.Hints;
@@ -132,7 +133,9 @@ internal static class ExtractCommand
         var spells = SpellTables.Extract(client, texts, code, effects, states, breedSpells.Variants.SelectMany(variant => variant.SpellIds).ToHashSet(), folder, output);
 
         BreedSpellTables.ExtractIcons(client, breedSpells, spells, folder, output);
-        MonsterTables.Extract(client, texts, code, items, subAreas, spells, folder, output);
+        var monsters = MonsterTables.Extract(client, texts, code, items, subAreas, spells, folder, output);
+
+        DungeonTables.Extract(client, texts, [.. items.Select(item => item.Id)], [.. monsters.Select(monster => monster.Id)], [.. positions.Select(position => position.Id)], folder, output);
         NpcTables.Extract(client, texts, folder, output);
 
         var maps = MapTables.Extract(client, folder, output);

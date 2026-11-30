@@ -10,7 +10,8 @@ Owns `src-tauri/src/fight` (the state, rules and AI, ADR 0030), `game/fight/`, t
 
 Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's state types only
 (`fight/state.rs`, a position known, unknown since a turn or supposed). Data format 7 (spells, effects, states,
-monsters) is landing from the studio (#508 on). Below, the inventory of `main`'s fight and group mistakes, each
+monsters) is landing from the studio (#508 on). The AI's settings are designed ([fight.md](../fight.md#the-ais-settings),
+ADR 0070, the owner on a mockup, 2026-12-01). Below, the inventory of `main`'s fight and group mistakes, each
 with how `next` prevents it by design and the test that proves it; a test is _owed_ until its PR names it here.
 
 ## The inventory of `main`'s mistakes
@@ -36,7 +37,7 @@ relay, "not entered". The preventions are proposals until the owner settles each
 | A9 | Rules the data lacks coded inside the AI and guessed: the lance (D465, D489, D498), portals coded from Dofus 2 (D468, then D492), carrying (D474) | No place for measured rules | Measured rules as tested tables in `fight/rules`, each citing its measure; none coded before a capture shows it | A test per rule on its recorded turns |
 | A10 | Cooldowns erased by two events, buffs wiped by a dispel (D480, D486) | Events applied one by one, tested by hand | The state built on whole replays; a divergence from the server's own lists (fighters, turn list) is a failing test | The reading replayed on every captured fight, no divergence |
 | A11 | Searches on the relay's thread pool, 10 s queues, 5.5 to 9.8 s against 800 ms (D508, D509) | The AI in the relay's pool, its budget per branch | C6: bounded workers off the relay, a hard deadline for the whole search, its best plan so far kept | A load bench: N bots planning recorded turns, the relay's p99 and no search past its deadline |
-| A12 | One AI, no strategy, preferences never read (D244, D301); the why only in a command line | "How it fights is the AI's alone" | Settings that weigh the search (Next, 1), a profile per class, the fight blueprint (ADR 0024); C5, each choice keeping its rule and the candidates refused with their reason | Bench: each setting changes its turns; each turn has its trace |
+| A12 | One AI, no strategy, preferences never read (D244, D301); the why only in a command line | "How it fights is the AI's alone" | Settings that weigh the search (ADR 0070), a profile per class, the fight blueprint (ADR 0024); C5, each choice keeping its rule and the candidates refused with their reason | Bench: each setting changes its turns; each turn has its trace |
 
 ### The groups
 
@@ -70,8 +71,7 @@ Unexplained on `main`: 17 refused casts of the Pandawa's carry, and why the serv
 
 ## Next
 
-1. The AI's settings designed with the owner on a mockup: a style in one click, switches, each spell per class
-   (always, never, the AI decides, conditions, an order), the class profile, the fight blueprint (ADR 0024).
+1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
 2. The capture plan on the tournament server, a checklist: invisibility, summons, glyphs and traps, carry and throw,
    portals first.
 3. The fight's state read from the captures (`game/fight/`), then the bench of replayed fights with its thresholds in

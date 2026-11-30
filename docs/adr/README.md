@@ -37,3 +37,4 @@ Smaller choices are in their pull requests. An ADR is never rewritten: a later o
 | [0030](0030-fights-are-a-domain-of-their-own-and-groups-belong-to-them.md) | Fights are a domain of their own, and the groups belong to the fight workstream | accepted |
 | [0031](0031-the-interface-speaks-the-clients-five-languages-french-says-tu.md) | The interface speaks the client's five languages, and its French says « tu » | accepted |
 | [0032](0032-an-ended-or-blocked-run-stays-connected-and-says-so.md) | An ended or blocked run stays connected, sends nothing and says so | accepted |
+| [0070](0070-the-fight-ais-settings-weigh-its-search-per-character.md) | The fight AI's settings are a character's, and they weigh its search without replacing it | accepted |

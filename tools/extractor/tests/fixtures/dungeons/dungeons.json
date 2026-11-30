@@ -1,0 +1,4 @@
+[
+{"id":1,"name":{"fr":"Donjon des Bouftous","en":"Gobball Dungeon","de":"Fresssack-Dungeon","es":"Mazmorra de los Jalatós","pt":"Masmorra dos Papatudos"},"minLevel":20,"optimalPlayerLevel":30,"difficulty":2,"entranceMapId":120063489,"exitMapId":120063489,"roomMapIds":[121373185,121374209],"onKeyring":true,"requiredItems":[{"itemId":303,"quantity":1}],"bossIds":[47]},
+{"id":150,"name":{"fr":"Donjon des Bouftous","en":"Gobball Dungeon","de":"Fresssack-Dungeon","es":"Mazmorra de los Jalatós","pt":"Masmorra dos Papatudos"},"minLevel":1,"optimalPlayerLevel":10,"difficulty":0,"entranceMapId":7,"exitMapId":8,"roomMapIds":[9],"onKeyring":false,"requiredItems":[],"bossIds":[]}
+]
