@@ -23,6 +23,10 @@ internal sealed class EffectRecord
 
     public short BaseEffectId { get; init; }
 
+    public short TargetId { get; init; }
+
+    public short Modificator { get; init; }
+
     public short Group { get; init; }
 
     public byte Flags { get; init; } = 79;
@@ -121,9 +125,9 @@ internal sealed class EffectRecord
         bytes.Single(Random);
         bytes.Raw(BitConverter.GetBytes(BaseEffectId));
         bytes.Raw(BitConverter.GetBytes((ushort)EffectId));
-        bytes.Raw(BitConverter.GetBytes((short)0));
+        bytes.Raw(BitConverter.GetBytes(TargetId));
         bytes.Raw(BitConverter.GetBytes(Group));
-        bytes.Raw(BitConverter.GetBytes((short)0));
+        bytes.Raw(BitConverter.GetBytes(Modificator));
         bytes.Byte(Flags);
         bytes.Byte(Dispellable);
         bytes.Byte(Delay);

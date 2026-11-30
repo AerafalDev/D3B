@@ -251,6 +251,8 @@ mod tests {
         ));
         let unknown = SPELLS.replace("\"cross\"", "\"spiral\"");
         assert!(serde_json::from_str::<Vec<Spell>>(&unknown).is_err());
+        let unknown = SPELLS.replace("\"visibleInFightLog\"", "\"visibleInFightlog\"");
+        assert!(serde_json::from_str::<Vec<Spell>>(&unknown).is_err());
     }
 
     #[test]

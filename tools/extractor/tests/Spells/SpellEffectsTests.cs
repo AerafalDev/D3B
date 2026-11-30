@@ -29,6 +29,8 @@ public sealed class SpellEffectsTests
         var baseEffect = Assert.Throws<InvalidDataException>(() => SpellEffects.Read(EffectRecord.Read(new EffectRecord { BaseEffectId = 5 }), 201, 1001, Shapes, Flags));
 
         Assert.Equal("Level 1001's effect 2776 sets a base effect, a target, a modifier or displayZero, which every effect of 3.7.14.18 leaves unset.", baseEffect.Message);
+        Assert.Throws<InvalidDataException>(() => SpellEffects.Read(EffectRecord.Read(new EffectRecord { TargetId = 1 }), 201, 1001, Shapes, Flags));
+        Assert.Throws<InvalidDataException>(() => SpellEffects.Read(EffectRecord.Read(new EffectRecord { Modificator = 1 }), 201, 1001, Shapes, Flags));
         Assert.Throws<InvalidDataException>(() => SpellEffects.Read(EffectRecord.Read(new EffectRecord { DisplayZero = true }), 201, 1001, Shapes, Flags));
     }
 
