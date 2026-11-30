@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resources, systemLanguage } from "./i18n.ts";
+import { languages, localeFile, localeFolders, resources, systemLanguage } from "./i18n.ts";
 
 function keys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
@@ -10,9 +10,29 @@ function keys(value: unknown, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it("give French every key English has, and no other", () => {
-    expect(keys(resources.fr.translation).sort()).toEqual(keys(resources.en.translation).sort());
-    expect(keys(resources.fr.nodes).sort()).toEqual(keys(resources.en.nodes).sort());
+  it.each(languages.filter((language) => language !== "en"))(
+    "give %s every key English has, and no other",
+    (language) => {
+      expect(keys(resources[language].translation).sort()).toEqual(keys(resources.en.translation).sort());
+      expect(keys(resources[language].nodes).sort()).toEqual(keys(resources.en.nodes).sort());
+    },
+  );
+
+  it("are the languages the interface lists, each a folder", () => {
+    expect(localeFolders).toEqual([...languages].sort());
+    expect(Object.keys(resources.en.translation).length, "English has its areas").toBeGreaterThan(0);
+    expect(Object.keys(resources.en.nodes).length, "and its nodes' words").toBeGreaterThan(0);
+  });
+});
+
+describe("localeFile", () => {
+  it("reads a locale file's language and area from its path", () => {
+    expect(localeFile("./locales/fr/blueprint.json")).toEqual({ language: "fr", area: "blueprint" });
+  });
+
+  it("refuses a path outside a language's folder", () => {
+    expect(localeFile("./locales/blueprint.json")).toBeNull();
+    expect(localeFile("./locales/fr/deep/blueprint.json")).toBeNull();
   });
 });
 

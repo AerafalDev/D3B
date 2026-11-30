@@ -1,13 +1,18 @@
+import i18next from "i18next";
+
 import { commands } from "@/bindings.ts";
 import { named } from "@/characters/names.ts";
+import { languages } from "@/i18n/i18n.ts";
 import { valueText } from "@/library/value-text.ts";
 import { useWorld } from "@/world/world-store.ts";
 import { folded } from "@/world/world-tree.ts";
 import { useZones } from "@/zone/zones-store.ts";
 import { parseDuration } from "./duration.ts";
 
-const YES = ["oui", "yes", "vrai", "true"];
-const NO = ["non", "no", "faux", "false"];
+/** Whether `sought`, folded, is one of `words` in any language the interface speaks: "oui" is true in English too. */
+function said(sought: string, ...words: ("yes" | "no" | "true" | "false")[]): boolean {
+  return languages.some((lng) => words.some((word) => folded(i18next.t(`values.words.${word}`, { lng })) === sought));
+}
 
 /**
  * A value of `valueType` from the words the player types for it (the owner, 2026-11-17: "1 min 30", "23:00", "5,-18",
@@ -28,7 +33,7 @@ export async function fromWords(valueType: string, list: boolean, words: string)
     case "percentage":
       return whole !== null && whole <= 100 ? whole : null;
     case "bool":
-      return YES.includes(sought) ? true : NO.includes(sought) ? false : null;
+      return said(sought, "yes", "true") ? true : said(sought, "no", "false") ? false : null;
     case "text":
       return text;
     case "duration":
@@ -122,7 +127,7 @@ export async function toWords(valueType: string, list: boolean, value: unknown, 
     case "time":
       return String(value);
     case "bool":
-      return language.startsWith("fr") ? (value === true ? "oui" : "non") : value === true ? "yes" : "no";
+      return i18next.t(value === true ? "values.words.yes" : "values.words.no", { lng: language });
     case "duration":
       return valueText("duration", JSON.stringify(value), language);
     case "job":

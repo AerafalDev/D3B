@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 // The back end, faked: a map at 5,-18 on the Twelve and its inside at the same coordinates; Blé among the items.
 const backEnd = vi.hoisted(() => ({ mapAt: vi.fn(), findMaps: vi.fn(), findItems: vi.fn() }));
@@ -9,12 +9,16 @@ vi.mock("@/bindings.ts", () => ({
 
 const { fromWords, toWords } = await import("./value-words.ts");
 const { useZones } = await import("@/zone/zones-store.ts");
+const { initI18n } = await import("@/i18n/i18n.ts");
 
 const street = { id: 10, at: [5, -18], world: 1, subArea: null };
 const inside = { id: 11, at: [5, -18], world: 1, subArea: null };
 const wheat = { id: 289, name: { fr: "Blé", en: "Wheat" }, level: 1, kind: { fr: "", en: "" }, icon: null };
 
 describe("a value from the words typed for it, and back", () => {
+  beforeAll(() => {
+    initI18n();
+  });
   afterEach(() => vi.clearAllMocks());
 
   it("reads numbers, yes or no, durations and times, and refuses what holds none", async () => {
@@ -25,6 +29,7 @@ describe("a value from the words typed for it, and back", () => {
     ]);
     expect([await fromWords("bool", false, "Oui"), await fromWords("bool", false, "no")]).toEqual([true, false]);
     expect(await fromWords("bool", false, "peut-être")).toBeNull();
+    expect([await fromWords("bool", false, "Vrai"), await fromWords("bool", false, "FALSE")]).toEqual([true, false]);
     expect([await fromWords("duration", false, "1 min 30"), await fromWords("time", false, "9:00")]).toEqual([
       90,
       null,
@@ -64,5 +69,6 @@ describe("a value from the words typed for it, and back", () => {
       "oui",
       "no",
     ]);
+    expect([await fromWords("bool", false, "oui"), await fromWords("bool", false, "no")]).toEqual([true, false]);
   });
 });

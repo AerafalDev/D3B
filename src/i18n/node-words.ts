@@ -1,7 +1,7 @@
 import i18next from "i18next";
 
 /**
- * A word of the nodes' namespace (`locales/nodes.<language>.json`): a kind's `kinds.<kind>.sentence` or
+ * A word of the nodes' namespace (`locales/<language>/nodes.json`): a kind's `kinds.<kind>.sentence` or
  * `.description`, the `.word` and `.between` of a kind of N inputs (its compact node's word, what joins its inputs in
  * its sentence), a pin's `pins.<pin>`, in the player's language, else English; `null` when neither has it. The nodes'
  * words are their own namespace, outside the typed keys, so they grow with the kinds without the types (the owner,

@@ -1,0 +1,23 @@
+{
+  "title": "Characters",
+  "empty": "Start Dofus from Ankama's launcher: each character it plays shows here.",
+  "connection": "Connection {{number}}",
+  "level": "lvl {{level}}",
+  "state": {
+    "waiting": "Entering the game…",
+    "exploring": "Exploring",
+    "fighting": "In a fight",
+    "off": "Protocol not read",
+    "lost": "Protocol lost"
+  },
+  "offline": "Offline",
+  "seen": "Seen {{when}}",
+  "seenNow": "Seen just now",
+  "open": "Open",
+  "forget": "Forget {{name}}",
+  "forgetFailed": {
+    "gone": "{{name}} was not forgotten: its file is gone.",
+    "noFolder": "{{name}} was not forgotten: the system names no folder for your files.",
+    "refused": "{{name}} was not forgotten: {{reason}}"
+  }
+}

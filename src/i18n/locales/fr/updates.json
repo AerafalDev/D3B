@@ -1,0 +1,5 @@
+{
+  "restart": "Redémarrer pour passer à {{version}}",
+  "installing": "Installation de {{version}}…",
+  "endsGame": "Redémarrer coupe les connexions de jeu en cours."
+}

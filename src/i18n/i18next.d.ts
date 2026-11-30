@@ -1,10 +1,47 @@
 import "i18next";
 
-import type en from "./locales/en.json";
+import type app from "./locales/en/app.json";
+import type appSettings from "./locales/en/appSettings.json";
+import type blueprint from "./locales/en/blueprint.json";
+import type character from "./locales/en/character.json";
+import type characters from "./locales/en/characters.json";
+import type given from "./locales/en/given.json";
+import type inspector from "./locales/en/inspector.json";
+import type library from "./locales/en/library.json";
+import type relay from "./locales/en/relay.json";
+import type settings from "./locales/en/settings.json";
+import type share from "./locales/en/share.json";
+import type shell from "./locales/en/shell.json";
+import type status from "./locales/en/status.json";
+import type updates from "./locales/en/updates.json";
+import type values from "./locales/en/values.json";
+import type world from "./locales/en/world.json";
+import type zone from "./locales/en/zone.json";
 
-// Keys are typed from the English locale: a key missing from it is a type error.
+// Keys are typed from the English locale, one file per area (`i18n.ts`): a key missing from it is a type error. A new
+// area's file is named here once.
 declare module "i18next" {
   interface CustomTypeOptions {
-    resources: { translation: typeof en };
+    resources: {
+      translation: {
+        app: typeof app;
+        appSettings: typeof appSettings;
+        blueprint: typeof blueprint;
+        character: typeof character;
+        characters: typeof characters;
+        given: typeof given;
+        inspector: typeof inspector;
+        library: typeof library;
+        relay: typeof relay;
+        settings: typeof settings;
+        share: typeof share;
+        shell: typeof shell;
+        status: typeof status;
+        updates: typeof updates;
+        values: typeof values;
+        world: typeof world;
+        zone: typeof zone;
+      };
+    };
   }
 }

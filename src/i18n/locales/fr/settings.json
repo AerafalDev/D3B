@@ -1,0 +1,21 @@
+{
+  "title": "Blueprint et réglages",
+  "blueprint": "Blueprint",
+  "none": "Aucun blueprint",
+  "open": "Ouvrir le blueprint",
+  "missing": "Blueprint {{id}} introuvable",
+  "dropped_one": "{{blueprint}} v{{version}} : ta valeur de {{settings}} ne s'applique plus.",
+  "dropped_other": "{{blueprint}} v{{version}} : tes valeurs de {{settings}} ne s'appliquent plus.",
+  "droppedClose": "Fermer",
+  "reset": "Revenir à la valeur du blueprint ({{value}})",
+  "bounds": "De {{smallest}} à {{largest}}",
+  "job": "Métier {{id}}",
+  "failed": {
+    "noSuchCharacter": "{{name}} n'est pas encore enregistré : rien n'a changé.",
+    "noFolder": "Rien n'a changé pour {{name}} : le système ne donne aucun dossier pour tes fichiers.",
+    "noSuchBlueprint": "Rien n'a changé pour {{name}} : ce blueprint n'existe plus.",
+    "noSuchSetting": "Rien n'a changé pour {{name}} : son blueprint n'a plus ce réglage.",
+    "refused": "Rien n'a changé pour {{name}} : cette valeur n'est pas permise.",
+    "notSaved": "Rien n'a changé pour {{name}} : {{reason}}"
+  }
+}
