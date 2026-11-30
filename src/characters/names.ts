@@ -1,11 +1,15 @@
 import type { Names, Place } from "@/bindings.ts";
+import { systemLanguage } from "@/i18n/i18n.ts";
 
-/** A name in the interface's language. */
+/**
+ * A name in the interface's language, English for a language the app does not speak. The game data names in every
+ * language the interface lists: one added to `languages` without its names in `Names` is a type error here.
+ */
 export function named(names: Names | null | undefined, language: string): string | null {
   if (names == null) {
     return null;
   }
-  return language.startsWith("fr") ? names.fr : names.en;
+  return names[systemLanguage([language])];
 }
 
 /** Where a character is, as its row says it: its coordinates, then its sub-area. */

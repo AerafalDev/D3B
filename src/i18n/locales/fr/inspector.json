@@ -1,0 +1,52 @@
+{
+  "title": "Protocol",
+  "none": "Ouvrez un personnage pour suivre son protocole.",
+  "nothing": "Aucune trame gardée.",
+  "frames": "Trames",
+  "counts": {
+    "understood": "compris",
+    "read": "lus",
+    "unknown": "inconnus",
+    "notTrusted": "non fiables",
+    "dropped": "perdus"
+  },
+  "columns": {
+    "number": "N°",
+    "time": "Temps",
+    "message": "Message",
+    "outcome": "Issue",
+    "size": "Taille"
+  },
+  "side": {
+    "client": "Client",
+    "server": "Serveur"
+  },
+  "outcome": {
+    "understood": "compris",
+    "read": "lu",
+    "unknown": "inconnu",
+    "notTrusted": "non fiable",
+    "secret": "secret"
+  },
+  "size": "{{size}} o",
+  "notListed_one": "{{count}} trame non listée",
+  "notListed_other": "{{count}} trames non listées",
+  "all": "Tout",
+  "sides": "Sens",
+  "filter": "Filtrer par nom",
+  "pause": "Pause",
+  "held_one": "{{formatted}} arrivée depuis la pause",
+  "held_other": "{{formatted}} arrivées depuis la pause",
+  "noMatch": "Aucune trame ne correspond.",
+  "detail": "Détail",
+  "secret": "Une trame secrète : ni son contenu ni ses octets ne sont gardés.",
+  "gone": "Cette trame n'est plus gardée : seules les plus récentes le sont.",
+  "line": {
+    "varint": "{{number}} : varint {{value}}",
+    "fixed64": "{{number}} : fixed64 {{value}}",
+    "fixed32": "{{number}} : fixed32 {{value}}",
+    "bytes_one": "{{number}} : {{count}} octet",
+    "bytes_other": "{{number}} : {{count}} octets",
+    "unreadable": "…"
+  }
+}

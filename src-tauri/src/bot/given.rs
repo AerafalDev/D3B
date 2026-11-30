@@ -1,6 +1,6 @@
 //! D3B's own blueprints (`docs/bot.md`, "The concepts"): shipped inside the app, locked, duplicated to be changed. Ours,
 //! written by hand in `src-tauri/blueprints/`; their names, descriptions and settings' texts are the interface's
-//! translations under `given.<id>`, as the nodes' are, the files' English being what a copy starts from.
+//! translations under `given.<id>` (`src/i18n/locales/<language>/given.json`), as the nodes' are, the files' English being what a copy starts from.
 
 use super::blueprint::Blueprint;
 use super::json::{self, ReadError};
@@ -25,6 +25,29 @@ pub(crate) fn given() -> Result<Vec<Blueprint>, ReadError> {
 /// Whether `id` names one of D3B's blueprints, which no blueprint of mine may hold.
 pub(crate) fn is_given(id: &str) -> bool {
     GIVEN.iter().any(|(given, _)| *given == id)
+}
+
+/// Each language's words of one area of the interface, `src/i18n/locales/<language>/<area>.json`, English first: the
+/// tests hold the texts Rust names to be there in every language the interface speaks.
+#[cfg(test)]
+pub(crate) fn locales(area: &str) -> Vec<(String, serde_json::Value)> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/i18n/locales");
+    let mut found: Vec<(String, serde_json::Value)> = std::fs::read_dir(&folder)
+        .unwrap_or_else(|error| panic!("{}: {error}", folder.display()))
+        .map(|entry| entry.unwrap_or_else(|error| panic!("{error}")).path())
+        .filter(|path| path.is_dir())
+        .map(|path| {
+            let language = path
+                .file_name()
+                .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+            let file = path.join(format!("{area}.json"));
+            let text = std::fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+            let words = serde_json::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+            (language, words)
+        })
+        .collect();
+    found.sort_by_key(|(language, _)| (language != "en", language.clone()));
+    found
 }
 
 #[cfg(test)]
@@ -88,14 +111,11 @@ mod tests {
 
     #[test]
     fn every_setting_of_a_given_blueprint_reads_in_each_language() {
-        let locales = [
-            include_str!("../../../src/i18n/locales/en.json"),
-            include_str!("../../../src/i18n/locales/fr.json"),
-        ];
-        for text in locales {
-            let locale: serde_json::Value = serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"));
+        let locales = super::locales("given");
+        assert!(locales.len() > 1, "English and the other languages");
+        for (_, locale) in locales {
             for blueprint in given().unwrap_or_else(|error| panic!("{error}")) {
-                let texts = &locale["given"][&blueprint.id.0];
+                let texts = &locale[&blueprint.id.0];
                 let filled = |value: &serde_json::Value| value.as_str().is_some_and(|text| !text.is_empty());
                 assert!(
                     filled(&texts["name"]) && filled(&texts["description"]),
@@ -217,10 +237,13 @@ mod tests {
 
     #[test]
     fn the_files_english_is_the_english_translation() {
-        let locale: serde_json::Value = serde_json::from_str(include_str!("../../../src/i18n/locales/en.json"))
-            .unwrap_or_else(|error| panic!("{error}"));
+        let locales = super::locales("given");
+        let Some((english, locale)) = locales.first() else {
+            panic!("no locale")
+        };
+        assert_eq!(english, "en");
         for blueprint in all() {
-            let texts = &locale["given"][&blueprint.id.0];
+            let texts = &locale[&blueprint.id.0];
             assert_eq!(
                 (texts["name"].as_str(), texts["description"].as_str()),
                 (Some(blueprint.name.as_str()), Some(blueprint.description.as_str()))

@@ -1,0 +1,45 @@
+{
+  "withShortcut": "{{label}} ({{shortcut}})",
+  "hide": {
+    "primarySideBar": "Masquer la barre latérale principale",
+    "panel": "Masquer le panneau",
+    "secondarySideBar": "Masquer la barre latérale secondaire"
+  },
+  "empty": "Rien ici pour l'instant : ses vues arrivent avec les fonctionnalités.",
+  "parts": {
+    "activityBar": "Barre d'activité",
+    "primarySideBar": "Barre latérale principale",
+    "panel": "Panneau",
+    "secondarySideBar": "Barre latérale secondaire"
+  },
+  "commands": {
+    "palette": "Afficher toutes les commandes",
+    "primarySideBar": "Afficher ou masquer la barre latérale principale",
+    "panel": "Afficher ou masquer le panneau",
+    "secondarySideBar": "Afficher ou masquer la barre latérale secondaire",
+    "advancedTools": "Afficher ou masquer les outils avancés"
+  },
+  "keys": {
+    "ctrl": "Ctrl",
+    "shift": "Maj",
+    "alt": "Alt"
+  },
+  "menu": {
+    "file": "Fichier",
+    "exit": "Quitter",
+    "view": "Affichage",
+    "commandPalette": "Palette de commandes…",
+    "advancedTools": "Outils avancés"
+  },
+  "palette": {
+    "placeholder": "Tapez le nom d'une commande",
+    "empty": "Aucune commande correspondante"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "restore": "Restaurer",
+    "close": "Fermer"
+  },
+  "closeTab": "Fermer {{title}}"
+}

@@ -1,6 +1,6 @@
 //! The catalogue of nodes (`docs/bot.md`, "In the app"): every kind of node a blueprint may hold, its family, its pins
 //! and, for an event, how it runs. Rust holds ids only (the owner, 2026-11-13): the interface's translations hold a
-//! kind's sentence and description under `kinds.<kind>` of the nodes' words (`locales/nodes.<language>.json`), its
+//! kind's sentence and description under `kinds.<kind>` of the nodes' words (`locales/<language>/nodes.json`), its
 //! pins' labels under `pins.<pin>`, by pin id across every kind, and the interface its icon. The bot's actions are listed before the step that makes them run,
 //! marked with it, so that D3B's blueprints ship whole (the owner, 2026-11-13).
 
@@ -498,13 +498,10 @@ pub(crate) mod tests {
 
     #[test]
     fn every_kind_reads_as_a_sentence_in_each_language_whose_holes_are_its_inputs_or_its_counted_ones() {
-        let locales = [
-            include_str!("../../../src/i18n/locales/nodes.en.json"),
-            include_str!("../../../src/i18n/locales/nodes.fr.json"),
-        ];
+        let locales = crate::bot::given::locales("nodes");
+        assert!(locales.len() > 1, "English and the other languages");
         let mut holes_by_language = Vec::new();
-        for text in locales {
-            let locale: serde_json::Value = serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"));
+        for (language, locale) in locales {
             let (kinds, labels) = (&locale["kinds"], &locale["pins"]);
             let listed = kinds
                 .as_object()
@@ -554,11 +551,11 @@ pub(crate) mod tests {
                 assert_eq!(empty, Some(pin == "run" || pin == "then"), "{pin}");
             }
             holes.sort();
-            holes_by_language.push(holes);
+            holes_by_language.push((language, holes));
         }
-        assert_eq!(
-            holes_by_language[0], holes_by_language[1],
-            "the same holes in English and French"
-        );
+        let english = &holes_by_language[0].1;
+        for (language, holes) in &holes_by_language {
+            assert_eq!(holes, english, "the same holes in {language} as in English");
+        }
     }
 }
