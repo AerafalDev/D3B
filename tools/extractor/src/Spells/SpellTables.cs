@@ -1,4 +1,5 @@
 using D3B.Extractor.Code;
+using D3B.Extractor.Effects;
 using D3B.Extractor.Items;
 using D3B.Extractor.States;
 using D3B.Extractor.Texts;
@@ -8,38 +9,40 @@ namespace D3B.Extractor.Spells;
 
 /// <summary>The spells of the data folder with their levels: <c>spells.json</c>.</summary>
 /// <remarks>
-/// Format 7 (the owner, 2026-11-30): every spell, a breed's or a monster's, and its levels' rules of casting, so that
-/// the fight's AI knows what each can cast, at what cost and range. A level is written inside its spell, grade 1 first;
+/// Format 7 (the owner, 2026-11-30): every spell, a breed's or a monster's, its levels' rules of casting and their
+/// effects with their zones, so that the fight's AI knows what each can cast, at what cost and range, and what it does. A level is written inside its spell, grade 1 first;
 /// the 69 levels no spell lists are left out and counted (3.7.14.18).
 /// </remarks>
 internal static class SpellTables
 {
     /// <summary>Reads the spells and their levels from the client and writes them into the folder.</summary>
     /// <exception cref="InvalidDataException">The client's spells or levels are not what the extractor measured.</exception>
-    public static IReadOnlyList<Spell> Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<SpellState> states, DataFolder folder, TextWriter output)
+    public static IReadOnlyList<Spell> Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Effect> effects, IReadOnlyList<SpellState> states, DataFolder folder, TextWriter output)
     {
-        var levels = ReadLevels(DataTable.ReadById(client, "spelllevels"), code.FlagEnum("SpellLevelFlags"));
+        var levels = ReadLevels(DataTable.ReadById(client, "spelllevels"), code.FlagEnum("SpellLevelFlags"), code.NamedEnum("SpellZoneShape"), code.FlagEnum("EffectInstanceFlags"));
         var (spells, orphans) = ReadSpells(DataTable.ReadById(client, "spells"), levels, texts.Name, code.FlagEnum("SpellFlags"));
-        var lacking = Checked(spells, states);
+        var lacking = Checked(spells, effects, states);
+        var kept = spells.SelectMany(spell => spell.Levels).ToList();
 
         folder.Write("spells.json", WriteSpells(spells));
 
-        output.WriteLine($"Spells: {spells.Count:N0} spells, {spells.Sum(spell => spell.Levels.Count):N0} levels; left out {orphans:N0} levels of no spell; {lacking:N0} states name a level the spells lack");
+        output.WriteLine($"Spells: {spells.Count:N0} spells, {kept.Count:N0} levels, {kept.Sum(level => level.Effects.Count + level.CriticalEffects.Count):N0} effects, {kept.Sum(level => level.CriticalEffects.Count):N0} of them critical; left out {orphans:N0} levels of no spell; {lacking:N0} states name a level the spells lack");
 
         return spells;
     }
 
     /// <summary>Reads the levels by id.</summary>
-    /// <exception cref="InvalidDataException">A level sets a flag its enum does not name, or an id is held twice.</exception>
-    public static IReadOnlyDictionary<int, (int SpellId, int Grade, SpellLevel Level)> ReadLevels(IEnumerable<Fields> records, FlagEnum flags)
+    /// <exception cref="InvalidDataException">A level sets a flag its enum does not name, an id is held twice, or an effect is not what <see cref="SpellEffects.Read(Fields, int, int, NamedEnum, FlagEnum)"/> accepts.</exception>
+    public static IReadOnlyDictionary<int, (int SpellId, int Grade, SpellLevel Level)> ReadLevels(IEnumerable<Fields> records, FlagEnum flags, NamedEnum shapes, FlagEnum effectFlags)
     {
         var levels = new Dictionary<int, (int SpellId, int Grade, SpellLevel Level)>();
 
         foreach (var record in records)
         {
             var id = record.Int32("id");
+            var spell = record.Int32("spellId");
             var criterion = record.String("statesCriterion");
-            var level = (record.Int32("spellId"), record.Int32("grade"), new SpellLevel
+            var level = (spell, record.Int32("grade"), new SpellLevel
             {
                 Id = id,
                 ApCost = record.Int16("apCost"),
@@ -58,6 +61,8 @@ internal static class SpellTables
                 StatesCriterion = criterion.Length is 0 ? null : criterion,
                 IgnorePrisonGlyph = record.Boolean("ignorePrisonGlyph"),
                 Flags = flags.Names(record.UInt16("m_flags")),
+                Effects = SpellEffects.Read(record.Items("effects"), spell, id, shapes, effectFlags),
+                CriticalEffects = SpellEffects.Read(record.Items("criticalEffect"), spell, id, shapes, effectFlags),
             });
 
             if (!levels.TryAdd(id, level))
@@ -128,15 +133,25 @@ internal static class SpellTables
         return kept;
     }
 
-    /// <summary>Checks the spells' ids, and counts the states naming a level the spells lack, written as they are.</summary>
+    /// <summary>Checks the spells' ids and their effects', and counts the states naming a level the spells lack, written as they are.</summary>
     /// <remarks>
     /// On 3.7.14.18, 2 of the 206 states naming a level name one the folder lacks: both lacking in the client's levels,
     /// none among the 69 of no spell left out (measured with a scratch probe of the two tables).
     /// </remarks>
-    /// <exception cref="InvalidDataException">A spell's id is held twice.</exception>
-    public static int Checked(IReadOnlyList<Spell> spells, IReadOnlyList<SpellState> states)
+    /// <exception cref="InvalidDataException">A spell's id or an effect's uid is held twice, or an effect is one <paramref name="effects"/> lacks.</exception>
+    public static int Checked(IReadOnlyList<Spell> spells, IReadOnlyList<Effect> effects, IReadOnlyList<SpellState> states)
     {
         ItemTables.Unique("spells", spells, spell => spell.Id);
+
+        var known = effects.Select(effect => effect.Id).ToHashSet();
+        var all = spells.SelectMany(spell => spell.Levels).SelectMany(level => level.Effects.Concat(level.CriticalEffects)).ToList();
+
+        ItemTables.Unique("spell levels' effects", all, effect => effect.Uid);
+
+        if (all.FirstOrDefault(effect => !known.Contains(effect.EffectId)) is { } unknown)
+        {
+            throw new InvalidDataException($"A level's effect {unknown.Uid} is effect {unknown.EffectId}, which effects.json lacks.");
+        }
 
         var levels = spells.SelectMany(spell => spell.Levels).Select(level => level.Id).ToHashSet();
 
@@ -173,6 +188,8 @@ internal static class SpellTables
                 json.WriteString("statesCriterion", level.StatesCriterion);
                 json.WriteBoolean("ignorePrisonGlyph", level.IgnorePrisonGlyph);
                 WriteNames(json, "flags", level.Flags);
+                SpellEffects.Write(json, "effects", level.Effects);
+                SpellEffects.Write(json, "criticalEffects", level.CriticalEffects);
                 json.WriteEndObject();
             }
 

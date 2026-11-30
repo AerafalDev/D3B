@@ -91,7 +91,7 @@ flowchart LR
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 | `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
 | `icons/states/<name>.png` | one state's icon, PNG, 32 px | 391 textures, BC7 and RGBA32 |
-| `spells.json` | `id`, `name` (a text, or `null`), `flags` (`SpellFlags`), `iconId`, `levels` (grade 1 first: `id`, `apCost`, `minRange`, `range`, `criticalHitProbability`, `maxStack`, `maxCastPerTurn`, `maxCastPerTarget`, `maxGlobalCastPerTurn`, `maxGlobalCastPerTarget`, `minCastInterval`, `initialCooldown`, `globalCooldown`, `minPlayerLevel`, `statesCriterion` (the client's text, or `null`), `ignorePrisonGlyph`, `flags` (`SpellLevelFlags`)) | `SpellData` and `SpellLevelData`, 17,006 spells, 34,249 levels written |
+| `spells.json` | `id`, `name` (a text, or `null`), `flags` (`SpellFlags`), `iconId`, `levels` (grade 1 first: `id`, `apCost`, `minRange`, `range`, `criticalHitProbability`, `maxStack`, `maxCastPerTurn`, `maxCastPerTarget`, `maxGlobalCastPerTurn`, `maxGlobalCastPerTarget`, `minCastInterval`, `initialCooldown`, `globalCooldown`, `minPlayerLevel`, `statesCriterion` (the client's text, or `null`), `ignorePrisonGlyph`, `flags` (`SpellLevelFlags`), `effects` and `criticalEffects` (below)) | `SpellData` and `SpellLevelData`, 17,006 spells, 34,249 levels and 126,308 effects written |
 
 **3.7.14.18** (built 2026-11-16, extracted on 2026-11-17 by `next` 220473d): every table holds the same bytes as
 3.7.13.17's but the world graph's two (verified, the manifests' SHA-256 compared). The graph gains 42 vertices and 85
@@ -184,10 +184,25 @@ has a `null` name; every other is named. `SpellFlags` and `SpellLevelFlags` name
 `statesCriterion` is the client's text, such as `HS=7105|HS=7106` (`HS=` and `HS!` a state, `&` and `|`), on 2,409
 levels kept; the fight workstream reads it. A level's `spellBreed`, of no meaning measured, its preview zones, a spell's
 type, order, scripts, preview zone, description (but the breeds' spells', with their breeds) and administrator's name
-are left out; the levels' effects come with the next step. 206 states name a level, 2 of them one the client lacks:
+are left out. 206 states name a level, 2 of them one the client lacks:
 counted, kept, and not checked by the app. The extraction fails on a spell without a level, a level listed twice, of
 another spell or grade, or missing, a bit its enum does not name, or a spell's id held twice; the app refuses a folder
 where a spell's or a level's id is held twice, or a flag is one it does not know.
+
+**A level's effects** (measured on 3.7.14.18): `effects` and, on a critical hit, `criticalEffects`, each in the
+client's order: `uid` (the client's `effectUid`, unique), `effectId` (an id of `effects.json`), `diceNum`, `diceSide`,
+`value`, `duration` (-1 the whole fight), `delay`, `random` (a draw's weight, 0 for none, not always whole), `group`,
+`dispellable` (1, 2 or 3), `targetMask` and `triggers` (the client's texts, such as `a,A` and `I`), `elementId`,
+`triggerDuration`, `flags` (`EffectInstanceFlags`) and `zone`: `shape` (its `SpellZoneShape`'s name, a named value),
+`size` and `minSize` (`param1` and `param2`), `cells` (a custom or a whole map's zone's cells by id, on 12,712
+effects, up to 161), `damageDecreaseStepPercent`, `maxDamageDecreaseApplyCount`, `stopAtTarget`, `forcedDirection`
+(-1 for none), `includeCarried`, `onlyInSightLine`. 126,308 effects on the levels kept, 25,287 of them critical; 26 of
+the 29 shapes. Every effect names an effect of `effects.json`, and its base effect, target and modifier are 0,
+`displayZero` false and its spell its level's on all: the extraction fails on one that is not, on a shape the enum
+does not name, or on a uid held twice. What the dice of a summon, a spell cast or a state name, the masks and the
+triggers are the fight workstream's to read (`main:docs/client.md`, "Effects of a level" and "Zones"); an effect's
+`order` (its list's) and the levels' preview zones are left out. The app refuses a folder where an effect's uid is held
+twice, it names an effect the folder lacks, or a flag or a shape is one it does not know.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling

@@ -29,7 +29,8 @@ pub struct FightTables {
 
 impl FightTables {
     /// Reads the tables that `manifest` lists in `folder`, refusing them when an id is held twice or an effect's
-    /// opposite is missing. A state may name an icon the folder lacks: 124 of 3.7.14.18 name one the client lacks.
+    /// opposite is missing, or a level's effect is an effect the folder lacks or its uid is held twice. A state may name
+    /// an icon the folder lacks, and a spell level: on 3.7.14.18, 124 states name an icon and 2 a level the client lacks.
     pub fn load(folder: &Path, manifest: &Manifest) -> Result<Self, DataError> {
         Self {
             effects: manifest.read(folder, "effects")?,
@@ -55,6 +56,19 @@ impl FightTables {
                 .iter()
                 .flat_map(|spell| spell.levels.iter().map(|level| level.id)),
         )?;
+        let cast = self
+            .spells
+            .iter()
+            .flat_map(|spell| &spell.levels)
+            .flat_map(|level| level.effects.iter().chain(&level.critical_effects));
+        unique("spell levels' effects", cast.clone().map(|effect| effect.uid))?;
+        if let Some(effect) = cast.into_iter().find(|effect| !effects.contains(&effect.effect_id)) {
+            return Err(DataError::Reference {
+                record: format!("a level's effect {}", effect.uid),
+                field: "effectId",
+                target: effect.effect_id,
+            });
+        }
         let orphan = self.effects.iter().find_map(|effect| {
             effect
                 .opposite_id
@@ -76,7 +90,7 @@ impl FightTables {
 mod tests {
     use super::*;
     use effects::Operator;
-    use spells::{SpellFlag, SpellLevelFlag};
+    use spells::{EffectFlag, SpellFlag, SpellLevelFlag, ZoneShape};
     use states::StateFlag;
 
     // The extractor's own tests write these files byte for byte (tools/extractor/tests/Effects/).
@@ -203,6 +217,42 @@ mod tests {
             (Some("HS=7105|HS=7106"), true)
         );
         assert_eq!(tables.spells[1].name, None);
+        let air = &first.effects[0];
+        assert_eq!(
+            (air.uid, air.effect_id, air.dice_num, air.dice_side),
+            (2776, 96, 13, 18)
+        );
+        assert_eq!(air.flags, [EffectFlag::VisibleInTooltip, EffectFlag::VisibleInFightLog]);
+        assert_eq!(
+            (air.zone.shape, air.zone.size, air.zone.forced_direction),
+            (ZoneShape::Cross, 1, -1)
+        );
+        assert_eq!(first.critical_effects[0].zone.shape, ZoneShape::Point);
+        let loss = &second.effects[0];
+        assert_eq!((loss.duration, loss.random, loss.triggers.as_str()), (-1, 33.5, "I|TB"));
+        assert_eq!(
+            (loss.zone.shape, loss.zone.cells.as_slice()),
+            (ZoneShape::Custom, [12, 559].as_slice())
+        );
+        assert_eq!(second.critical_effects, []);
+    }
+
+    #[test]
+    fn refuses_a_levels_effect_the_folder_lacks_or_an_unknown_shape() {
+        let mut lacking = fixtures();
+        lacking.effects.retain(|effect| effect.id != 96);
+        assert!(matches!(
+            lacking.checked(),
+            Err(DataError::Reference {
+                field: "effectId",
+                target: 96,
+                ..
+            })
+        ));
+        let unknown = SPELLS.replace("\"cross\"", "\"spiral\"");
+        assert!(serde_json::from_str::<Vec<Spell>>(&unknown).is_err());
+        let unknown = SPELLS.replace("\"visibleInFightLog\"", "\"visibleInFightlog\"");
+        assert!(serde_json::from_str::<Vec<Spell>>(&unknown).is_err());
     }
 
     #[test]
@@ -232,6 +282,8 @@ mod tests {
     fn refuses_a_missing_opposite_or_an_id_held_twice() {
         let mut lacking = fixtures();
         lacking.effects.remove(2);
+        // The spells' fixture casts effect 168 too: without them, only the opposite is missing.
+        lacking.spells.clear();
         assert!(matches!(
             lacking.checked(),
             Err(DataError::Reference { record, field: "oppositeId", target: 168 }) if record == "effect 111"
@@ -267,6 +319,15 @@ mod tests {
             Err(DataError::Duplicate {
                 table: "spells",
                 id: 201
+            })
+        ));
+        let mut twice = fixtures();
+        twice.spells[0].levels[1].effects[0].uid = 2776;
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spell levels' effects",
+                id: 2776
             })
         ));
         let mut twice = fixtures();
