@@ -111,7 +111,7 @@ public sealed class IconTablesTests
     {
         var failure = Assert.Throws<InvalidDataException>(() => IconPictures.Png(new byte[length], format, side));
 
-        Assert.Equal($"An icon of {side} px in format {format} holds {length} bytes: not BC7 or RGBA32 of 32 to 64 px.", failure.Message);
+        Assert.Equal($"An icon of {side}x{side} px in format {format} holds {length} bytes: not BC7 or RGBA32 of 32 to 64 px.", failure.Message);
     }
 
     [Theory]

@@ -1,12 +1,14 @@
-//! What a fight reads from the game data: format 7's effects and characteristics, then the spells, the states, the
-//! breeds' spells and the monsters' (the owner, 2026-11-30, `docs/data.md`). The fight workstream derives from them
+//! What a fight reads from the game data: format 7's effects, characteristics and states with their icons, then the
+//! spells, the breeds' spells and the monsters' (the owner, 2026-11-30, `docs/data.md`). The fight workstream derives from them
 //! what each spell does; this module only reads the tables and refuses a folder whose references break.
 
 mod effects;
+mod states;
 
 use std::path::Path;
 
 pub use effects::{Characteristic, Effect};
+pub use states::{SpellState, StateIcons};
 
 use super::DataError;
 use super::items::unique;
@@ -17,15 +19,20 @@ use super::manifest::Manifest;
 pub struct FightTables {
     pub effects: Vec<Effect>,
     pub characteristics: Vec<Characteristic>,
+    pub states: Vec<SpellState>,
+    /// The states' icons the folder holds, whose files [`StateIcons::file`] gives.
+    pub state_icons: StateIcons,
 }
 
 impl FightTables {
     /// Reads the tables that `manifest` lists in `folder`, refusing them when an id is held twice or an effect's
-    /// opposite is missing.
+    /// opposite is missing. A state may name an icon the folder lacks: 124 of 3.7.14.18 name one the client lacks.
     pub fn load(folder: &Path, manifest: &Manifest) -> Result<Self, DataError> {
         Self {
             effects: manifest.read(folder, "effects")?,
             characteristics: manifest.read(folder, "characteristics")?,
+            states: manifest.read(folder, "states")?,
+            state_icons: StateIcons::listed(manifest),
         }
         .checked()
     }
@@ -36,6 +43,7 @@ impl FightTables {
             "characteristics",
             self.characteristics.iter().map(|characteristic| characteristic.id),
         )?;
+        unique("states", self.states.iter().map(|state| state.id))?;
         let orphan = self.effects.iter().find_map(|effect| {
             effect
                 .opposite_id
@@ -57,11 +65,13 @@ impl FightTables {
 mod tests {
     use super::*;
     use effects::Operator;
+    use states::StateFlag;
 
     // The extractor's own tests write these files byte for byte (tools/extractor/tests/Effects/).
     const EFFECTS: &str = include_str!("../../../../tools/extractor/tests/fixtures/effects/effects.json");
     const CHARACTERISTICS: &str =
         include_str!("../../../../tools/extractor/tests/fixtures/effects/characteristics.json");
+    const STATES: &str = include_str!("../../../../tools/extractor/tests/fixtures/states/states.json");
 
     fn read<T: serde::de::DeserializeOwned>(text: &str) -> Vec<T> {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -71,6 +81,8 @@ mod tests {
         FightTables {
             effects: read(EFFECTS),
             characteristics: read(CHARACTERISTICS),
+            states: read(STATES),
+            state_icons: StateIcons::default(),
         }
     }
 
@@ -102,6 +114,55 @@ mod tests {
         );
         assert_eq!(tables.characteristics[0].keyword, "actionPoints");
         assert_eq!(tables.characteristics[1].name, None);
+    }
+
+    #[test]
+    fn reads_the_states_the_extractor_writes() {
+        let tables = fixtures().checked().unwrap_or_else(|error| panic!("{error}"));
+        let heavy = &tables.states[0];
+        assert_eq!(heavy.name.fr, "Pesanteur");
+        assert_eq!(
+            heavy.flags,
+            [
+                StateFlag::CantBeMoved,
+                StateFlag::CantSwitchPosition,
+                StateFlag::DisplayTurnRemaining
+            ]
+        );
+        assert_eq!(
+            (heavy.effects[0].id, heavy.icon.as_deref()),
+            (18, Some("stateImmobilization"))
+        );
+        let drunk = &tables.states[1];
+        assert_eq!(
+            (&drunk.description, &drunk.icon, drunk.spell_level_id),
+            (&None, &None, Some(14523))
+        );
+    }
+
+    #[test]
+    fn finds_a_states_icon_ignoring_case_and_none_the_folder_lacks() {
+        let text = r#"{"format":7,"build":"0","extractor":"0","tables":[
+            {"name":"icons/states/stateImmobilization","path":"icons/states/stateImmobilization.png","sha256":"00"},
+            {"name":"icons/states/stateEte","path":"icons/states/other.png","sha256":"00"}]}"#;
+        let manifest = Manifest::parse(text).unwrap_or_else(|error| panic!("{error}"));
+        let icons = StateIcons::listed(&manifest);
+        let mut state = fixtures().states.remove(0);
+        assert_eq!(icons.file(&state), Some("icons/states/stateImmobilization.png"));
+        state.icon = Some("StateImmobilization".to_owned());
+        assert_eq!(icons.file(&state), Some("icons/states/stateImmobilization.png"));
+        for lacking in ["10068", "stateEte"] {
+            state.icon = Some(lacking.to_owned());
+            assert_eq!(icons.file(&state), None);
+        }
+        state.icon = None;
+        assert_eq!(icons.file(&state), None);
+    }
+
+    #[test]
+    fn refuses_a_state_flag_it_does_not_know() {
+        let unknown = STATES.replace("\"cantBeMoved\"", "\"canFly\"");
+        assert!(serde_json::from_str::<Vec<SpellState>>(&unknown).is_err());
     }
 
     #[test]
