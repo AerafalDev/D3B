@@ -54,6 +54,10 @@ flowchart LR
   has no texture: its one hint keeps its `gfx`, is counted, and has no picture in the app. `realMapId` is not read.
 - **Flags** are the list of the names of the bits a record sets, in camelCase, as the client's enums name them, read
   from its code with Cpp2IL (ADR [0010](adr/0010-flags-by-the-names-of-the-clients-enums.md)).
+- **Named values**, a value of an enum of the client's code that is no bit field, such as an effect's `ActionId`, are
+  written by the member's name in camelCase, read the same way. Unlike a flag, a value the enum does not name keeps its
+  id with a `null` name and is counted, and the app reads the name as a string, not a Rust enum: the 1,029 actions are
+  the fight workstream's to class, and four effects of 3.7.14.18 have none (format 7, settled in its first PR).
 - The shape of each table is written down here when its reader lands (`src-tauri/src/data/`, `deny_unknown_fields`).
 
 | File | One record | From the client (3.7.13.17) |

@@ -7,9 +7,10 @@ public sealed class NamedEnumTests
     [Fact]
     public void AValueIsItsMembersNameInCamelCaseOrNoneWhenTheEnumNamesNone()
     {
-        var actions = NamedEnum.From("Test.ActionId", [("NoOperation", 0), ("CharacterPush", 5)]);
+        var actions = NamedEnum.From("Test.ActionId", [("NoOperation", 0), ("CharacterPush", 5), ("Unknown", -1)]);
 
         Assert.Equal("characterPush", actions.Find(5));
+        Assert.Equal("unknown", actions.Find(-1));
         Assert.Equal("noOperation", actions.Find(0));
         Assert.Null(actions.Find(6));
     }

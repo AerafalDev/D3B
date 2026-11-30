@@ -27,15 +27,22 @@ pub struct Effect {
     /// no characteristic name (671 of 884 effects name 0, 501 have no operator).
     /// Six effects name a characteristic the client lacks (38, 197 and 200 on 3.7.14.18), so it is not checked.
     pub characteristic_id: i32,
+    /// How it changes its characteristic, or `None` for an effect that changes none.
     pub operator: Option<Operator>,
+    /// The client's family of effects, 0 to 9, such as 2 for damage (`EffectData.category`).
     pub category_id: i32,
     /// Its element, 0 neutral to 5, or -1 for none.
     pub element_id: i32,
     /// 1 for a bonus, -1 for a malus, 0 for neither.
     pub bonus_type: i8,
+    /// Whether the client counts it as a boost of its target, as its `boost` says (251 effects): beside `bonus_type`,
+    /// which says the sign, this says the client's own grouping, kept for the fight workstream to weigh.
     pub boost: bool,
+    /// Whether the client flags it `active`, an effect that acts rather than changes a number (172 effects).
     pub active: bool,
+    /// Whether the client flags it `useInFight` (31 effects).
     pub use_in_fight: bool,
+    /// Whether its value is a percentage rather than points.
     pub in_percent: bool,
     /// The client's order of effects in a list, lower first.
     pub priority: i32,
@@ -60,10 +67,12 @@ pub enum Operator {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Characteristic {
+    /// Its id, which an effect's `characteristic_id` names.
     pub id: i32,
     /// The name the client's code gives it, such as `actionPoints`: unique, and in no language.
     pub keyword: String,
     /// Its name, or `None` where a language lacks it (characteristics 17 and 109 on 3.7.14.18).
     pub name: Option<Text>,
+    /// Its group in the client's characteristics window, such as 2 for the primary ones.
     pub category_id: i32,
 }

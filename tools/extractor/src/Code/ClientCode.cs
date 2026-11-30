@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Reflection;
 using Cpp2IL.Core;
 using Cpp2IL.Core.Model.Contexts;
@@ -187,7 +188,12 @@ internal sealed class ClientCode : IDisposable
     {
         var type = EnumType(name);
 
-        return Code.NamedEnum.From(type.FullName, Members(type).Select(member => (member.Name, (long)member.Value)));
+        // A value, unlike a bit, keeps its sign: a member -1 of an int enum is -1, not 4,294,967,295.
+        var members = type.Fields
+            .Where(field => field.IsStatic && field.Attributes.HasFlag(FieldAttributes.Literal))
+            .Select(field => (field.Name, Convert.ToInt64(field.ConstantValue, CultureInfo.InvariantCulture)));
+
+        return Code.NamedEnum.From(type.FullName, members);
     }
 
     /// <summary>The shapes of the game protocol's types, nested ones included, from the metadata alone.</summary>
