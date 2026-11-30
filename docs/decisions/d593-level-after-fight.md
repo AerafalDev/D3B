@@ -1,8 +1,8 @@
-# The character's level after each fight (D591)
+# The character's level after each fight (D593)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D591: The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed
+## D593: The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed
 
 *2026-11-30, outside the roadmap's steps, the owner's "the app should periodically check for the character's level". Builds
 D9, D99, D179, D544.*

@@ -108,7 +108,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   message of its character's game connection, both sides, from the relay's read loops; the loop turns each into the next
   state and tries it on the behaviors' expectations. Commands from the app come at step 5.
 - **The state**, `CharacterState` in `D3B.Bot.Characters`: an immutable snapshot of what the server said of the
-  character, its name and level, the level again at each fight's end (D591), map, sub-area, cell and the path it walks, the map's own interactive elements and the
+  character, its name and level, the level again at each fight's end (D593), map, sub-area, cell and the path it walks, the map's own interactive elements and the
   use the character is in (D75), the map's NPCs, the dialog with one and the exchange with the storage (D80), the zaaps
   it knows, a zaap's dialog with its costs and the haven bag it is in (D83), the map's monster groups, each its cell and
   its monsters at their grades and levels (`MonsterGroups`, `MapMonsterGroup`, D239), whether it fights (D88), whether the server
@@ -187,7 +187,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   kamas by another, and leaves. A journey there that says no path while a way to a bank leads from where the character
   stands, a way that failed on it left out, is not travelled, not without a bank, so the caller tries again (D517).
   The activities' deposits, a group master's too, leave out a quest's objects, which neither the bank nor the guild's chest
-  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). `BankDirectory`, one per host and shared by its bots, holds the banks' insides
+  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). The hunt's, the harvest's and the dungeons' also leave out the
+  equipment the character does not wear while their profile keeps it (`KeepEquipment`, on by default; `StoredItems.IsEquipment`, the
+  inventory's equipment tab), which their `Keeps` says, so that a master's group's bank leaves it with every member too (D592); the
+  transfer between the bank and the guild's chest does not ask. `BankDirectory`, one per host and shared by its bots, holds the banks' insides
   (`WorldInsides`), the bankers and their replies, the insides the server showed holding no banker, and the maps where a
   banker's question offered none of the bank's replies, refused for the run (D251). Walking, using,
   changing maps and travelling answer `Busy` during a dialog or an exchange, which the server refuses a walk during.
@@ -385,11 +388,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   server showed the character and its cells, judges the odds (`FightTactics.Odds`), prudent for the fight when it would
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
-  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), sets the challenges' bonus the
+  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), unless the host's
+  `Fights:Spectators` lets them in (`FightConduct`, D590), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready; each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is

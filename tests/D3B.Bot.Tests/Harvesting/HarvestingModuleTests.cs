@@ -56,7 +56,7 @@ public sealed class HarvestingModuleTests
             ["AfterFight", "AfterLostFight", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeLevel", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
-            ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
+            ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "KeepEquipment", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
             [.. settings.Where(setting => !setting.IsAdvanced).Select(setting => setting.Key).Order()]);
     }
 
@@ -135,6 +135,15 @@ public sealed class HarvestingModuleTests
         var read = Assert.IsType<HarvestSettings>(Harvest().Settings.Read("""{ "Mode": "ByProfession", "Jobs": [2], "Order": "HighestLevel", "Place": "Automatic" }""").Settings);
 
         Assert.Equal((10, HarvestOrder.HighestLevel), (read.Rotation, read.Order));
+    }
+
+    [Fact]
+    public void AProfileStoredBeforeItKeepsTheEquipment()
+    {
+        // The owner's default (D592).
+        var read = Assert.IsType<HarvestSettings>(Harvest().Settings.Read("""{ "Mode": "ByProfession", "Jobs": [2], "Deposit": "AllButWorn" }""").Settings);
+
+        Assert.True(read.KeepEquipment);
     }
 
     [Fact]

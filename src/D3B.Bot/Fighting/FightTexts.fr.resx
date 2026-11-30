@@ -197,6 +197,12 @@
   <data name="DepositAllButWorn" xml:space="preserve">
     <value>Tout sauf l'équipement</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Garder l'équipement</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activé, le perso ne dépose jamais d'équipement à la banque ni au coffre de guilde : amulettes à boucliers, armes, familiers et montures, Dofus et trophées, quoi qu'il dépose. En groupe, ses suiveurs gardent aussi le leur. Des sacs pleins d'équipement arrêtent le profil.</value>
+  </data>
   <data name="ChallengeReward" xml:space="preserve">
     <value>Bonus des challenges</value>
   </data>
@@ -301,6 +307,9 @@
   </data>
   <data name="FailStillFull" xml:space="preserve">
     <value>Toujours plein après la banque : {0} sur {1} pods, plein à {2} %.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Toujours plein après la banque, {0} sur {1} pods : l'équipement que le profil garde remplit les sacs. Retire-le, ou désactive « Garder l'équipement ».</value>
   </data>
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>

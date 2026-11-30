@@ -197,6 +197,12 @@
   <data name="DepositAllButWorn" xml:space="preserve">
     <value>All but what is worn</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Keep equipment</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>On, the character never puts equipment in the bank or the guild's chest: amulets to shields, weapons, pets and mounts, Dofus and trophies, whatever it deposits. In a group, its followers keep theirs too. Bags full of it stop the profile.</value>
+  </data>
   <data name="ChallengeReward" xml:space="preserve">
     <value>Challenges' bonus</value>
   </data>
@@ -301,6 +307,9 @@
   </data>
   <data name="FailStillFull" xml:space="preserve">
     <value>Still full once banked: {0} of {1} pods, full at {2} %.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Still full once banked, {0} of {1} pods: the equipment the profile keeps fills the bags. Take it out, or turn off Keep equipment.</value>
   </data>
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>

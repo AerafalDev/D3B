@@ -51,11 +51,6 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
-    // The owner's ask (D203, D216): the AI's fight is closed to other players, then to spectators. A master's is left to its
-    // party, which the server locks it to (D431, D435), and opened when the server kept it closed from the last (D471); a
-    // follower's options are its master's.
-    private static readonly (FightOption Option, bool On)[] _closing = [(FightOption.Closed, true), (FightOption.NoSpectators, true)];
-    private static readonly (FightOption Option, bool On)[] _leading = [(FightOption.Closed, false), (FightOption.NoSpectators, true)];
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
     private static readonly TimeSpan _placementWait = TimeSpan.FromSeconds(45);
@@ -292,6 +287,26 @@ public static class FightPlay
         return state.Fight is not { Phase: not FightPhase.Ended };
     }
 
+    private static bool StillPlacing(BotContext context)
+    {
+        return context.State.Fight is { Phase: not FightPhase.Ended } fight && Placing(fight);
+    }
+
+    private static (FightOption Option, bool On)[] OptionsOf(FightRole role, FightConduct conduct)
+    {
+        // The owner's ask (D203, D216): the AI's fight is closed to other players, then to spectators, unless the host lets them
+        // in (D590). A master's is left to its party, which the server locks it to (D431, D435), and opened when the server kept
+        // it closed from the last (D471); a follower's options are its master's.
+        var noSpectators = !conduct.AllowsSpectators;
+
+        return role switch
+        {
+            FightRole.Leads => [(FightOption.Closed, false), (FightOption.NoSpectators, noSpectators)],
+            FightRole.Follows => [],
+            _ => [(FightOption.Closed, true), (FightOption.NoSpectators, noSpectators)],
+        };
+    }
+
     private static async Task<bool> PacedAsync(BotContext context, Func<FightState, bool> still, CancellationToken cancellationToken)
     {
         // The player's pace, so that the player sees each action (D202). Measured live (D203): a fight may end meanwhile, the
@@ -310,10 +325,11 @@ public static class FightPlay
             return;
 
         var role = context.Actor.Team?.Role ?? FightRole.Alone;
+        var conduct = context.Actor.ConductOf();
 
         // Measured on the owner's game of 2026-11-20 (D471): a toggle, each; the server keeps a team's options from one fight of
         // its leader to the next, showing them as the placement starts, so that only those not yet as wanted are toggled.
-        foreach (var (option, on) in role switch { FightRole.Leads => _leading, FightRole.Follows => [], _ => _closing })
+        foreach (var (option, on) in OptionsOf(role, conduct))
         {
             // Read again after the pace: a toggle flips the option, and the server shows the options after the placement's cells,
             // measured, so that one not yet shown may come meanwhile.
@@ -363,7 +379,8 @@ public static class FightPlay
         if (role is FightRole.Leads && context.Actor.Team is { } team)
             await team.PlacedAsync(context, _placementWait, cancellationToken).ConfigureAwait(false);
 
-        if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
+        // The host may leave the pace out here (D590): the server answered the placement before, and the readiness draws nothing.
+        if (!(conduct.ReadiesAtOnce ? StillPlacing(context) : await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false)))
             return;
 
         var ready = context.Expect((side, _, state) => side is RelayDirection.FromServer && state.Fight is { IsReady: true } or not { Phase: FightPhase.Placement });

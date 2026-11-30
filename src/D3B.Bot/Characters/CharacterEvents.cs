@@ -114,7 +114,7 @@ public static class CharacterEvents
             if (ReferenceEquals(fought, fight))
                 return state;
 
-            // The character choice gives the level once: a level gained in a session is known from the fight's end (D591).
+            // The character choice gives the level once: a level gained in a session is known from the fight's end (D593).
             return message is FightEndEvent && fought.End?.Level is { } level ? state with { Fight = fought, Level = level } : state with { Fight = fought };
         }
 

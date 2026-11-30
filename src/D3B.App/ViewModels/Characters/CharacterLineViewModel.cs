@@ -69,7 +69,7 @@ internal sealed partial class CharacterLineViewModel : ObservableObject
     {
         Name = bot?.Name ?? (known is { Name.Length: > 0 } ? known.Name : localizer.Format("CharacterNamed", Key.CharacterId));
         Initials = AvatarInitials.Of(Name);
-        // The bot's level is the session's, a level gained included; the book's is the one the server last listed (D591).
+        // The bot's level is the session's, a level gained included; the book's is the one the server last listed (D593).
         Level = bot is { Level.Length: > 0 } ? bot.Level : known?.Level is { } level ? localizer.Format("Level", level) : "";
         Head = known?.BreedId is { } breed ? icons?.Head(breed, known.IsFemale ?? false) : null;
         PortraitColor = BreedColors.Of(known?.BreedId);

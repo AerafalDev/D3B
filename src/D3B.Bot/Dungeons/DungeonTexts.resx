@@ -203,6 +203,12 @@
   <data name="GoOnFullHelp" xml:space="preserve">
     <value>The character never leaves for the bank on its pods: it goes on over them, still getting the fights' drops, walking slower. Its card says once it is full.</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Keep equipment</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>On, the character never puts equipment in the bank or the guild's chest: amulets to shields, weapons, pets and mounts, Dofus and trophies, whatever it deposits. In a group, its followers keep theirs too. Bags full of it stop the profile.</value>
+  </data>
   <data name="Mule" xml:space="preserve">
     <value>Mule in fights</value>
   </data>
