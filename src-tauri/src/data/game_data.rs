@@ -32,7 +32,7 @@ pub struct GameData {
     pub monsters: MonsterTables,
     /// The NPCs, their actions and dialogs, and the bankers.
     pub npcs: NpcTables,
-    /// The effects and characteristics a fight reads.
+    /// The effects, characteristics, states and spells a fight reads.
     pub fight: FightTables,
 }
 
@@ -134,6 +134,7 @@ mod tests {
             ("effects", "effects"),
             ("effects", "characteristics"),
             ("states", "states"),
+            ("spells", "spells"),
         ] {
             std::fs::copy(
                 fixtures.join(format!("../{folder_name}/{name}.json")),
@@ -164,7 +165,14 @@ mod tests {
         assert_eq!((data.hints.len(), data.hint_categories.len()), (2, 1));
         assert_eq!(data.monsters.monsters.len(), 2);
         assert_eq!(data.npcs.bankers.len(), 1);
-        assert_eq!((data.fight.effects.len(), data.fight.states.len()), (3, 2));
+        assert_eq!(
+            (
+                data.fight.effects.len(),
+                data.fight.states.len(),
+                data.fight.spells.len()
+            ),
+            (3, 2, 2)
+        );
     }
 
     #[test]
@@ -189,6 +197,7 @@ mod tests {
         assert_ne!(data.monsters.monsters.len(), 0);
         assert_ne!(data.npcs.bankers.len(), 0);
         assert_ne!(data.fight.effects.len(), 0);
+        assert_ne!(data.fight.spells.len(), 0);
         assert!(
             data.fight
                 .states

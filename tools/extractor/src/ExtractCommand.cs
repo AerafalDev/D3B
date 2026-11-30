@@ -11,6 +11,7 @@ using D3B.Extractor.Maps;
 using D3B.Extractor.Monsters;
 using D3B.Extractor.Npcs;
 using D3B.Extractor.Protocol;
+using D3B.Extractor.Spells;
 using D3B.Extractor.States;
 using D3B.Extractor.Texts;
 using D3B.Extractor.World;
@@ -126,7 +127,10 @@ internal static class ExtractCommand
 
         IconTables.Extract(client, items, jobs, folder, output);
         EffectTables.Extract(client, texts, code, folder, output);
-        StateTables.Extract(client, texts, folder, output);
+
+        var states = StateTables.Extract(client, texts, folder, output);
+
+        SpellTables.Extract(client, texts, code, states, folder, output);
         MonsterTables.Extract(client, texts, code, items, subAreas, folder, output);
         NpcTables.Extract(client, texts, folder, output);
 

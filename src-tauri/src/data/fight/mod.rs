@@ -1,13 +1,15 @@
-//! What a fight reads from the game data: format 7's effects, characteristics and states with their icons, then the
-//! spells, the breeds' spells and the monsters' (the owner, 2026-11-30, `docs/data.md`). The fight workstream derives from them
+//! What a fight reads from the game data: format 7's effects, characteristics, states with their icons and spells
+//! with their levels, then the breeds' spells and the monsters' (the owner, 2026-11-30, `docs/data.md`). The fight workstream derives from them
 //! what each spell does; this module only reads the tables and refuses a folder whose references break.
 
 mod effects;
+mod spells;
 mod states;
 
 use std::path::Path;
 
 pub use effects::{Characteristic, Effect};
+pub use spells::Spell;
 pub use states::{SpellState, StateIcons};
 
 use super::DataError;
@@ -20,6 +22,7 @@ pub struct FightTables {
     pub effects: Vec<Effect>,
     pub characteristics: Vec<Characteristic>,
     pub states: Vec<SpellState>,
+    pub spells: Vec<Spell>,
     /// The states' icons the folder holds, whose files [`StateIcons::file`] gives.
     pub state_icons: StateIcons,
 }
@@ -32,6 +35,7 @@ impl FightTables {
             effects: manifest.read(folder, "effects")?,
             characteristics: manifest.read(folder, "characteristics")?,
             states: manifest.read(folder, "states")?,
+            spells: manifest.read(folder, "spells")?,
             state_icons: StateIcons::listed(manifest),
         }
         .checked()
@@ -44,6 +48,13 @@ impl FightTables {
             self.characteristics.iter().map(|characteristic| characteristic.id),
         )?;
         unique("states", self.states.iter().map(|state| state.id))?;
+        unique("spells", self.spells.iter().map(|spell| spell.id))?;
+        unique(
+            "spell levels",
+            self.spells
+                .iter()
+                .flat_map(|spell| spell.levels.iter().map(|level| level.id)),
+        )?;
         let orphan = self.effects.iter().find_map(|effect| {
             effect
                 .opposite_id
@@ -65,6 +76,7 @@ impl FightTables {
 mod tests {
     use super::*;
     use effects::Operator;
+    use spells::{SpellFlag, SpellLevelFlag};
     use states::StateFlag;
 
     // The extractor's own tests write these files byte for byte (tools/extractor/tests/Effects/).
@@ -72,6 +84,7 @@ mod tests {
     const CHARACTERISTICS: &str =
         include_str!("../../../../tools/extractor/tests/fixtures/effects/characteristics.json");
     const STATES: &str = include_str!("../../../../tools/extractor/tests/fixtures/states/states.json");
+    const SPELLS: &str = include_str!("../../../../tools/extractor/tests/fixtures/spells/spells.json");
 
     fn read<T: serde::de::DeserializeOwned>(text: &str) -> Vec<T> {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -82,6 +95,7 @@ mod tests {
             effects: read(EFFECTS),
             characteristics: read(CHARACTERISTICS),
             states: read(STATES),
+            spells: read(SPELLS),
             state_icons: StateIcons::default(),
         }
     }
@@ -160,6 +174,49 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_spells_and_their_levels_the_extractor_writes() {
+        let tables = fixtures().checked().unwrap_or_else(|error| panic!("{error}"));
+        let pression = &tables.spells[0];
+        assert_eq!(pression.name.as_ref().map(|name| name.fr.as_str()), Some("Pression"));
+        assert_eq!(
+            (pression.flags.as_slice(), pression.icon_id),
+            ([SpellFlag::VerboseCast].as_slice(), 201)
+        );
+        let [first, second] = pression.levels.as_slice() else {
+            panic!("Pression has two levels in the fixture");
+        };
+        assert_eq!((first.ap_cost, first.min_range, first.range), (4, 1, 2));
+        assert_eq!(
+            first.flags,
+            [SpellLevelFlag::CastTestLos, SpellLevelFlag::PlayAnimation]
+        );
+        assert_eq!(
+            (
+                second.max_cast_per_turn,
+                second.initial_cooldown,
+                second.min_player_level
+            ),
+            (2, -1, 100)
+        );
+        assert_eq!(
+            (second.states_criterion.as_deref(), second.ignore_prison_glyph),
+            (Some("HS=7105|HS=7106"), true)
+        );
+        assert_eq!(tables.spells[1].name, None);
+    }
+
+    #[test]
+    fn refuses_a_spell_or_level_flag_it_does_not_know() {
+        for (known, unknown) in [
+            ("\"verboseCast\"", "\"silentCast\""),
+            ("\"castInLine\"", "\"castInCircle\""),
+        ] {
+            let text = SPELLS.replace(known, unknown);
+            assert!(serde_json::from_str::<Vec<Spell>>(&text).is_err());
+        }
+    }
+
+    #[test]
     fn refuses_a_state_flag_it_does_not_know() {
         let unknown = STATES.replace("\"cantBeMoved\"", "\"canFly\"");
         assert!(serde_json::from_str::<Vec<SpellState>>(&unknown).is_err());
@@ -195,6 +252,30 @@ mod tests {
             Err(DataError::Duplicate {
                 table: "characteristics",
                 id: 1
+            })
+        ));
+        let mut twice = fixtures();
+        twice.states[1].id = 7;
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate { table: "states", id: 7 })
+        ));
+        let mut twice = fixtures();
+        twice.spells[1].id = 201;
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spells",
+                id: 201
+            })
+        ));
+        let mut twice = fixtures();
+        twice.spells[1].levels[0].id = 1001;
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "spell levels",
+                id: 1001
             })
         ));
     }
