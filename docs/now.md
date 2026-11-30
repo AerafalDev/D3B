@@ -20,7 +20,7 @@ list ([ROADMAP.md](../ROADMAP.md#before-the-switch), ADR 0025).
 2026-11-26, `main`'s 1.x sorting above `next`'s 0.x; the next is v2.0.0-alpha.1, then `v2.0.0-alpha.N` (ADR 0026).
 
 **The cap** (ADR 0027): at most two checklists open per workstream before it opens a new feature PR, which carries its
-workstream's label; `bun run rules` counts them. The game has six open and the studio fifteen, four once consolidated:
+workstream's label; `bun run rules` counts them. The game has six open and the studio four:
 the owner's session of measures comes first, then the workstreams start.
 
 ## The workstreams
