@@ -7,6 +7,8 @@ use serde_json::Value;
 use super::super::behaviour::{Behaviour, Cx, Fault, Resume, Step};
 use super::queries::pods_percent;
 
+pub(crate) mod inventory;
+
 /// Why an action fails when its check reads what D3B observes only from `step`: an id the interface words, as the
 /// catalogue's (settled alone).
 pub(crate) fn unseen(step: u8) -> String {
@@ -58,7 +60,8 @@ impl Behaviour for GoToBank {
     }
 }
 
-/// Deposit all but: the bank's and the inventory's content are observed from step 5.
+/// Deposit all but: what goes is [`inventory`]'s policy, once the game reads the inventory (F4) and its storage acts
+/// (R8) exist.
 pub(super) struct DepositAllBut;
 
 impl Behaviour for DepositAllBut {

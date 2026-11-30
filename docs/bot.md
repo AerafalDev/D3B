@@ -114,7 +114,14 @@ flowchart LR
   see this before step N", its reason the id `unseen_before_step_<N>` the interface words (settled alone). Go to a zone
   is done on a map of the zone; Harvest until and Hunt until once the pods reach their share, their harvests' count
   not given before step 4's harvest (R6 of `docs/play.md`, its first slice; a node reading it blocks); Go to the bank on the bank's
-  map, the nearest one failing until step 4's bank (R9, with R7's NPC tables); Deposit all but failing until then. Wait counts its duration from when the flow came in, Wait for
+  map, the nearest one failing until step 4's bank (R9, with R7's NPC tables); Deposit all but failing until then.
+  **What a deposit sends** is one inventory policy (`bot/run/kinds/actions/inventory.rs`, B11, the owner, 2026-11-30),
+  shared later by the chests, the exchanges and the transfers: what is worn and every piece of equipment stay, whatever
+  the blueprint keeps (no setting guards safety; the C# version's D592); quest items, items bound to the character and
+  items the data does not know are never sent (its D568); the items kept stay; the rest goes. A deposit is judged by
+  the pods after it, not by the bank's answers, its silence, refusal and a full bank three outcomes; a character that
+  would still be over its threshold after depositing all it may blocks before it walks to the bank, saying so,
+  once the data gives the items' weights (format 7); until then the walk goes ahead. Wait counts its duration from when the flow came in, Wait for
   life waits for the life's share, read each second since it rises with no message; Notify's texts wait in the run, the last 100, for step 4's History. The queries
   read the view when used, one not seen yet (no life read since the connection opened) blocking with what is missing.
 - **What it knows beyond the view** (whether a map is in a zone, a profession's resources) it asks of a `Knows` that
