@@ -7,6 +7,7 @@ using D3B.App.Localization;
 using D3B.App.ViewModels.AppSettings;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
+using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Network.Captures;
@@ -50,6 +51,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private BotDelays _delays;
     private BankingPreferences? _bankingLive;
     private bool _bankingChanged;
+    private bool _conductChanged;
     private RelayTimeouts _timeouts;
     private Bots? _bots;
     private decimal _keptDays = DefaultCaptureDays;
@@ -96,6 +98,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets the most share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMaximum { get; } = BankingPreferences.MostFullAt;
+
+    /// <summary>Gets the row of whether the AI lets spectators watch the fights it sets up (D590).</summary>
+    public SettingsRowViewModel FightSpectatorsRow { get; }
+
+    /// <summary>Gets the row of whether the AI says it is ready as soon as it is placed (D590).</summary>
+    public SettingsRowViewModel FightReadyAtOnceRow { get; }
 
     /// <summary>Gets the row of the captures.</summary>
     public SettingsRowViewModel Captures { get; }
@@ -202,6 +210,19 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetBankZaapsCommand))]
     public partial bool BankUseZaaps { get; set; } = true;
+
+    /// <summary>Gets or sets whether the AI lets spectators watch the fights it sets up, from each bot's next fight (D590).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetFightSpectatorsCommand))]
+    public partial bool FightSpectators { get; set; }
+
+    /// <summary>Gets or sets whether the AI says it is ready as soon as it is placed, from each bot's next fight (D590).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetFightReadyAtOnceCommand))]
+    public partial bool FightReadyAtOnce { get; set; }
+
+    /// <summary>Gets whether the search keeps a row of the fights' group.</summary>
+    public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown;
 
     /// <summary>Gets whether the share of pods differs from its default.</summary>
     public bool IsBankFullAtChanged => BankFullAt is { } share && share != BankingPreferences.DefaultFullAt;
@@ -316,6 +337,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         BankFullAt = banking.FullAt;
         BankUseZaaps = banking.UseZaaps;
+
+        var conduct = Stored(() => FightConduct.Read(stored), FightConduct.Default);
+
+        FightSpectators = conduct.AllowsSpectators;
+        FightReadyAtOnce = conduct.ReadiesAtOnce;
         _storedCaptures = stored[RelaySettings.CapturesDirectoryKey];
         _storedClientFolder = stored[ClientLocator.ConfigurationKey];
         IsClientFolderChosen = !string.IsNullOrWhiteSpace(_storedClientFolder);
@@ -334,6 +360,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Selected.IsSelected = true;
         BankFullAtRow = new SettingsRowViewModel(localizer, "SettingBankFullAtRow");
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
+        FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectatorsRow");
+        FightReadyAtOnceRow = new SettingsRowViewModel(localizer, "SettingFightReadyAtOnceRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
         CapturesFolder = new SettingsRowViewModel(localizer, "SettingCapturesFolder", hasDetail: false);
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
@@ -496,7 +524,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -518,8 +546,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
             row.IsShown = row.Holds(filter);
 
         OnPropertyChanged(nameof(IsBankingShown));
+        OnPropertyChanged(nameof(IsFightsShown));
         OnPropertyChanged(nameof(IsCapturesShown));
-        Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown;
+        Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown || IsFightsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
         General.IsShown = Language.IsShown || Layout.IsShown;
         Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown;
@@ -533,7 +562,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps;
+        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -555,6 +584,21 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _delays = bots.Delays;
 
         _bots = bots;
+
+        // The same for the AI's conduct in fights (D596).
+        if (_conductChanged)
+        {
+            bots.Conduct = Conduct();
+        }
+        else
+        {
+            var remembered = _remembers;
+
+            _remembers = false;
+            FightSpectators = bots.Conduct.AllowsSpectators;
+            FightReadyAtOnce = bots.Conduct.ReadiesAtOnce;
+            _remembers = remembered;
+        }
 
         foreach (var delay in BotWaits.Prepend(Display))
             delay.Reread();
@@ -622,6 +666,28 @@ internal sealed partial class SettingsViewModel : ObservableObject
         MarkChanges();
     }
 
+    private FightConduct Conduct()
+    {
+        return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce };
+    }
+
+    // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596).
+    private void UseConduct()
+    {
+        if (!_remembers)
+            return;
+
+        var conduct = Conduct();
+
+        _conductChanged = true;
+
+        if (_bots is { } bots)
+            bots.Conduct = conduct;
+
+        _preferences?.RememberHost(conduct.ToConfiguration());
+        MarkChanges();
+    }
+
     private void UseTimeouts(RelayTimeouts timeouts)
     {
         _timeouts = timeouts;
@@ -640,6 +706,16 @@ internal sealed partial class SettingsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsBankZaapsOff));
         UseBanking();
+    }
+
+    partial void OnFightSpectatorsChanged(bool value)
+    {
+        UseConduct();
+    }
+
+    partial void OnFightReadyAtOnceChanged(bool value)
+    {
+        UseConduct();
     }
 
     partial void OnFilterChanged(string value)
@@ -737,6 +813,18 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private void ResetBankZaaps()
     {
         BankUseZaaps = true;
+    }
+
+    [RelayCommand(CanExecute = nameof(FightSpectators))]
+    private void ResetFightSpectators()
+    {
+        FightSpectators = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(FightReadyAtOnce))]
+    private void ResetFightReadyAtOnce()
+    {
+        FightReadyAtOnce = false;
     }
 
     [RelayCommand(CanExecute = nameof(IsCapturesOff))]

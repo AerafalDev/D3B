@@ -1184,3 +1184,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.3.0 (D595)
 
 - [D595](decisions/d595-release-1-3-0.md#d595-the-apps-release-after-121-is-130-holding-the-hosts-fight-conduct-the-equipment-kept-out-of-the-bank-the-level-after-each-fight-the-picker-that-scrolls-and-the-follower-the-server-did-not-join-its-mapping-of-format-28-published-first) The app's release after 1.2.1 is 1.3.0, holding the host's fight conduct, the equipment kept out of the bank, the level after each fight, the picker that scrolls and the follower the server did not join, its mapping of format 28 published first (2026-11-30)
+
+## The fight conduct in the app's settings (D596)
+
+- [D596](decisions/d596-fight-conduct-settings.md#d596-the-apps-settings-set-the-ais-spectators-and-readiness-applied-from-each-bots-next-fight) The app's settings set the AI's spectators and readiness, applied from each bot's next fight (2026-11-30)

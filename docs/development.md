@@ -55,8 +55,8 @@ The app and the host read the same configuration keys, given on the command line
 | `--Storage:Path <file>` | Uses another database file. |
 | `--Studio:Path <folder>` | Uses another folder for the profiles, routes and behaviors. |
 | `--Fights:Alone true` | Has the AI play every fight of the bots, the player's own included. |
-| `--Fights:Spectators true` | Lets spectators watch the fights the AI sets up, which it refuses by default; it still closes them to other players (D590). |
-| `--Fights:ReadyAtOnce true` | Has the AI say it is ready as soon as the server placed the character, without the fight's pace before it (D590). |
+| `--Fights:Spectators true` | Lets spectators watch the fights the AI sets up, which it refuses by default; it still closes them to other players (D590). The app's settings set it too (Bots, « Combats », D596). |
+| `--Fights:ReadyAtOnce true` | Has the AI say it is ready as soon as the server placed the character, without the fight's pace before it (D590). The app's settings set it too (D596). |
 | `--Delays:Display 1.5` | The client's display time, in seconds; the other delays are under `Delays:` too. |
 | `--Banking:FullAt 98` | The share of pods, from 50 to 100, at which the bots bank; `--Banking:UseZaaps false` has them walk to the bank. A profile with its own banking rules ignores both. |
 | `--Network:Captures:Game false` | Stops recording the game connection, recorded by default in `%LOCALAPPDATA%\D3B\captures\game` so that a bug can be replayed and reported. |

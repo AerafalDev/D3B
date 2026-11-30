@@ -44,4 +44,17 @@ public sealed class FightConductTests
     {
         Assert.Throws<InvalidOperationException>(() => FightConduct.Read(Of((key, "maybe"))));
     }
+
+    [Fact]
+    public void TheConductReadsBackFromTheConfigurationItWritesADefaultLeftUnset()
+    {
+        var conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true };
+        var written = conduct.ToConfiguration();
+
+        Assert.Equal("True", written[FightConduct.SpectatorsKey]);
+        Assert.Equal("True", written[FightConduct.ReadyAtOnceKey]);
+        Assert.Equal(conduct, FightConduct.Read(new ConfigurationBuilder().AddInMemoryCollection(written).Build()));
+        Assert.All(FightConduct.Default.ToConfiguration().Values, Assert.Null);
+        Assert.Equal(2, FightConduct.Default.ToConfiguration().Count);
+    }
 }

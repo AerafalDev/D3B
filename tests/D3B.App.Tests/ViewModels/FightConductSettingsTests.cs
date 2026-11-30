@@ -1,0 +1,138 @@
+using D3B.App.Hosting;
+using D3B.App.Localization;
+using D3B.App.ViewModels;
+using D3B.Bot.Fights;
+using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Runtime;
+using D3B.Data.Tests;
+using Microsoft.Extensions.Hosting;
+
+namespace D3B.App.Tests.ViewModels;
+
+[UiThread]
+public sealed class FightConductSettingsTests : IAsyncDisposable
+{
+    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail"];
+
+    private readonly TestPlay _play = new();
+    private readonly TemporaryDirectory _directory = new();
+    private readonly Localizer _localizer = new(Localizer.English);
+    private readonly List<IHost> _hosts = [];
+
+    private string PreferencesPath => _directory.Combine("app.json");
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var host in _hosts)
+            host.Dispose();
+
+        await _play.DisposeAsync();
+        _directory.Dispose();
+    }
+
+    private async Task<(SettingsViewModel Settings, Bots Bots)> RunningAsync(AppPreferences preferences)
+    {
+        var host = TestHosts.Of(_play);
+
+        _hosts.Add(host);
+
+        var main = new MainViewModel(await TestHosts.RunningAsync(host), _localizer, preferences);
+
+        main.Refresh();
+
+        return (main.Settings, _play.Bots);
+    }
+
+    [Fact]
+    public async Task TheAILetsSpectatorsInFromTheNextFightOnceTheBoxIsCheckedAndTheAppRemembersItForTheHost()
+    {
+        var (settings, bots) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        Assert.False(settings.FightSpectators);
+        Assert.False(settings.Bots.HasChanges);
+
+        settings.FightSpectators = true;
+
+        Assert.True(bots.Conduct.AllowsSpectators);
+        Assert.False(bots.Conduct.ReadiesAtOnce);
+        Assert.True(settings.Bots.HasChanges);
+        Assert.Equal("True", AppPreferences.Load(PreferencesPath).Host[FightConduct.SpectatorsKey]);
+
+        settings.ResetFightSpectatorsCommand.Execute(null);
+
+        Assert.False(bots.Conduct.AllowsSpectators);
+        Assert.False(settings.Bots.HasChanges);
+        Assert.DoesNotContain(FightConduct.SpectatorsKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+    }
+
+    [Fact]
+    public async Task TheAISaysItIsReadyAtOnceFromTheNextFightOnceTheBoxIsChecked()
+    {
+        var (settings, bots) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        Assert.False(settings.FightReadyAtOnce);
+        Assert.False(settings.ResetFightReadyAtOnceCommand.CanExecute(null));
+
+        settings.FightReadyAtOnce = true;
+
+        Assert.True(bots.Conduct.ReadiesAtOnce);
+        Assert.False(bots.Conduct.AllowsSpectators);
+        Assert.True(settings.ResetFightReadyAtOnceCommand.CanExecute(null));
+        Assert.Equal("True", AppPreferences.Load(PreferencesPath).Host[FightConduct.ReadyAtOnceKey]);
+
+        settings.ResetFightReadyAtOnceCommand.Execute(null);
+
+        Assert.False(bots.Conduct.ReadiesAtOnce);
+        Assert.DoesNotContain(FightConduct.ReadyAtOnceKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+    }
+
+    [Fact]
+    public async Task ThePageShowsTheConductTheHostRunsWith()
+    {
+        // As the host's command line would have set it.
+        _play.Bots.Conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true };
+
+        var (settings, _) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        Assert.True(settings.FightSpectators);
+        Assert.True(settings.FightReadyAtOnce);
+        Assert.True(settings.Bots.HasChanges);
+    }
+
+    [Fact]
+    public void ThePageReadsTheConductTheAppRemembered()
+    {
+        var preferences = AppPreferences.Load(PreferencesPath);
+
+        preferences.RememberHost(new FightConduct { ReadiesAtOnce = true }.ToConfiguration());
+
+        var settings = new SettingsViewModel(_localizer, AppPreferences.Load(PreferencesPath), _ => { }, new Toasts());
+
+        Assert.False(settings.FightSpectators);
+        Assert.True(settings.FightReadyAtOnce);
+    }
+
+    [Fact]
+    public async Task TheSearchFindsTheFightRowsAndTheirTextsAreInEachLanguage()
+    {
+        var (settings, _) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        settings.Filter = "spectat";
+
+        Assert.True(settings.IsFightsShown);
+        Assert.True(settings.FightSpectatorsRow.IsShown);
+        Assert.False(settings.FightReadyAtOnceRow.IsShown);
+        Assert.False(settings.IsBankingShown);
+
+        Assert.All(_texts, key =>
+        {
+            var english = new Localizer(Localizer.English)[key];
+            var french = new Localizer(Localizer.French)[key];
+            var spanish = new Localizer(Localizer.Spanish)[key];
+
+            Assert.DoesNotContain(english, (string[])[$"[{key}]", french, spanish]);
+            Assert.NotEqual($"[{key}]", french);
+            Assert.NotEqual($"[{key}]", spanish);
+        });
+    }
+}
