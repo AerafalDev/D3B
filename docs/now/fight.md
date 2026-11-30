@@ -26,7 +26,7 @@ relay, "not entered". The preventions are proposals until the owner settles each
 
 | # | On `main` (decisions) | Cause | `next` would prevent it by (proposed, the owner decides) | The test |
 | --- | --- | --- | --- | --- |
-| A1 | Aimed at invisible fighters' last cell; a refused cast banned the spell for the fight, 3 turns passed (D407) | `Combatant.IsVisible` set by nothing, never reset; no capture holds an invisible fighter **V** | A position of three cases (ADR 0030): the AI aims only at a known cell, an unknown or supposed one through a zone or a revealing spell | `fight::state` `only_the_living_known_fighters_are_seen` (done); the reading's case owed on a capture (the tournament plan) |
+| A1 | Aimed at invisible fighters' last cell; a refused cast banned the spell for the fight, 3 turns passed (D407) | `Combatant.IsVisible` set by nothing, never reset; no capture holds an invisible fighter **V** | A position of three cases (ADR 0030): the AI aims only at a known cell, an unknown or supposed one through a zone or a revealing spell | `fight::state` `only_the_living_known_fighters_are_seen` (done); the reading's case owed on a capture (a monster's, [fight-captures](../checklists/fight-captures.md) 1.6; else a built, inferred situation) |
 | A2 | Refused casts looping, then banned too long (D407, D510); weapon blows refused with text 372 in a state that prevents fighting (D511) | Refusals handled per case; a state's flags not read | A cast is an act with a typed refusal (ADR 0028); a refusal bans (spell, cell) for the turn, a silence the spell after two turns; a state's "prevents fighting" from format 7's flags, checked before the cast | Fake game: a cast refused, then silent, each ending typed; bench: refusals per fight under its threshold |
 | A3 | Pandawa casting Sobre and Saoul in a loop, four rounds (D420, D470, D496, D503) | A state already held counted as a gain; AP and MP floored at 0 (the server goes to -1 **V**); buffs not keyed by their spell; the bot replanning on states changed mid-turn | The judge never counts a state already held at the turn's start; AP and MP signed; each buff kept with its spell, ended by the server's own buff ends (D486) | Bench: no state cast twice in a turn; a unit test per rule on a recorded turn |
 | A4 | Turns passed with MP left: 179 of 238, then 33 left (D472, D487) | Every cell in range scored alike and a tie ended the turn | The approach is part of the judge from its first version, a walk winning a tie; empty turns a metric of the bench, each with its reason (C5) | Bench: empty turns with MP left under the threshold, none without a reason |
@@ -69,12 +69,28 @@ Unexplained on `main`: 17 refused casts of the Pandawa's carry, and why the serv
   F6 reading that number.
 - D590, D596: spectators and "ready at once" as fight settings; `next`: G8.
 
+## The references for the AI
+
+No level-200 captures (the owner, 2026-12-01: the tournament server is out of reach). The AI builds on `main` and
+Bubble, and does better:
+- **`main`**: step 9's decisions (D176 to D292) and the game's reports up to D511 and D594, its code under
+  `main:src/`, `scripts/fights.cs --turns` (the analyser that found the regressions), and the owner's fight captures.
+- **Bubble** (`bubble-emu-v2-develop`, an emulator): read for ideas only, never translated nor copied (`CLAUDE.md`);
+  `main` measured its damage formulas on Dofus 3 (D195: 334 of 335 casts within, the spells' own cast effects not
+  foreseen), so a formula from it decides nothing until a capture or the client's data verifies it.
+- **Doing better**: each PR taking a behaviour from `main` or Bubble says what `next` does better, against the
+  inventory above, and which bench measure proves it.
+- **The bench** replays the captured fights and, for what no one captured, situations built from format 7's data;
+  each case is marked verified (a capture) or inferred (built); which set CI's thresholds is the owner's to settle
+  with the bench's PR.
+
 ## Next
 
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
-2. The capture plan: written ([fight-captures](../checklists/fight-captures.md)), waiting on the tournament server.
-3. The fight's state read from the captures (`game/fight/`), then the bench of replayed fights with its thresholds in
-   CI: empty turns, refusals, outcomes.
+2. The capture plan on the owner's characters ([fight-captures](../checklists/fight-captures.md)), with what stays
+   without a capture.
+3. The fight's state read from the captures (`game/fight/`), then the bench of replayed fights and built situations,
+   with its thresholds in CI: empty turns, refusals, outcomes.
 4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.
 6. The catalogue's 6·Combat slice (and Chasseur), beside 4: hunt, attack a group, challenges, captures
@@ -82,5 +98,4 @@ Unexplained on `main`: 17 refused casts of the Pandawa's carry, and why the serv
 
 ## Open checklists
 
-- [the fights captured](../checklists/fight-captures.md): waiting, the owner cannot connect to the tournament
-  server yet; part 4 on the usual server.
+- [the fights captured](../checklists/fight-captures.md): open, on the owner's usual characters.
