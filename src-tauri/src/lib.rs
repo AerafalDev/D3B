@@ -1,8 +1,9 @@
-//! D3B's back end. Each folder is one domain (`data`, then `relay`, `protocol`, `game`, `bot`, `storage` as they come),
+//! D3B's back end. Each folder is one domain (`data`, `relay`, `protocol`, `game`, `fight`, `bot`, `storage`),
 //! and `ipc` is the only one the webview talks to.
 
 mod bot;
 mod data;
+mod fight;
 mod game;
 mod ipc;
 mod protocol;

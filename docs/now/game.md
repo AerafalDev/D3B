@@ -3,7 +3,9 @@
 _Updated 2026-11-30._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
 Under 150 lines (`bun run rules`). Its checklists are named `game-…`; at most two open before a new feature PR.
 
-Owns `src-tauri/src/relay`, `protocol`, `game` (but `game/fight/`), `ipc/game/`, `src/inspector`.
+Owns `src-tauri/src/relay`, `protocol`, `game` (but `game/fight/`) with the acts' contract and the fake game
+(`game/act/`, ADR 0028), `ipc/game/`, `src/inspector` and `src/relay`. Fields join `game::View` as new fields, never
+renamed, since the bot and fights read it.
 
 ## The state
 

@@ -39,6 +39,6 @@ pub(super) const KINDS: &[Kind] = &[
     event("fight_starts", &[THEN], FIGHT),
     event("died", &[THEN], BLOCKS),
     event("action_failed", &[THEN, REASON], BLOCKS),
-    // v2's (ADR 0016): an event of mine, a return by a named exit, and a pure function's result, its outputs its inputs.
+    // v2's (ADR 0016): an event of mine, its outputs its inputs.
     Kind { takes: &[Takes::Event], ..event("my_event", &[THEN], MINE) },
 ];

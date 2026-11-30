@@ -8,6 +8,7 @@ mod catalogue;
 mod copy;
 mod edit;
 mod given;
+mod group;
 mod json;
 mod pins;
 #[cfg_attr(

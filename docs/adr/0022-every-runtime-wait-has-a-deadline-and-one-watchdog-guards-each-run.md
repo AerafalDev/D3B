@@ -1,6 +1,6 @@
 # 0022. Every runtime wait has a deadline and a typed outcome, and one watchdog guards each run
 
-- Status: accepted
+- Status: accepted; ADR 0021's one table it cites amended by 0028
 - Date: 2026-11-23
 - Decided by: the owner
 

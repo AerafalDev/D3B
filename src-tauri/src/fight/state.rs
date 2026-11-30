@@ -1,0 +1,84 @@
+//! The state of a fight as the fight workstream builds on it: its fighters, their team and where they are. A position
+//! is one of three cases from the start, so that the AI never aims at a cell it only remembers: an invisible enemy (an
+//! Sram, a monster) is unknown since a turn, or supposed where a spell or a sight placed it (the 1.x kept the last cell
+//! known and aimed at nothing; the audit of 2026-11-30, § 7).
+
+/// Where a fighter is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Position {
+    /// Its cell, as the server last said it.
+    Known(i32),
+    /// Not known since that turn: it turned invisible.
+    UnknownSince { turn: u32 },
+    /// Supposed on that cell since that turn, by what a spell or a sight showed.
+    Supposed { cell: i32, since: u32 },
+}
+
+/// Which side a fighter fights on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Team {
+    Mine,
+    Theirs,
+}
+
+/// A fighter of the fight.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Fighter {
+    /// The game's id of the fighter.
+    pub(crate) id: i64,
+    pub(crate) team: Team,
+    pub(crate) position: Position,
+    pub(crate) alive: bool,
+}
+
+/// A fight, as the protocol has told it so far.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Fight {
+    /// The turn under way, from 1; 0 while the fighters are placed.
+    pub(crate) turn: u32,
+    pub(crate) fighters: Vec<Fighter>,
+}
+
+impl Fight {
+    /// The fighters of `team` alive and where they are known: those an AI may aim at without a spell that reveals.
+    pub(crate) fn seen(&self, team: Team) -> impl Iterator<Item = (&Fighter, i32)> {
+        self.fighters.iter().filter_map(move |fighter| match fighter.position {
+            Position::Known(cell) if fighter.team == team && fighter.alive => Some((fighter, cell)),
+            _ => None,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fighter(id: i64, team: Team, position: Position, alive: bool) -> Fighter {
+        Fighter {
+            id,
+            team,
+            position,
+            alive,
+        }
+    }
+
+    #[test]
+    fn only_the_living_known_fighters_are_seen() {
+        let fight = Fight {
+            turn: 3,
+            fighters: vec![
+                fighter(1, Team::Mine, Position::Known(100), true),
+                fighter(-1, Team::Theirs, Position::Known(120), true),
+                fighter(-2, Team::Theirs, Position::UnknownSince { turn: 2 }, true),
+                fighter(-3, Team::Theirs, Position::Supposed { cell: 140, since: 3 }, true),
+                fighter(-4, Team::Theirs, Position::Known(160), false),
+            ],
+        };
+        let seen: Vec<_> = fight
+            .seen(Team::Theirs)
+            .map(|(fighter, cell)| (fighter.id, cell))
+            .collect();
+        assert_eq!(seen, [(-1, 120)], "never an invisible, a supposed or a dead one");
+        assert_eq!(fight.seen(Team::Mine).count(), 1);
+    }
+}
