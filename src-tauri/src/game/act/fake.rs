@@ -104,13 +104,17 @@ impl FakeGame {
         }
     }
 
-    /// Runs `act` to its end, polled every `tick`: its refusal before sending, or its outcome.
+    /// Runs `act` to its end, polled every `tick`: its refusal before sending, or its outcome. A tick of zero would
+    /// never reach a deadline, a bug of the test that calls it.
     pub(crate) fn run<A: Act>(&mut self, act: A, tick: Duration) -> Outcome<A::Refusal> {
+        assert!(!tick.is_zero(), "the fake game's clock moves on at each poll");
         let (mut running, request) = match Running::start(act, &self.view, self.now) {
             Ok(started) => started,
             Err(refusal) => return Outcome::Refused(refusal),
         };
-        self.send(request);
+        if let Some(request) = request {
+            self.send(request);
+        }
         loop {
             self.advance(tick);
             match running.poll(&self.view, self.now) {

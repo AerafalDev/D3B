@@ -68,9 +68,9 @@ impl Act for Walk {
         }
     }
 
-    fn start(&mut self, view: &View, _: Instant) -> Result<Request, WalkRefused> {
+    fn start(&mut self, view: &View, _: Instant) -> Result<Option<Request>, WalkRefused> {
         view.map_id.ok_or(WalkRefused::NoMap)?;
-        Ok(walk_to(self.to))
+        Ok((view.cell != Some(self.to)).then(|| walk_to(self.to)))
     }
 
     fn poll(&mut self, view: &View, _: Instant) -> Poll<WalkRefused> {
@@ -158,6 +158,54 @@ fn the_deadline_counts_from_the_last_request() {
         "8 s in all, 4 s each"
     );
     assert_eq!(game.sent(), [walk_to(310), walk_to(311)]);
+}
+
+#[test]
+fn an_act_with_nothing_to_send_sends_nothing_and_is_done() {
+    let mut game = game();
+    assert_eq!(game.run(Walk { to: 300, legs: 1 }, SECOND), Outcome::Done);
+    assert_eq!(game.sent(), [], "already there");
+}
+
+/// Re-sends its walk at each poll, as an act would that never meets what it waits for.
+struct Again;
+
+impl Act for Again {
+    type Refusal = WalkRefused;
+
+    fn name(&self) -> &'static str {
+        "again"
+    }
+
+    fn awaits(&self) -> &'static str {
+        "nothing"
+    }
+
+    fn deadline(&self) -> Deadline {
+        Deadline {
+            longest: 5 * SECOND,
+            measure: "the tests' own",
+        }
+    }
+
+    fn start(&mut self, _: &View, _: Instant) -> Result<Option<Request>, WalkRefused> {
+        Ok(Some(walk_to(310)))
+    }
+
+    fn poll(&mut self, _: &View, _: Instant) -> Poll<WalkRefused> {
+        Poll::Send(walk_to(310))
+    }
+}
+
+#[test]
+fn an_act_re_sending_without_end_ends_in_no_answer_after_its_most_requests() {
+    let mut game = game();
+    let outcome = game.run(Again, SECOND);
+    assert!(
+        matches!(outcome, Outcome::NoAnswer { awaited: "nothing", .. }),
+        "{outcome:?}"
+    );
+    assert_eq!(game.sent().len(), 32);
 }
 
 #[test]

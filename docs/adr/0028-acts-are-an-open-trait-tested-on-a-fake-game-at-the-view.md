@@ -19,7 +19,8 @@ outcomes) and one table for every deadline, which every workstream would then ed
 - **Each family's deadlines in its own table**, each value citing its measure: the game's in `game::act`, the fights'
   in `fight`.
 - **`Running` owns the deadline**: a wait past it becomes no answer, counted from the last request sent, so no act
-  reads its own clock. An act may send further requests of its own (`Poll::Send`).
+  reads its own clock. An act may send none at its start (already done) and further requests of its own
+  (`Poll::Send`), at most 32, past which it ends with no answer: a re-send without end would wait for ever.
 - **The runtime holds acts erased** (`AnyAct`): a refusal keeps its act's name, its words and its type (`Refused`).
 - **A fake game at the view** (`game::act::fake::FakeGame`, test only): a `View` on a fixed clock and a script per
   request, answered after a delay, refused as the protocol would show it, or silent, with changes the game makes alone

@@ -39,11 +39,11 @@ Lua scripts". Three rules make it so.
   pinned, decoded or encoded, which Lua call it backs, and, from the last local replay, its counts and whether it is
   measured in game; CI fails when its pinned, decoded and encoded columns are stale.
 - **Typed acts with deadlines.** Each act (walk, change map, use an element, talk, reply, leave a dialog, move to
-  storage) is a state machine: `start(view, now)` gives the request, `poll(view, now)` gives `Pending`, `Done`,
-  `Refused(why)`, `NoAnswer` or `Interrupted(fight, moved, closed)`. Every deadline comes from one table, each value
-  citing its measure; the server's refusals are typed per act. The contract is `game::act` (ADR 0028): an open trait,
-  each family's deadlines in its own table, `Running` turning a wait past its deadline into no answer, the runtime
-  holding acts erased with their refusals typed. A running run sending nothing for 10 minutes, its
+  storage) is a state machine: `start(view, now)` gives the request, if any, `poll(view, now)` gives `Pending`, `Done`,
+  `Refused(why)`, `NoAnswer` or `Interrupted(fight, moved, closed)`. Every deadline comes from its family's table, each
+  value citing its measure; the server's refusals are typed per act. The contract is `game::act` (ADR 0028): an open
+  trait, `Running` turning a wait past its deadline into no answer, the runtime holding acts erased with their
+  refusals typed. A running run sending nothing for 10 minutes, its
   blueprint's own waits included, turns blocked with its reason, well before the server's idle kick at about 30 (the
   owner, 2026-11-23; the watchdog's ADR); a paused run and a fight the player plays by hand are not running.
 - **The bot's frames between the client's.** The relay holds the client's bytes only until its frame in progress ends,

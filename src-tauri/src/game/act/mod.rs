@@ -86,19 +86,24 @@ pub(crate) trait Act {
     /// Its deadline, from its family's table.
     fn deadline(&self) -> Deadline;
 
-    /// The request that starts it, read on `view` at `now`; refused before anything is sent when the view says it
-    /// cannot be done (no path, already there is [`Outcome::Done`] at the first poll).
-    fn start(&mut self, view: &View, now: Instant) -> Result<Request, Self::Refusal>;
+    /// The request that starts it, read on `view` at `now`: none when there is nothing to send (already there), the
+    /// first poll then saying it is done; refused before anything is sent when the view says it cannot be done.
+    fn start(&mut self, view: &View, now: Instant) -> Result<Option<Request>, Self::Refusal>;
 
     /// Where it stands on `view` at `now`. It never says [`Outcome::NoAnswer`]: [`Running`] does, from its deadline.
     fn poll(&mut self, view: &View, now: Instant) -> Poll<Self::Refusal>;
 }
 
-/// An act under way: the last time it sent, against which its deadline counts.
+/// The most requests one act sends: a walk's legs and a map change are a few, so more is an act re-sending without
+/// end, which would wait for ever since its deadline starts again at each request (settled alone, ADR 0022).
+const MOST_REQUESTS: u32 = 32;
+
+/// An act under way: the last time it sent, against which its deadline counts, and how many requests it sent.
 #[derive(Debug)]
 pub(crate) struct Running<A> {
     act: A,
     since: Instant,
+    sent: u32,
 }
 
 /// What a running act asks of its caller.
@@ -111,18 +116,24 @@ pub(crate) enum Step<R> {
 }
 
 impl<A: Act> Running<A> {
-    /// Starts `act` on `view` at `now`: its first request, or its refusal.
-    pub(crate) fn start(mut act: A, view: &View, now: Instant) -> Result<(Self, Request), A::Refusal> {
+    /// Starts `act` on `view` at `now`: its first request if it sends one, or its refusal.
+    pub(crate) fn start(mut act: A, view: &View, now: Instant) -> Result<(Self, Option<Request>), A::Refusal> {
         let request = act.start(view, now)?;
-        Ok((Self { act, since: now }, request))
+        let sent = u32::from(request.is_some());
+        Ok((Self { act, since: now, sent }, request))
     }
 
-    /// Polls the act on `view` at `now`: past its deadline with nothing ended, no answer.
+    /// Polls the act on `view` at `now`: past its deadline with nothing ended, or past its most requests, no answer.
     pub(crate) fn poll(&mut self, view: &View, now: Instant) -> Step<A::Refusal> {
         match self.act.poll(view, now) {
             Poll::Ended(outcome) => Step::Ended(outcome),
+            Poll::Send(_) if self.sent >= MOST_REQUESTS => Step::Ended(Outcome::NoAnswer {
+                awaited: self.act.awaits(),
+                waited: now.saturating_duration_since(self.since),
+            }),
             Poll::Send(request) => {
                 self.since = now;
+                self.sent += 1;
                 Step::Send(request)
             }
             Poll::Pending => {
