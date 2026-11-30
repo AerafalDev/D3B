@@ -109,7 +109,10 @@ export const commands = {
 	undoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("undo_zone"),
 	/**  Redo of my zones' last undo: the zone it changed as it now is, or `None` when there was nothing to redo. */
 	redoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("redo_zone"),
-	/**  Play on the character `key`'s tab: resumes its paused run, or starts its blueprint when none is under way. */
+	/**
+	 *  Play on the character `key`'s tab: resumes its paused run, or starts its blueprint when none is under way. A run
+	 *  under way or paused keeps its copy, so its blueprint is read only to start one (the owner, 2026-11-30).
+	 */
 	playCharacter: (key: string) => __TAURI_INVOKE<null>("play_character", { key }),
 	/**  Pause on the character `key`'s tab: the node at work starts over at Play. */
 	pauseCharacter: (key: string) => __TAURI_INVOKE<null>("pause_character", { key }),
