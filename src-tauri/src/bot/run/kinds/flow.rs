@@ -143,3 +143,17 @@ impl Behaviour for Finish {
         Ok(Step::Finish)
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "if" => &If,
+        "finish" => &Finish,
+        "sequence" => &Sequence,
+        "switch" => &Switch,
+        "block" => &Block,
+        "pause_notify" => &PauseNotify,
+        "retry" => &Retry,
+        _ => return None,
+    })
+}

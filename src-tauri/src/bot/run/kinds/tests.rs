@@ -8,14 +8,14 @@ use serde_json::{Value, json};
 
 use super::actions::unseen;
 use super::*;
-use crate::bot::catalogue::KINDS;
+use crate::bot::catalogue::kinds;
 use crate::bot::run::{Blocked, Fault, Knows, Reason, Run, State};
 use crate::bot::{Blueprint, given, read};
 use crate::game::{Fights, LifeNow, Pods, View, Who};
 
 #[test]
 fn every_kind_of_the_catalogue_runs() {
-    for kind in KINDS {
+    for kind in kinds() {
         assert!(behaviour(kind.id).is_some(), "{}", kind.id);
     }
     assert!(behaviour("sit_until").is_none(), "a kind no catalogue holds");

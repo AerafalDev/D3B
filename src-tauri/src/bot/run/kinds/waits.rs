@@ -80,3 +80,13 @@ impl Behaviour for WaitForLife {
         })
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "wait" => &Wait,
+        "wait_for_life" => &WaitForLife,
+        "wait_until" => &WaitUntil,
+        _ => return None,
+    })
+}

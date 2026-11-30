@@ -69,3 +69,14 @@ impl Behaviour for JobResources {
         Ok(Value::from(items))
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "life_percent" => &LifePercent,
+        "pods_percent" => &PodsPercent,
+        "job_resources" => &JobResources,
+        "level" => &Level,
+        _ => return None,
+    })
+}

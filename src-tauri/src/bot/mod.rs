@@ -1,7 +1,7 @@
 //! The bot: what the player tells it, as Unreal-like blueprints that characters run (`docs/bot.md`, ADR 0014). A
 //! blueprint is read from its JSON file and written back here (ADR 0015), and checked for the problems that keep it
-//! from running, against the catalogue of the nodes it may hold. The player's files are `storage`'s; the runtime comes
-//! in the next PRs of step 3's stack (`docs/now.md`).
+//! from running, against the catalogue of the nodes it may hold, one file per family (`catalogue/`). The player's files
+//! are `storage`'s; the runtime, one behaviour per kind (ADR 0017), is `run`.
 
 mod blueprint;
 mod catalogue;
