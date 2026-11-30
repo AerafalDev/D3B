@@ -1180,3 +1180,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## A follower the server did not join, mapping format 28 (D594)
 
 - [D594](decisions/d594-follower-joins-by-masters-fight.md#d594-a-follower-the-server-did-not-join-joins-its-masters-fight-by-the-masters-own-fight-number-read-at-the-fights-start-mapping-format-28) A follower the server did not join joins its master's fight by the master's own fight number, read at the fight's start, mapping format 28 (2026-11-30)
+
+## The app's 1.3.0 (D595)
+
+- [D595](decisions/d595-release-1-3-0.md#d595-the-apps-release-after-121-is-130-holding-the-hosts-fight-conduct-the-equipment-kept-out-of-the-bank-the-level-after-each-fight-the-picker-that-scrolls-and-the-follower-the-server-did-not-join-its-mapping-of-format-28-published-first) The app's release after 1.2.1 is 1.3.0, holding the host's fight conduct, the equipment kept out of the bank, the level after each fight, the picker that scrolls and the follower the server did not join, its mapping of format 28 published first (2026-11-30)
