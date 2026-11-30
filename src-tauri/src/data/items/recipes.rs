@@ -21,7 +21,8 @@ pub struct Recipe {
     pub job_id: i32,
     /// The skill it is crafted with.
     pub skill_id: i32,
-    /// Its ingredients, 1 to 8, each item once.
+    /// Its ingredients, 1 to 8, each item once in a quantity of at least 1: the extractor refuses a recipe otherwise,
+    /// and the app reads what it wrote.
     pub ingredients: Vec<Ingredient>,
 }
 

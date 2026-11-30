@@ -192,7 +192,8 @@ mod tests {
         assert_ne!(data.fight.spells.len(), 0);
         assert_ne!(data.fight.variants.len(), 0);
         assert_ne!(data.dungeons.len(), 0);
-        assert_ne!((data.fight.challenges.len(), data.recipes.len()), (0, 0));
+        assert_ne!(data.fight.challenges.len(), 0);
+        assert_ne!(data.recipes.len(), 0);
         assert!(
             data.fight
                 .states

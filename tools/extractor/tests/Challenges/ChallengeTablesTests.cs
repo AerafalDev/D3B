@@ -1,4 +1,6 @@
 using D3B.Extractor.Challenges;
+using D3B.Extractor.Code;
+using D3B.Extractor.Monsters;
 using D3B.Extractor.Tests.Unity;
 using D3B.Extractor.Texts;
 using D3B.Extractor.Unity;
@@ -77,12 +79,21 @@ public sealed class ChallengeTablesTests
         var client = Installed.Client("3.7.14.18");
         var texts = TextFiles.Open(client);
         var challenges = ChallengeTables.ReadChallenges(DataTable.ReadById(client, "challenges"), texts.Name);
-        var monsters = DataTable.ReadById(client, "monsters").Select(monster => (int)monster.UInt16("id")).ToList();
+
+        using var code = ClientCode.Open(client);
+
+        // The targets are checked against the monsters the folder holds, as the extraction does: 6 of a race left out.
+        var (monsters, _, _, _) = MonsterTables.Kept(
+            MonsterTables.ReadMonsters(DataTable.ReadById(client, "monsters"), texts.Name, code.FlagEnum("MonsterFlags")),
+            MonsterTables.ReadRaces(DataTable.ReadById(client, "monsterraces"), texts.Name),
+            MonsterTables.ReadSuperRaces(DataTable.ReadById(client, "monstersuperraces"), texts.Name),
+            [.. DataTable.ReadById(client, "items").Select(item => item.Int32("id"))],
+            DataTable.ReadById(client, "subareas").Select(record => record.Int32Array("monsters")));
 
         // 3.7.14.18, measured for format 7 (docs/data.md): 842 challenges, 43 a fight's own, 25 offered on no criterion,
         // 713 naming a monster; 80 exclusions and 3 targets the client lacks.
         Assert.Equal((842, 43, 25, 713), (challenges.Count, challenges.Count(challenge => challenge.CategoryId is 1), challenges.Count(challenge => challenge.ActivationCriterion is null), challenges.Count(challenge => challenge.TargetMonsterId is not null)));
-        Assert.Equal((80, 3), ChallengeTables.Lacking(challenges, monsters));
+        Assert.Equal((80, 3), ChallengeTables.Lacking(challenges, [.. monsters.Select(monster => monster.Id)]));
     }
 
     // A challenge's record as the client lays it out (3.7.14.18), its icon left out.
