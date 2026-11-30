@@ -12,8 +12,9 @@ paths:
 - **Errors**: one `thiserror` enum per domain for what fails in normal use, with the context a user or a log needs
   (the path, the build, the message). No `anyhow` in the domains; `unwrap`/`expect` only in tests, or with a comment
   saying why it cannot fail.
-- **Domains are plain Rust**: `data`, `relay`, `protocol`, `game`, `bot`, `storage` do not import `tauri`. Time,
-  randomness and I/O come in as parameters or traits, so tests drive them (a fixed clock, a seeded source, bytes).
+- **Domains are plain Rust**: `data`, `relay`, `protocol`, `game`, `fight`, `bot`, `storage` do not import `tauri`.
+  Time, randomness and I/O come in as parameters or traits, so tests drive them (a fixed clock, a seeded source,
+  bytes).
 - **Async** is Tokio. One task per long-lived actor (one per relay connection, one per bot), fed by channels; no shared
   `Mutex` across `.await`. Every task is cancellable and its handle is kept.
 - **Hot paths** (the relay's frames, the fight search): no allocation per frame you can avoid; reuse buffers

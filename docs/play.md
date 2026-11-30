@@ -41,7 +41,9 @@ Lua scripts". Three rules make it so.
 - **Typed acts with deadlines.** Each act (walk, change map, use an element, talk, reply, leave a dialog, move to
   storage) is a state machine: `start(view, now)` gives the request, `poll(view, now)` gives `Pending`, `Done`,
   `Refused(why)`, `NoAnswer` or `Interrupted(fight, moved, closed)`. Every deadline comes from one table, each value
-  citing its measure; the server's refusals are typed per act. A running run sending nothing for 10 minutes, its
+  citing its measure; the server's refusals are typed per act. The contract is `game::act` (ADR 0028): an open trait,
+  each family's deadlines in its own table, `Running` turning a wait past its deadline into no answer, the runtime
+  holding acts erased with their refusals typed. A running run sending nothing for 10 minutes, its
   blueprint's own waits included, turns blocked with its reason, well before the server's idle kick at about 30 (the
   owner, 2026-11-23; the watchdog's ADR); a paused run and a fight the player plays by hand are not running.
 - **The bot's frames between the client's.** The relay holds the client's bytes only until its frame in progress ends,
@@ -95,6 +97,8 @@ which those captures hold.
 - The state, on synthetic messages; the acts, each outcome, refusal and deadline on a fixed clock; the watchdog.
 - Replays of the owner's captures (`D3B_CAPTURES`, ignored without): each request of the C# bot re-encoded to its bytes,
   the state's counts equal to the studies', the engine's 54-connection replay still passing.
+- The fake game at the view (`game::act::fake`, ADR 0028): a `View` on a fixed clock, each request answered, refused
+  or silent as scripted; the bot and fights test their actions on it before the game's acts are real.
 - A scripted fake game over the relay's in-memory streams on paused time: a server answering as the studies measured,
   with refusals and silences scripted, and a client confirming walks and asking map information as the real one does.
   It runs Récolte automatique end to end and is never counted as a measure.
@@ -112,7 +116,7 @@ Each PR is one behaviour, under 1,000 lines, its checklist small, so that nothin
 | F4–F7 | Reading, family by family: characters, characteristics, actors, context, game, inventory and jobs; interactives, NPCs, exchanges and texts; fights, fight actions and spells; party and teleportation | each family's counts equal on the replays; 5 minutes played, a fight by hand and a party made: the new names in the inspector, no frame untrusted |
 | F8 | The cell path | none |
 | F9 | The world path | none |
-| F10 | Acts: the core, walk and map change, and the fake game | none (fake) |
+| F10 | Acts: walk and map change on the contract (ADR 0028), the fake game over the relay | none (fake) |
 | R1 | The actor, its knowledge, the watchdog, `play`, `pause`, `stop`, `RunChanged` | with R2 |
 | R2 | The tab's actions and its line | Play, Pause, Stop; the client closed says "Déconnecté" |
 | R3 | Go to a zone | a zone three maps away, one through a map action, reached |
