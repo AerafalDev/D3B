@@ -1,5 +1,5 @@
-//! What the commands of every workstream share: the packed data loaded at start, the player's files, and a name in
-//! the app's two languages.
+//! What the commands of every workstream share: the packed data loaded at start, the player's files, a name in the
+//! app's two languages, and the one way a command runs its work away from the webview's thread.
 
 use std::path::Path;
 
@@ -7,12 +7,12 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::Manager;
 
-use crate::data::{Breed, World};
+use crate::data::{Breed, DataError, World};
 use crate::storage::Store;
 
 /// The packed data, read once at start, or why it could not be, and its folder, whose maps are read on demand.
 pub struct LoadedData(
-    pub Result<crate::data::GameData, String>,
+    pub Result<crate::data::GameData, Unloaded>,
     pub Option<std::path::PathBuf>,
 );
 
@@ -32,12 +32,22 @@ impl LoadedData {
         let folder = app.path().resource_dir().map(|resources| resources.join("data"));
         match folder {
             Ok(folder) => Self(
-                crate::data::GameData::load(&folder).map_err(|error| error.to_string()),
+                crate::data::GameData::load(&folder).map_err(Unloaded::from),
                 Some(folder),
             ),
-            Err(error) => Self(Err(error.to_string()), None),
+            Err(error) => Self(Err(Unloaded::NoResources(error.to_string())), None),
         }
     }
+}
+
+/// Why the packed data was not loaded at start.
+#[derive(Debug, thiserror::Error)]
+pub enum Unloaded {
+    /// The system names no folder for the app's resources: its own words.
+    #[error("{0}")]
+    NoResources(String),
+    #[error(transparent)]
+    Data(#[from] DataError),
 }
 
 /// The player's folder: `Documents/D3B`, or the app's data folder on a system without a documents folder (ADR 0015).
@@ -81,4 +91,23 @@ pub(crate) struct Named<'a> {
     pub breeds: &'a [Breed],
     /// The data's folder, which holds the heads; `None` when unknown.
     pub folder: Option<&'a Path>,
+}
+
+/// A command's error for work run away from the webview's thread that stopped before it returned: a bug, which the
+/// error carries in the system's words.
+pub(in crate::ipc) trait Unfinished {
+    fn unfinished(reason: String) -> Self;
+}
+
+/// Runs `work` on Tauri's blocking threads, away from the webview's: the player's files and the game data are read and
+/// written there, where a sync client or the trash may hold them. Work that stops before it returns gives
+/// [`Unfinished::unfinished`].
+pub(in crate::ipc) async fn blocking<T, E>(work: impl FnOnce() -> Result<T, E> + Send + 'static) -> Result<T, E>
+where
+    T: Send + 'static,
+    E: Unfinished + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .unwrap_or_else(|error| Err(E::unfinished(error.to_string())))
 }

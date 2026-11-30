@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { commands, type MapCells } from "@/bindings.ts";
+import { commands, type MapCells, type MapError } from "@/bindings.ts";
+import { reasonOf } from "@/lib/reason.ts";
 import { isTauri } from "@/lib/tauri.ts";
 import { cn } from "@/lib/utils.ts";
 import type { CharacterView } from "../character-store.ts";
@@ -99,6 +100,12 @@ function paint(
   draw(context, cells, view);
 }
 
+// Why the map's cells were not read, in the back end's words.
+function mapFailure(error: unknown, mapId: number): string {
+  const failure = error as Partial<MapError> | null;
+  return failure?.kind === "noSuchMap" ? `no map ${mapId} in the game data` : reasonOf(error);
+}
+
 type Loaded = { mapId: number; cells: MapCells } | { mapId: number; error: string };
 
 /**
@@ -121,7 +128,7 @@ export function CharacterMap({ view }: { view: CharacterView }) {
     commands
       .mapCells(mapId)
       .then((cells) => live && setLoaded({ mapId, cells }))
-      .catch((error: unknown) => live && setLoaded({ mapId, error: String(error) }));
+      .catch((error: unknown) => live && setLoaded({ mapId, error: mapFailure(error, mapId) }));
     return () => {
       live = false;
     };

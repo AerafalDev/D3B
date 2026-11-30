@@ -10,8 +10,8 @@ use specta::Type;
 use tauri::Manager;
 
 use crate::data::{self, Hint, ItemTables, MapFlag, World, WorldMap};
-use crate::ipc::shared::LoadedData;
 use crate::ipc::shared::Names;
+use crate::ipc::shared::{LoadedData, Unfinished, Unloaded, blocking};
 
 /// The worlds and the sub-areas the World view lists, in order of id.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -163,23 +163,26 @@ pub enum AtlasError {
     NoData { reason: String },
 }
 
+// A read that stopped is told as data the app could not read, which the World view already says.
+impl Unfinished for AtlasError {
+    fn unfinished(reason: String) -> Self {
+        Self::NoData { reason }
+    }
+}
+
 /// The atlas of the packed game data, or why there is none; built off the main thread, its 15,000 positions grouped.
 #[tauri::command]
 #[specta::specta]
 pub async fn world_atlas(app: tauri::AppHandle) -> Result<Atlas, AtlasError> {
-    let built = tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let data = app.state::<LoadedData>();
         let game = data
             .0
             .as_ref()
             .map(|game| (&game.world, game.worlds.as_slice(), game.hints.as_slice(), &game.items));
         read(game, data.1.as_deref())
-    });
-    built.await.unwrap_or_else(|error| {
-        Err(AtlasError::NoData {
-            reason: error.to_string(),
-        })
     })
+    .await
 }
 
 /// The coordinates of a sub-area's maps on one world, and those where one of them has the priority.
@@ -189,10 +192,12 @@ type Covered = (BTreeSet<[i16; 2]>, BTreeSet<[i16; 2]>);
 type Game<'a> = (&'a World, &'a [WorldMap], &'a [Hint], &'a ItemTables);
 
 /// The atlas of the game data, whose tiles and pictures are in `folder`, or why there is none.
-fn read(game: Result<Game, &String>, folder: Option<&Path>) -> Result<Atlas, AtlasError> {
+fn read(game: Result<Game, &Unloaded>, folder: Option<&Path>) -> Result<Atlas, AtlasError> {
     match (game, folder) {
         (Ok(game), Some(folder)) => Ok(atlas(game, folder)),
-        (Err(reason), _) => Err(AtlasError::NoData { reason: reason.clone() }),
+        (Err(reason), _) => Err(AtlasError::NoData {
+            reason: reason.to_string(),
+        }),
         (Ok(_), None) => Err(AtlasError::NoData {
             reason: "the game data's folder is unknown".into(),
         }),
@@ -670,7 +675,7 @@ mod tests {
     #[test]
     fn says_why_there_is_no_atlas() {
         assert_eq!(
-            read(Err(&"no data".to_owned()), Some(Path::new("data"))),
+            read(Err(&Unloaded::NoResources("no data".into())), Some(Path::new("data"))),
             Err(AtlasError::NoData {
                 reason: "no data".into()
             })

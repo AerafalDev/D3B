@@ -10,10 +10,18 @@ import {
   type DuplicateError,
   events,
   type KeptFile,
+  type ListError,
 } from "@/bindings.ts";
 import { useGraphs } from "@/blueprint/graph-store.ts";
+import { reasonOf } from "@/lib/reason.ts";
 import { isTauri } from "@/lib/tauri.ts";
 import { givenText } from "./given-text.ts";
+
+// Why the Library did not read, in the back end's words (`ListError`, `PlayedError`).
+function unread(error: unknown): string {
+  const failure = error as Partial<ListError> | null;
+  return failure?.kind === "givenUnread" ? `D3B's blueprints do not read: ${failure.reason}` : reasonOf(error);
+}
 
 /** A blueprint as the Library lists it (`docs/bot.md`, "In the app"). */
 export type BlueprintSummary = BlueprintSummary_Serialize;
@@ -112,7 +120,7 @@ export const useLibrary = create<LibraryStore>((set, get) => ({
         set({ blueprints: library.blueprints, kept: [...library.kept, ...played.kept, ...zones.kept] });
       }
     } catch (error) {
-      toast.error(i18next.t("library.unread", { reason: String(error) }));
+      toast.error(i18next.t("library.unread", { reason: unread(error) }));
     }
   },
 

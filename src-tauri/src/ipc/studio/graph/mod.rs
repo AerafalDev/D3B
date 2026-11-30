@@ -10,7 +10,7 @@ use specta::Type;
 use tauri::Manager;
 
 use crate::bot::{self, Blueprint, Carries, Does, Family, Mode, ValueType};
-use crate::ipc::shared::PlayersFiles;
+use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::Store;
 
 mod picker;
@@ -98,6 +98,12 @@ pub enum GraphsError {
     NoSuchBlueprint,
     /// A bug of this version, said as it came: D3B's own blueprints do not read, or the read panicked.
     Bug { reason: String },
+}
+
+impl Unfinished for GraphsError {
+    fn unfinished(reason: String) -> Self {
+        Self::Bug { reason }
+    }
 }
 
 /// A wire from a node's output to another's input: `[node, pin]` each.
@@ -190,17 +196,13 @@ fn find(store: Option<&Store>, id: &str) -> Result<Option<Blueprint>, GraphsErro
 #[tauri::command]
 #[specta::specta]
 pub async fn blueprint_graphs(app: tauri::AppHandle, id: String) -> Result<BlueprintGraphs, GraphsError> {
-    let read = tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let files = app.state::<PlayersFiles>();
         find(files.store(), &id)?
             .map(|blueprint| graphs(&blueprint))
             .ok_or(GraphsError::NoSuchBlueprint)
-    });
-    read.await.unwrap_or_else(|error| {
-        Err(GraphsError::Bug {
-            reason: error.to_string(),
-        })
     })
+    .await
 }
 
 /// What a node holds beyond its inputs (`bot::Options`): the type its wildcards take, the pins its options make and what

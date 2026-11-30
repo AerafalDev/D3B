@@ -956,6 +956,13 @@ export type KeptWhy =
 /**  Not of a zone's shape: what serde says. */
 { kind: "notAZone"; detail: string };
 
+/**  Why the Library's blueprints were not listed. */
+export type ListError = 
+/**  D3B's own blueprints do not read: a bug of this version, in its own words. */
+{ kind: "givenUnread"; reason: string } | 
+/**  The list stopped before it ended: a bug, in the system's words. */
+{ kind: "notListed"; reason: string };
+
 /**  A map's coordinates in the world, as the game shows them. */
 export type MapAt = {
 	x: number,
@@ -971,6 +978,15 @@ export type MapCells = {
 	/**  The interactive elements, each with its cell, or −1 for one drawn without a cell. */
 	elements: ElementAt[],
 };
+
+/**  Why a map's cells were not read. */
+export type MapError = 
+/**  The app has no game data, or does not know its folder: why, as it came. */
+{ kind: "noData"; reason: string } | 
+/**  The game data holds no map of this id. */
+{ kind: "noSuchMap" } | 
+/**  The map's file does not read, or the read stopped: why, in the system's words. */
+{ kind: "notRead"; reason: string };
 
 /**  A map as the field shows it. */
 export type MapView = MapView_Serialize | MapView_Deserialize;
@@ -1266,6 +1282,11 @@ export type PlayedCharacter_Serialize = {
 	dropped: string[],
 };
 
+/**  Why the characters played were not listed. */
+export type PlayedError = 
+/**  The list stopped before it ended: a bug, in the system's words. */
+{ kind: "notListed"; reason: string };
+
 /**  The characters played and the files kept as they are. */
 export type PlayedList = PlayedList_Serialize | PlayedList_Deserialize;
 
@@ -1369,6 +1390,11 @@ export type RelayStatus_Serialize = {
 	/**  What the protocol read of each game connection, in the order they opened. */
 	connections: GameConnectionStatus_Serialize[],
 };
+
+/**  Why the client's configuration was not put back. */
+export type RestoreError = 
+/**  The relay could not stop or write the client's file back, or it stopped before it ended: its own words. */
+{ kind: "notRestored"; reason: string };
 
 /**  Why a character's blueprint or setting was not changed. */
 export type SettingError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | { kind: "noSuchBlueprint" } | 

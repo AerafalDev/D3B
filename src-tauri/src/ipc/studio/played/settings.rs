@@ -10,7 +10,7 @@ use tauri_specta::Event;
 
 use super::PlayedChanged;
 use crate::bot::{self, Blueprint};
-use crate::ipc::shared::PlayersFiles;
+use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::{StorageError, Store};
 
 /// Why a character's blueprint or setting was not changed.
@@ -28,6 +28,12 @@ pub enum SettingError {
     NotSaved {
         reason: String,
     },
+}
+
+impl Unfinished for SettingError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
 }
 
 impl From<StorageError> for SettingError {
@@ -113,15 +119,11 @@ pub(super) async fn changed(
     change: impl FnOnce(&Store) -> Result<(), SettingError> + Send + 'static,
 ) -> Result<(), SettingError> {
     let handle = app.clone();
-    let done = tauri::async_runtime::spawn_blocking(move || {
+    let done = blocking(move || {
         let files = app.state::<PlayersFiles>();
         change(files.store().ok_or(SettingError::NoFolder)?)
-    });
-    let done = done.await.unwrap_or_else(|error| {
-        Err(SettingError::NotSaved {
-            reason: error.to_string(),
-        })
-    });
+    })
+    .await;
     if done.is_ok() {
         let _ = PlayedChanged.emit(&handle);
     }

@@ -10,7 +10,7 @@ use super::graph::{BlueprintGraphs, NodeDoes, PinSide, graphs};
 use super::played::PlayedChanged;
 use super::played::follow::follow;
 use crate::bot::{self, End, Id, Refusal, Side};
-use crate::ipc::shared::PlayersFiles;
+use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::{StorageError, Store};
 
 /// One change to a graph.
@@ -184,6 +184,12 @@ pub enum EditError {
     },
 }
 
+impl Unfinished for EditError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotSaved { reason }
+    }
+}
+
 impl From<StorageError> for EditError {
     fn from(error: StorageError) -> Self {
         match error {
@@ -332,15 +338,11 @@ async fn saved(
     change: impl FnOnce(&Store) -> Result<(BlueprintGraphs, bool), EditError> + Send + 'static,
 ) -> Result<BlueprintGraphs, EditError> {
     let handle = app.clone();
-    let done = tauri::async_runtime::spawn_blocking(move || {
+    let (drawn, carried) = blocking(move || {
         let files = app.state::<PlayersFiles>();
         change(files.store().ok_or(EditError::NoFolder)?)
-    });
-    let (drawn, carried) = done.await.unwrap_or_else(|error| {
-        Err(EditError::NotSaved {
-            reason: error.to_string(),
-        })
-    })?;
+    })
+    .await?;
     if carried {
         let _ = PlayedChanged.emit(&handle);
     }

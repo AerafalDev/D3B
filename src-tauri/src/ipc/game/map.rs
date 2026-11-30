@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::data::MapData;
-use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::{LoadedData, Unfinished, blocking};
 
 /// What the live view draws of a map: its 560 cells and its interactive elements.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -48,34 +48,61 @@ impl MapCells {
 /// or no such map.
 #[tauri::command]
 #[specta::specta]
-pub async fn map_cells(map_id: u32, data: tauri::State<'_, LoadedData>) -> Result<MapCells, String> {
+pub async fn map_cells(map_id: u32, data: tauri::State<'_, LoadedData>) -> Result<MapCells, MapError> {
     let (manifest, folder) = source(&data)?;
-    let read = tauri::async_runtime::spawn_blocking(move || crate::data::read_map(&folder, &manifest, map_id));
-    match read.await.map_err(|error| error.to_string())? {
+    blocking(move || match crate::data::read_map(&folder, &manifest, map_id) {
         Ok(Some(map)) => Ok(MapCells::new(map)),
-        Ok(None) => Err(format!("no map {map_id} in the game data")),
-        Err(error) => Err(error.to_string()),
+        Ok(None) => Err(MapError::NoSuchMap),
+        Err(error) => Err(MapError::NotRead {
+            reason: error.to_string(),
+        }),
+    })
+    .await
+}
+
+/// Why a map's cells were not read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum MapError {
+    /// The app has no game data, or does not know its folder: why, as it came.
+    NoData { reason: String },
+    /// The game data holds no map of this id.
+    NoSuchMap,
+    /// The map's file does not read, or the read stopped: why, in the system's words.
+    NotRead { reason: String },
+}
+
+impl Unfinished for MapError {
+    fn unfinished(reason: String) -> Self {
+        Self::NotRead { reason }
     }
 }
 
 /// What the maps are read from: the data's manifest and folder, or why there is none.
-fn source(data: &LoadedData) -> Result<(crate::data::Manifest, std::path::PathBuf), String> {
+fn source(data: &LoadedData) -> Result<(crate::data::Manifest, std::path::PathBuf), MapError> {
     match (&data.0, &data.1) {
         (Ok(game), Some(folder)) => Ok((game.manifest.clone(), folder.clone())),
-        (Err(error), _) => Err(error.clone()),
-        (Ok(_), None) => Err("the game data's folder is unknown".into()),
+        (Err(error), _) => Err(MapError::NoData {
+            reason: error.to_string(),
+        }),
+        (Ok(_), None) => Err(MapError::NoData {
+            reason: "the game data's folder is unknown".into(),
+        }),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ipc::shared::Unloaded;
 
     #[test]
     fn reads_no_map_without_game_data() {
         assert_eq!(
-            source(&LoadedData(Err("no data".into()), None)).err().as_deref(),
-            Some("no data")
+            source(&LoadedData(Err(Unloaded::NoResources("no data".into())), None)).err(),
+            Some(MapError::NoData {
+                reason: "no data".into()
+            })
         );
     }
 
