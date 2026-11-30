@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable.tsx";
 import { cn } from "@/lib/utils.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import { CONTRIBUTED } from "./contributions.ts";
 import { useLayout } from "./layout-store.ts";

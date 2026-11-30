@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { useLayout } from "./layout-store.ts";
 import { useShellShortcuts } from "./use-shell-shortcuts.ts";
 

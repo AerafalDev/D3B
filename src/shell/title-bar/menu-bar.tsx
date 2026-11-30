@@ -12,7 +12,7 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar.tsx";
 import { isTauri } from "@/lib/tauri.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { type Part, useLayout } from "../layout-store.ts";
 import { useShortcut } from "../use-shortcut.ts";
 

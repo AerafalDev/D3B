@@ -46,8 +46,18 @@ export interface Contributions {
   editors?: Readonly<Record<string, EditorContribution>>;
   sideViews?: readonly SideView[];
   panelViews?: readonly PanelView[];
+  statusItems?: readonly StatusBarItem[];
   /** Components always mounted beside the shell, each by its id: a dialog, or what renders nothing but holds an effect. */
   mounted?: readonly Mounted[];
+}
+
+/** An item of the status bar, on its left (the app's state) or its right (its context), as in VS Code. */
+export interface StatusBarItem {
+  id: string;
+  side: "left" | "right";
+  /** Its place on its side, smallest first, after the shell's own (the version on the left, the data on the right). */
+  order: number;
+  component: ComponentType;
 }
 
 /** A component always mounted beside the shell. */
@@ -61,13 +71,21 @@ export interface Collected {
   editors: Record<string, EditorContribution>;
   sideViews: SideView[];
   panelViews: PanelView[];
+  statusItems: StatusBarItem[];
   mounted: Mounted[];
   duplicates: string[];
 }
 
 /** Gathers the contributions of `areas`, by their files' paths: in the order of their paths, the first name kept. */
 export function collect(areas: Record<string, Contributions>): Collected {
-  const collected: Collected = { editors: {}, sideViews: [], panelViews: [], mounted: [], duplicates: [] };
+  const collected: Collected = {
+    editors: {},
+    sideViews: [],
+    panelViews: [],
+    statusItems: [],
+    mounted: [],
+    duplicates: [],
+  };
   const seen = new Set<string>();
   const once = (name: string) => {
     if (seen.has(name)) {
@@ -86,10 +104,12 @@ export function collect(areas: Record<string, Contributions>): Collected {
     }
     collected.sideViews.push(...(area.sideViews ?? []).filter((view) => once(`side:${view.id}`)));
     collected.panelViews.push(...(area.panelViews ?? []).filter((view) => once(`panel:${view.id}`)));
+    collected.statusItems.push(...(area.statusItems ?? []).filter((item) => once(`status:${item.id}`)));
     collected.mounted.push(...(area.mounted ?? []).filter((one) => once(`mounted:${one.id}`)));
   }
   collected.sideViews.sort((a, b) => a.order - b.order);
   collected.panelViews.sort((a, b) => a.order - b.order);
+  collected.statusItems.sort((a, b) => a.order - b.order);
   return collected;
 }
 

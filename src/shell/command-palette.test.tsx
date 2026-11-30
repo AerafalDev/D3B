@@ -10,7 +10,7 @@ vi.mock("@/lib/tauri.ts", () => ({ isTauri: () => false }));
 
 const { CommandPalette } = await import("./command-palette.tsx");
 const { useLayout } = await import("./layout-store.ts");
-const { useAppSettings } = await import("@/settings/app-settings.ts");
+const { useAppSettings } = await import("./app-settings.ts");
 
 describe("the command palette", () => {
   beforeAll(async () => {

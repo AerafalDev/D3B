@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command.tsx";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { offered, shellCommands } from "./commands.ts";
 import { useLayout } from "./layout-store.ts";
 import { useShortcut } from "./use-shortcut.ts";

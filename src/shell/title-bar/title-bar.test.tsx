@@ -41,7 +41,7 @@ vi.mock("@tauri-apps/api/window", () => ({
 
 const { TitleBar } = await import("./title-bar.tsx");
 const { useLayout } = await import("../layout-store.ts");
-const { useAppSettings } = await import("@/settings/app-settings.ts");
+const { useAppSettings } = await import("@/shell/app-settings.ts");
 
 const shown = { primarySideBar: true, panel: true, secondarySideBar: true };
 

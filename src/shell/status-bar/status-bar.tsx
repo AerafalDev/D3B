@@ -1,11 +1,17 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { RelayItem } from "@/relay/relay-item.tsx";
-import { UpdateItem } from "@/updates/update-item.tsx";
+import { CONTRIBUTED } from "../contributions.ts";
 import { useAppInfo } from "./app-info.ts";
 import { DataItem } from "./data-item.tsx";
 import { StatusItem } from "./status-item.tsx";
+
+// The items the areas contribute on one side, in their order.
+function Contributed({ side }: { side: "left" | "right" }) {
+  return CONTRIBUTED.statusItems
+    .filter((item) => item.side === side)
+    .map(({ id, component: Item }) => <Item key={id} />);
+}
 
 /**
  * VS Code's status bar, 22 px high, on the window's frame (the owner's "2 / 3 sober", 2026-11-12). As in VS Code, the
@@ -28,11 +34,11 @@ export function StatusBar() {
           lead={<span aria-hidden="true" className="bg-focus size-1.5 shrink-0 rounded-full" />}
           label={info === null ? t("app.name") : t("status.version", { version: info.version })}
         />
-        <RelayItem dataBuild={info?.gameBuild ?? null} />
+        <Contributed side="left" />
       </div>
       <div className="flex min-w-0 items-center gap-0.5">
         {info !== null && <DataItem info={info} />}
-        <UpdateItem />
+        <Contributed side="right" />
       </div>
     </footer>
   );

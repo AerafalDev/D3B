@@ -1,5 +1,5 @@
 import type { Atlas_Serialize } from "@/bindings.ts";
-import { named } from "@/characters/names.ts";
+import { named } from "@/lib/names.ts";
 
 /** A sub-area as the World view lists it: drawn when a world shown holds its maps. */
 export interface TreeSubArea {

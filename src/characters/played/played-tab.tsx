@@ -1,11 +1,11 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { CharacterSettings } from "@/settings/character-settings.tsx";
+import { CharacterSettings } from "@/characters/character-settings.tsx";
+import { named } from "@/lib/names.ts";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { Avatar } from "../avatar.tsx";
 import { useCharacters } from "../character-store.ts";
-import { named } from "../names.ts";
 import { CharacterTab } from "../tab/character-tab.tsx";
 import { usePlayed } from "./played-store.ts";
 import { seenOn, useNow } from "./played-time.ts";

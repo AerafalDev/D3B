@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Kbd } from "@/components/ui/kbd.tsx";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import appIcon from "../../../src-tauri/icons/128x128.png";
 import { type CommandId, offered, shellCommands } from "../commands.ts";
 import { useShortcut } from "../use-shortcut.ts";

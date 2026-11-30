@@ -14,7 +14,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { AtlasHint_Serialize } from "@/bindings.ts";
-import { named } from "@/characters/names.ts";
+import { named } from "@/lib/names.ts";
 import { cn } from "@/lib/utils.ts";
 import { HINT_SIZE, type PlacedHint, placeHints } from "./hint-layout.ts";
 import {

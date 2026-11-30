@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Atlas_Serialize, AtlasResource_Serialize as AtlasResource } from "@/bindings.ts";
-import { named } from "@/characters/names.ts";
+import { named } from "@/lib/names.ts";
 
 interface ResourcesByJobProps {
   atlas: Atlas_Serialize;

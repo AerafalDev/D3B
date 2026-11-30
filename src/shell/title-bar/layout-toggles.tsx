@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/icons/icon.tsx";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { IconButton } from "../icon-button.tsx";
 import { useLayout } from "../layout-store.ts";
 import { useShortcut } from "../use-shortcut.ts";
