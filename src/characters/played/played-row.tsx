@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu.tsx";
 import { cn } from "@/lib/utils.ts";
+import { RunDot } from "@/run/run-dot.tsx";
 import { Avatar } from "../avatar.tsx";
 import type { PlayedCharacter } from "./played-store.ts";
 import { seenAgo } from "./played-time.ts";
@@ -39,6 +40,7 @@ export function PlayedRow({ character, selected, now, onOpen, onForget }: Played
             <span className="truncate">
               <span className={cn(selected && "text-white")}>{character.name}</span>
               <span className="text-text-muted text-xs"> {t("characters.level", { level: character.level })}</span>
+              <RunDot characterKey={character.key} />
             </span>
             <span className="text-text-muted truncate text-xs">
               {seen === null ? t("characters.seenNow") : t("characters.seen", { when: seen })}

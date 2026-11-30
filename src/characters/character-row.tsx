@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { GameConnectionStatus } from "@/bindings.ts";
 import { placeName } from "@/lib/names.ts";
 import { cn } from "@/lib/utils.ts";
+import { RunDot } from "@/run/run-dot.tsx";
 import { Avatar } from "./avatar.tsx";
 import { characterState } from "./character-state.ts";
 import type { CharacterView } from "./character-store.ts";
@@ -50,6 +51,7 @@ export function CharacterRow({ connection, view, selected, onOpen }: CharacterRo
           {view?.level != null && (
             <span className="text-text-muted text-xs"> {t("characters.level", { level: view.level })}</span>
           )}
+          {view?.key != null && <RunDot characterKey={view.key} />}
         </span>
         <span className="text-text-muted truncate text-xs">{where ?? t(`characters.state.${state}`)}</span>
       </span>

@@ -120,6 +120,7 @@ Each PR is one behaviour, under 1,000 lines, its checklist small, so that nothin
 | R1a | The actor per character, the watchdog, Play, Pause and Stop (`bot/run/actor/`) | with R2 |
 | R1b | `ipc/bot/`: `play`, `pause`, `stop`, `RunChanged`; the actor fed each connection's views | with R2 |
 | R2 | The tab's actions and its line | Play, Pause, Stop; the client closed says "Déconnecté" |
+| R2b | B6's system notification of a finished or blocked run, and its setting | a run blocked notifies; the setting silences it |
 | R3 | Go to a zone; what a run knows of the data and the zones | a zone three maps away, one through a map action, reached |
 | R4 | The player wins, the run taken back | a click pauses it; Wi-Fi off and on: it goes on |
 | R5 | Use an element; doors in travel | a zone behind a door reached |

@@ -1,0 +1,36 @@
+{
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop",
+  "chooseBlueprint": "Choose a blueprint to play",
+  "line": {
+    "noBlueprint": "Choose a blueprint to play",
+    "stopped": "Stopped · Play to start “{{blueprint}}”",
+    "running": "{{blueprint}} · running",
+    "runningUnnamed": "Running",
+    "away": "Waiting · character disconnected",
+    "fight": "Waiting · fight under way, play it by hand",
+    "paused": "Paused · Play to resume",
+    "finished": "Finished · the character stays connected",
+    "blocked": "Blocked · {{reason}}"
+  },
+  "reason": {
+    "nothingSent": "nothing sent to the game for 10 min",
+    "died": "the character died",
+    "withoutPause": "too many nodes in a row without waiting",
+    "tooDeep": "calls too deep",
+    "noProgress": "no progress for 15 min"
+  },
+  "failed": {
+    "noSuchCharacter": "{{name}} did not play: its file is gone.",
+    "noFolder": "{{name}} did not play: the system names no folder for your files.",
+    "noBlueprint": "{{name}} did not play: choose a blueprint first.",
+    "noSuchBlueprint": "{{name}} did not play: its blueprint is gone.",
+    "problems": "{{name}} did not play: its blueprint has {{count}} problems, listed in its editor.",
+    "noStart": "{{name}} did not play: its blueprint has no On start.",
+    "notRunnable": "{{name}} did not play: this version cannot run the node {{kind}} yet.",
+    "unset": "{{name}} did not play: the variable {{variable}} has no value.",
+    "busy": "{{name}}'s run takes no command right now. Try again.",
+    "notRead": "{{name}} did not play: {{reason}}"
+  }
+}

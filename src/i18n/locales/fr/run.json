@@ -1,0 +1,36 @@
+{
+  "play": "Lancer",
+  "pause": "Pause",
+  "stop": "Arrêter",
+  "chooseBlueprint": "Choisis un plan pour lancer",
+  "line": {
+    "noBlueprint": "Choisis un plan pour lancer",
+    "stopped": "Arrêté · Lance pour démarrer « {{blueprint}} »",
+    "running": "{{blueprint}} · en cours",
+    "runningUnnamed": "En cours",
+    "away": "En attente · personnage déconnecté",
+    "fight": "En attente · combat en cours, joue-le à la main",
+    "paused": "En pause · Lance pour reprendre",
+    "finished": "Terminé · le personnage reste connecté",
+    "blocked": "Bloqué · {{reason}}"
+  },
+  "reason": {
+    "nothingSent": "rien envoyé au jeu depuis 10 min",
+    "died": "le personnage est mort",
+    "withoutPause": "trop de nœuds d'affilée sans attendre",
+    "tooDeep": "appels trop profonds",
+    "noProgress": "aucun progrès depuis 15 min"
+  },
+  "failed": {
+    "noSuchCharacter": "{{name}} n'a pas été lancé : son fichier n'existe plus.",
+    "noFolder": "{{name}} n'a pas été lancé : le système ne donne aucun dossier pour tes fichiers.",
+    "noBlueprint": "{{name}} n'a pas été lancé : choisis d'abord un plan.",
+    "noSuchBlueprint": "{{name}} n'a pas été lancé : son plan n'existe plus.",
+    "problems": "{{name}} n'a pas été lancé : son plan a {{count}} problèmes, listés dans son éditeur.",
+    "noStart": "{{name}} n'a pas été lancé : son plan n'a pas de nœud « Au lancement ».",
+    "notRunnable": "{{name}} n'a pas été lancé : cette version ne sait pas encore exécuter le nœud {{kind}}.",
+    "unset": "{{name}} n'a pas été lancé : la variable {{variable}} n'a pas de valeur.",
+    "busy": "Le run de {{name}} ne prend aucune commande pour l'instant. Réessaie.",
+    "notRead": "{{name}} n'a pas été lancé : {{reason}}"
+  }
+}

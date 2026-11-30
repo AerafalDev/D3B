@@ -21,7 +21,9 @@ R1 is in two (the owner, 2026-11-30): R1a, the actor per character with the watc
 (`bot/run/actor/`, merged); R1b, `ipc/bot/`'s commands and `RunChanged`, the actors fed each connection's views
 through one line in the game's `follow`. Play needs a blueprint chosen; a run keeps its copy until Stop. Left for
 later (the owner, 2026-12-01): what a run knows from the data and the zones with R3, the memory written to the
-character's file in its own PR, B6's system notification with R2.
+character's file in its own PR, B6's system notification with R2b.
+R2 gives the tab Play, Pause and Stop as its actions, the run's line under the name and a dot in the Characters view
+(`src/run/`; the owner's mock-up of 2026-12-01, variant A); R2b adds B6's notification and its setting.
 
 ## Next
 

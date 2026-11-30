@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CharacterSettings } from "@/characters/character-settings.tsx";
 import { named } from "@/lib/names.ts";
 import { useRelay } from "@/relay/relay-store.ts";
+import { RunStatusLine } from "@/run/run-status-line.tsx";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { Avatar } from "../avatar.tsx";
 import { characterState } from "../character-state.ts";
@@ -77,6 +78,7 @@ export function CharacterTab({ api, params }: IDockviewPanelProps<CharacterParam
               {breed === null ? t("character.level", { level }) : t("character.levelAndBreed", { level, breed })} ·{" "}
               {t(`characters.state.${state}`)}
             </p>
+            {view.key !== null && <RunStatusLine characterKey={view.key} />}
           </div>
         </header>
         {view.key !== null && <CharacterSettings characterKey={view.key} />}

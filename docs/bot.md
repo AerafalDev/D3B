@@ -207,6 +207,12 @@ flowchart LR
   blueprint, or one whose blueprint has problems, each typed. Pause and Stop on a character never played do nothing. Until R3 a run knows nothing of the game data and the zones (the owner,
   2026-11-30): an action asking waits, a query blocks; its memory variables live in the run until a next PR writes
   them to the character's file.
+- **The tab's controls** (R2, `src/run/`; the owner's mock-up of 2026-12-01, variant A): Play, Pause and Stop at the
+  right of a character's tab, live or offline, as VS Code's run actions; Play with no blueprint chosen says "Choose a
+  blueprint to play" and does nothing. Under the character's name, one line says what the run does: stopped with its
+  blueprint, running, waiting (disconnected, or a fight played by hand), paused, finished and still connected, or
+  blocked with its reason; green running, amber waiting, red blocked. The Characters view marks each running,
+  waiting or blocked character with a dot of the same colour. A refused command is said in a notification.
 - **A finished or blocked run keeps the connection** (ADR 0032; B6, the owner, 2026-11-30): it sends nothing more, its
   status line gives the state and the reason, and the app sends a **system notification**, for blocked and finished
   alike, never for a pause (the player's own or "you took over"); an app setting turns it off. A blocked run stays
