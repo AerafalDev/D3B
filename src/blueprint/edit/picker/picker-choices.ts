@@ -26,7 +26,7 @@ function folded(text: string): string {
 }
 
 /**
- * What the picker lists for `choices` (`ipc::graph`'s, the graph's): with a wire `dragged` from a pin, only the
+ * What the picker lists for `choices` (`ipc::studio::graph`'s, the graph's): with a wire `dragged` from a pin, only the
  * choices with a pin it fits, "Often here" from the owner's table (after a Failed, after another flow) or, from a
  * value, the first that take or give it; then all of them by family. A `search` keeps those whose `words` hold it.
  */

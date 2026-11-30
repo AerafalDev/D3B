@@ -80,7 +80,7 @@ pub fn start(app: &tauri::AppHandle) {
                 return;
             }
         };
-        let files = app.state::<super::super::blueprints::PlayersFiles>();
+        let files = app.state::<crate::ipc::shared::PlayersFiles>();
         let Some(store) = files.store() else { return };
         if update(store, &given) > 0 {
             let _ = PlayedChanged.emit(&app);

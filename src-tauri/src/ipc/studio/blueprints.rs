@@ -7,38 +7,12 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
 use super::graph::ProblemView;
 use crate::bot::{self, Blueprint, Id, ReadError};
+use crate::ipc::shared::PlayersFiles;
 use crate::storage::{self, ShareError, StorageError, Store, Why};
-
-/// The player's folder: `Documents/D3B`, or the app's data folder on a system without a documents folder (ADR 0015).
-pub fn open_store(app: &tauri::AppHandle) -> PlayersFiles {
-    let paths = app.path();
-    let root = paths
-        .document_dir()
-        .map(|documents| documents.join("D3B"))
-        .or_else(|_| paths.app_data_dir());
-    PlayersFiles(root.ok().map(Store::new))
-}
-
-/// The player's files, or none when the system names no folder for them.
-pub struct PlayersFiles(Option<Store>);
-
-impl PlayersFiles {
-    /// The player's files in `store`, for the tests.
-    #[cfg(test)]
-    pub(crate) fn new(store: Option<Store>) -> Self {
-        Self(store)
-    }
-
-    /// The player's folder, when the system names one.
-    pub(crate) fn store(&self) -> Option<&Store> {
-        self.0.as_ref()
-    }
-}
 
 /// A blueprint as the Library lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]

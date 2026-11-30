@@ -10,7 +10,7 @@ import {
   type GraphsError,
 } from "@/bindings.ts";
 
-/** A blueprint's graphs as the editor draws them (`ipc::graph`). */
+/** A blueprint's graphs as the editor draws them (`ipc::studio::graph`). */
 export type BlueprintGraphs = BlueprintGraphs_Serialize;
 
 /** A blueprint's graphs as read: loading, read, or why not. */

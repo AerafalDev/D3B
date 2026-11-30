@@ -9,9 +9,9 @@ use serde::Serialize;
 use specta::Type;
 use tauri::Manager;
 
-use super::LoadedData;
-use super::character::Names;
 use crate::data::{self, Hint, ItemTables, MapFlag, World, WorldMap};
+use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::Names;
 
 /// The worlds and the sub-areas the World view lists, in order of id.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -441,7 +441,9 @@ mod tests {
     // cutting the wood; the wheat reaped by a farmer, two more woods, a loot box, and a fisher's fish added.
     fn items() -> ItemTables {
         let read = |text: &str| -> Vec<serde_json::Value> { parse(text) };
-        let mut items = read(include_str!("../../../tools/extractor/tests/fixtures/items/items.json"));
+        let mut items = read(include_str!(
+            "../../../../tools/extractor/tests/fixtures/items/items.json"
+        ));
         let item = |id: i32, level: i32| {
             let mut one = items[1].clone();
             one["id"] = id.into();
@@ -451,9 +453,11 @@ mod tests {
         let added = [item(100, 20), item(200, 1), item(500, 1), item(30562, 1)];
         items.extend(added);
         items.sort_by_key(|one| one["id"].as_i64());
-        let mut jobs = read(include_str!("../../../tools/extractor/tests/fixtures/items/jobs.json"));
+        let mut jobs = read(include_str!(
+            "../../../../tools/extractor/tests/fixtures/items/jobs.json"
+        ));
         let mut skills = read(include_str!(
-            "../../../tools/extractor/tests/fixtures/items/skills.json"
+            "../../../../tools/extractor/tests/fixtures/items/skills.json"
         ));
         jobs.push(serde_json::json!({"id": 28, "name": jobs[1]["name"], "iconId": 28}));
         jobs.push(serde_json::json!({"id": 36, "name": jobs[1]["name"], "iconId": -1}));
@@ -467,7 +471,7 @@ mod tests {
         ItemTables {
             items: parse(&serde_json::Value::from(items).to_string()),
             types: parse(include_str!(
-                "../../../tools/extractor/tests/fixtures/items/item-types.json"
+                "../../../../tools/extractor/tests/fixtures/items/item-types.json"
             )),
             jobs: parse(&serde_json::Value::from(jobs).to_string()),
             skills: parse(&serde_json::Value::from(skills).to_string()),
@@ -617,7 +621,7 @@ mod tests {
 
     // The extractor's own tests write this file (tools/extractor/tests/Hints/HintTablesTests.cs): a bank on world 1, a
     // dungeon on world 2.
-    const HINTS: &str = include_str!("../../../tools/extractor/tests/fixtures/hints/hints.json");
+    const HINTS: &str = include_str!("../../../../tools/extractor/tests/fixtures/hints/hints.json");
 
     #[test]
     fn gives_each_world_shown_its_hints_by_kind_with_their_pictures() {

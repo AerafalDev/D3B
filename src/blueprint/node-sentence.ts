@@ -8,7 +8,7 @@ import { pinLabel } from "./pin-label.ts";
 /** A part of a node's sentence: words, or a value in its chip, with its type for its dot. */
 export type SentencePart = { text: string } | { chip: string; valueType: string };
 
-/** A node of a graph, as the IPC gives it (`ipc::graph`). */
+/** A node of a graph, as the IPC gives it (`ipc::studio::graph`). */
 export type GraphNode = NodeView_Serialize;
 
 /**

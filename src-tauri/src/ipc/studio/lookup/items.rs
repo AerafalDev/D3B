@@ -7,10 +7,10 @@ use serde::Serialize;
 use specta::Type;
 use tauri::Manager;
 
-use super::super::atlas::{AtlasError, in_folder};
-use super::super::character::Names;
-use super::super::commands::LoadedData;
 use crate::data::{Item, ItemTables};
+use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::Names;
+use crate::ipc::studio::atlas::{AtlasError, in_folder};
 
 /// An item as the field shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -91,10 +91,10 @@ mod tests {
     fn tables() -> ItemTables {
         ItemTables {
             items: read(include_str!(
-                "../../../../tools/extractor/tests/fixtures/items/items.json"
+                "../../../../../tools/extractor/tests/fixtures/items/items.json"
             )),
             types: read(include_str!(
-                "../../../../tools/extractor/tests/fixtures/items/item-types.json"
+                "../../../../../tools/extractor/tests/fixtures/items/item-types.json"
             )),
             jobs: Vec::new(),
             skills: Vec::new(),

@@ -105,7 +105,7 @@ export const useWorld = create<WorldStore>((set, get) => ({
   pick: (subArea) => {
     const read = get().read;
     const held = read?.state === "read" ? findSubArea(read.atlas, subArea) : undefined;
-    // A sub-area holds maps on one world at most (`ipc::atlas`): the tab goes there.
+    // A sub-area holds maps on one world at most (`ipc::studio::atlas`): the tab goes there.
     const world = held?.maps[0]?.world;
     set(world === undefined ? { picked: subArea, zone: null } : { picked: subArea, zone: null, world });
   },

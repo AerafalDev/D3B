@@ -5,10 +5,10 @@ use serde::Serialize;
 use specta::Type;
 use tauri::Manager;
 
-use super::super::atlas::AtlasError;
-use super::super::character::Names;
-use super::super::commands::LoadedData;
 use crate::data::{MapPosition, World};
+use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::Names;
+use crate::ipc::studio::atlas::AtlasError;
 
 /// A map as the field shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -93,7 +93,7 @@ mod tests {
     fn a_map_is_shown_by_its_coordinates_world_and_sub_area_named() {
         let world = World {
             positions: read(include_str!(
-                "../../../../tools/extractor/tests/fixtures/world/map-positions.json"
+                "../../../../../tools/extractor/tests/fixtures/world/map-positions.json"
             )),
             sub_areas: Vec::new(),
             areas: Vec::new(),
@@ -108,7 +108,7 @@ mod tests {
         );
         let mut named = world.clone();
         named.sub_areas = read(include_str!(
-            "../../../../tools/extractor/tests/fixtures/world/sub-areas.json"
+            "../../../../../tools/extractor/tests/fixtures/world/sub-areas.json"
         ));
         let held = named
             .positions

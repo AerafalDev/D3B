@@ -4,7 +4,7 @@ import type { AtlasWorld } from "./map-geometry.ts";
 /** A hint's picture's side on the screen, the same at every zoom (the owner's mock-up 11, 2026-11-15). */
 export const HINT_SIZE = 28;
 
-/** The kinds in order of use to a bot, the atlas's (`ipc::atlas`), as the switches list them. */
+/** The kinds in order of use to a bot, the atlas's (`ipc::studio::atlas`), as the switches list them. */
 export const HINT_KINDS: readonly HintKind[] = [
   "zaap",
   "bank",

@@ -91,7 +91,7 @@ export function tilesDrawn(
   return [...under, ...kept, ...wanted.filter((tile) => !under.some((one) => one.file === tile.file))];
 }
 
-/** Where map `x, y` begins on the image at zoom 100 (`ipc::atlas`). */
+/** Where map `x, y` begins on the image at zoom 100 (`ipc::studio::atlas`). */
 function corner(world: AtlasWorld, x: number, y: number): [number, number] {
   return [world.origin[0] + x * world.mapSize[0], world.origin[1] + y * world.mapSize[1]];
 }

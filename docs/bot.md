@@ -427,7 +427,7 @@ flowchart LR
     rust["bot: pins, the wiring's check, Edit"] --> ipc["ipc: NodeView.options and types, PinView.wildcard"]
     ipc --> check["link-check and the picker: shapes, wildcards, Any"]
     ipc --> details["Details: a wildcard's type chooser, editors by type"]
-    data["data: items, maps' places"] --> lookup["ipc::lookup: find_items, map places"] --> details
+    data["data: items, maps' places"] --> lookup["ipc::studio::lookup: find_items, map places"] --> details
     details -->|"edit_blueprint: Value with of, Variable"| rust
 ```
 

@@ -1,6 +1,6 @@
 //! A blueprint's graphs as the editor draws them (`docs/bot.md`, "In the app"): each node with what it does, its family
 //! and the step that makes it run, its pins from the catalogue, the values typed on them and where it sits; and the
-//! wires, and what the picker may add to each graph. The editor's changes go through `edit_blueprint` (`ipc::edit`).
+//! wires, and what the picker may add to each graph. The editor's changes go through `edit_blueprint` (`ipc::studio::edit`).
 
 use std::collections::BTreeMap;
 
@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::Manager;
 
-use super::blueprints::PlayersFiles;
 use crate::bot::{self, Blueprint, Carries, Does, Family, Mode, Problem, Side, ValueType};
+use crate::ipc::shared::PlayersFiles;
 use crate::storage::Store;
 
 /// A blueprint's graphs, and its problems, each where the editor marks it.

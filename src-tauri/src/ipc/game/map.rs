@@ -4,8 +4,8 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::LoadedData;
 use crate::data::MapData;
+use crate::ipc::shared::LoadedData;
 
 /// What the live view draws of a map: its 560 cells and its interactive elements.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -80,7 +80,7 @@ mod tests {
     }
 
     // The extractor's own tests write this file byte for byte (tools/extractor/tests/Maps/MapTablesTests.cs).
-    const MAPS: &str = include_str!("../../../tools/extractor/tests/fixtures/maps/7.json");
+    const MAPS: &str = include_str!("../../../../tools/extractor/tests/fixtures/maps/7.json");
 
     #[test]
     fn draws_a_maps_cells_its_exits_and_its_elements() {
