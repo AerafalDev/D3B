@@ -8,6 +8,9 @@ use super::super::behaviour::{Behaviour, Cx, Fault, Resume, Step};
 use super::queries::pods_percent;
 
 pub(crate) mod inventory;
+pub(crate) mod progress;
+
+use progress::{STALLED, Toward, toward};
 
 /// Why an action fails when its check reads what D3B observes only from `step`: an id the interface words, as the
 /// catalogue's (settled alone).
@@ -35,15 +38,23 @@ impl Behaviour for GoToZone {
     }
 }
 
-/// Harvest until, and Hunt until: done once the pods reach `pods` %. Their harvests' count is not observed before
-/// step 5: it is not given, and a node reading it blocks.
+/// Harvest until, and Hunt until: done once the pods reach `pods` %, coming closer as the pods carried rise, else
+/// failing with [`STALLED`] (B7). Their harvests' count is not observed before step 5: it is not given, and a node
+/// reading it blocks.
 pub(super) struct UntilPods;
 
 impl Behaviour for UntilPods {
-    fn run(&self, cx: &mut Cx<'_>, _: Resume) -> Result<Step, Fault> {
+    fn run(&self, cx: &mut Cx<'_>, resume: Resume) -> Result<Step, Fault> {
         let wanted = cx.number("pods")?;
         cx.input("zone")?;
-        Ok(until(pods_percent(cx.view()).is_some_and(|pods| pods >= wanted)))
+        if pods_percent(cx.view()).is_some_and(|pods| pods >= wanted) {
+            return Ok(Step::go("done"));
+        }
+        let carried = cx.view().pods.map(|pods| i64::from(pods.weight));
+        Ok(match toward(cx, &resume, carried) {
+            Toward::Moving { judged_by } => Step::Wait { until: Some(judged_by) },
+            Toward::Stalled => Step::Failed(STALLED.to_owned()),
+        })
     }
 }
 

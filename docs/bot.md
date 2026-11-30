@@ -121,7 +121,14 @@ flowchart LR
   items the data does not know are never sent (its D568); the items kept stay; the rest goes. A deposit is judged by
   the pods after it, not by the bank's answers, its silence, refusal and a full bank three outcomes; a character that
   would still be over its threshold after depositing all it may blocks before it walks to the bank, saying so,
-  once the data gives the items' weights (format 7); until then the walk goes ahead. Wait counts its duration from when the flow came in, Wait for
+  once the data gives the items' weights (format 7); until then the walk goes ahead.
+  **Progress toward a goal** (B7, the owner, 2026-11-30): an action with a goal that has not come closer to it for
+  15 minutes fails "no progress for 15 min" (`no_progress_for_15_min`), which blocks the run unless its Failed is
+  wired; ADR 0022's watchdog sees a run that sends nothing, this one a run that sends without getting anywhere (the C#
+  version toured a mine 58 times without a harvest, its D488). Harvest until and Hunt until come closer as the pods
+  carried rise above the best seen; a map change alone is never progress. The flow coming in again (after a pause or an
+  interruption) and a fight count again from 0, a fight's time never counting. Only the actions' goals are judged,
+  never a blueprint turning round on purpose. Wait counts its duration from when the flow came in, Wait for
   life waits for the life's share, read each second since it rises with no message; Notify's texts wait in the run, the last 100, for step 4's History. The queries
   read the view when used, one not seen yet (no life read since the connection opened) blocking with what is missing.
 - **What it knows beyond the view** (whether a map is in a zone, a profession's resources) it asks of a `Knows` that

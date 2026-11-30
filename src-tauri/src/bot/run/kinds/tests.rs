@@ -6,12 +6,13 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
+use super::actions::progress::{LONGEST, STALLED};
 use super::actions::unseen;
 use super::*;
 use crate::bot::catalogue::kinds;
 use crate::bot::run::{Blocked, Fault, Knows, Reason, Run, State};
 use crate::bot::{Blueprint, given, read};
-use crate::game::{Fights, LifeNow, Pods, View, Who};
+use crate::game::{Context, Fights, LifeNow, Pods, View, Who};
 
 #[test]
 fn every_kind_of_the_catalogue_runs() {
@@ -166,6 +167,129 @@ fn an_action_waits_for_its_check_and_is_done_once_it_holds() {
     let mut bank = run(&one("go_to_bank", r#"{"bank": {"map": 3}}"#, "done"));
     assert_eq!(bank.advance(Some(&view(1, 200, 0)), &Map1, at), &State::Running);
     assert_eq!(bank.advance(Some(&view(3, 200, 0)), &Map1, at), &State::Finished);
+}
+
+/// A second short of [`LONGEST`].
+const ALMOST: Duration = Duration::from_secs(14 * 60 + 59);
+
+#[test]
+fn harvest_until_without_its_pods_rising_for_15_minutes_fails_stalled() {
+    let at = Instant::now();
+    for kind in ["harvest_until", "hunt_until"] {
+        let mut until = run(&one(kind, r#"{"zone": {"sub_area": 445}, "pods": 90}"#, "done"));
+        let still = view(1, 200, 100);
+        assert_eq!(until.advance(Some(&still), &Map1, at), &State::Running, "{kind}");
+        assert_eq!(
+            until.wake(),
+            Some(at + LONGEST),
+            "{kind}: judged again then at the latest"
+        );
+        // Maps changed, and nothing carried more: a loop of empty maps is no progress (the C# version's D488).
+        let elsewhere = view(2, 200, 100);
+        let early = at + ALMOST;
+        assert_eq!(until.advance(Some(&elsewhere), &Map1, early), &State::Running, "{kind}");
+        until.advance(Some(&still), &Map1, at + LONGEST);
+        assert_eq!(failed(&until), Some(&Reason::Failed(STALLED.to_owned())), "{kind}");
+    }
+}
+
+#[test]
+fn harvest_until_whose_pods_rise_within_15_minutes_goes_on() {
+    let at = Instant::now();
+    let mut until = run(&one(
+        "harvest_until",
+        r#"{"zone": {"sub_area": 445}, "pods": 90}"#,
+        "done",
+    ));
+    let mut carried = 100;
+    for step in 0..8 {
+        let now = at + ALMOST * step;
+        assert_eq!(until.advance(Some(&view(1, 200, carried)), &Map1, now), &State::Running);
+        carried += 10;
+    }
+    // Pods falling, after a deposit by hand, are not progress: the best seen stays the measure.
+    let later = at + ALMOST * 7;
+    until.advance(Some(&view(1, 200, 50)), &Map1, later + Duration::from_secs(1));
+    until.advance(Some(&view(1, 200, 60)), &Map1, later + LONGEST);
+    assert_eq!(failed(&until), Some(&Reason::Failed(STALLED.to_owned())));
+}
+
+#[test]
+fn harvest_until_counts_its_15_minutes_again_after_a_pause() {
+    let at = Instant::now();
+    let mut until = run(&one(
+        "harvest_until",
+        r#"{"zone": {"sub_area": 445}, "pods": 90}"#,
+        "done",
+    ));
+    let still = view(1, 200, 100);
+    until.advance(Some(&still), &Map1, at);
+    until.pause();
+    until.resume();
+    let back = at + LONGEST;
+    assert_eq!(until.advance(Some(&still), &Map1, back), &State::Running);
+    assert_eq!(until.wake(), Some(back + LONGEST));
+}
+
+#[test]
+fn a_fight_s_time_never_counts_toward_a_stall() {
+    let at = Instant::now();
+    let mut until = run(&one("hunt_until", r#"{"zone": {"sub_area": 445}, "pods": 90}"#, "done"));
+    until.advance(Some(&view(1, 200, 100)), &Map1, at);
+    // A fight of 20 minutes, from the 10th: its loot comes at its end, or not at all.
+    let fighting = View {
+        context: Some(Context::Fight),
+        ..view(1, 200, 100)
+    };
+    let started = at + Duration::from_mins(10);
+    until.advance(Some(&fighting), &Map1, started);
+    let ended = started + Duration::from_mins(20);
+    assert_eq!(until.advance(Some(&fighting), &Map1, ended), &State::Running);
+    let after = View {
+        context: Some(Context::Roleplay),
+        ..view(1, 200, 100)
+    };
+    assert_eq!(until.advance(Some(&after), &Map1, ended + ALMOST), &State::Running);
+    until.advance(Some(&after), &Map1, ended + LONGEST);
+    assert_eq!(failed(&until), Some(&Reason::Failed(STALLED.to_owned())));
+}
+
+#[test]
+fn pods_seen_for_the_first_time_start_the_count() {
+    let at = Instant::now();
+    let mut until = run(&one(
+        "harvest_until",
+        r#"{"zone": {"sub_area": 445}, "pods": 90}"#,
+        "done",
+    ));
+    let unseen = View {
+        pods: None,
+        ..view(1, 200, 0)
+    };
+    until.advance(Some(&unseen), &Map1, at);
+    let seen = at + Duration::from_mins(10);
+    until.advance(Some(&view(1, 200, 100)), &Map1, seen);
+    assert_eq!(
+        until.advance(Some(&view(1, 200, 100)), &Map1, seen + ALMOST),
+        &State::Running
+    );
+    until.advance(Some(&view(1, 200, 100)), &Map1, seen + LONGEST);
+    assert_eq!(failed(&until), Some(&Reason::Failed(STALLED.to_owned())));
+}
+
+#[test]
+fn a_stalled_harvest_whose_failed_is_wired_goes_on_through_it() {
+    let at = Instant::now();
+    let mut until = run(&one(
+        "harvest_until",
+        r#"{"zone": {"sub_area": 445}, "pods": 90}"#,
+        "failed",
+    ));
+    until.advance(Some(&view(1, 200, 100)), &Map1, at);
+    assert_eq!(
+        until.advance(Some(&view(1, 200, 100)), &Map1, at + LONGEST),
+        &State::Finished
+    );
 }
 
 #[test]
