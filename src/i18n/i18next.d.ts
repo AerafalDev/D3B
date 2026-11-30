@@ -9,6 +9,7 @@ import type given from "./locales/en/given.json";
 import type inspector from "./locales/en/inspector.json";
 import type library from "./locales/en/library.json";
 import type relay from "./locales/en/relay.json";
+import type run from "./locales/en/run.json";
 import type settings from "./locales/en/settings.json";
 import type share from "./locales/en/share.json";
 import type shell from "./locales/en/shell.json";
@@ -33,6 +34,7 @@ declare module "i18next" {
         inspector: typeof inspector;
         library: typeof library;
         relay: typeof relay;
+        run: typeof run;
         settings: typeof settings;
         share: typeof share;
         shell: typeof shell;

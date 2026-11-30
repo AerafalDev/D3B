@@ -26,7 +26,7 @@ describe("the editor actions", () => {
   });
 
   it("shows nothing for an editor without actions, or with no tab", () => {
-    expect(actions("character").container.innerHTML).toBe("");
+    expect(actions("unknown").container.innerHTML).toBe("");
     cleanup();
     expect(actions().container.innerHTML).toBe("");
   });

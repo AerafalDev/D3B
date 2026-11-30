@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { CharacterSettings } from "@/characters/character-settings.tsx";
 import { named } from "@/lib/names.ts";
+import { RunStatusLine } from "@/run/run-status-line.tsx";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { Avatar } from "../avatar.tsx";
 import { useCharacters } from "../character-store.ts";
@@ -67,6 +68,7 @@ function Offline({ api, params }: IDockviewPanelProps<PlayedParams>) {
             {breed === null ? t("character.level", { level }) : t("character.levelAndBreed", { level, breed })} ·{" "}
             {t("characters.offline")}
           </p>
+          <RunStatusLine characterKey={character.key} />
         </div>
       </header>
       <CharacterSettings characterKey={character.key} />
