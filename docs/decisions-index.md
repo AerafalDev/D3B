@@ -1176,3 +1176,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The character's level after each fight (D593)
 
 - [D593](decisions/d593-level-after-fight.md#d593-the-characters-level-follows-each-fights-end-whose-result-names-the-level-reached-and-the-characters-lines-show-the-bots-before-the-one-last-listed) The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed (2026-11-30)
+
+## A follower the server did not join, mapping format 28 (D594)
+
+- [D594](decisions/d594-follower-joins-by-masters-fight.md#d594-a-follower-the-server-did-not-join-joins-its-masters-fight-by-the-masters-own-fight-number-read-at-the-fights-start-mapping-format-28) A follower the server did not join joins its master's fight by the master's own fight number, read at the fight's start, mapping format 28 (2026-11-30)

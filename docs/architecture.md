@@ -450,7 +450,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   it to its leader's fights and sets it ready. The follower then copies no walk while it follows, asks to follow again on its master's map
   while it does not (`CharacterParty.FollowsLeader`, from the server's answers and words), goes by its own paths once the
   game did not bring it to its master's new map within 10 s, and joins by request a fight the server did not join it to
-  within 1 s, its options turned on again; the master's gate asks its members to follow it while one with it does not.
+  within 1 s, its options turned on again: the server tells no member of such a fight, so the follower finds it in its
+  master's own state, its number read at the fight's start (`FightState.FightId`) and the map it began on, before any
+  word of the party (D594); the master's gate asks its members to follow it while one with it does not.
   Its client's walks and map changes, out of a fight, are not the player's while it follows (`PlayerActions`, D477), and in
   its master's fight it places itself once and leaves its readiness to the server (`IFightTeam.LeavesReadyToTheGame`,
   `IsPlaced`): the master waits for it placed, its being placed waking that wait (`GroupDirectory.Touch`).
@@ -654,7 +656,7 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   in its `game` directory, with the messages the game's frames carry), pairs every readable message and enum with its
   counterpart (`ProtocolMatcher`: pins, anchors, fields, then structural scores; `google.protobuf.Any` is its own
   counterpart), audits the result (`ContractAudit`, which counts what partial messages leave out apart from its notes),
-  and writes it beside the pack, `mapping-27.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
+  and writes it beside the pack, `mapping-28.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
   lists the build's messages that fit, which the maintainer pins (D54). The mapping records the schema's SHA-256 and the
   readable protocol's digest (`ProtocolDigest`); `MappingFile.FormatVersion` changes with `mapping.proto` or that
   digest.

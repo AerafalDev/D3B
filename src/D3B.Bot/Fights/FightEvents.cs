@@ -101,6 +101,7 @@ public static class FightEvents
             ChallengeTargetsEvent { Challenge: { } changed } => Described(fight, changed),
             ChallengeAddEvent or ChallengeTargetsEvent => fight,
             ChallengeResultEvent result => Challenged(fight, result.ChallengeId, known => known with { Succeeded = result.Success }),
+            FightStartingEvent { FightId: > 0 } starting => fight with { FightId = starting.FightId },
             FightStartingEvent or FightJoinEvent => fight,
             _ => null,
         };

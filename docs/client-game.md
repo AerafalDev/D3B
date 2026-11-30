@@ -1507,6 +1507,14 @@ failure; without the captures, the pins and the structure pair the same.
     and each follower was on its master's map within a second.
   - **Mapped** (D476): those requests and the leader's, the answers to following and stopping, and the words that a member
     follows or stopped. Format 24, every readable field paired; the leader's place and the flag passed on are not.
+  - **A follower not joined** (D594), on the owner's run of 2026-11-29, eight connections of 16:59 UTC through the app, a
+    master and seven mules the game followed: in the last of 17 fights, attacked a second after the master changed maps,
+    the server joined six followers in the millisecond the fight showed on their map and not the seventh, whose walk on
+    that new map it had refused 0.26 s before. No member was told of the fight then, nor in any of the 129 captures of
+    3.7.14.18; the seventh saw the fight on its map and stayed out of it.
+  - **The fight's number** (D594), compared on the machine over those 129 captures and never written down: the fight's
+    start (`FightStartingEvent`) carries it in its field 7, equal to the number each of its option updates carries, in each
+    of 3,683 fights, and to the fight each of the 9 joins sent named. Mapped in format 28.
 - **The exchange's readiness** (D458), on the owner's test of 2026-11-19: a follower moving 67 stacks one by one, each after
   the client's display time, took 39 s. A readiness sent 0.5 s after the exchange's last change was never answered, twice;
   every one sent 3.5 to 4 s after was answered 28 ms later, and the master's, sent 60 ms after its follower's, was taken.
