@@ -72,8 +72,7 @@ Unexplained on `main`: 17 refused casts of the Pandawa's carry, and why the serv
 ## Next
 
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
-2. The capture plan on the tournament server, a checklist: invisibility, summons, glyphs and traps, carry and throw,
-   portals first.
+2. The capture plan: written ([fight-captures](../checklists/fight-captures.md)), waiting on the tournament server.
 3. The fight's state read from the captures (`game/fight/`), then the bench of replayed fights with its thresholds in
    CI: empty turns, refusals, outcomes.
 4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
@@ -83,4 +82,5 @@ Unexplained on `main`: 17 refused casts of the Pandawa's carry, and why the serv
 
 ## Open checklists
 
-None yet.
+- [the fights captured](../checklists/fight-captures.md): waiting, the owner cannot connect to the tournament
+  server yet; part 4 on the usual server.
