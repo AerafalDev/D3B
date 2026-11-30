@@ -13,9 +13,9 @@ the bot, fights, the studio and data): a global cap would stop all four when one
 
 ## Decision
 
-- **Consolidated first**, in the PR after this one: step 3's fifteen editor checklists become four (`studio-editor`, `-values`,
-  `-world-and-zones`, `-files`), their texts and measures kept; the owner measures what is open before the
-  workstreams start.
+- **Consolidated first**, in the PR after this one: step 3's fifteen editor checklists become four
+  (`studio-editor`, `-values`, `-world-and-zones`, `-files`), their texts and measures kept; the owner measures what
+  is open before the workstreams start.
 - **Then at most two checklists open per workstream.** A checklist's workstream is its file name's prefix (`game-`,
   `bot-`, `fight-`, `studio-`), or a `Workstream:` line when generated pages link to its name. An open checklist of
   no workstream fails `bun run rules`.
@@ -33,4 +33,4 @@ the bot, fights, the studio and data): a global cap would stop all four when one
 ## Consequences
 
 `scripts/checklists-text.ts` reads the prefixes, the pages and the labels. The game and the studio start over the cap
-(six and four open): their new features wait on the owner's session of measures.
+(six and fifteen open, four once consolidated): their new features wait on the owner's session of measures.
