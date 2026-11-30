@@ -3,7 +3,7 @@ use std::path::Path;
 use super::breeds::{self, Breed};
 use super::dungeons::{self, Dungeon};
 use super::fight::FightTables;
-use super::items::ItemTables;
+use super::items::{ItemTables, Recipe, load_recipes};
 use super::manifest::{DataError, Manifest};
 use super::monsters::MonsterTables;
 use super::npcs::NpcTables;
@@ -37,6 +37,8 @@ pub struct GameData {
     pub fight: FightTables,
     /// The dungeons, their rooms, keys and bosses.
     pub dungeons: Vec<Dungeon>,
+    /// The jobs' recipes.
+    pub recipes: Vec<Recipe>,
 }
 
 impl GameData {
@@ -56,6 +58,7 @@ impl GameData {
         let fight = FightTables::load(folder, &manifest)?;
         let monster_ids = monsters.monsters.iter().map(|monster| monster.id).collect();
         let dungeons = dungeons::load(folder, &manifest, &item_ids, &monster_ids)?;
+        let recipes = load_recipes(folder, &manifest, &items)?;
         Ok(Self {
             manifest,
             world,
@@ -69,6 +72,7 @@ impl GameData {
             npcs,
             fight,
             dungeons,
+            recipes,
         })
     }
 }
@@ -84,7 +88,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("d3b-data-test-folder-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{error}"));
         // Each table the extractor writes, by the folder of its fixture.
-        let fixtures_of: [(&str, &[&str]); 10] = [
+        let fixtures_of: [(&str, &[&str]); 12] = [
             (
                 "world",
                 &[
@@ -109,6 +113,8 @@ mod tests {
             ("states", &["states"]),
             ("spells", &["spells"]),
             ("dungeons", &["dungeons"]),
+            ("challenges", &["challenges"]),
+            ("recipes", &["recipes"]),
         ];
         let mut tables = Vec::new();
         for (fixture, names) in fixtures_of {
@@ -186,6 +192,7 @@ mod tests {
         assert_ne!(data.fight.spells.len(), 0);
         assert_ne!(data.fight.variants.len(), 0);
         assert_ne!(data.dungeons.len(), 0);
+        assert_ne!((data.fight.challenges.len(), data.recipes.len()), (0, 0));
         assert!(
             data.fight
                 .states
