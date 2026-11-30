@@ -19,10 +19,12 @@ wrong in the C# version; do not repeat it.
 - **Scope**: one behaviour per PR, at most 1,000 handwritten lines (`bun run pr:size`); only the owner grants an
   exception, which the PR then carries as the `size-exception` label, and CI skips its size. A feature is a stack of PRs
   designed first (`feature` skill). A new large task starts in a new session. No refactoring outside the task.
-- **The cap** (the owner, 2026-11-23): no new feature PR while more than five checklists of `docs/checklists/` are
-  open; fixes, docs and the remaining PRs of the feature already started (the `step-finish` label) go on. `docs/now.md`
-  stays under 150 lines. `bun run rules` checks now.md and prints the count; CI fails a `feat` PR over the cap.
-- **Done** means: tests with their failure cases, `bun run check` green, the domain page and `docs/now.md` updated,
+- **The cap** (ADR 0027): `next` runs four workstreams, `game`, `bot`, `fight` and `studio`. A workstream opens no new
+  feature PR while more than two of its checklists are open (named `<workstream>-…`); a `feat` PR carries its
+  workstream's label, and CI fails it over the cap; fixes and docs go on. `docs/now.md` is a short index; each
+  workstream's state is `docs/now/<workstream>.md`, which only it edits. Each stays under 150 lines; `bun run rules`
+  checks them and prints the counts.
+- **Done** means: tests with their failure cases, `bun run check` green, the domain page and the workstream's `docs/now/` page updated,
   evidence shown (`verify`). A feature is done only once it is **measured in game** from its checklist, by the owner on Windows x64 and by Discord testers on the other platforms ([docs/testing.md](docs/testing.md));
   until then its file in `docs/checklists/` stays open (or waiting on an outside event), and counts toward the cap
   while open.

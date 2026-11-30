@@ -45,7 +45,7 @@ and its releases stop being pre-releases, once all of these are measured in game
 
 - **Parity with `main` 1.2.1**, measured by the owner on Windows x64 and by testers on macOS and Linux, x64 and ARM64.
 - **Steps 4 to 7** above.
-- **The blueprints finished**: the editor complete, (14) to (21) in [docs/now.md](docs/now.md), and ergonomic.
+- **The blueprints finished**: the editor complete, (14) to (21) in [docs/now/studio.md](docs/now/studio.md), and ergonomic.
 - **The owner's list** of quality-of-life improvements and new features, below; the owner adds and removes its items.
 
 The owner's list: none yet.

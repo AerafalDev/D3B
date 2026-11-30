@@ -1,0 +1,32 @@
+# Now: the studio and the data
+
+_Updated 2026-11-30._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
+Under 150 lines (`bun run rules`). Its checklists are named `studio-…`; at most two open before a new feature PR.
+
+Owns `tools/extractor`, `src-tauri/src/data`, the blueprints' editing and storage, and the studio's front end.
+
+## The state
+
+Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the data is in format 6. Finishing the
+blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
+
+## Next
+
+- (14) variables, with locals, lists and the new types' editors.
+- (15) functions opened in place, with their exits and the pure ones.
+- (16) events: priority, re-arming, modes, the defaults, and the events of mine declared.
+- (17) comments and reroutes.
+- (18) Align, copy and paste, search.
+- (19) editing by keyboard.
+- (21) routes: an action and a forced exit per anchor, the recorder, the text import and export.
+
+## Open checklists
+
+- [the editor](../checklists/studio-editor.md): open; v2.2 items 1 to 7, v2.3 items 1 to 5, deleting and undoing
+  item 1 and the parts of 2 to 5, a character's blueprint item 9 and the parts of 2, 5, 7, Advanced tools items 4 and 6.
+- [the values](../checklists/studio-values.md): open; v2.4 items 1 to 10, values typed item 4 and the parts of 2 and 3,
+  my variables items 1 and 4 and the parts of 2, 3 and 6.
+- [the World and my zones](../checklists/studio-world-and-zones.md): open; the World's item 8 and the rest, zones
+  painted items 6 to 8 and the parts of 2 to 5, undo items 3 and 5 and the parts of 4 and 6.
+- [the blueprints' files](../checklists/studio-files.md): open; the Library items 1 to 6, renaming the parts of 1 to 3,
+  a given blueprint's update items 1 to 3 (4 waits on a given v2), the `.d3b` file items 4 and 6 and the rest of 5.
