@@ -7,8 +7,8 @@ import { givenText } from "@/blueprint/given-text.ts";
 import { blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 import { type PlayedCharacter, usePlayed } from "@/characters/played/played-store.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { SettingEditor } from "@/values/editors/setting-editor.tsx";
 import { shapedText } from "@/values/value-text.ts";
-import { SettingEditor } from "./setting-editor.tsx";
 
 /** The list's value for "no blueprint": no blueprint's id holds a space. */
 const NONE = " none";

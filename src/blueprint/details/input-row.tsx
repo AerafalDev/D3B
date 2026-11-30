@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { cn } from "@/lib/utils.ts";
-import { SettingEditor, type Typed } from "@/settings/setting-editor.tsx";
+import { SettingEditor, type Typed } from "@/values/editors/setting-editor.tsx";
 import { valueText } from "@/values/value-text.ts";
 import type { GraphNode } from "../node-sentence.ts";
 import { pinLabel } from "../pin-label.ts";
