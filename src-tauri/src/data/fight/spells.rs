@@ -16,6 +16,9 @@ pub struct Spell {
     pub id: i32,
     /// Its name, or `None` for the one spell naming none (32,763 on 3.7.14.18).
     pub name: Option<Text>,
+    /// Its description for a breed's spell, which a fight's settings show; `None` for the others (the owner,
+    /// 2026-11-30).
+    pub description: Option<Text>,
     pub flags: Vec<SpellFlag>,
     /// Its icon's number, the client's `sort_<iconId>`.
     pub icon_id: i32,

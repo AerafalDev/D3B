@@ -15,12 +15,12 @@ namespace D3B.Extractor.Spells;
 /// </remarks>
 internal static class SpellTables
 {
-    /// <summary>Reads the spells and their levels from the client and writes them into the folder.</summary>
+    /// <summary>Reads the spells and their levels from the client, with the description of those of <paramref name="described"/>, the breeds', and writes them into the folder.</summary>
     /// <exception cref="InvalidDataException">The client's spells or levels are not what the extractor measured.</exception>
-    public static IReadOnlyList<Spell> Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Effect> effects, IReadOnlyList<SpellState> states, DataFolder folder, TextWriter output)
+    public static IReadOnlyList<Spell> Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Effect> effects, IReadOnlyList<SpellState> states, IReadOnlySet<int> described, DataFolder folder, TextWriter output)
     {
         var levels = ReadLevels(DataTable.ReadById(client, "spelllevels"), code.FlagEnum("SpellLevelFlags"), code.NamedEnum("SpellZoneShape"), code.FlagEnum("EffectInstanceFlags"));
-        var (spells, orphans) = ReadSpells(DataTable.ReadById(client, "spells"), levels, texts.Name, code.FlagEnum("SpellFlags"));
+        var (spells, orphans) = ReadSpells(DataTable.ReadById(client, "spells"), levels, texts.Name, code.FlagEnum("SpellFlags"), described);
         var lacking = Checked(spells, effects, states);
         var kept = spells.SelectMany(spell => spell.Levels).ToList();
 
@@ -74,9 +74,9 @@ internal static class SpellTables
         return levels;
     }
 
-    /// <summary>Reads the spells with the levels each lists, and counts the levels no spell lists.</summary>
-    /// <exception cref="InvalidDataException">A spell has no level, lists a level the client lacks, of another spell, out of its grade's order, or one another spell lists, or sets a flag its enum does not name.</exception>
-    public static (IReadOnlyList<Spell> Spells, int Orphans) ReadSpells(IEnumerable<Fields> records, IReadOnlyDictionary<int, (int SpellId, int Grade, SpellLevel Level)> levels, Func<long, Text?> name, FlagEnum flags)
+    /// <summary>Reads the spells with the levels each lists, the description of those of <paramref name="described"/>, and counts the levels no spell lists.</summary>
+    /// <exception cref="InvalidDataException">A spell has no level, lists a level the client lacks, of another spell, out of its grade's order, or one another spell lists, sets a flag its enum does not name, or is described by no text.</exception>
+    public static (IReadOnlyList<Spell> Spells, int Orphans) ReadSpells(IEnumerable<Fields> records, IReadOnlyDictionary<int, (int SpellId, int Grade, SpellLevel Level)> levels, Func<long, Text?> name, FlagEnum flags, IReadOnlySet<int> described)
     {
         var listed = new HashSet<int>();
         var spells = records
@@ -88,6 +88,7 @@ internal static class SpellTables
                 {
                     Id = id,
                     Name = name(record.Int32("nameId")),
+                    Description = described.Contains(id) ? ItemTables.Named("Spell description of spell", id, name(record.Int32("descriptionId"))) : null,
                     Flags = flags.Names((uint)record.Int32("m_flags")),
                     IconId = record.Int16("iconId"),
                     Levels = LevelsOf(id, record.Int32Array("spellLevels"), levels, listed),
@@ -164,6 +165,7 @@ internal static class SpellTables
         {
             json.WriteNumber("id", spell.Id);
             JsonTable.WriteText(json, "name", spell.Name);
+            JsonTable.WriteText(json, "description", spell.Description);
             WriteNames(json, "flags", spell.Flags);
             json.WriteNumber("iconId", spell.IconId);
             json.WriteStartArray("levels");

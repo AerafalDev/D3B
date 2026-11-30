@@ -12,6 +12,7 @@ namespace D3B.Extractor.Tests.Spells;
 public sealed class SpellTablesTests
 {
     private static readonly Text _pression = new() { Fr = "Pression", En = "Pressure", De = "Druck", Es = "Presión", Pt = "Pressão" };
+    private static readonly Text _pressionDescription = new() { Fr = "Occasionne des dommages Terre.", En = "Deals Earth damage.", De = "Verursacht Erdschaden.", Es = "Causa daños de tierra.", Pt = "Causa dano de Terra." };
 
     private static readonly FlagEnum _spellFlags = FlagEnum.From("Test.SpellFlags", [("VerboseCast", 1), ("BypassSummoningLimit", 2)]);
     private static readonly FlagEnum _levelFlags = FlagEnum.From("Test.SpellLevelFlags", [("CastInLine", 1), ("CastTestLos", 4), ("PlayAnimation", 512)]);
@@ -122,7 +123,7 @@ public sealed class SpellTablesTests
         CriticalEffects = [],
     };
 
-    private static readonly Spell _spell = new() { Id = 201, Name = _pression, Flags = ["verboseCast"], IconId = 201, Levels = [_first, _second] };
+    private static readonly Spell _spell = new() { Id = 201, Name = _pression, Description = _pressionDescription, Flags = ["verboseCast"], IconId = 201, Levels = [_first, _second] };
     private static readonly SpellLevel _only = new()
     {
         Id = 87625,
@@ -146,7 +147,7 @@ public sealed class SpellTablesTests
         CriticalEffects = [],
     };
 
-    private static readonly Spell _unnamed = new() { Id = 32763, Name = null, Flags = [], IconId = 0, Levels = [_only] };
+    private static readonly Spell _unnamed = new() { Id = 32763, Name = null, Description = null, Flags = [], IconId = 0, Levels = [_only] };
 
     [Fact]
     public void SpellsAndTheirLevelsAreWrittenAsTheAppReadsThem()
@@ -175,13 +176,25 @@ public sealed class SpellTablesTests
     public void ASpellKeepsItsLevelsInGradesOrderAndTheLevelsOfNoSpellAreCounted()
     {
         var levels = SpellTables.ReadLevels([LevelRecord(1002, 201, 2), LevelRecord(1001, 201, 1), LevelRecord(9, 77, 1)], _levelFlags, SpellEffectsTests.Shapes, SpellEffectsTests.Flags);
-        var (spells, orphans) = SpellTables.ReadSpells([SpellRecord(201, 64658, [1001, 1002])], levels, id => id is 64658 ? _pression : null, _spellFlags);
+        var texts = new Dictionary<long, Text> { [64658] = _pression, [618571] = _pressionDescription };
+        var (spells, orphans) = SpellTables.ReadSpells([SpellRecord(201, 64658, [1001, 1002])], levels, texts.GetValueOrDefault, _spellFlags, new HashSet<int> { 201 });
         var spell = Assert.Single(spells);
+        var (undescribed, _) = SpellTables.ReadSpells([SpellRecord(201, 64658, [1001, 1002])], levels, texts.GetValueOrDefault, _spellFlags, new HashSet<int>());
 
-        Assert.Equal((201, "Pression", 201), (spell.Id, spell.Name?.Fr, spell.IconId));
+        Assert.Equal((201, "Pression", "Occasionne des dommages Terre.", 201), (spell.Id, spell.Name?.Fr, spell.Description?.Fr, spell.IconId));
+        Assert.Null(undescribed[0].Description);
         Assert.Equal(["verboseCast"], spell.Flags);
         Assert.Equal([1001, 1002], spell.Levels.Select(level => level.Id));
         Assert.Equal(1, orphans);
+    }
+
+    [Fact]
+    public void ABreedsSpellWithoutADescriptionIsRefused()
+    {
+        var levels = SpellTables.ReadLevels([LevelRecord(1001, 201, 1)], _levelFlags, SpellEffectsTests.Shapes, SpellEffectsTests.Flags);
+        var error = Assert.Throws<InvalidDataException>(() => SpellTables.ReadSpells([SpellRecord(201, 64658, [1001])], levels, id => id is 64658 ? _pression : null, _spellFlags, new HashSet<int> { 201 }));
+
+        Assert.Equal("Spell description of spell 201 names text 0.", error.Message);
     }
 
     [Fact]
@@ -222,7 +235,7 @@ public sealed class SpellTablesTests
     public void AnEffectTheEffectsLackOrAnEffectsUidHeldTwiceIsRefused()
     {
         var lacking = Assert.Throws<InvalidDataException>(() => SpellTables.Checked([_spell], [Effect(96)], []));
-        var twice = new Spell { Id = 7, Name = null, Flags = [], IconId = 0, Levels = [new SpellLevel { Id = 5, ApCost = 0, MinRange = 0, Range = 0, CriticalHitProbability = 0, MaxStack = 0, MaxCastPerTurn = 0, MaxCastPerTarget = 0, MaxGlobalCastPerTurn = 0, MaxGlobalCastPerTarget = 0, MinCastInterval = 0, InitialCooldown = 0, GlobalCooldown = 0, MinPlayerLevel = 0, StatesCriterion = null, IgnorePrisonGlyph = false, Flags = [], Effects = [_apLoss], CriticalEffects = [] }] };
+        var twice = new Spell { Id = 7, Name = null, Description = null, Flags = [], IconId = 0, Levels = [new SpellLevel { Id = 5, ApCost = 0, MinRange = 0, Range = 0, CriticalHitProbability = 0, MaxStack = 0, MaxCastPerTurn = 0, MaxCastPerTarget = 0, MaxGlobalCastPerTurn = 0, MaxGlobalCastPerTarget = 0, MinCastInterval = 0, InitialCooldown = 0, GlobalCooldown = 0, MinPlayerLevel = 0, StatesCriterion = null, IgnorePrisonGlyph = false, Flags = [], Effects = [_apLoss], CriticalEffects = [] }] };
 
         Assert.Equal("A level's effect 9001 is effect 168, which effects.json lacks.", lacking.Message);
         Assert.Throws<InvalidDataException>(() => SpellTables.Checked([_spell, twice], [Effect(96), Effect(168)], []));
@@ -237,7 +250,7 @@ public sealed class SpellTablesTests
         using var code = ClientCode.Open(client);
 
         var levels = SpellTables.ReadLevels(DataTable.ReadById(client, "spelllevels"), code.FlagEnum("SpellLevelFlags"), code.NamedEnum("SpellZoneShape"), code.FlagEnum("EffectInstanceFlags"));
-        var (spells, orphans) = SpellTables.ReadSpells(DataTable.ReadById(client, "spells"), levels, texts.Name, code.FlagEnum("SpellFlags"));
+        var (spells, orphans) = SpellTables.ReadSpells(DataTable.ReadById(client, "spells"), levels, texts.Name, code.FlagEnum("SpellFlags"), new HashSet<int>());
         var states = StateTables.ReadStates(DataTable.ReadById(client, "spellstates"), texts.Name);
         var effects = EffectTables.ReadEffects(DataTable.ReadById(client, "effects"), texts.Name, code.NamedEnum("ActionId"));
         var kept = spells.SelectMany(spell => spell.Levels).ToList();
@@ -333,6 +346,7 @@ public sealed class SpellTablesTests
             Node(1, "int", "m_flags", 4),
             Node(1, "int", "id", 4),
             Node(1, "int", "nameId", 4),
+            Node(1, "int", "descriptionId", 4),
             Node(1, "SInt16", "iconId", 2, align: true),
             .. Vector(1, "spellLevels", "int", 4),
         ]);
@@ -341,6 +355,7 @@ public sealed class SpellTablesTests
         bytes.Int32(1);
         bytes.Int32(id);
         bytes.Int32(nameId);
+        bytes.Int32(618571);
         bytes.Raw(BitConverter.GetBytes((short)id));
         bytes.Align();
         bytes.Int32(levels.Length);

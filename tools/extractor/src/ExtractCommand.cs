@@ -129,8 +129,10 @@ internal static class ExtractCommand
 
         var effects = EffectTables.Extract(client, texts, code, folder, output);
         var states = StateTables.Extract(client, texts, folder, output);
+        var breedSpells = BreedSpellTables.Extract(client, folder);
+        var spells = SpellTables.Extract(client, texts, code, effects, states, breedSpells.Variants.SelectMany(variant => variant.SpellIds).ToHashSet(), folder, output);
 
-        SpellTables.Extract(client, texts, code, effects, states, folder, output);
+        BreedSpellTables.ExtractIcons(client, breedSpells, spells, folder, output);
         MonsterTables.Extract(client, texts, code, items, subAreas, folder, output);
         NpcTables.Extract(client, texts, folder, output);
 

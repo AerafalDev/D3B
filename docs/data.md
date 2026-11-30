@@ -91,7 +91,11 @@ flowchart LR
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 | `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
 | `icons/states/<name>.png` | one state's icon, PNG, 32 px | 391 textures, BC7 and RGBA32 |
-| `spells.json` | `id`, `name` (a text, or `null`), `flags` (`SpellFlags`), `iconId`, `levels` (grade 1 first: `id`, `apCost`, `minRange`, `range`, `criticalHitProbability`, `maxStack`, `maxCastPerTurn`, `maxCastPerTarget`, `maxGlobalCastPerTurn`, `maxGlobalCastPerTarget`, `minCastInterval`, `initialCooldown`, `globalCooldown`, `minPlayerLevel`, `statesCriterion` (the client's text, or `null`), `ignorePrisonGlyph`, `flags` (`SpellLevelFlags`), `effects` and `criticalEffects` (below)) | `SpellData` and `SpellLevelData`, 17,006 spells, 34,249 levels and 126,308 effects written |
+| `spells.json` | `id`, `name` (a text, or `null`), `description` (a breed's spell's text, or `null`), `flags` (`SpellFlags`), `iconId`, `levels` (grade 1 first: `id`, `apCost`, `minRange`, `range`, `criticalHitProbability`, `maxStack`, `maxCastPerTurn`, `maxCastPerTarget`, `maxGlobalCastPerTurn`, `maxGlobalCastPerTarget`, `minCastInterval`, `initialCooldown`, `globalCooldown`, `minPlayerLevel`, `statesCriterion` (the client's text, or `null`), `ignorePrisonGlyph`, `flags` (`SpellLevelFlags`), `effects` and `criticalEffects` (below)) | `SpellData` and `SpellLevelData`, 17,006 spells, 34,249 levels and 126,308 effects written |
+| `spell-variants.json` | `id`, `breedId` (19 for every character's), `spellIds` (a pair) | `SpellVariantData`, 431 records |
+| `spell-bombs.json` | `id` (the bomb's monster), `chainReactionSpellId`, `explodSpellId`, `wallId`, `instantSpellId`, `comboCoeff` | `SpellBombData`, 10 records |
+| `spell-bomb-walls.json` | `id`, `spellId`, `color`, `linear`, `minHop`, `maxHop` | `SpellBombWallData`, 8 records |
+| `icons/spells/<iconId>.png` | a breed's spell's icon, PNG, 32 px | 862 of the 3,128 BC7 textures of 48 px |
 
 **3.7.14.18** (built 2026-11-16, extracted on 2026-11-17 by `next` 220473d): every table holds the same bytes as
 3.7.13.17's but the world graph's two (verified, the manifests' SHA-256 compared). The graph gains 42 vertices and 85
@@ -183,7 +187,7 @@ count in order, 1 to 35 a spell; the 69 levels no spell lists are left out and c
 has a `null` name; every other is named. `SpellFlags` and `SpellLevelFlags` name every bit set (ADR 0010). A level's
 `statesCriterion` is the client's text, such as `HS=7105|HS=7106` (`HS=` and `HS!` a state, `&` and `|`), on 2,409
 levels kept; the fight workstream reads it. A level's `spellBreed`, of no meaning measured, its preview zones, a spell's
-type, order, scripts, preview zone, description (but the breeds' spells', with their breeds) and administrator's name
+type, order, scripts, preview zone and administrator's name, and the description of a spell no variant names,
 are left out. 206 states name a level, 2 of them one the client lacks:
 counted, kept, and not checked by the app. The extraction fails on a spell without a level, a level listed twice, of
 another spell or grade, or missing, a bit its enum does not name, or a spell's id held twice; the app refuses a folder
@@ -203,6 +207,20 @@ does not name, or on a uid held twice. What the dice of a summon, a spell cast o
 triggers are the fight workstream's to read (`main:docs/client.md`, "Effects of a level" and "Zones"); an effect's
 `order` (its list's) and the levels' preview zones are left out. The app refuses a folder where an effect's uid is held
 twice, it names an effect the folder lacks, or a flag or a shape is one it does not know.
+
+**The breeds' spells** (measured on 3.7.14.18). 431 variants, each a pair of spells of which a character uses one, the
+first its breed's own of `BreedData.breedSpellsId`: 22 for each of the 19 breeds, and 13 of breed 19, which
+`breeds.json` lacks, the spells every character has (*Maîtrise des Invocations*, *Liberté des Invocations*). 862
+spells, none in two variants, each held, named, described and with its icon: their description is kept, the other
+spells' left out (the owner, 2026-11-30). **Their icons**: `Content/Picto/Spells/spell_assets_1x.bundle` holds 3,128
+textures `sort_<iconId>`, BC7 at 48 px, one level each, beside 13 of other names; the 862 the variants' spells name are
+written at the items' 32 px (the 2x bundle's 96 px are left out, as D237 did). **The Roublard's bombs**: 10, keyed by
+their monster, each with the spells it casts and the wall it draws with a bomb of its kind; 8 walls, each a spell, a
+colour and its hops. Bombs 3103, 6737 and 8337 name spells, and 3103 and 8337 walls, the client lacks, and wall 12 a
+spell it lacks: 12 references, counted and kept as they are, which the app does not check. The extraction fails on a
+variant not a pair, a spell in two variants or lacking, a breed's spell without a description, an icon lacking or not
+one level of BC7 at 48 px, or an id held twice; the app refuses a folder where a variant's spell is lacking or in two
+variants, its icon is missing, or an id is held twice.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling
