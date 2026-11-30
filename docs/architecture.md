@@ -385,11 +385,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   server showed the character and its cells, judges the odds (`FightTactics.Odds`), prudent for the fight when it would
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
-  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), sets the challenges' bonus the
+  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), unless the host's
+  `Fights:Spectators` lets them in (`FightConduct`, D590), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready; each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
