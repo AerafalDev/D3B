@@ -27,7 +27,8 @@ Smaller choices are in their pull requests. An ADR is never rewritten: a later o
 | [0020](0020-an-event-cuts-a-long-action-at-its-next-inner-step.md) | An event cuts a long action at its next inner step, and the action resumes where it was | accepted |
 | [0021](0021-the-game-layer-reads-everything-early-and-acts-through-typed-acts.md) | The game layer reads everything early and acts through typed acts with deadlines | accepted |
 | [0022](0022-every-runtime-wait-has-a-deadline-and-one-watchdog-guards-each-run.md) | Every runtime wait has a deadline and a typed outcome, and one watchdog guards each run | accepted |
-| [0023](0023-ci-tests-on-windows-releases-for-six-targets.md) | CI tests on Ubuntu and Windows; releases build six targets through release-please, unsigned for now | accepted |
+| [0023](0023-ci-tests-on-windows-releases-for-six-targets.md) | CI tests on Ubuntu and Windows; releases build six targets through release-please, unsigned for now | accepted; its versions superseded by 0026 |
 | [0024](0024-a-fight-ai-of-mine-is-a-fight-blueprint-over-the-class-profile.md) | A fight AI of mine is a fight blueprint of its own, over the class's profile | accepted |
 | [0025](0025-next-replaces-main-at-parity-on-every-os-with-the-roadmap-done.md) | `next` replaces `main` at parity on every OS, with its roadmap done and the blueprints finished | accepted |
+| [0026](0026-next-versions-are-2-0-0-alpha-n-pre-releases.md) | `next`'s versions are `2.0.0-alpha.N` pre-releases | accepted |
 | [0027](0027-at-most-two-open-checklists-per-workstream.md) | At most two open checklists per workstream, each workstream with its own "now" page | accepted |

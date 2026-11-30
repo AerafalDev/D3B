@@ -6,10 +6,11 @@ paths:
 # CI and releases
 
 - **CI** (`ci.yml`) runs on Ubuntu the same checks as `bun run check`, the extractor's included, in the `Check` job;
-  then the freshness of the bindings and of `docs/protocol-coverage.md`, the PR's size (skipped when the owner granted
-  an exception: the `size-exception` label), its Conventional Commits title, and the cap on open checklists (a `feat`
-  PR carries its workstream's label and fails while that workstream has more than two open, ADR 0027;
-  `scripts/check-checklists.ts`). A `Windows`
+  then the freshness of the bindings and of `docs/protocol-coverage.md`. The `Pull request` job, in its own workflow
+  (`pull-request.yml`) so that an edited title or a label re-runs it alone, checks the PR's size (skipped when the
+  owner granted an exception: the `size-exception` label), its Conventional Commits title, and the cap on open
+  checklists (a `feat` PR carries its workstream's label and fails while that workstream has more than two open, ADR
+  0027; `scripts/check-checklists.ts`). A `Windows`
   job runs Vitest, `cargo test` and the same freshness on `windows-latest`, where the owner plays (ADR 0023); its Rust
   cache is saved from `next` only, so that PRs' Windows targets do not evict it. The rulesets require `Check` and `Pull
   request` (so the cap binds), not `Windows` until the owner adds it: the `pr` skill waits for every check all the
@@ -17,7 +18,8 @@ paths:
 - **Releases**: release-please keeps a release PR from the Conventional Commits on `next`; Claude merges it only on the
   owner's go. Its release triggers `release.yml`, which builds the six targets (Windows, macOS, Linux; x64 and ARM64),
   with the game data of the build named in `.github/game-data.json`, and attaches the installers and the updater's
-  `latest.json`. Until `next` replaces `main`, releases are pre-releases.
+  `latest.json`. Until `next` replaces `main` (ADR 0025), releases are pre-releases `v2.0.0-alpha.N` (ADR 0026),
+  the MSI's numeric version set from the tag; remove `release-as` from `release-config.json` once alpha.1 is out.
 - **release-please runs as the owner's GitHub App** (variable `RELEASE_APP_CLIENT_ID`, secret `RELEASE_APP_PRIVATE_KEY`), never with
   `GITHUB_TOKEN`: GitHub runs no workflow on a PR that `GITHUB_TOKEN` opens, and the ruleset needs CI's checks.
 - **Formatting**: Biome expands every JSON object and array, as release-please's `JSON.stringify` writes them; keep it

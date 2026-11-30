@@ -2,6 +2,7 @@
 // changed). A failure blocks the stop once, with the errors, so the turn does not end on a broken tree.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { changedPaths } from "./changed-paths.ts";
 
 const root = process.env["CLAUDE_PROJECT_DIR"] ?? process.cwd();
 
@@ -15,15 +16,13 @@ if (input.stop_hook_active) {
   process.exit(0);
 }
 
-function run(command: string, args: string[]): { ok: boolean; output: string } {
+function run(command: string, args: string[]): { ok: boolean; stdout: string; output: string } {
   const result = spawnSync(command, args, { cwd: root, encoding: "utf8", shell: false });
-  return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+  const stdout = result.stdout ?? "";
+  return { ok: result.status === 0, stdout, output: `${stdout}${result.stderr ?? ""}` };
 }
 
-const changed = run("git", ["status", "--porcelain", "--untracked-files=all"])
-  .output.split("\n")
-  .filter((line) => line.length > 3 && !line.startsWith("D "))
-  .map((line) => line.slice(3).trim().replace(/^"|"$/g, ""));
+const changed = changedPaths(run("git", ["status", "--porcelain=v1", "-z", "--untracked-files=all"]).stdout);
 
 const failures: string[] = [];
 
