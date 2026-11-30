@@ -1,0 +1,4 @@
+[
+{"id":1,"name":{"fr":"Zombie","en":"Zombie","de":"Zombie","es":"Zombi","pt":"Zumbi"},"description":{"fr":"Utiliser 1 PM par tour.","en":"Use 1 MP per turn.","de":"1 BP pro Runde nutzen.","es":"Usa 1 PM por turno.","pt":"Use 1 PM por turno."},"categoryId":1,"incompatibleIds":[2,805],"completionCriterion":"TM=1,0","activationCriterion":"GL>4,0","targetMonsterId":null},
+{"id":2,"name":{"fr":"Zombie","en":"Zombie","de":"Zombie","es":"Zombi","pt":"Zumbi"},"description":{"fr":"Utiliser 1 PM par tour.","en":"Use 1 MP per turn.","de":"1 BP pro Runde nutzen.","es":"Usa 1 PM por turno.","pt":"Use 1 PM por turno."},"categoryId":9,"incompatibleIds":[],"completionCriterion":"TM=1,0","activationCriterion":null,"targetMonsterId":47}
+]

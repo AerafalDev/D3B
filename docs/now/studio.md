@@ -9,17 +9,14 @@ blueprints, the Library, the World, the zones, the values, the characters' views
 
 ## The state
 
-Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the data is in format 6, format 7 under
-way. Finishing the blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
+Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the data's format 7 is done in code,
+format 6 the one published. Finishing the blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
 
 ## Next
 
-- **Format 7 first**, which the fight workstream waits on (the owner, 2026-11-30; [data.md](../data.md)): what a
-  fight reads, as a stack of `feat(data)` PRs in format 7, published once whole on the owner's go and merged once the
-  studio is under its cap. 1, the effects and characteristics; 2, the states and their icons; 3, the spells and their
-  levels; 4, the levels' effects and zones; 5, the breeds' spells, the spells' icons and the breeds' spells'
-  descriptions; 6, the monsters' spells and characteristics; 7, the weapons and the items' effects; 8, the dungeons
-  and their keys; 9, the challenges and the recipes. `main`'s packs measured most of it (D182, D219, D220, D237, D238).
+- **Format 7's publication**, on the owner's go: its stack of nine PRs is complete in code (#504 to #518 and this
+  last one, [data.md](../data.md)), what a fight reads; the archive of 3.7.14.18 is extracted and read by the app,
+  and waits to be added to the `client-3.7.14.18` release (the `data` skill).
 - Then U2 (the colours as tokens, and their lint), U4, U5, U7, E1 to E3, E6 and E8; the editor's features as
   stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.

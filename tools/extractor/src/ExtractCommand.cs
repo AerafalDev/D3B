@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Diagnostics;
 using System.Reflection;
 using D3B.Extractor.Breeds;
+using D3B.Extractor.Challenges;
 using D3B.Extractor.Code;
 using D3B.Extractor.Dungeons;
 using D3B.Extractor.Effects;
@@ -12,6 +13,7 @@ using D3B.Extractor.Maps;
 using D3B.Extractor.Monsters;
 using D3B.Extractor.Npcs;
 using D3B.Extractor.Protocol;
+using D3B.Extractor.Recipes;
 using D3B.Extractor.Spells;
 using D3B.Extractor.States;
 using D3B.Extractor.Texts;
@@ -124,7 +126,7 @@ internal static class ExtractCommand
 
         var effects = EffectTables.Extract(client, texts, code, folder, output);
         var items = ItemTables.Extract(client, texts, [.. effects.Select(effect => effect.Id)], folder, output);
-        var jobs = JobTables.Extract(client, texts, items, folder, output);
+        var (jobs, skills) = JobTables.Extract(client, texts, items, folder, output);
 
         IconTables.Extract(client, items, jobs, folder, output);
 
@@ -136,6 +138,8 @@ internal static class ExtractCommand
         var monsters = MonsterTables.Extract(client, texts, code, items, subAreas, spells, folder, output);
 
         DungeonTables.Extract(client, texts, [.. items.Select(item => item.Id)], [.. monsters.Select(monster => monster.Id)], [.. positions.Select(position => position.Id)], folder, output);
+        ChallengeTables.Extract(client, texts, [.. monsters.Select(monster => monster.Id)], folder, output);
+        RecipeTables.Extract(client, [.. items.Select(item => item.Id)], [.. jobs.Select(job => job.Id)], [.. skills.Select(skill => skill.Id)], folder, output);
         NpcTables.Extract(client, texts, folder, output);
 
         var maps = MapTables.Extract(client, folder, output);
