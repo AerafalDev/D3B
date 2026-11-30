@@ -3,7 +3,10 @@ import type { PinView_Serialize } from "@/bindings.ts";
 /** Why a wire may not join two pins, said while it is dragged (`blueprint.refused.<why>`). */
 export type LinkRefusal = "sameNode" | "wrongWay" | "otherType";
 
-/** One end of a wire: a node and its pin, and what its wildcards may take (`ipc::graph`'s `types` and `options`). */
+/**
+ * One end of a wire: a node and its pin, and what its wildcards may take (`ipc::studio::graph`'s `types` and
+ * `options`).
+ */
 export interface LinkEnd {
   node: string;
   pin: PinView_Serialize;
