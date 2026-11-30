@@ -55,4 +55,4 @@ R2 gives the tab Play, Pause and Stop as its actions, the run's line under the n
 
 ## Open checklists
 
-None yet.
+- [Run controls](../checklists/bot-run-controls.md): open, R1 and R2, Play, Pause and Stop on the tab, the watchdog.
