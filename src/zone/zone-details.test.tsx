@@ -21,7 +21,7 @@ const { ZoneDetails } = await import("./zone-details.tsx");
 const { useZones } = await import("./zones-store.ts");
 const { useWorld } = await import("@/world/world-store.ts");
 const { usePlayed } = await import("@/characters/played/played-store.ts");
-const { useLibrary } = await import("@/library/library-store.ts");
+const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 
 const names = (fr: string) => ({ fr, en: fr });
 const subArea = (id: number, fr: string, at: [number, number][], resources: number[]) => ({

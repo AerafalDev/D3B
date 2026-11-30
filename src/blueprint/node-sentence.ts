@@ -2,7 +2,7 @@ import i18next from "i18next";
 
 import type { GraphView_Serialize, NodeView_Serialize } from "@/bindings.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
-import { valueText } from "@/library/value-text.ts";
+import { valueText } from "@/values/value-text.ts";
 import { pinLabel } from "./pin-label.ts";
 
 /** A part of a node's sentence: words, or a value in its chip, with its type for its dot. */

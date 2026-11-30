@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import type { GraphView_Serialize } from "@/bindings.ts";
 import { Icon } from "@/icons/icon.tsx";
 import { cn } from "@/lib/utils.ts";
-import { givenText } from "@/library/given-text.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
-import { shapedText } from "@/library/value-text.ts";
+import { shapedText } from "@/values/value-text.ts";
+import type { BlueprintSummary } from "./blueprints-store.ts";
 import type { VariableDrag } from "./edit/variables/variable-drop.ts";
+import { givenText } from "./given-text.ts";
 
 interface MyBlueprintProps {
   blueprint: BlueprintSummary;

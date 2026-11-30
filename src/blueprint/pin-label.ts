@@ -2,7 +2,7 @@ import i18next from "i18next";
 
 import type { NodeView_Serialize } from "@/bindings.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
-import { valueText } from "@/library/value-text.ts";
+import { valueText } from "@/values/value-text.ts";
 import { nameOf } from "@/values/value-words.ts";
 
 /**

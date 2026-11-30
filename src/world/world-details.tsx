@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Atlas_Serialize } from "@/bindings.ts";
+import { useLibrary } from "@/blueprint/blueprints-store.ts";
 import { named } from "@/characters/names.ts";
 import { usePlayed } from "@/characters/played/played-store.ts";
-import { useLibrary } from "@/library/library-store.ts";
 import { zoneOf } from "@/settings/zone-of.ts";
 import { ResourcesByJob } from "@/zone/resources-by-job.tsx";
 import { findSubArea } from "./world-store.ts";

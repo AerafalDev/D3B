@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
-
+import { useShare } from "@/blueprint/share/share-store.ts";
 import { Icon } from "@/icons/icon.tsx";
-import { useShare } from "@/share/share-store.ts";
 import { IconButton } from "@/shell/icon-button.tsx";
 
 /** The Library's actions in the side bar's header: Import…, a `.d3b` chosen in the system's open dialog. */

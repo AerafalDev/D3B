@@ -1,10 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-
+import { type BlueprintSummary, useLibrary } from "@/blueprint/blueprints-store.ts";
 import { initI18n } from "@/i18n/i18n.ts";
-import { type BlueprintSummary, useLibrary } from "./library-store.ts";
-import { valueText } from "./value-text.ts";
+import { valueText } from "@/values/value-text.ts";
 
 // The editor area, faked: the editors opened.
 const opened = vi.hoisted(() => ({ editors: [] as unknown[] }));

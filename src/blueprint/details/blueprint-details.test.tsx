@@ -3,8 +3,8 @@ import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { GraphView_Serialize, ProblemView } from "@/bindings.ts";
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import { initI18n } from "@/i18n/i18n.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
 import type { GraphNode } from "../node-sentence.ts";
 import { BlueprintDetails, type Selection } from "./blueprint-details.tsx";
 

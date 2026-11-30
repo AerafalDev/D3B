@@ -4,15 +4,15 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { KeptFile } from "@/bindings.ts";
+import { type BlueprintSummary, useLibrary } from "@/blueprint/blueprints-store.ts";
+import { givenText } from "@/blueprint/given-text.ts";
 import { useGraphs } from "@/blueprint/graph-store.ts";
+import { useShare } from "@/blueprint/share/share-store.ts";
+import { BLUEPRINT_EDITOR, blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu.tsx";
 import { Icon } from "@/icons/icon.tsx";
 import { cn } from "@/lib/utils.ts";
-import { useShare } from "@/share/share-store.ts";
 import { closeEditor, useEditors } from "@/shell/parts/editor-store.ts";
-import { givenText } from "./given-text.ts";
-import { type BlueprintSummary, useLibrary } from "./library-store.ts";
-import { BLUEPRINT_EDITOR, blueprintName, openBlueprint } from "./open-blueprint.ts";
 
 /**
  * The Library view of the primary side bar (the owner's mock-up 9, variant A): "Given by D3B", then "Mine", one row

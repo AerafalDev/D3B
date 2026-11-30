@@ -1,7 +1,7 @@
 import type { IDockviewHeaderActionsProps } from "dockview-react";
 import type { ReactNode } from "react";
 
-import { BlueprintActions } from "@/library/blueprint-actions.tsx";
+import { BlueprintActions } from "@/blueprint/tab/blueprint-actions.tsx";
 import { WorldActions } from "@/world/world-actions.tsx";
 
 // The actions each editor has, by the name `openEditor` gives its component; step 4 adds a character's Play, Pause and

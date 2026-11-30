@@ -1,5 +1,5 @@
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import type { PlayedCharacter } from "@/characters/played/played-store.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
 import type { ZoneValue } from "@/zone/zone-field.tsx";
 
 /**

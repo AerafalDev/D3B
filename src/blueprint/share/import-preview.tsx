@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
 import { problemText } from "@/blueprint/details/problem-text.ts";
+import { givenText } from "@/blueprint/given-text.ts";
 import {
   Dialog,
   DialogContent,
@@ -14,8 +15,7 @@ import {
 } from "@/components/ui/dialog.tsx";
 import { Icon } from "@/icons/icon.tsx";
 import { isTauri } from "@/lib/tauri.ts";
-import { givenText } from "@/library/given-text.ts";
-import { shapedText, typeText } from "@/library/value-text.ts";
+import { shapedText, typeText } from "@/values/value-text.ts";
 import { useShare } from "./share-store.ts";
 
 /**

@@ -5,18 +5,18 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { useTranslation } from "react-i18next";
 
 import type { GraphEdit_Deserialize, ProblemView } from "@/bindings.ts";
+import { useLibrary } from "@/blueprint/blueprints-store.ts";
 import { BlueprintDetails, type Selection } from "@/blueprint/details/blueprint-details.tsx";
 import { draggedVariable, GRAPH_DROP } from "@/blueprint/edit/variables/variable-drop.ts";
+import { givenText } from "@/blueprint/given-text.ts";
 import { useGraphs } from "@/blueprint/graph-store.ts";
 import { MyBlueprint } from "@/blueprint/my-blueprint.tsx";
+import { useShare } from "@/blueprint/share/share-store.ts";
 import { Summary } from "@/blueprint/summary/summary.tsx";
 import { Icon } from "@/icons/icon.tsx";
-import { useShare } from "@/share/share-store.ts";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { useBlueprintView } from "./blueprint-view.ts";
-import { givenText } from "./given-text.ts";
 import { InPlace } from "./in-place.tsx";
-import { useLibrary } from "./library-store.ts";
 import { blueprintName, openBlueprint } from "./open-blueprint.ts";
 
 // React Flow is heavy: the graph is loaded the first time a blueprint is opened.

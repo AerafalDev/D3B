@@ -27,7 +27,7 @@ vi.mock("sonner", () => ({ toast: { error: (text: string) => toasts.errors.push(
 
 const { CharacterSettings } = await import("./character-settings.tsx");
 const { usePlayed } = await import("@/characters/played/played-store.ts");
-const { useLibrary } = await import("@/library/library-store.ts");
+const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 const { useWorld } = await import("@/world/world-store.ts");
 
 const variable = (id: string, valueType: string, value: string | null, bounds: [number, number] | null = null) =>

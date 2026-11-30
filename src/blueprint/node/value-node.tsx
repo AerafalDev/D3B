@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
-import { valueText } from "@/library/value-text.ts";
+import { valueText } from "@/values/value-text.ts";
 import { addedPin, NodeEdit } from "../edit/node-options.ts";
 import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
 import type { GraphNode, SentencePart } from "../node-sentence.ts";
