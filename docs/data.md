@@ -91,6 +91,7 @@ flowchart LR
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 | `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
 | `icons/states/<name>.png` | one state's icon, PNG, 32 px | 391 textures, BC7 and RGBA32 |
+| `spells.json` | `id`, `name` (a text, or `null`), `flags` (`SpellFlags`), `iconId`, `levels` (grade 1 first: `id`, `apCost`, `minRange`, `range`, `criticalHitProbability`, `maxStack`, `maxCastPerTurn`, `maxCastPerTarget`, `maxGlobalCastPerTurn`, `maxGlobalCastPerTarget`, `minCastInterval`, `initialCooldown`, `globalCooldown`, `minPlayerLevel`, `statesCriterion` (the client's text, or `null`), `ignorePrisonGlyph`, `flags` (`SpellLevelFlags`)) | `SpellData` and `SpellLevelData`, 17,006 spells, 34,249 levels written |
 
 **3.7.14.18** (built 2026-11-16, extracted on 2026-11-17 by `next` 220473d): every table holds the same bytes as
 3.7.13.17's but the world graph's two (verified, the manifests' SHA-256 compared). The graph gains 42 vertices and 85
@@ -175,6 +176,18 @@ case (inferred, not measured, of the client); 124 name one the bundle lacks, suc
 of effect without a name, an id held twice, or a texture of another of these three shapes and formats, of a name other than ASCII
 letters and digits, or of a name another has ignoring case; the app refuses a folder where a state's id is held twice
 or a flag is one it does not know.
+
+**Spells** (measured on 3.7.14.18; `main:docs/client.md`, "Fights' tables", for 3.7.12.12). 17,006 spells, a breed's
+or a monster's, every one with its levels, written inside it: 34,318 levels, every spell's its own, grades 1 to their
+count in order, 1 to 35 a spell; the 69 levels no spell lists are left out and counted. Spell 32,763 names text 0 and
+has a `null` name; every other is named. `SpellFlags` and `SpellLevelFlags` name every bit set (ADR 0010). A level's
+`statesCriterion` is the client's text, such as `HS=7105|HS=7106` (`HS=` and `HS!` a state, `&` and `|`), on 2,409
+levels kept; the fight workstream reads it. A level's `spellBreed`, of no meaning measured, its preview zones, a spell's
+type, order, scripts, preview zone, description (but the breeds' spells', with their breeds) and administrator's name
+are left out; the levels' effects come with the next step. 206 states name a level, 2 of them one the client lacks:
+counted, kept, and not checked by the app. The extraction fails on a spell without a level, a level listed twice, of
+another spell or grade, or missing, a bit its enum does not name, or a spell's id held twice; the app refuses a folder
+where a spell's or a level's id is held twice, or a flag is one it does not know.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling
