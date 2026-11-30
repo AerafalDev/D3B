@@ -5,7 +5,11 @@ argument-hint: "The behaviour, such as 'how the server answers a harvest request
 ---
 
 1. Look for an existing study in `artifacts/studies/`, then in the C# version's measured docs:
-   `git show main:docs/client.md`, `main:docs/client-game.md` (grep their headings first; they are large). When the
+   `git show main:docs/client.md`, `main:docs/client-game.md` (grep their headings first; they are large), then in its
+   decisions: grep `main:docs/decisions-index.md` for the behaviour (one line per decision, about 600), and read the
+   entries it points to in `main:docs/decisions/`. Many behaviours measured in game live only there (a fight's map
+   drawn by the server, a dungeon's rooms, the casts the server refuses, the client's requests after a walk). Read
+   `main`'s fetched tip (`git fetch origin main`): it is still fixed in maintenance. When the
    behaviour may have changed since a study was written, check the update notes
    (<https://www.dofuspourlesnoobs.com/mises-a-jour-dofus.html>, a summary of every Dofus update) for the builds
    between.

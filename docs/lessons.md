@@ -166,7 +166,12 @@ fighters, refused casts looping, turns passed with MP left, endless waits). Besi
 - One actor per character over immutable state snapshots, injected time, cancellation and recovery.
 - Tests on captures replayed through the relay, property tests for paths and line of sight, a golden-fight bench.
 - One fight AI driven by the effects as data, not per-breed scripts.
-- The measured references on `main`: `docs/client.md` and `docs/client-game.md`, read through `study`.
+- The measured references on `main`: `docs/client.md`, `docs/client-game.md` and its decisions
+  (`docs/decisions-index.md`), read through `study`.
+- **What `main` still learns.** `main` is fixed in maintenance (a protocol change or a blocking bug), and each fix is a
+  behaviour of the game measured again, such as D594: a follower the server did not join into its master's fight. The
+  workstream it concerns adds a line to its `docs/now/` page, under "From `main`", with the D-number and what `next`
+  must do about it, until its design covers it.
 - The harvest's measured behaviours, as cases for the planner's simulator: regrowth learned per skill, the richest
   sub-areas in rotation, a zaap only when it saves 5 maps, harvesting on the maps crossed but not on the way to the
   bank, going on full.
