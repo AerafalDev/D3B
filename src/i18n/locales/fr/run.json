@@ -3,6 +3,11 @@
   "pause": "Pause",
   "stop": "Arrêter",
   "chooseBlueprint": "Choisis un plan pour lancer",
+  "notifyMenu": "Notifier quand un run finit ou se bloque",
+  "notice": {
+    "finished": "{{name}} a fini",
+    "blocked": "{{name}} est bloqué"
+  },
   "line": {
     "noBlueprint": "Choisis un plan pour lancer",
     "stopped": "Arrêté · Lance pour démarrer « {{blueprint}} »",

@@ -23,8 +23,8 @@ describe("offered", () => {
   it("offers the panel's command only with Advanced tools, and every other always", () => {
     const off = shellCommands.filter((command) => offered(command, false)).map((command) => command.id);
     const on = shellCommands.filter((command) => offered(command, true)).map((command) => command.id);
-    expect(off).toEqual(["palette", "primarySideBar", "secondarySideBar", "advancedTools"]);
-    expect(on).toEqual(["palette", "primarySideBar", "panel", "secondarySideBar", "advancedTools"]);
+    expect(off).toEqual(["palette", "primarySideBar", "secondarySideBar", "advancedTools", "notifyRuns"]);
+    expect(on).toEqual(["palette", "primarySideBar", "panel", "secondarySideBar", "advancedTools", "notifyRuns"]);
   });
 
   it("writes no shortcut for a command without one", () => {

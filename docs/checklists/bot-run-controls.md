@@ -1,10 +1,11 @@
-# Step 4, a character's run played from its tab
+# Step 4, a character's run played from its tab, and its notification
 
 Status: open
 
-**step 4's R1 and R2, the actor per character with its watchdog, and Play, Pause and Stop on the character's tab**
+**step 4's R1, R2 and R2b: the actor per character with its watchdog, Play, Pause and Stop on the character's tab,
+and the system notification of a run finished or blocked**
 ([bot.md](../bot.md#the-runtime), [play.md](../play.md#the-stack)), on Windows x64 with client 3.7.14.18, from
-`bun run app` on `next` once #520 merged. No act sends yet (R3 brings the first walk): a run waits, and the watchdog
+`bun run app` on `next` once R2b merged. No act sends yet (R3 brings the first walk): a run waits, and the watchdog
 blocks it after 10 minutes. Never paste a capture. Turn on Advanced tools first (Affichage > Outils avancés).
 
 1. Start D3B, then a client, and enter the game with a character that runs no blueprint: its tab's Lancer is greyed,
@@ -17,6 +18,9 @@ blocks it after 10 minutes. Never paste a capture. Turn on Advanced tools first 
    start the client again and enter the same character: "· en cours" again, without pressing Lancer;
 5. start a fight and play it by hand: "En attente · combat en cours, joue-le à la main" during it, "· en cours" after;
 6. leave it running 10 minutes without touching anything: "Bloqué · rien envoyé au jeu depuis 10 min" in red, the dot
-   red, and the character stays connected;
+   red, and the character stays connected; Windows shows a notification "<name> est bloqué" with that line (allow
+   D3B's notifications if Windows asks), whether D3B is in front or not;
 7. Arrêter: "Arrêté · Lance pour démarrer « <blueprint> »"; Lancer starts it again from the start;
-8. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.
+8. Affichage > "Notifier quand un run finit ou se bloque" off, then items 2 and 6 again: the run blocks with no
+   notification; on again, the next block notifies; the choice is still there after restarting D3B;
+9. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.

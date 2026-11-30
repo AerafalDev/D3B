@@ -7,8 +7,10 @@ import { isTauri } from "@/lib/tauri.ts";
 import { useLayout } from "@/shell/layout-store.ts";
 
 interface AppSettingsStore extends Settings {
-  /** Whether the player changed a setting this session: a read at start that ends after it is dropped. */
+  /** Whether the player changed a setting this session. */
   changed: boolean;
+  /** The settings the player changed this session: the read at start leaves them as they are and brings the others. */
+  touched: readonly (keyof Settings)[];
   /** Reads the settings of the player's folder, once at start; the defaults in the browser preview. */
   load: () => Promise<void>;
   /**
@@ -16,6 +18,8 @@ interface AppSettingsStore extends Settings {
    * kept for the session when it cannot be. Off closes the panel; on leaves its opening to the active tab.
    */
   setAdvancedTools: (on: boolean) => void;
+  /** Turns the system notification of a run finished or blocked on or off (B6); saved at once, as Advanced tools. */
+  setNotifyRuns: (on: boolean) => void;
 }
 
 /** What a failed save says, in the player's language. */
@@ -35,39 +39,63 @@ function failure(error: unknown): string {
 // either order and leave the older value in the file.
 let saving: Promise<unknown> = Promise.resolve();
 
+/** The settings as they are now, every one: the file is written whole. */
+function current(): Settings {
+  const { advancedTools, notifyRuns } = useAppSettings.getState();
+  return { advancedTools, notifyRuns };
+}
+
+/**
+ * Saves every setting after the saves before and after the read at start, with their values when it is sent: a
+ * setting changed before the read lands never writes the other's default over the file.
+ */
+function save(): void {
+  if (isTauri()) {
+    saving = saving.then(() =>
+      commands.setAppSettings(current()).catch((error: unknown) => toast.error(failure(error))),
+    );
+  }
+}
+
 /** The app's settings (`docs/shell.md`, "Settings"): `settings.json` in the player's folder. */
 export const useAppSettings = create<AppSettingsStore>((set, get) => ({
   advancedTools: false,
+  notifyRuns: true,
   changed: false,
+  touched: [],
 
   load: async () => {
     if (!isTauri()) {
       return;
     }
+    const reading = commands.appSettings();
+    // The saves wait for the read, so that they write what it brought for the settings left untouched.
+    saving = saving.then(() => reading.catch(() => undefined));
     try {
-      const { settings, kept } = await commands.appSettings();
+      const { settings, kept } = await reading;
       if (kept !== null) {
         toast.error(i18next.t("appSettings.kept", { reason: kept }));
       }
-      if (!get().changed) {
-        set(settings);
-      }
+      const untouched = Object.fromEntries(
+        Object.entries(settings).filter(([name]) => !get().touched.includes(name as keyof Settings)),
+      ) as Partial<Settings>;
+      set(untouched);
     } catch (error) {
       console.error("the app's settings could not be read", error);
     }
   },
 
   setAdvancedTools: (advancedTools) => {
-    set({ advancedTools, changed: true });
+    set((store) => ({ advancedTools, changed: true, touched: [...store.touched, "advancedTools"] }));
     // On, the panel opens only with a connected character's tab active (`src/inspector/use-panel-opening.ts`).
     if (!advancedTools) {
       useLayout.getState().setVisible("panel", false);
     }
-    if (isTauri()) {
-      // The file is written whole: every setting, today this one.
-      saving = saving.then(() =>
-        commands.setAppSettings({ advancedTools }).catch((error: unknown) => toast.error(failure(error))),
-      );
-    }
+    save();
+  },
+
+  setNotifyRuns: (notifyRuns) => {
+    set((store) => ({ notifyRuns, changed: true, touched: [...store.touched, "notifyRuns"] }));
+    save();
   },
 }));

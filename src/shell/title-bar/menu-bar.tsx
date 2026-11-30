@@ -33,6 +33,8 @@ export function MenuBar() {
   const shortcut = useShortcut();
   const advancedTools = useAppSettings((store) => store.advancedTools);
   const setAdvancedTools = useAppSettings((store) => store.setAdvancedTools);
+  const notifyRuns = useAppSettings((store) => store.notifyRuns);
+  const setNotifyRuns = useAppSettings((store) => store.setNotifyRuns);
   // The panel's one view is the Protocol view until step 4's History: without Advanced tools, it is not offered.
   const parts = advancedTools ? PARTS : PARTS.filter((part) => part !== "panel");
 
@@ -72,6 +74,9 @@ export function MenuBar() {
             onCheckedChange={() => setAdvancedTools(!advancedTools)}
           >
             {t("shell.menu.advancedTools")}
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem className={ITEM} checked={notifyRuns} onCheckedChange={() => setNotifyRuns(!notifyRuns)}>
+            {t("run.notifyMenu")}
           </MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>

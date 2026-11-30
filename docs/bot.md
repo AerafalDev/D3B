@@ -213,6 +213,10 @@ flowchart LR
   blueprint, running, waiting (disconnected, or a fight played by hand), paused, finished and still connected, or
   blocked with its reason; green running, amber waiting, red blocked. The Characters view marks each running,
   waiting or blocked character with a dot of the same colour. A refused command is said in a notification.
+- **A finished or blocked run notifies** (R2b; B6): the front end, hearing a run turn finished or blocked from
+  another state, shows a system notification naming the character, its body the run's line, whether D3B is in front
+  or not; never for a pause, nor for a state read at start. View's "Notify when a run finishes or blocks", saved in
+  `settings.json` and on by default, turns it off.
 - **A finished or blocked run keeps the connection** (ADR 0032; B6, the owner, 2026-11-30): it sends nothing more, its
   status line gives the state and the reason, and the app sends a **system notification**, for blocked and finished
   alike, never for a pause (the player's own or "you took over"); an app setting turns it off. A blocked run stays

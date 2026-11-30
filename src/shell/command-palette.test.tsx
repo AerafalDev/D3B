@@ -31,6 +31,7 @@ describe("the command palette", () => {
       "Toggle the panelCtrl+J",
       "Toggle the secondary side barCtrl+Alt+B",
       "Toggle advanced tools",
+      "Turn the runs' notification on or off",
     ]);
   });
 

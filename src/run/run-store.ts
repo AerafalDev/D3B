@@ -4,6 +4,7 @@ import { create } from "zustand";
 
 import { commands, events, type PlayError, type RunError, type RunStatus } from "@/bindings.ts";
 import { isTauri } from "@/lib/tauri.ts";
+import { notify } from "./run-notify.ts";
 
 /** What the player asks of a character's run from its tab. */
 export type RunCommand = "play" | "pause" | "stop";
@@ -81,7 +82,9 @@ export const useRuns = create<RunStore>((set) => ({
     // the read, which may have left before it.
     const unlisten = events.runChanged.listen((event) => {
       if (live) {
+        const before = useRuns.getState().runs[event.payload.key];
         useRuns.getState().told(event.payload.key, event.payload.status);
+        void notify(event.payload.key, before, event.payload.status);
       }
     });
     void unlisten.then(() =>

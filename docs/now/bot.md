@@ -23,7 +23,8 @@ through one line in the game's `follow`. Play needs a blueprint chosen; a run ke
 later (the owner, 2026-12-01): what a run knows from the data and the zones with R3, the memory written to the
 character's file in its own PR, B6's system notification with R2b.
 R2 gives the tab Play, Pause and Stop as its actions, the run's line under the name and a dot in the Characters view
-(`src/run/`; the owner's mock-up of 2026-12-01, variant A); R2b adds B6's notification and its setting.
+(`src/run/`; the owner's mock-up of 2026-12-01, variant A); R2b adds B6's notification, sent by the front end at
+each run turning finished or blocked, and its setting in View, on by default (the owner, 2026-12-01).
 
 ## Next
 
@@ -55,4 +56,5 @@ R2 gives the tab Play, Pause and Stop as its actions, the run's line under the n
 
 ## Open checklists
 
-- [Run controls](../checklists/bot-run-controls.md): open, R1 and R2, Play, Pause and Stop on the tab, the watchdog.
+- [Run controls](../checklists/bot-run-controls.md): open, R1, R2 and R2b, Play, Pause and Stop on the tab, the
+  watchdog, the notification.

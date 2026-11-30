@@ -22,7 +22,7 @@ describe("the app's settings", () => {
     backEnd.save.mockReset();
     backEnd.tauri = true;
     backEnd.toasts.length = 0;
-    useAppSettings.setState({ advancedTools: false, changed: false });
+    useAppSettings.setState({ advancedTools: false, notifyRuns: true, changed: false, touched: [] });
     useLayout.setState({ visible: { primarySideBar: true, panel: false, secondarySideBar: false } });
   });
 
@@ -64,8 +64,32 @@ describe("the app's settings", () => {
     useAppSettings.getState().setAdvancedTools(false);
     expect(useLayout.getState().visible.panel).toBe(false);
     await vi.waitFor(() =>
-      expect(backEnd.save.mock.calls).toEqual([[{ advancedTools: true }], [{ advancedTools: false }]]),
+      // Each save sends the settings as they are when it leaves: the file ends with the last change.
+      expect(backEnd.save.mock.calls.at(-1)).toEqual([{ advancedTools: false, notifyRuns: true }]),
     );
+  });
+
+  it("never write a setting's default over the file when another changes before the read at start lands", async () => {
+    let read: (value: unknown) => void = () => {};
+    backEnd.read.mockReturnValue(new Promise((resolve) => (read = resolve)));
+    backEnd.save.mockResolvedValue(null);
+    const loading = useAppSettings.getState().load();
+    useAppSettings.getState().setNotifyRuns(false);
+    await Promise.resolve();
+    expect(backEnd.save).not.toHaveBeenCalled();
+    read({ settings: { advancedTools: true, notifyRuns: true }, kept: null });
+    await loading;
+    await vi.waitFor(() => expect(backEnd.save.mock.calls).toEqual([[{ advancedTools: true, notifyRuns: false }]]));
+    expect(useAppSettings.getState().notifyRuns).toBe(false);
+  });
+
+  it("save the runs' notification turned off with Advanced tools as they are, on by default", async () => {
+    backEnd.save.mockResolvedValue(null);
+    expect(useAppSettings.getInitialState().notifyRuns).toBe(true);
+    useAppSettings.setState({ advancedTools: true });
+    useAppSettings.getState().setNotifyRuns(false);
+    expect(useAppSettings.getState().notifyRuns).toBe(false);
+    await vi.waitFor(() => expect(backEnd.save.mock.calls).toEqual([[{ advancedTools: true, notifyRuns: false }]]));
   });
 
   it("send a save only once the one before is done, so the last change is the one kept", async () => {
@@ -78,7 +102,8 @@ describe("the app's settings", () => {
     expect(backEnd.save).toHaveBeenCalledTimes(1);
     done(null);
     await vi.waitFor(() =>
-      expect(backEnd.save.mock.calls).toEqual([[{ advancedTools: true }], [{ advancedTools: false }]]),
+      // Each save sends the settings as they are when it leaves: the file ends with the last change.
+      expect(backEnd.save.mock.calls.at(-1)).toEqual([{ advancedTools: false, notifyRuns: true }]),
     );
   });
 

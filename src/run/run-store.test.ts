@@ -9,6 +9,7 @@ const backEnd = vi.hoisted(() => ({
   pause: vi.fn(),
   stop: vi.fn(),
   runs: vi.fn(),
+  notify: vi.fn(),
   heard: null as null | ((event: { payload: unknown }) => void),
   toasts: [] as string[],
 }));
@@ -29,6 +30,7 @@ vi.mock("@/bindings.ts", () => ({
   },
 }));
 vi.mock("@/lib/tauri.ts", () => ({ isTauri: () => true }));
+vi.mock("./run-notify.ts", () => ({ notify: backEnd.notify }));
 vi.mock("sonner", () => ({ toast: { error: (text: string) => backEnd.toasts.push(text) } }));
 
 const { useRuns } = await import("./run-store.ts");
@@ -39,7 +41,7 @@ describe("a character's run from its tab", () => {
     await i18next.changeLanguage("en");
   });
   beforeEach(() => {
-    for (const command of [backEnd.play, backEnd.pause, backEnd.stop, backEnd.runs]) {
+    for (const command of [backEnd.play, backEnd.pause, backEnd.stop, backEnd.runs, backEnd.notify]) {
       command.mockReset();
     }
     backEnd.toasts.length = 0;
@@ -115,6 +117,8 @@ describe("a character's run from its tab", () => {
     ]);
     await vi.waitFor(() => expect(Object.keys(useRuns.getState().runs)).toHaveLength(2));
     expect(useRuns.getState().runs).toEqual({ "294-2": { state: "paused" }, "294-3": { state: "finished" } });
+    // Only what was heard is notified, with the state it left: the first read never notifies.
+    expect(backEnd.notify.mock.calls).toEqual([["294-2", undefined, { state: "paused" }]]);
     stop();
   });
 });

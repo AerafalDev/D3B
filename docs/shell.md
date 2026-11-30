@@ -13,8 +13,8 @@ VS Code's, part for part (`src/shell/`):
   which rounds its corners on Windows 11, and the window-state plugin restores everything but its frame, which former
   versions saved. Everything in the bar but its controls drags the window, and double-clicked maximises it. On macOS
   and Linux the system keeps its frame and buttons; on macOS its menu bar holds the menus, so none is drawn. The menus
-  hold only what works: File, Exit; View, the palette, the three parts (the panel only with Advanced tools) and
-  Advanced tools, checked while on. Measured by the owner on Windows 11
+  hold only what works: File, Exit; View, the palette, the three parts (the panel only with Advanced tools),
+  Advanced tools and the runs' notification, each checked while on. Measured by the owner on Windows 11
   (2026-11-12): our frame only, rounded corners, drag, double-click, the window's buttons.
 - **Activity bar** (48 px, left): one entry per view of the primary side bar, a 20 px
   Lucide icon (Characters: a person, the owner's pick of 2026-11-13); the view showing is a rounded pill, and choosing it again hides the side bar, as in VS Code. Today:
@@ -71,6 +71,9 @@ file that does not read gives the defaults, is never written over, and a notific
 changes (`set_app_settings`, off the webview's thread, one save after another so the last change is the one kept); one
 that cannot be saved holds for the session, and a notification says why. The front
 end reads them once at start (`app_settings`, `src/shell/app-settings.ts`); the browser preview keeps the defaults.
+A setting changed before that read lands keeps the player's value, the read bringing the others, and the saves wait
+for it, so no default is written over the file. Two settings so far: Advanced tools, off by default, and the runs'
+notification (B6, [bot.md](bot.md#the-runtime)), on by default.
 
 - **Advanced tools** ("Outils avancés"), off by default: the Protocol view and its panel (above). Turned on, the panel
   slides open only if a connected character's tab is active (the owner, 2026-11-17); off, it closes, which is no close

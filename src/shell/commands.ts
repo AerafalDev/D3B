@@ -3,7 +3,7 @@ import { useAppSettings } from "./app-settings.ts";
 import { useLayout } from "./layout-store.ts";
 
 /** The shell's commands, each named under `shell.commands` in the locales. */
-export type CommandId = "palette" | "primarySideBar" | "panel" | "secondarySideBar" | "advancedTools";
+export type CommandId = "palette" | "primarySideBar" | "panel" | "secondarySideBar" | "advancedTools" | "notifyRuns";
 
 /** A command the palette lists, the menus offer and a shortcut runs. */
 export interface ShellCommand {
@@ -25,6 +25,13 @@ export const shellCommands: readonly ShellCommand[] = [
     run: () => {
       const settings = useAppSettings.getState();
       settings.setAdvancedTools(!settings.advancedTools);
+    },
+  },
+  {
+    id: "notifyRuns",
+    run: () => {
+      const settings = useAppSettings.getState();
+      settings.setNotifyRuns(!settings.notifyRuns);
     },
   },
 ];
