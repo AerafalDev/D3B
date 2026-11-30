@@ -140,6 +140,9 @@
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>Aucun groupe de la salle du donjon n'a pu être attaqué.</value>
+  </data>
   <data name="FailNoExit" xml:space="preserve">
     <value>Aucun PNJ de la dernière carte du donjon n'a laissé sortir le perso.</value>
   </data>

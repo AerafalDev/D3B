@@ -56,6 +56,15 @@ internal static class DungeonDoors
             && !dungeons.RoomsOf(dungeon).Contains(map);
     }
 
+    /// <summary>Tells whether the character's map shows an NPC who may be a keeper or an exit's: any but a banker.</summary>
+    /// <param name="state">The character, whose map's NPCs are read.</param>
+    /// <param name="tables">The installed build's tables: the bankers no exit's NPC is.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool ShowsNpc(CharacterState state, GameTables tables)
+    {
+        return NpcsOf(state, tables).Count > 0;
+    }
+
     /// <summary>Talks to the NPCs of a dungeon's entrance until one lets the character in: the keyring's reply first when it carries it, then the key's, then the confirmation (D523).</summary>
     /// <param name="context">The character's behavior context, on the entrance's map.</param>
     /// <param name="tables">The installed build's tables: the dungeons, and the bankers no keeper is.</param>

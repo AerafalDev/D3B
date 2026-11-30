@@ -1192,3 +1192,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The 1.3.0 holds the fight conduct's settings (D597)
 
 - [D597](decisions/d597-release-1-3-0-fight-conduct.md#d597-the-apps-130-also-holds-the-fight-conduct-set-from-the-apps-settings) The app's 1.3.0 also holds the fight conduct set from the app's settings (2026-11-30)
+
+## The dungeon's boss room and its exit, again (D598)
+
+- [D598](decisions/d598-dungeon-boss-room.md#d598-a-rooms-groups-that-began-no-fight-are-attacked-again-before-the-room-is-won-the-last-rooms-failing-the-run-and-an-activity-begun-on-the-map-the-bosss-win-leads-to-leaves-by-its-npc) A room's groups that began no fight are attacked again before the room is won, the last room's failing the run, and an activity begun on the map the boss's win leads to leaves by its NPC (2026-11-30)

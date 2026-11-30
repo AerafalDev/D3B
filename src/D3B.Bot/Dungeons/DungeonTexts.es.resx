@@ -140,6 +140,9 @@
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>No se pudo atacar a ningún grupo de la sala de la mazmorra.</value>
+  </data>
   <data name="FailNoExit" xml:space="preserve">
     <value>Ningún PNJ del último mapa de la mazmorra dejó salir al personaje.</value>
   </data>
