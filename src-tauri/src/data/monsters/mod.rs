@@ -37,9 +37,13 @@ pub struct Monster {
     /// not always rising (Wabbit Gm's fall from grade 5 to 6) (measured on 3.7.13.17, `docs/data.md`).
     pub levels: Vec<u16>,
     pub drops: Vec<MonsterDrop>,
-    /// Each grade's characteristics, grade 1 first, as many as `levels`.
+    /// Each grade's characteristics, grade 1 first, as many as `levels`. The extractor writes them on every monster;
+    /// read as none where a record lacks them, so that a monster written by hand for the bot's tests needs only what
+    /// they read.
+    #[serde(default)]
     pub grades: Vec<MonsterGrade>,
     /// The spells it casts, in the client's order. 37 of 3.7.14.18's name a spell the client lacks: not checked.
+    #[serde(default)]
     pub spells: Vec<MonsterSpell>,
 }
 

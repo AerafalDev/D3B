@@ -282,7 +282,8 @@ public sealed class MonsterTablesTests
         // pairs than grades; 10,188 grades start with a spell level, 6 of them one the client lacks.
         Assert.Equal(14489, monsterSpells.Count);
         Assert.Equal((37, 6), MonsterFight.Lacking(monsters, spells, levels));
-        Assert.Equal(1062, monsters.Sum(monster => monster.Spells.Count(spell => spell.Grades.Count != monster.Levels.Count)));
+        Assert.Equal(1062, monsters.Sum(monster => monster.Spells.Count(spell => spell.Grades.Count > monster.Levels.Count)));
+        Assert.Equal(13427, monsters.Sum(monster => monster.Spells.Count(spell => spell.Grades.Select(pair => pair.Level).SequenceEqual(monster.Levels.Select(level => (int?)level)))));
         Assert.Equal(10188, monsters.SelectMany(monster => monster.Grades).Count(grade => grade.StartingSpellLevelId is not null));
         Assert.All(monsters, monster => Assert.Equal(monster.Levels.Count, monster.Grades.Count));
     }
