@@ -68,7 +68,10 @@ internal sealed class TextFiles
     }
 
     /// <summary>Gets the text a table names, or <see langword="null"/> for text 0 or a text a language lacks.</summary>
-    /// <remarks>For the dialogs' lines only, which keep their id without a text (the owner, 2026-11-23): every other table fails through <see cref="Name"/>.</remarks>
+    /// <remarks>
+    /// For the dialogs' lines, which keep their id without a text (the owner, 2026-11-23), and the characteristics' names,
+    /// two of which a language lacks on 3.7.14.18 (format 7): every other table fails through <see cref="Name"/>.
+    /// </remarks>
     public Text? Find(long id)
     {
         if (id is 0 or < int.MinValue or > int.MaxValue || _files.Any(file => !file.TryGet((int)id, out _)))

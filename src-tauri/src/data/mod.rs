@@ -6,6 +6,11 @@
 //! extracted from the client is ever committed (`docs/data.md`).
 
 mod breeds;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the fight workstream's AI classes the spells by their effects")
+)]
+mod fight;
 mod game_data;
 #[cfg_attr(
     not(test),
@@ -60,8 +65,9 @@ pub use world::{MapPosition, SubArea, World};
 /// (`DataFolder.Format`); a different one is refused rather than half read. Format 2 adds the breeds and their heads,
 /// format 3 the items, their types, the jobs and their skills, and the items' and jobs' icons, format 4 the world map's
 /// hints, their categories and their pictures, format 5 the monsters, their grades' levels, their drops and their
-/// flags, their races and super races, format 6 the NPCs, their actions and their dialogs' questions and replies.
-pub const FORMAT: u32 = 6;
+/// flags, their races and super races, format 6 the NPCs, their actions and their dialogs' questions and replies, format 7
+/// the fight's tables, its effects and characteristics first.
+pub const FORMAT: u32 = 7;
 
 #[cfg(test)]
 mod tests {

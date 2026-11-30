@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Reflection;
 using D3B.Extractor.Breeds;
 using D3B.Extractor.Code;
+using D3B.Extractor.Effects;
 using D3B.Extractor.Graph;
 using D3B.Extractor.Hints;
 using D3B.Extractor.Items;
@@ -123,6 +124,7 @@ internal static class ExtractCommand
         var jobs = JobTables.Extract(client, texts, items, folder, output);
 
         IconTables.Extract(client, items, jobs, folder, output);
+        EffectTables.Extract(client, texts, code, folder, output);
         MonsterTables.Extract(client, texts, code, items, subAreas, folder, output);
         NpcTables.Extract(client, texts, folder, output);
 

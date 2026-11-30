@@ -2,7 +2,7 @@
 
 The app ships the game data of one client build, as JSON, inside the installer: for now the world (maps, world graph,
 positions, sub-areas, areas, zaaps, the world map and its tiles), the breeds with their heads, and the items, their
-types, the jobs and their skills, with the items' and jobs' icons, the monsters, their races and super races, and the NPCs, their actions and their dialogs; spells come with the step that reads them. A .NET tool extracts it from the official client, it is published as a release asset and packed by the
+types, the jobs and their skills, with the items' and jobs' icons, the monsters, their races and super races, the NPCs, their actions and their dialogs, and from format 7 what a fight reads (below). A .NET tool extracts it from the official client, it is published as a release asset and packed by the
 release workflow. Nothing of it is ever committed (ADR [0008](adr/0008-world-data-first-in-five-languages-as-a-tar-gz.md), its archive's name
 superseded by [0013](adr/0013-a-new-data-format-is-a-second-asset-named-by-its-format.md)).
 
@@ -17,7 +17,7 @@ flowchart LR
 
 ## The folder
 
-- `manifest.json`: `format` (equal to `data::FORMAT`, currently 6), `build` (such as `3.7.13.17`), `extractor` (its
+- `manifest.json`: `format` (equal to `data::FORMAT`, currently 7), `build` (such as `3.7.13.17`), `extractor` (its
   version) and `tables`, one entry per file, tiles included, in order of `path` (relative, forward slashes), with its
   `name` (the path without its extension, such as `maps/37`, unique) and its `sha256`. Unknown fields are refused.
 - One JSON file per table, an array of records sorted by id, one record per line; names in camelCase.
@@ -54,6 +54,10 @@ flowchart LR
   has no texture: its one hint keeps its `gfx`, is counted, and has no picture in the app. `realMapId` is not read.
 - **Flags** are the list of the names of the bits a record sets, in camelCase, as the client's enums name them, read
   from its code with Cpp2IL (ADR [0010](adr/0010-flags-by-the-names-of-the-clients-enums.md)).
+- **Named values**, a value of an enum of the client's code that is no bit field, such as an effect's `ActionId`, are
+  written by the member's name in camelCase, read the same way. Unlike a flag, a value the enum does not name keeps its
+  id with a `null` name and is counted, and the app reads the name as a string, not a Rust enum: the 1,029 actions are
+  the fight workstream's to class, and four effects of 3.7.14.18 have none (format 7, settled in its first PR).
 - The shape of each table is written down here when its reader lands (`src-tauri/src/data/`, `deny_unknown_fields`).
 
 | File | One record | From the client (3.7.13.17) |
@@ -83,6 +87,8 @@ flowchart LR
 | `monster-super-races.json` | `id`, `name` | `MonsterSuperRaceData`, 35 records |
 | `npcs.json` | `id`, `name`, `actions` (ids of `npc-actions.json`), `questions` and `replies` (`id`, `text`: a text or `null`), each in the client's order | `NpcData`, 6,487 records (3.7.14.18), 47,942 questions, 64,634 replies, 67 MB |
 | `npc-actions.json` | `id`, `realId`, `name` | `NpcActionData`, 16 records |
+| `effects.json` | `id`, `action` (its `ActionId`'s name, or `null`), `description` (a text, or `null`), `characteristicId`, `operator` (`+`, `-`, `/` or `null`), `categoryId`, `elementId` (-1 for none), `bonusType` (1, -1 or 0), `boost`, `active`, `useInFight`, `inPercent`, `priority`, `powerRate`, `oppositeId` (or `null`) | `EffectData`, 884 records (3.7.14.18) |
+| `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 
 **3.7.14.18** (built 2026-11-16, extracted on 2026-11-17 by `next` 220473d): every table holds the same bytes as
 3.7.13.17's but the world graph's two (verified, the manifests' SHA-256 compared). The graph gains 42 vertices and 85
@@ -126,6 +132,36 @@ of another monster, a drop of another monster, a chance outside 0 to 100 or for 
 `hasCriterions` contradicts, a monster of a race the client lacks, a drop of an item `items.json` lacks, or a sub-area
 naming a monster `monsters.json` lacks; the app refuses a folder where any of these references breaks.
 
+## Format 7: what a fight reads
+
+The fight workstream's AI is configurable (the spells used or forbidden, an aggressive, balanced or defensive style,
+summoning or not): it classes each spell by what its effects do, in Rust, from format 7 (the owner, 2026-11-30). Its
+content, decided then: the spells and their levels with their effects and zones, the effects and characteristics, the
+states, the breeds' spells (their variants, the spells every character has, the Rogue's bombs and walls), the
+monsters' spells and their grades' life, AP, MP and resistances, the weapons' casts and the items' effects (the
+keyring's keys, the capture nets, the soul stones), the dungeons and their keys, the challenges, and the jobs'
+recipes; the icons of the spells and the states; the names of every spell and the descriptions of the breeds' spells
+only. Format 7 is built as a stack of PRs from the first, each adding its tables, and published once whole, on the
+owner's go: no asset of an incomplete format 7 exists.
+
+**Effects** (measured on 3.7.14.18). A spell's level names its effects by their id, the client's `ActionId`, an enum
+of 1,029 named actions whose names `action` writes in camelCase, as flags are (ADR 0010): water damage is
+`characterLifePointsLostFromWater` (96), a summon `summonCreature` (181), a state set `fightSetState` (950). It names
+880 of the 884 effects; 2048 and 4074 to 4076 keep their id with a `null` action, counted. 27 effects have no
+description; the others' is the client's template, such as `#1{~1~2 à }#2 (dommages Eau)`. `characteristicId` is
+written as the client does: 0 is the hit points, and also what the effects that change no characteristic name
+(671 effects name 0, 501 have no operator). Six effects
+name a characteristic the client lacks (146, 149 and 333 name 38; 4041 and 4042 name 197; 4055 names 200): counted,
+kept as they are, and not checked by the app. 146 effects name an opposite, every one held. Categories 0 to 9, an
+element on 118, `bonusType` 1 on 78 and -1 on 54, `boost` on 251, `active` on 172, `useInFight` on 31. Their icons,
+their dice's display and how tooltips and sets show them are left out. The extraction fails on an operator other
+than `+`, `-` and `/`, an id held twice or a missing opposite; the app refuses a folder where an id is held twice or
+an opposite is missing.
+
+**Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
+unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling
+formula are left out. The extraction fails on a characteristic without a keyword or a keyword held twice.
+
 Three references the client breaks are left out and counted, the owner's choices of 2026-11-14 and 2026-11-17, rather
 than failing the extraction: an item of a type the client lacks (item 34,569, type 264, on 3.7.13.17), a skill
 gathering an item `items.json` lacks (skill 260, item 3,656), and a race of a super race the client lacks with its
@@ -167,7 +203,7 @@ Format 3 adds the items, their types, the jobs and their skills, and the items' 
 2026-11-14); format 4 the world map's hints, their categories and their pictures (step 3's (9b), 2026-11-15); format 5
 the monsters, their grades' levels, drops and flags, their races and super races (blueprints v2's (v2.10), 2026-11-17);
 format 6 the NPCs, their actions and their dialogs' questions and replies (step 4's R7, 2026-11-23), which bring the
-archive of 3.7.14.18 from 105.7 MB to 128.7 MB. The C# version's tools on `main`
+archive of 3.7.14.18 from 105.7 MB to 128.7 MB; format 7 what a fight reads (the owner, 2026-11-30, above). The C# version's tools on `main`
 (`scripts/extract/`, `scripts/unity/`) and its measures (`docs/client.md`) are the sources it was rewritten from.
 
 ## Where it lives
