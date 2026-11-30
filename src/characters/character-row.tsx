@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import type { GameConnectionStatus } from "@/bindings.ts";
+import { placeName } from "@/lib/names.ts";
 import { cn } from "@/lib/utils.ts";
 import { Avatar } from "./avatar.tsx";
 import { characterState } from "./character-state.ts";
 import type { CharacterView } from "./character-store.ts";
-import { placeName } from "./names.ts";
 
 interface CharacterRowProps {
   connection: GameConnectionStatus;

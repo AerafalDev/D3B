@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils.ts";
 import { valueText } from "@/values/value-text.ts";
 import { addedPin, NodeEdit } from "../edit/node-options.ts";
 import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
-import type { GraphNode, SentencePart } from "../node-sentence.ts";
-import { pinLabel } from "../pin-label.ts";
+import type { GraphNode, SentencePart } from "./node-sentence.ts";
 import { pinClass } from "./pin-class.ts";
+import { pinLabel } from "./pin-label.ts";
 
 /** What a value node carries for React Flow: the IPC's node, its sentence, and its inputs a wire feeds. */
 export type ValueData = { node: GraphNode; sentence: SentencePart[]; wired: string[]; faulty?: boolean };

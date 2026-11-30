@@ -16,9 +16,14 @@ VS Code's, part for part (`src/shell/`):
   hold only what works: File, Exit; View, the palette, the three parts (the panel only with Advanced tools) and
   Advanced tools, checked while on. Measured by the owner on Windows 11
   (2026-11-12): our frame only, rounded corners, drag, double-click, the window's buttons.
-- **Activity bar** (48 px, left): one entry per view of the primary side bar (`src/shell/side-views.ts`), a 20 px
+- **Activity bar** (48 px, left): one entry per view of the primary side bar, a 20 px
   Lucide icon (Characters: a person, the owner's pick of 2026-11-13); the view showing is a rounded pill, and choosing it again hides the side bar, as in VS Code. Today:
   Characters, then the Library (Lucide's `library-big`, the owner's mock-up 9 of 2026-11-14).
+- **What the areas contribute** (the owner, 2026-11-30): the shell names no area. Each area that adds to it has its
+  own `src/<area>/contributes.ts`, found by `import.meta.glob` (`src/shell/contributions.ts`): its editors by the name
+  `openEditor` gives them, with their actions; its side bar's views, placed by their order; its panel's views, an
+  advanced one shown only with Advanced tools; its status bar's items, left or right; and what stays mounted beside
+  the shell (a dialog, an effect). A test keeps every name given once.
 - **Primary side bar** (300 px, left), **panel** (260 px, under the editor area), **secondary side bar** (300 px,
   right): each resizable, and hidden by its header's button or VS Code's keys (Ctrl+B, Ctrl+J, Ctrl+Alt+B); the
   title bar's toggles or the View menu. Hidden by a command, a part keeps its size for its return; dragged
@@ -65,7 +70,7 @@ its schema (1), written whole by `storage` as every file there; a setting missin
 file that does not read gives the defaults, is never written over, and a notification at start says why. A setting is saved the moment it
 changes (`set_app_settings`, off the webview's thread, one save after another so the last change is the one kept); one
 that cannot be saved holds for the session, and a notification says why. The front
-end reads them once at start (`app_settings`, `src/settings/app-settings.ts`); the browser preview keeps the defaults.
+end reads them once at start (`app_settings`, `src/shell/app-settings.ts`); the browser preview keeps the defaults.
 
 - **Advanced tools** ("Outils avancés"), off by default: the Protocol view and its panel (above). Turned on, the panel
   slides open only if a connected character's tab is active (the owner, 2026-11-17); off, it closes, which is no close

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { useLayout } from "./layout-store.ts";
 
 interface ProtocolPanelStore {

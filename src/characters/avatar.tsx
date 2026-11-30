@@ -1,9 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useState } from "react";
-
+import { initials } from "@/lib/names.ts";
 import { cn } from "@/lib/utils.ts";
-
-import { initials } from "./names.ts";
 
 interface AvatarProps {
   name: string;

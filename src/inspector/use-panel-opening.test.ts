@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { GameConnectionStatus } from "@/bindings.ts";
 import { useRelay } from "@/relay/relay-store.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { useLayout } from "@/shell/layout-store.ts";
 import { useEditors } from "@/shell/parts/editor-store.ts";
 import { revealProtocolPanel, useProtocolPanel } from "@/shell/protocol-panel.ts";

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { characterOf } from "@/characters/characters-view.tsx";
 import { useRelay } from "@/relay/relay-store.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { useLayout } from "@/shell/layout-store.ts";
 import { useEditors } from "@/shell/parts/editor-store.ts";
 import { useProtocolPanel } from "@/shell/protocol-panel.ts";

@@ -7,7 +7,7 @@ import { initI18n } from "@/i18n/i18n.ts";
 vi.mock("@/lib/platform.ts", () => ({ platform: () => "windows" }));
 
 const { EditorWatermark } = await import("./editor-watermark.tsx");
-const { useAppSettings } = await import("@/settings/app-settings.ts");
+const { useAppSettings } = await import("@/shell/app-settings.ts");
 
 describe("the editor area's watermark", () => {
   beforeAll(async () => {

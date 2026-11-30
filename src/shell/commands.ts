@@ -1,5 +1,5 @@
 import type { Platform } from "@/lib/platform.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { useLayout } from "./layout-store.ts";
 
 /** The shell's commands, each named under `shell.commands` in the locales. */

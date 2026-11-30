@@ -1,7 +1,7 @@
 import type { Edge } from "@xyflow/react";
 import { describe, expect, it } from "vitest";
 
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { deletion, menuDeletion, rightClicked } from "./deletion.ts";
 
 function edge(from: [string, string], to: [string, string], selected = false): Edge {

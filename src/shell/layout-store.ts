@@ -3,8 +3,8 @@ import { create } from "zustand";
 /** The parts of the shell the player shows or hides, as in VS Code. */
 export type Part = "primarySideBar" | "panel" | "secondarySideBar";
 
-/** The views the activity bar opens in the primary side bar, one per feature that has one. */
-export type ViewId = "characters" | "library" | "world";
+/** A view the activity bar opens in the primary side bar, by the id its area contributes (`contributions.ts`). */
+export type ViewId = string;
 
 interface LayoutStore {
   /**

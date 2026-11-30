@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { GameConnectionStatus, RelayStatus } from "@/bindings.ts";
 import { initI18n } from "@/i18n/i18n.ts";
 import { useRelay } from "@/relay/relay-store.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { useLayout } from "@/shell/layout-store.ts";
 import { useProtocolPanel } from "@/shell/protocol-panel.ts";
 import { type CharacterView, useCharacters } from "./character-store.ts";

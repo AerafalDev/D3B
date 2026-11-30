@@ -1,5 +1,5 @@
 import type { GraphView_Serialize } from "@/bindings.ts";
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { onPin, type PinRole, pinRole } from "./summary-pins.ts";
 
 /** A step of the Summary: its number ("3", or "3.1" in a branch), its node, and the branches it opens. */

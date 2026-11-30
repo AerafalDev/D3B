@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { openWorld } from "@/atlas/open-world.ts";
 import { findSubArea, useWorld } from "@/atlas/world-store.ts";
 import { folded, worldTree } from "@/atlas/world-tree.ts";
-import { named } from "@/characters/names.ts";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command.tsx";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
+import { named } from "@/lib/names.ts";
 import { useZones } from "@/zone/zones-store.ts";
 
 /** A Zone's value as a blueprint's file holds it (`bot::variable`): a game's sub-area, or a zone of mine. */

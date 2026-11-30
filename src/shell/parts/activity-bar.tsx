@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 import { Icon } from "@/icons/icon.tsx";
+import { CONTRIBUTED } from "../contributions.ts";
 import { useLayout } from "../layout-store.ts";
-import { SIDE_VIEWS } from "../side-views.ts";
 
 /**
  * VS Code's activity bar, 48 px wide, one entry per view of the primary side bar. The view showing is a rounded pill,
@@ -17,7 +17,7 @@ export function ActivityBar() {
 
   return (
     <nav aria-label={t("shell.parts.activityBar")} className="bg-frame flex w-12 shrink-0 flex-col items-center gap-1">
-      {SIDE_VIEWS.map((entry) => (
+      {CONTRIBUTED.sideViews.map((entry) => (
         <Tooltip key={entry.id}>
           <TooltipTrigger asChild>
             <button

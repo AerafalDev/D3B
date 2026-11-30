@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils.ts";
 import { addedPin, NodeEdit } from "../edit/node-options.ts";
 import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
-import type { GraphNode, SentencePart } from "../node-sentence.ts";
-import { pinLabel } from "../pin-label.ts";
+import type { GraphNode, SentencePart } from "./node-sentence.ts";
 import { pinClass } from "./pin-class.ts";
+import { pinLabel } from "./pin-label.ts";
 
 /** What a node of the graph carries for React Flow: the IPC's node and its sentence, filled. */
 export type BoxData = { node: GraphNode; sentence: SentencePart[]; faulty?: boolean };

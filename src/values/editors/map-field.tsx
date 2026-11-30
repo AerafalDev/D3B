@@ -5,7 +5,7 @@ import { openWorld } from "@/atlas/open-world.ts";
 import { useWorld } from "@/atlas/world-store.ts";
 import { commands, type MapView_Serialize } from "@/bindings.ts";
 import { useCharacters } from "@/characters/character-store.ts";
-import { named } from "@/characters/names.ts";
+import { named } from "@/lib/names.ts";
 
 interface MapFieldProps {
   /** The map chosen, its id as JSON; `null` while none is. */

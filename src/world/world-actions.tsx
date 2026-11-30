@@ -3,7 +3,6 @@ import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorld } from "@/atlas/world-store.ts";
 import type { AtlasHint_Serialize, HintKind } from "@/bindings.ts";
-import { named } from "@/characters/names.ts";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { Icon } from "@/icons/icon.tsx";
+import { named } from "@/lib/names.ts";
 import { HINT_KINDS } from "./map/hint-layout.ts";
 
 /**

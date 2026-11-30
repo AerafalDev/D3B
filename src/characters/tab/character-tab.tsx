@@ -1,14 +1,13 @@
 import type { IDockviewPanelProps } from "dockview-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
+import { CharacterSettings } from "@/characters/character-settings.tsx";
+import { named } from "@/lib/names.ts";
 import { useRelay } from "@/relay/relay-store.ts";
-import { CharacterSettings } from "@/settings/character-settings.tsx";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { Avatar } from "../avatar.tsx";
 import { characterState } from "../character-state.ts";
 import { type CharacterView, useCharacters } from "../character-store.ts";
-import { named } from "../names.ts";
 import { CharacterMap } from "./character-map.tsx";
 import { Gauge } from "./gauge.tsx";
 

@@ -4,7 +4,7 @@ import { useCharacters } from "@/characters/character-store.ts";
 import { usePlayed } from "@/characters/played/played-store.ts";
 import { useInspector } from "@/inspector/inspector-store.ts";
 import { useRelay } from "@/relay/relay-store.ts";
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "@/shell/app-settings.ts";
 import { Shell } from "@/shell/shell.tsx";
 import { useAutoUpdate } from "@/updates/use-auto-update.ts";
 

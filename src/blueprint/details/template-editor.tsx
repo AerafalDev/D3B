@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 
 interface TemplateEditorProps {
   /** A node that takes a template: Text. */

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { commands, type ItemView_Serialize } from "@/bindings.ts";
-import { named } from "@/characters/names.ts";
+import { named } from "@/lib/names.ts";
 
 interface ItemFieldProps {
   /** The item chosen, its id as JSON; `null` while none is. */

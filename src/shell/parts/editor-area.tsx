@@ -1,8 +1,6 @@
 import { DockviewReact } from "dockview-react";
-import { BlueprintTab } from "@/blueprint/tab/blueprint-tab.tsx";
-import { PlayedTab } from "@/characters/played/played-tab.tsx";
-import { CharacterTab } from "@/characters/tab/character-tab.tsx";
-import { WorldTab } from "@/world/world-tab.tsx";
+
+import { CONTRIBUTED } from "../contributions.ts";
 import { EditorActions } from "./editor-actions.tsx";
 import { useEditors } from "./editor-store.ts";
 import { EditorTab } from "./editor-tab.tsx";
@@ -11,8 +9,10 @@ import { EditorWatermark } from "./editor-watermark.tsx";
 // Dockview's dark theme with Dark Modern's colours (src/index.css, `.d3b-dockview`).
 const THEME = { name: "d3b", className: "dockview-theme-dark d3b-dockview", colorScheme: "dark" } as const;
 
-// The editors a tab can hold, by the name `openEditor` gives.
-const EDITORS = { character: CharacterTab, played: PlayedTab, blueprint: BlueprintTab, world: WorldTab };
+// The editors a tab can hold, by the name `openEditor` gives, as their areas contribute them.
+const EDITORS = Object.fromEntries(
+  Object.entries(CONTRIBUTED.editors).map(([name, editor]) => [name, editor.component]),
+);
 
 /**
  * VS Code's editor area, an island: tabs and splits, by dockview. Each tab is drawn by `EditorTab`; with no editor

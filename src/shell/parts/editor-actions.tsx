@@ -1,15 +1,14 @@
 import type { IDockviewHeaderActionsProps } from "dockview-react";
-import type { ReactNode } from "react";
+import type { ComponentType } from "react";
 
-import { BlueprintActions } from "@/blueprint/tab/blueprint-actions.tsx";
-import { WorldActions } from "@/world/world-actions.tsx";
+import { CONTRIBUTED } from "../contributions.ts";
 
-// The actions each editor has, by the name `openEditor` gives its component; step 4 adds a character's Play, Pause and
-// Stop.
-const ACTIONS: Record<string, (props: { tab: string }) => ReactNode> = {
-  blueprint: BlueprintActions,
-  world: WorldActions,
-};
+// The actions each editor has, by the name `openEditor` gives its component, as their areas contribute them.
+const ACTIONS: Record<string, ComponentType<{ tab: string }>> = Object.fromEntries(
+  Object.entries(CONTRIBUTED.editors).flatMap(([name, editor]) =>
+    editor.actions === undefined ? [] : [[name, editor.actions]],
+  ),
+);
 
 /**
  * VS Code's editor actions, at the right of a group's tabs: those of the editor its active tab holds (the owner,

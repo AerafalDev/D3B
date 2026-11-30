@@ -4,9 +4,9 @@ import { ResourcesByJob } from "@/atlas/resources-by-job.tsx";
 import { findSubArea } from "@/atlas/world-store.ts";
 import type { Atlas_Serialize } from "@/bindings.ts";
 import { useLibrary } from "@/blueprint/blueprints-store.ts";
-import { named } from "@/characters/names.ts";
 import { usePlayed } from "@/characters/played/played-store.ts";
-import { zoneOf } from "@/settings/zone-of.ts";
+import { zoneOf } from "@/characters/zone-of.ts";
+import { named } from "@/lib/names.ts";
 
 interface WorldDetailsProps {
   atlas: Atlas_Serialize;

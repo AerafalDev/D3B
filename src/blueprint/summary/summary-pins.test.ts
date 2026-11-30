@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { onPin, pinRole } from "./summary-pins.ts";
 
 const out = (id: string) => ({ id, side: "out", carries: "exec", default: null });

@@ -1,7 +1,7 @@
 import { createContext } from "react";
 
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 
 /**
  * A change to the graph a node makes itself (its "+"), given by the graph for a blueprint of mine; none for one of

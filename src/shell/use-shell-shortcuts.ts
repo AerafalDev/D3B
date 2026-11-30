@@ -1,6 +1,6 @@
 import { useHotkeys } from "react-hotkeys-hook";
 
-import { useAppSettings } from "@/settings/app-settings.ts";
+import { useAppSettings } from "./app-settings.ts";
 import { offered, shellCommands } from "./commands.ts";
 
 const ALL_KEYS = shellCommands.flatMap((command) => (command.keys === undefined ? [] : [command.keys])).join(",");

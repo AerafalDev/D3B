@@ -1,9 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { initI18n } from "@/i18n/i18n.ts";
-import type { GraphNode } from "../node-sentence.ts";
 import { OutputsEditor } from "./outputs-editor.tsx";
 
 const out = (id: string) => ({ id, side: "out", carries: "exec", default: null });
