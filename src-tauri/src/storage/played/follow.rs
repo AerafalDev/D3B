@@ -3,14 +3,17 @@
 //! and drops the others: a variable deleted, retyped, out of its new bounds, no longer set per character, or a value
 //! now its default.
 
+use super::NotCarried;
 use crate::bot::{self, Variable};
 use crate::storage::{StorageError, Store};
 
 /// Carries the settings of every character running my blueprint `id` from its variables `before` to `after`; whether
-/// any character's file changed. Nothing is carried when the variables are the same.
-pub(crate) fn follow(store: &Store, id: &str, before: &[Variable], after: &[Variable]) -> bool {
+/// any character's file changed, and those whose file could not be written. Nothing is carried when the variables are
+/// the same.
+pub(crate) fn follow(store: &Store, id: &str, before: &[Variable], after: &[Variable]) -> (bool, Vec<NotCarried>) {
+    let mut failed = Vec::new();
     if before == after {
-        return false;
+        return (false, failed);
     }
     let mut any = false;
     for character in store.played().read {
@@ -29,13 +32,13 @@ pub(crate) fn follow(store: &Store, id: &str, before: &[Variable], after: &[Vari
         });
         match done {
             Ok(()) => any |= changed,
-            Err(error) => tauri_plugin_log::log::warn!(
-                "{}'s settings do not follow its blueprint's variables: {error}",
-                character.name
-            ),
+            Err(error) => failed.push(NotCarried {
+                name: character.name,
+                error,
+            }),
         }
     }
-    any
+    (any, failed)
 }
 
 #[cfg(test)]
@@ -84,19 +87,19 @@ mod tests {
 
     #[test]
     fn the_characters_running_it_keep_what_still_fits_and_the_others_are_untouched() {
-        let folder = Folder::new("ipc-follow");
+        let folder = Folder::new("played-follow");
         let store = Store::new(folder.path().to_path_buf());
         for character in [played(1, "my-harvest"), played(2, "other")] {
             store.remember(&character).unwrap_or_else(|error| panic!("{error}"));
         }
         let before = variables();
         assert!(
-            !follow(&store, "my-harvest", &before, &before),
+            !follow(&store, "my-harvest", &before, &before).0,
             "the same variables carry nothing"
         );
         let mut after = before.clone();
         after[1].value_type = ValueType::Number;
-        assert!(follow(&store, "my-harvest", &before, &after));
+        assert!(follow(&store, "my-harvest", &before, &after).0);
         assert_eq!(settings(&store, 1), ["zone"], "pods retyped goes");
         assert_eq!(
             settings(&store, 2),
@@ -104,10 +107,10 @@ mod tests {
             "another blueprint's character keeps its own"
         );
         after.remove(0);
-        assert!(follow(&store, "my-harvest", &before, &after));
+        assert!(follow(&store, "my-harvest", &before, &after).0);
         assert_eq!(settings(&store, 1), Vec::<String>::new(), "zone deleted goes");
         assert!(
-            !follow(&store, "my-harvest", &after, &after[..1]),
+            !follow(&store, "my-harvest", &after, &after[..1]).0,
             "nothing left to drop"
         );
     }

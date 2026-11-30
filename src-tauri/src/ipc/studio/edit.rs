@@ -8,9 +8,9 @@ use tauri_specta::Event;
 
 use super::graph::{BlueprintGraphs, NodeDoes, PinSide, graphs};
 use super::played::PlayedChanged;
-use super::played::follow::follow;
 use crate::bot::{self, End, Id, Refusal, Side};
 use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
+use crate::storage::played::{self, NotCarried};
 use crate::storage::{StorageError, Store};
 
 /// One change to a graph.
@@ -299,6 +299,16 @@ fn type_of(of: Option<String>) -> Result<Option<bot::ValueType>, EditError> {
     of.map(|of| serde_json::from_value(serde_json::Value::String(of)))
         .transpose()
         .map_err(|_| EditError::NotItsType)
+}
+
+/// Carries the settings of the characters running my blueprint `id` to its variables `after`; whether any file
+/// changed. A character whose file could not be written is only logged, the edit being saved.
+fn follow(store: &Store, id: &str, before: &[bot::Variable], after: &[bot::Variable]) -> bool {
+    let (any, failed) = played::follow(store, id, before, after);
+    for NotCarried { name, error } in failed {
+        tauri_plugin_log::log::warn!("{name}'s settings do not follow its blueprint's variables: {error}");
+    }
+    any
 }
 
 /// Makes `edit` in the graph `graph` of my blueprint `id` and saves it, the characters running it carried to its
