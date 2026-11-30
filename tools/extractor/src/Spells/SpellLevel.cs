@@ -1,7 +1,7 @@
 namespace D3B.Extractor.Spells;
 
 /// <summary>A level of a spell, its grade's rules of casting, as <c>SpellLevelData</c> holds it.</summary>
-/// <remarks>Its effects come with format 7's next step; its preview zones and <c>spellBreed</c>, of no meaning measured, are left out.</remarks>
+/// <remarks>Its preview zones and <c>spellBreed</c>, of no meaning measured, are left out.</remarks>
 internal sealed class SpellLevel
 {
     /// <summary>Gets its id, which the server and the states name.</summary>
@@ -44,4 +44,10 @@ internal sealed class SpellLevel
 
     /// <summary>Gets the names of the bits of <c>SpellLevelFlags</c> it sets, such as <c>castInLine</c> (ADR 0010).</summary>
     public required IReadOnlyList<string> Flags { get; init; }
+
+    /// <summary>Gets its effects, in the client's order.</summary>
+    public required IReadOnlyList<SpellEffect> Effects { get; init; }
+
+    /// <summary>Gets its effects on a critical hit, in the client's order: none on most levels.</summary>
+    public required IReadOnlyList<SpellEffect> CriticalEffects { get; init; }
 }

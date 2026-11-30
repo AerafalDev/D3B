@@ -126,11 +126,11 @@ internal static class ExtractCommand
         var jobs = JobTables.Extract(client, texts, items, folder, output);
 
         IconTables.Extract(client, items, jobs, folder, output);
-        EffectTables.Extract(client, texts, code, folder, output);
 
+        var effects = EffectTables.Extract(client, texts, code, folder, output);
         var states = StateTables.Extract(client, texts, folder, output);
 
-        SpellTables.Extract(client, texts, code, states, folder, output);
+        SpellTables.Extract(client, texts, code, effects, states, folder, output);
         MonsterTables.Extract(client, texts, code, items, subAreas, folder, output);
         NpcTables.Extract(client, texts, folder, output);
 
