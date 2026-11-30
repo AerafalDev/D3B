@@ -30,36 +30,43 @@ internal static class SpellTables
     }
 
     /// <summary>Reads the levels by id.</summary>
-    /// <exception cref="InvalidDataException">A level sets a flag its enum does not name, or its criterion and its counts are not what the extractor measured.</exception>
+    /// <exception cref="InvalidDataException">A level sets a flag its enum does not name, or an id is held twice.</exception>
     public static IReadOnlyDictionary<int, (int SpellId, int Grade, SpellLevel Level)> ReadLevels(IEnumerable<Fields> records, FlagEnum flags)
     {
-        return records.ToDictionary(
-            record => record.Int32("id"),
-            record =>
-            {
-                var criterion = record.String("statesCriterion");
+        var levels = new Dictionary<int, (int SpellId, int Grade, SpellLevel Level)>();
 
-                return (record.Int32("spellId"), record.Int32("grade"), new SpellLevel
-                {
-                    Id = record.Int32("id"),
-                    ApCost = record.Int16("apCost"),
-                    MinRange = record.Byte("minRange"),
-                    Range = record.Byte("range"),
-                    CriticalHitProbability = record.Int16("criticalHitProbability"),
-                    MaxStack = record.SByte("maxStack"),
-                    MaxCastPerTurn = record.SByte("maxCastPerTurn"),
-                    MaxCastPerTarget = record.Byte("maxCastPerTarget"),
-                    MaxGlobalCastPerTurn = record.Byte("maxGlobalCastPerTurn"),
-                    MaxGlobalCastPerTarget = record.Byte("maxGlobalCastPerTarget"),
-                    MinCastInterval = record.Byte("minCastInterval"),
-                    InitialCooldown = record.SByte("initialCooldown"),
-                    GlobalCooldown = record.SByte("globalCooldown"),
-                    MinPlayerLevel = record.Int16("minPlayerLevel"),
-                    StatesCriterion = criterion.Length is 0 ? null : criterion,
-                    IgnorePrisonGlyph = record.Boolean("ignorePrisonGlyph"),
-                    Flags = flags.Names(record.UInt16("m_flags")),
-                });
+        foreach (var record in records)
+        {
+            var id = record.Int32("id");
+            var criterion = record.String("statesCriterion");
+            var level = (record.Int32("spellId"), record.Int32("grade"), new SpellLevel
+            {
+                Id = id,
+                ApCost = record.Int16("apCost"),
+                MinRange = record.Byte("minRange"),
+                Range = record.Byte("range"),
+                CriticalHitProbability = record.Int16("criticalHitProbability"),
+                MaxStack = record.SByte("maxStack"),
+                MaxCastPerTurn = record.SByte("maxCastPerTurn"),
+                MaxCastPerTarget = record.Byte("maxCastPerTarget"),
+                MaxGlobalCastPerTurn = record.Byte("maxGlobalCastPerTurn"),
+                MaxGlobalCastPerTarget = record.Byte("maxGlobalCastPerTarget"),
+                MinCastInterval = record.Byte("minCastInterval"),
+                InitialCooldown = record.SByte("initialCooldown"),
+                GlobalCooldown = record.SByte("globalCooldown"),
+                MinPlayerLevel = record.Int16("minPlayerLevel"),
+                StatesCriterion = criterion.Length is 0 ? null : criterion,
+                IgnorePrisonGlyph = record.Boolean("ignorePrisonGlyph"),
+                Flags = flags.Names(record.UInt16("m_flags")),
             });
+
+            if (!levels.TryAdd(id, level))
+            {
+                throw new InvalidDataException($"The spell levels hold {id} twice.");
+            }
+        }
+
+        return levels;
     }
 
     /// <summary>Reads the spells with the levels each lists, and counts the levels no spell lists.</summary>
@@ -122,7 +129,10 @@ internal static class SpellTables
     }
 
     /// <summary>Checks the spells' ids, and counts the states naming a level the spells lack, written as they are.</summary>
-    /// <remarks>On 3.7.14.18, 2 of the 206 states naming a level name one the client lacks.</remarks>
+    /// <remarks>
+    /// On 3.7.14.18, 2 of the 206 states naming a level name one the folder lacks: both lacking in the client's levels,
+    /// none among the 69 of no spell left out (measured with a scratch probe of the two tables).
+    /// </remarks>
     /// <exception cref="InvalidDataException">A spell's id is held twice.</exception>
     public static int Checked(IReadOnlyList<Spell> spells, IReadOnlyList<SpellState> states)
     {

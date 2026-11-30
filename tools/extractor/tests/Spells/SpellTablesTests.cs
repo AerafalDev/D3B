@@ -128,6 +128,14 @@ public sealed class SpellTablesTests
     }
 
     [Fact]
+    public void ALevelHeldTwiceIsRefused()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => SpellTables.ReadLevels([LevelRecord(1001, 201, 1), LevelRecord(1001, 201, 2)], _levelFlags));
+
+        Assert.Equal("The spell levels hold 1001 twice.", error.Message);
+    }
+
+    [Fact]
     public void AStateNamingALevelTheSpellsLackIsCountedAndASpellHeldTwiceRefused()
     {
         SpellState State(int id, int? level)
