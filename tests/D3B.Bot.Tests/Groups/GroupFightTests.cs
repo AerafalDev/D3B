@@ -103,7 +103,7 @@ public sealed class GroupFightTests
             new ContextDestroyEvent(),
             new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight },
             new MapCurrentEvent { MapId = fightMap },
-            new FightStartingEvent { AttackerId = TestGroup.MasterId, DefenderId = -20_004, Type = FightType.Monsters },
+            new FightStartingEvent { AttackerId = TestGroup.MasterId, DefenderId = -20_004, Type = FightType.Monsters, FightId = FightId },
             new FightJoinEvent { PlacementTime = 440 },
             new FightFighterShowEvent { Fighter = Character(self, cell) },
             new FightFighterShowEvent { Fighter = MonsterActor(monster) },
@@ -465,6 +465,9 @@ public sealed class GroupFightTests
 
         master.FightsAlone = true;
         Placement(masterConnection, TestGroup.MasterId, Far, near, monster, true, TestPlay.EastMapId);
+
+        // The server joins the follower in the millisecond of the attack (D476): a second later, the follower would join by request (D594).
+        Placement(followerConnection, TestGroup.FollowerId, 301, Beside(monster, -2, 1), monster, true, TestPlay.EastMapId, Character(TestGroup.MasterId, near));
         Assert.IsType<FightOptionToggleRequest>(await TestGroup.SentAsync(play, masterConnection, sent + 1));
         masterConnection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
         Assert.IsType<FightPlacementPositionRequest>(await TestGroup.SentAsync(play, masterConnection, sent + 2));
@@ -474,7 +477,6 @@ public sealed class GroupFightTests
         var waited = play.Time.GetUtcNow();
 
         // Joined by the server, with no request: the follower places itself, and says nothing more.
-        Placement(followerConnection, TestGroup.FollowerId, 301, Beside(monster, -2, 1), monster, true, TestPlay.EastMapId, Character(TestGroup.MasterId, near));
         var placed = Assert.IsType<FightPlacementPositionRequest>(await TestGroup.SentAsync(play, followerConnection, 4));
 
         followerConnection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = TestGroup.FollowerId, CellId = placed.CellId } } });
@@ -491,6 +493,22 @@ public sealed class GroupFightTests
         Assert.DoesNotContain(followerConnection.Sent, request => request is FightReadyRequest);
         Assert.Single(followerConnection.Sent, request => request is FightPlacementPositionRequest);
         Assert.False(follower.IsPaused);
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerTheGameFollowsTheServerDidNotJoinJoinsByRequestThoughThePartySaidNothing()
+    {
+        // Measured on the owner's game of 2026-11-29 (D594): a mule's walk refused the instant before its master attacked, the
+        // server joined the six others and not it, and told none of them of the fight; the mule stayed out of it until the end.
+        await using var play = new TestPlay();
+        var (masterConnection, master, followerConnection, follower, run) = await FollowedByTheGameAsync(play);
+        var monster = Beside(Far, 8, 0);
+
+        master.FightsAlone = true;
+        Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, true, TestPlay.EastMapId);
+
+        Assert.Equal(new FightJoinRequest { FightId = FightId, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, followerConnection, 4));
         run.Stop();
     }
 
@@ -590,7 +608,7 @@ public sealed class GroupFightTests
     }
 
     [Fact]
-    public async Task AFollowerJoinsNoFightItsMasterIsNotInNorOneThePartyToldOfBefore()
+    public async Task AFollowerJoinsNoFightItsMasterIsNotInButItsMastersNextFightOnItsMap()
     {
         await using var play = new TestPlay();
         var (masterConnection, _) = await TestGroup.MasterAsync(play, Far);
@@ -598,45 +616,70 @@ public sealed class GroupFightTests
         var monster = Beside(Far, 8, 0);
 
         // The master fights nowhere: the party's word alone, which no message ends (D435), joins nothing.
-        connection.Server(InFight(TestPlay.MapId));
+        connection.Server(InFight(TestPlay.MapId, FightId + 5));
         await TestGroup.SettleAsync(follower);
         play.Time.Advance(TimeSpan.FromSeconds(10));
         await TestGroup.SettleAsync(follower);
 
         Assert.Equal(2, connection.Sent.Count);
 
-        // The master's next fight on the map: that word is over, and the follower waits for the party's next.
+        // The master's next fight on the map, which no word of the party names: its own number joins it (D594).
         Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, partyOnly: true);
-        await TestGroup.SettleAsync(follower);
-        play.Time.Advance(TimeSpan.FromSeconds(10));
-        await TestGroup.SettleAsync(follower);
 
-        Assert.Equal(2, connection.Sent.Count);
-
-        connection.Server(InFight(TestPlay.MapId, FightId + 1));
-
-        Assert.Equal(new FightJoinRequest { FightId = FightId + 1, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, connection, 3));
+        Assert.Equal(new FightJoinRequest { FightId = FightId, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, connection, 3));
         run.Stop();
     }
 
     [Fact]
-    public async Task AFollowerAsksToJoinAFightOnceThoughTheServerAnswersNothing()
+    public async Task AFollowerJoinsItsMastersFightOnItsMapThoughThePartyToldOfAnotherMapsFight()
+    {
+        // The review of D594: the party's word stays until the follower's context changes, and one of another map hid the
+        // master's own fight.
+        await using var play = new TestPlay();
+        var (masterConnection, _) = await TestGroup.MasterAsync(play, Far);
+        var (connection, follower, run) = await FollowingAsync(play, 301);
+        var monster = Beside(Far, 8, 0);
+
+        connection.Server(InFight(TestPlay.NorthMapId, FightId + 5));
+        await TestGroup.SettleAsync(follower);
+
+        Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, partyOnly: true);
+
+        Assert.Equal(new FightJoinRequest { FightId = FightId, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, connection, 3));
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerJoinsNoFightItsMasterBeganOnAnotherMap()
+    {
+        // Its master's own fight joins it only on the map it began on (D594), as the party's word does (D435).
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, Far, TestPlay.NorthMapId);
+        var (connection, follower, run) = await FollowingAsync(play, 301);
+        var monster = Beside(Far, 8, 0);
+
+        Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, partyOnly: true);
+        connection.Server(InFight(TestPlay.NorthMapId));
+        await TestGroup.SettleAsync(master, follower);
+        play.Time.Advance(TimeSpan.FromSeconds(10));
+        await TestGroup.SettleAsync(master, follower);
+
+        Assert.NotNull(master.State.Fight?.FightId);
+        Assert.DoesNotContain(connection.Sent, request => request is FightJoinRequest);
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerAsksToJoinAFightTwiceAtMostThoughTheServerAnswersNothing()
     {
         await using var play = new TestPlay();
         var (masterConnection, _) = await TestGroup.MasterAsync(play, Far);
         var (connection, follower, run) = await FollowingAsync(play, 301);
         var monster = Beside(Far, 8, 0);
 
-        // The master in the placement, not played: the follower's join is all this test looks at. Another map's fight first.
+        // The master in the placement, not played: the follower's join is all this test looks at. Its master's own fight on
+        // its map is enough, with no word of the party (D594).
         Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, partyOnly: true);
-        connection.Server(InFight(TestPlay.NorthMapId));
-        await TestGroup.SettleAsync(follower);
-        play.Time.Advance(TimeSpan.FromSeconds(10));
-        await TestGroup.SettleAsync(follower);
-
-        Assert.Equal(2, connection.Sent.Count);
-
-        connection.Server(InFight(TestPlay.MapId));
 
         Assert.IsType<FightJoinRequest>(await TestGroup.SentAsync(play, connection, 3));
 
@@ -646,7 +689,9 @@ public sealed class GroupFightTests
             await TestGroup.SettleAsync(follower);
         }
 
-        Assert.Equal(3, connection.Sent.Count);
+        // Once more after the first answered nothing (D594), then never again.
+        Assert.Equal(2, connection.Sent.Skip(2).Count(request => request is FightJoinRequest));
+        Assert.Equal(4, connection.Sent.Count);
         run.Stop();
     }
 

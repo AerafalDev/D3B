@@ -171,3 +171,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Spectators and the readiness, the host's choice (D590)](d590-fight-conduct.md): 1 decision, 3 KB.
 - [The equipment kept out of the bank (D592)](d592-keep-equipment.md): 1 decision, 3 KB.
 - [The character's level after each fight (D593)](d593-level-after-fight.md): 1 decision, 2 KB.
+- [A follower the server did not join, mapping format 28 (D594)](d594-follower-joins-by-masters-fight.md): 1 decision, 4 KB.

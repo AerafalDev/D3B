@@ -49,6 +49,10 @@ message FightStartingEvent {
   int64 defender_id = 4;
 
   FightType type = 6;
+
+  // The fight, as a join names it. Measured on the owner's 129 captures of 3.7.14.18 (D594): it equals the number the
+  // fight's options carry in each of its 3,683 fights, and the fight each of the 9 joins sent named.
+  int32 fight_id = 7;
 }
 
 // The kind of a fight: 4 for every fight captured, monsters the player attacked or a resource's protector.
