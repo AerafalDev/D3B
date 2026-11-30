@@ -226,7 +226,7 @@ public sealed class WorldPathfinder
         return Graph.TryGetVertex(map.Id, map.Cell(cell).Zone, out vertex);
     }
 
-    /// <summary>Finds the path with the fewest map changes from a vertex to any zone of one of several maps.</summary>
+    /// <summary>Finds the path crossing the fewest vertices the rules avoid, then with the fewest map changes, from a vertex to any zone of one of several maps (D591).</summary>
     /// <param name="from">The vertex the character stands in.</param>
     /// <param name="maps">The maps sought.</param>
     /// <param name="rules">What the character may follow.</param>
@@ -238,7 +238,7 @@ public sealed class WorldPathfinder
         return TryFind(from, maps, FrozenSet<int>.Empty, rules, out path);
     }
 
-    /// <summary>Finds the path with the fewest map changes from a vertex to any zone of one of several maps, or to one of several zones.</summary>
+    /// <summary>Finds the path crossing the fewest vertices the rules avoid, then with the fewest map changes, from a vertex to any zone of one of several maps, or to one of several zones (D591).</summary>
     /// <param name="from">The vertex the character stands in.</param>
     /// <param name="maps">The maps sought, any of their zones.</param>
     /// <param name="zones">The vertices sought, each a zone of a map: the vertex a character stands in is one of them or not, so that another zone of its own map is reached by leaving the map and coming back (D425).</param>
