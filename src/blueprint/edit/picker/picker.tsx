@@ -4,10 +4,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ChoiceView_Serialize } from "@/bindings.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
 import { FAMILY_COLOUR, nodeIcon } from "../../graph-look.ts";
-import { pinLabel } from "../../pin-label.ts";
 import type { LinkEnd } from "../link-check.ts";
 import { pickerChoices } from "./picker-choices.ts";
 

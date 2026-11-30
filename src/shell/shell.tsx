@@ -1,18 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { ImportPreview } from "@/blueprint/share/import-preview.tsx";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable.tsx";
-import { Inspector } from "@/inspector/inspector.tsx";
-import { InspectorHeader } from "@/inspector/inspector-header.tsx";
-import { usePanelOpening } from "@/inspector/use-panel-opening.ts";
 import { cn } from "@/lib/utils.ts";
 import { useAppSettings } from "@/settings/app-settings.ts";
 import { CommandPalette } from "./command-palette.tsx";
+import { CONTRIBUTED } from "./contributions.ts";
 import { useLayout } from "./layout-store.ts";
 import { ActivityBar } from "./parts/activity-bar.tsx";
 import { EditorArea } from "./parts/editor-area.tsx";
 import { PartFrame } from "./parts/part-frame.tsx";
 import { ResizablePart } from "./parts/resizable-part.tsx";
-import { SIDE_VIEWS } from "./side-views.ts";
 import { StatusBar } from "./status-bar/status-bar.tsx";
 import { TitleBar } from "./title-bar/title-bar.tsx";
 import { useShellShortcuts } from "./use-shell-shortcuts.ts";
@@ -28,14 +24,17 @@ const SASH =
  */
 export function Shell() {
   useShellShortcuts();
-  usePanelOpening();
   const { t } = useTranslation();
   const visible = useLayout((store) => store.visible);
   const shownView = useLayout((store) => store.view);
-  const active = SIDE_VIEWS.find((entry) => entry.id === shownView);
+  const active = CONTRIBUTED.sideViews.find((entry) => entry.id === shownView);
   const ActiveView = active?.component;
   const ActiveHeader = active?.header;
   const advancedTools = useAppSettings((store) => store.advancedTools);
+  // The panel shows its first view, the Protocol view until step 4's History; an advanced one only with Advanced tools.
+  const panel = CONTRIBUTED.panelViews.find((view) => advancedTools || !view.advanced);
+  const PanelView = panel?.component;
+  const PanelHeader = panel?.header;
 
   return (
     <div className="bg-frame text-text relative flex h-svh flex-col overflow-hidden">
@@ -60,10 +59,9 @@ export function Shell() {
               </ResizablePanel>
               <ResizableHandle className={cn(SASH, !visible.panel && "hidden")} />
               <ResizablePart part="panel" defaultSize={260} minSize={100}>
-                {/* The Protocol view, the panel's one view until step 4's History, shows only with Advanced tools. */}
-                {advancedTools && (
-                  <PartFrame part="panel" title={t("inspector.title")} header={<InspectorHeader />}>
-                    <Inspector />
+                {panel !== undefined && PanelView !== undefined && (
+                  <PartFrame part="panel" title={t(panel.title)} header={PanelHeader && <PanelHeader />}>
+                    <PanelView />
                   </PartFrame>
                 )}
               </ResizablePart>
@@ -77,7 +75,9 @@ export function Shell() {
       </div>
       <StatusBar />
       <CommandPalette />
-      <ImportPreview />
+      {CONTRIBUTED.mounted.map(({ id, component: Mounted }) => (
+        <Mounted key={id} />
+      ))}
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { addedPin, pinRemoval } from "../edit/node-options.ts";
-import type { GraphNode } from "../node-sentence.ts";
-import { pinLabel } from "../pin-label.ts";
 
 interface OutputsEditorProps {
   /** A node whose kind numbers its outputs: Sequence. */

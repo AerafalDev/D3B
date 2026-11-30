@@ -1,4 +1,4 @@
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 
 /**
  * How the Summary reads a flow output that does not go on (`docs/bot.md`, "The flow's kinds (v2.3)", the owner's

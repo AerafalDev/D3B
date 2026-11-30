@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ChoiceView_Serialize, GraphEdit_Deserialize, GraphView_Serialize, NodeDoes } from "@/bindings.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -40,7 +41,6 @@ import type { BoxNode } from "./node/blueprint-node.tsx";
 import { BlueprintNode } from "./node/blueprint-node.tsx";
 import { ValueNode, type ValueNodeType } from "./node/value-node.tsx";
 import { type PillNode, VariablePill } from "./node/variable-pill.tsx";
-import { pinLabel } from "./pin-label.ts";
 import { WireEdge } from "./wire-edge.tsx";
 
 const TYPES = { box: BlueprintNode, pill: VariablePill, value: ValueNode };

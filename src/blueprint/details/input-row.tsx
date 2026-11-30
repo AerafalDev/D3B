@@ -1,13 +1,12 @@
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { cn } from "@/lib/utils.ts";
 import { SettingEditor, type Typed } from "@/values/editors/setting-editor.tsx";
 import { valueText } from "@/values/value-text.ts";
-import type { GraphNode } from "../node-sentence.ts";
-import { pinLabel } from "../pin-label.ts";
 
 interface InputRowProps {
   pin: GraphNode["pins"][number];

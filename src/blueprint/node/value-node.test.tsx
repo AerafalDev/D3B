@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
 import { initI18n } from "@/i18n/i18n.ts";
 import { NodeEdit } from "../edit/node-options.ts";
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "./node-sentence.ts";
 import { ValueNode } from "./value-node.tsx";
 
 const pin = (id: string, side: "in" | "out", carries: string, fallback: string | null = null) =>

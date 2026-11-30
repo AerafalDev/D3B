@@ -1,7 +1,7 @@
 import i18next from "i18next";
 
 import type { NodeView_Serialize, ProblemView } from "@/bindings.ts";
-import { pinLabel } from "../pin-label.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 
 /**
  * A problem said in the player's language (`blueprint.problem.<kind>`), with the id it names and its pin, labelled as

@@ -1,9 +1,8 @@
 import i18next from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
-
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { initI18n } from "@/i18n/i18n.ts";
 import { chosenNode, graphElements, UNPLACED_STEP, UNPLACED_X } from "./graph-elements.ts";
-import type { GraphNode } from "./node-sentence.ts";
 
 const pin = (id: string, side: "in" | "out", carries: string) =>
   ({ id, side, carries, default: null }) as GraphNode["pins"][number];

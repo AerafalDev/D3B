@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphView_Serialize } from "@/bindings.ts";
+import { type GraphNode, graphSentences, type SentencePart } from "@/blueprint/node/node-sentence.ts";
+import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
 import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
-import { type GraphNode, graphSentences, type SentencePart } from "../node-sentence.ts";
-import { pinLabel } from "../pin-label.ts";
 import { type SummaryFlow, summaryFlow } from "./summary-flow.ts";
 import { onPin } from "./summary-pins.ts";
 

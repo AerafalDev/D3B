@@ -1,10 +1,10 @@
 import type { Edge, NodeChange } from "@xyflow/react";
 
 import type { GraphView_Serialize } from "@/bindings.ts";
+import { graphSentences } from "@/blueprint/node/node-sentence.ts";
 import type { BoxNode } from "./node/blueprint-node.tsx";
 import type { ValueNodeType } from "./node/value-node.tsx";
 import type { PillNode } from "./node/variable-pill.tsx";
-import { graphSentences } from "./node-sentence.ts";
 
 // Where a node the file does not place goes: a column on the left, one under the other, far enough apart for a box of
 // several rows.

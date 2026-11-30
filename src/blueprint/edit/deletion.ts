@@ -1,7 +1,7 @@
 import type { Edge } from "@xyflow/react";
 
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
-import type { GraphNode } from "../node-sentence.ts";
+import type { GraphNode } from "@/blueprint/node/node-sentence.ts";
 import { optionPin } from "./node-options.ts";
 
 /** What a right-click in the graph landed on: a node or a wire, by its id, or a pin "Remove" removes. */
