@@ -10,10 +10,10 @@ vi.mock("@/bindings.ts", () => ({
   commands: { mapAt: backEnd.mapAt, findMaps: backEnd.findMaps },
   events: {},
 }));
-vi.mock("@/world/open-world.ts", () => ({ openWorld: backEnd.opened }));
+vi.mock("@/atlas/open-world.ts", () => ({ openWorld: backEnd.opened }));
 
 const { MapField } = await import("./map-field.tsx");
-const { useWorld } = await import("@/world/world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 const { useCharacters } = await import("@/characters/character-store.ts");
 
 const fields = { id: 88_080_385, at: [5, -18], world: 1, subArea: { fr: "Champs d'Astrub", en: "Astrub Fields" } };

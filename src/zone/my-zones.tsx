@@ -1,12 +1,11 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { openWorld } from "@/atlas/open-world.ts";
+import { useWorld } from "@/atlas/world-store.ts";
+import { folded } from "@/atlas/world-tree.ts";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu.tsx";
 import { Icon } from "@/icons/icon.tsx";
-import { openWorld } from "@/world/open-world.ts";
-import { useWorld } from "@/world/world-store.ts";
-import { folded } from "@/world/world-tree.ts";
 import { type MyZone, useZones } from "./zones-store.ts";
 
 interface MyZonesProps {

@@ -1,7 +1,7 @@
 import { useHotkeys } from "react-hotkeys-hook";
 
-import { openWorld } from "@/world/open-world.ts";
-import { useWorld } from "@/world/world-store.ts";
+import { openWorld } from "@/atlas/open-world.ts";
+import { useWorld } from "@/atlas/world-store.ts";
 import { useZones } from "./zones-store.ts";
 
 /**

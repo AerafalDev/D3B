@@ -1,7 +1,7 @@
 import { Crosshair } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { findSubArea, useWorld } from "@/atlas/world-store.ts";
 import { commands } from "@/bindings.ts";
 import { named } from "@/characters/names.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -13,7 +13,6 @@ import { type MyZone, useZones } from "@/zone/zones-store.ts";
 import { drawable } from "./map/map-geometry.ts";
 import { type Painting, WorldMap } from "./map/world-map.tsx";
 import { WorldDetails } from "./world-details.tsx";
-import { findSubArea, useWorld } from "./world-store.ts";
 
 /**
  * The World tab (the owner's mock-up 10 of 2026-11-15): the map of the world its editor action shows, the sub-area

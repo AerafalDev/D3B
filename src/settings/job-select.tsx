@@ -1,10 +1,9 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
+import { useWorld } from "@/atlas/world-store.ts";
 import { named } from "@/characters/names.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
-import { useWorld } from "@/world/world-store.ts";
 
 interface JobSelectProps {
   /** The profession chosen, by the game's job id; `null` while none is. */

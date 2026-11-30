@@ -1,7 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
-
+import { useWorld } from "@/atlas/world-store.ts";
 import type { AtlasHint_Serialize, HintKind } from "@/bindings.ts";
 import { named } from "@/characters/names.ts";
 import {
@@ -16,7 +16,6 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { Icon } from "@/icons/icon.tsx";
 import { HINT_KINDS } from "./map/hint-layout.ts";
-import { useWorld } from "./world-store.ts";
 
 /**
  * The World tab's editor actions: "Hints", a switch for each kind of hint the world shown holds, its count and a

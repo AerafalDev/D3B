@@ -12,7 +12,7 @@ vi.mock("sonner", () => ({ toast: { error: () => {} } }));
 
 const { useZoneUndo } = await import("./zone-undo.ts");
 const { useZones } = await import("./zones-store.ts");
-const { useWorld } = await import("@/world/world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 
 const zone = (id: string, world = 1) => ({ id, name: id, world, maps: [] });
 

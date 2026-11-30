@@ -1,10 +1,9 @@
 import i18next from "i18next";
-
+import { useWorld } from "@/atlas/world-store.ts";
+import { folded } from "@/atlas/world-tree.ts";
 import { commands } from "@/bindings.ts";
 import { named } from "@/characters/names.ts";
 import { languages } from "@/i18n/i18n.ts";
-import { useWorld } from "@/world/world-store.ts";
-import { folded } from "@/world/world-tree.ts";
 import { useZones } from "@/zone/zones-store.ts";
 import { parseDuration } from "./duration.ts";
 import { valueText } from "./value-text.ts";
