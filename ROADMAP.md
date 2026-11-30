@@ -38,4 +38,14 @@ decided with the owner. The owner's needs, with what the C# version kept:
   (`LearnedMapNpc`, `main:docs/decisions/d369-d389-step-7.md`, D383).
 - **Bug reports**, and what else the owner adds.
 
-When step 2 is measured on Windows, macOS and Linux, `next` replaces `main` and releases stop being pre-releases.
+## Before the switch
+
+`main`, the C# app at 1.2.1, is in minimal maintenance: a protocol change or a blocking bug only. `next` replaces it,
+and its releases stop being pre-releases, once all of these are measured in game (ADR 0025):
+
+- **Parity with `main` 1.2.1**, measured by the owner on Windows x64 and by testers on macOS and Linux, x64 and ARM64.
+- **Steps 4 to 7** above.
+- **The blueprints finished**: the editor complete, (14) to (21) in [docs/now.md](docs/now.md), and ergonomic.
+- **The owner's list** of quality-of-life improvements and new features, below; the owner adds and removes its items.
+
+The owner's list: none yet.
