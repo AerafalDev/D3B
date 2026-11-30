@@ -6,28 +6,33 @@ namespace D3B.Extractor.Items;
 /// <summary>The items of the data folder and their types: <c>items.json</c> and <c>item-types.json</c>.</summary>
 /// <remarks>
 /// The client's <c>items</c> table holds <c>ItemData</c> and <c>WeaponData</c> records, read alike for the fields
-/// written here; <c>itemtypes</c> holds <c>ItemTypeData</c> (3.7.13.17, <c>artifacts/studies/items.md</c>).
+/// written here; <c>itemtypes</c> holds <c>ItemTypeData</c> (3.7.13.17, <c>artifacts/studies/items.md</c>). From format
+/// 7 an item keeps its effects, its criterion and a weapon's blow, what a fight and the keyring, nets and soul stones
+/// need (the owner, 2026-11-30); an item's effects are records of the table's registry, which it names by reference.
 /// </remarks>
 internal static class ItemTables
 {
     /// <summary>Reads the items and their types from the client and writes them into the folder.</summary>
     /// <returns>The items written, which the skills gather.</returns>
     /// <exception cref="InvalidDataException">An item or a type names text 0, or an id is held twice.</exception>
-    public static IReadOnlyList<Item> Extract(ClientInstall client, TextFiles texts, DataFolder folder, TextWriter output)
+    public static IReadOnlyList<Item> Extract(ClientInstall client, TextFiles texts, IReadOnlyCollection<int> effects, DataFolder folder, TextWriter output)
     {
         var types = ReadTypes(DataTable.ReadById(client, "itemtypes"), texts);
-        var (items, skipped) = Kept(ReadItems(DataTable.ReadById(client, "items"), texts), types);
+        var (rows, registry) = DataTable.ReadWithRegistry(client, "items");
+        var (items, skipped) = Kept(ReadItems(DataTable.ById("items", rows), texts, registry), types);
+        var known = effects.ToHashSet();
+        var all = items.SelectMany(item => item.Effects).ToList();
 
         folder.Write("items.json", WriteItems(items));
         folder.Write("item-types.json", WriteTypes(types));
 
-        output.WriteLine($"Items: {items.Count:N0} items, {types.Count:N0} types; left out {skipped:N0} of a type the client lacks");
+        output.WriteLine($"Items: {items.Count:N0} items, {types.Count:N0} types; left out {skipped:N0} of a type the client lacks; {all.Count:N0} effects, {all.Count(effect => !known.Contains(effect.EffectId)):N0} of an effect the client lacks; {items.Count(item => item.Weapon is not null):N0} weapons");
 
         return items;
     }
 
-    /// <exception cref="InvalidDataException">An item names text 0.</exception>
-    public static IReadOnlyList<Item> ReadItems(IEnumerable<Fields> records, TextFiles texts)
+    /// <exception cref="InvalidDataException">An item names text 0, or an effect the registry lacks or not as <see cref="EffectOf"/> measured.</exception>
+    public static IReadOnlyList<Item> ReadItems(IEnumerable<Fields> records, TextFiles texts, IReadOnlyDictionary<long, Fields> registry)
     {
         return
         [
@@ -43,6 +48,9 @@ internal static class ItemTables
                         TypeId = record.UInt16("typeId"),
                         Level = record.Byte("level"),
                         IconId = record.Int32("iconId"),
+                        Criterion = record.String("criterions") is { Length: > 0 } criterion ? criterion : null,
+                        Effects = [.. record.Items("possibleEffects").Select(reference => EffectOf(id, reference.Int64("rid"), registry))],
+                        Weapon = record.Has("apCost") ? WeaponOf(record) : null,
                     };
                 })
                 .OrderBy(item => item.Id),
@@ -59,10 +67,50 @@ internal static class ItemTables
                 {
                     var id = record.Int32("id");
 
-                    return new ItemType { Id = id, Name = Named("Item type", id, texts.Name(record.Int32("nameId"))), CategoryId = record.Int32("categoryId") };
+                    var zone = record.String("rawZone");
+
+                    return new ItemType { Id = id, Name = Named("Item type", id, texts.Name(record.Int32("nameId"))), CategoryId = record.Int32("categoryId"), SuperTypeId = record.Int32("superTypeId"), RawZone = zone.Length is 0 ? null : zone };
                 })
                 .OrderBy(type => type.Id),
         ];
+    }
+
+    /// <summary>Reads an item's effect from the registry.</summary>
+    /// <exception cref="InvalidDataException">The registry lacks it, or a field the extractor measured as constant holds another value.</exception>
+    public static ItemEffect EffectOf(int item, long reference, IReadOnlyDictionary<long, Fields> registry)
+    {
+        if (!registry.TryGetValue(reference, out var effect))
+        {
+            throw new InvalidDataException($"Item {item} names effect {reference}, which the table's registry lacks.");
+        }
+
+        var zone = effect.Nested("zoneDescr");
+        var constant = effect.Byte("m_flags") is 15 && effect.Int32("effectUid") is 0 && effect.Int32("order") is 0 && effect.Int16("targetId") is 0
+            && effect.String("targetMask").Length is 0 && effect.SByte("duration") is 0 && effect.Single("random") is 0 && effect.Int16("group") is 0
+            && effect.Int16("modificator") is 0 && effect.Byte("dispellable") is 1 && effect.Byte("delay") is 0 && effect.String("triggers").Length is 0
+            && effect.SByte("effectElement") is -1 && effect.Int32("spellId") is -1 && effect.Int32("effectTriggerDuration") is 0 && !effect.Boolean("displayZero")
+            && zone.Byte("shape") is 67 && zone.Byte("param1") is 1;
+
+        return constant
+            ? new ItemEffect { EffectId = effect.UInt16("actionId"), BaseEffectId = effect.Int16("baseEffectId"), DiceNum = effect.Int32("diceNum"), DiceSide = effect.Int32("diceSide"), Value = effect.Int32("value") }
+            : throw new InvalidDataException($"Item {item}'s effect {reference} sets a field every item effect of 3.7.14.18 leaves as the others: the extractor needs updating.");
+    }
+
+    /// <summary>Reads a weapon's blow.</summary>
+    public static Weapon WeaponOf(Fields record)
+    {
+        return new Weapon
+        {
+            ApCost = record.Int32("apCost"),
+            MinRange = record.Int32("minRange"),
+            Range = record.Int32("range"),
+            CastInLine = record.Boolean("castInLine"),
+            CastInDiagonal = record.Boolean("castInDiagonal"),
+            CastTestLos = record.Boolean("castTestLos"),
+            CriticalHitProbability = record.Int32("criticalHitProbability"),
+            CriticalHitBonus = record.Int32("criticalHitBonus"),
+            MaxCastPerTurn = record.Int32("maxCastPerTurn"),
+        };
     }
 
     /// <summary>Leaves out the items of a type the client lacks, and counts them.</summary>
@@ -111,6 +159,40 @@ internal static class ItemTables
             json.WriteNumber("typeId", item.TypeId);
             json.WriteNumber("level", item.Level);
             json.WriteNumber("iconId", item.IconId);
+            json.WriteString("criterion", item.Criterion);
+            json.WriteStartArray("effects");
+
+            foreach (var effect in item.Effects)
+            {
+                json.WriteStartObject();
+                json.WriteNumber("effectId", effect.EffectId);
+                json.WriteNumber("baseEffectId", effect.BaseEffectId);
+                json.WriteNumber("diceNum", effect.DiceNum);
+                json.WriteNumber("diceSide", effect.DiceSide);
+                json.WriteNumber("value", effect.Value);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+
+            if (item.Weapon is { } weapon)
+            {
+                json.WriteStartObject("weapon");
+                json.WriteNumber("apCost", weapon.ApCost);
+                json.WriteNumber("minRange", weapon.MinRange);
+                json.WriteNumber("range", weapon.Range);
+                json.WriteBoolean("castInLine", weapon.CastInLine);
+                json.WriteBoolean("castInDiagonal", weapon.CastInDiagonal);
+                json.WriteBoolean("castTestLos", weapon.CastTestLos);
+                json.WriteNumber("criticalHitProbability", weapon.CriticalHitProbability);
+                json.WriteNumber("criticalHitBonus", weapon.CriticalHitBonus);
+                json.WriteNumber("maxCastPerTurn", weapon.MaxCastPerTurn);
+                json.WriteEndObject();
+            }
+            else
+            {
+                json.WriteNull("weapon");
+            }
         });
     }
 
@@ -121,6 +203,8 @@ internal static class ItemTables
             json.WriteNumber("id", type.Id);
             JsonTable.WriteText(json, "name", type.Name);
             json.WriteNumber("categoryId", type.CategoryId);
+            json.WriteNumber("superTypeId", type.SuperTypeId);
+            json.WriteString("rawZone", type.RawZone);
         });
     }
 }

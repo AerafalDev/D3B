@@ -1,4 +1,4 @@
 [
-{"id":289,"name":{"fr":"Blé","en":"Wheat","de":"Weizen","es":"Trigo","pt":"Trigo"},"typeId":34,"level":1,"iconId":42011},
-{"id":303,"name":{"fr":"Bois","en":"Wood","de":"Holz","es":"Madera","pt":"Madeira"},"typeId":38,"level":1,"iconId":0}
+{"id":289,"name":{"fr":"Blé","en":"Wheat","de":"Weizen","es":"Trigo","pt":"Trigo"},"typeId":34,"level":1,"iconId":42011,"criterion":"PJ>79,99","effects":[{"effectId":96,"baseEffectId":96,"diceNum":8,"diceSide":10,"value":0},{"effectId":205,"baseEffectId":14,"diceNum":1,"diceSide":0,"value":0}],"weapon":null},
+{"id":303,"name":{"fr":"Bois","en":"Wood","de":"Holz","es":"Madera","pt":"Madeira"},"typeId":38,"level":1,"iconId":0,"criterion":null,"effects":[],"weapon":{"apCost":3,"minRange":1,"range":1,"castInLine":false,"castInDiagonal":false,"castTestLos":true,"criticalHitProbability":30,"criticalHitBonus":5,"maxCastPerTurn":1}}
 ]

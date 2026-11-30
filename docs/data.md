@@ -73,8 +73,8 @@ flowchart LR
 | `zaaps.json` | `id`, `mapId`, `subAreaId`, `activated` | `WaypointData`, 63 records |
 | `breeds.json` | `id`, `name` (the text its `shortNameId` names, a string holding the text's number: its only name) | `BreedData`, 19 records, 1 to 18 and 20 |
 | `heads/<breed>-<sex>.png` | one head, PNG | 38 BC7 textures, 239 KB as PNG |
-| `items.json` | `id`, `name`, `typeId`, `level`, `iconId` | `ItemData` and `WeaponData`, 21,622 records, 21,621 written |
-| `item-types.json` | `id`, `name`, `categoryId` | `ItemTypeData`, 236 records |
+| `items.json` | `id`, `name`, `typeId`, `level`, `iconId`, from format 7 `criterion` (the client's text, or `null`), `effects` (`effectId`, `baseEffectId`, `diceNum`, `diceSide`, `value`) and `weapon` (`apCost`, `minRange`, `range`, `castInLine`, `castInDiagonal`, `castTestLos`, `criticalHitProbability`, `criticalHitBonus`, `maxCastPerTurn`, or `null`) | `ItemData` and `WeaponData`, 21,622 records, 21,621 written |
+| `item-types.json` | `id`, `name`, `categoryId`, from format 7 `superTypeId` and `rawZone` (the client's text, or `null`) | `ItemTypeData`, 236 records |
 | `jobs.json` | `id`, `name`, `iconId` (-1 for none) | `JobData`, 23 records |
 | `skills.json` | `id`, `name`, `parentJobId`, `gatheredItemId` (its `gatheredRessourceItem`, `null` for -1 and 0), `levelMin`, `range`, `clientDisplay` | `SkillData`, 373 records, 372 written |
 | `icons/items/<iconId>.png` | one item's icon, PNG, 32 px | 12,295 textures, 11,768 written, 19.7 MB as PNG; 4 items name an icon the client lacks |
@@ -233,6 +233,19 @@ kept, and not checked by the app. Each spell's `spellGrades` text is pairs of th
 `1,640;2,800;3,960;4,1120;5,1280;2,1280;3,null`, written as they are for the fight workstream to read. The grades'
 other characteristics, their summon bonus and the monster's characteristic ratios are left out. The extraction fails
 on spells and texts of two counts or a text of other pairs; the app refuses a grade without five resistances of each.
+
+**Items in a fight** (measured on 3.7.14.18; `main:docs/client.md`, "Items", and D219 for 3.7.12.12). An item names its
+effects by reference, records of the items' table's registry the extractor reads with it: 45,173 effects on 12,392
+items, up to 106 on one, the keyring (item 10207, 106 effects 814 each naming a key's item in `diceNum`). Of the
+client's `EffectInstanceDice`, an effect keeps its effect, its base effect (the tooltip's group, equal to it on 754),
+its dice and its value; every other field holds the same on all (flags 15, no mask, trigger, duration, draw or delay,
+an element and a spell of -1, a circle of 1 as zone): the extraction fails on one that does not. 95 effects name an
+effect the client lacks (205, 971, 233, 721, 2907, 2991): counted, kept, and not checked by the app. An item's
+`criterion`, set on 2,261, is the client's text, such as a net's need of a job's level. The 769 weapons, of the 13
+types of super type 2, keep their blow's AP, ranges, line, diagonal and line of sight, critical chance and bonus and
+casts a turn; the zone a blow hits is its type's `rawZone`, such as `P` or `T1,10,1`, which the soul stones' and the
+nets' types also set, 15 in all, how the client reads it not measured (D219). The app reads an item's or a type's
+format 7 fields as none where a record lacks them, so that the items other workstreams' tests write by hand still read.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling

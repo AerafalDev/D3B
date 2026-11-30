@@ -21,7 +21,7 @@ public sealed class JobTablesTests
     };
 
     private static readonly Skill _gather = new() { Id = 299, Name = new Text { Fr = "Ramasser", En = "Gather", De = "Sammeln", Es = "Recoger", Pt = "Recolher" }, ParentJobId = 1, GatheredItemId = null, LevelMin = 1, Range = 10, ClientDisplay = false };
-    private static readonly Item _wood = new() { Id = 303, Name = _cut.Name, TypeId = 38, Level = 1, IconId = 0 };
+    private static readonly Item _wood = new() { Id = 303, Name = _cut.Name, TypeId = 38, Level = 1, IconId = 0, Criterion = null, Effects = [], Weapon = null };
 
     [Fact]
     public void JobsAreWrittenAsTheAppReadsThem()
@@ -94,7 +94,7 @@ public sealed class JobTablesTests
         var client = Installed.Client("3.7.13.17");
         var texts = TextFiles.Open(client);
         var types = ItemTables.ReadTypes(DataTable.ReadById(client, "itemtypes"), texts);
-        var (items, _) = ItemTables.Kept(ItemTables.ReadItems(DataTable.ReadById(client, "items"), texts), types);
+        var (items, _) = ItemTables.Kept(ItemTables.ReadItems(DataTable.ById("items", DataTable.ReadWithRegistry(client, "items").Rows), texts, DataTable.ReadWithRegistry(client, "items").Registry), types);
         var jobs = JobTables.ReadJobs(DataTable.ReadById(client, "jobs"), texts);
         var (skills, skipped) = JobTables.Kept(JobTables.ReadSkills(DataTable.ReadById(client, "skills"), texts), jobs, items);
 

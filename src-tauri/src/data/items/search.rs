@@ -83,6 +83,9 @@ mod tests {
             type_id,
             level,
             icon_id: 1,
+            criterion: None,
+            effects: Vec::new(),
+            weapon: None,
         }
     }
 

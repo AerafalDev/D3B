@@ -17,6 +17,13 @@ internal static class DataTable
     /// <exception cref="InvalidDataException">The bundle holds no table, or a key names a record the table lacks.</exception>
     public static IReadOnlyList<(long Key, Fields Record)> Read(ClientInstall client, string name)
     {
+        return ReadWithRegistry(client, name).Rows;
+    }
+
+    /// <summary>Reads every record of a table, in the order of its keys, and its whole registry, by id: the records keyed and those they reference, such as an item's effects.</summary>
+    /// <exception cref="InvalidDataException">The bundle holds no table, or a key names a record the table lacks.</exception>
+    public static (IReadOnlyList<(long Key, Fields Record)> Rows, IReadOnlyDictionary<long, Fields> Registry) ReadWithRegistry(ClientInstall client, string name)
+    {
         var path = PathOf(client, name);
 
         using var bundle = Bundle.Open(path);
@@ -25,7 +32,7 @@ internal static class DataTable
         {
             if (table.Tree.Child(0, "objectsById") is not -1 && table.Tree.Child(0, "references") is not -1)
             {
-                return Read(table);
+                return ReadAll(table);
             }
         }
 
@@ -42,6 +49,33 @@ internal static class DataTable
     /// <summary>Reads the records of a table's object.</summary>
     /// <exception cref="InvalidDataException">The object is not laid out as a table, or a key names a record it lacks.</exception>
     public static IReadOnlyList<(long Key, Fields Record)> Read(SerializedObject table)
+    {
+        return ReadAll(table).Rows;
+    }
+
+    /// <summary>The records of a table whose records hold their own key in an <c>id</c>.</summary>
+    /// <exception cref="InvalidDataException">A key names a record of another id.</exception>
+    public static IReadOnlyList<Fields> ById(string name, IReadOnlyList<(long Key, Fields Record)> rows)
+    {
+        var records = new List<Fields>(rows.Count);
+
+        foreach (var (key, record) in rows)
+        {
+            var id = record.Integer("id");
+
+            if (key != id)
+            {
+                throw new InvalidDataException($"The {name} table keys record {id} as {key}.");
+            }
+
+            records.Add(record);
+        }
+
+        return records;
+    }
+
+    /// <exception cref="InvalidDataException">The object is not laid out as a table, or a key names a record it lacks.</exception>
+    private static (IReadOnlyList<(long Key, Fields Record)> Rows, IReadOnlyDictionary<long, Fields> Registry) ReadAll(SerializedObject table)
     {
         var tree = table.Tree;
         var reader = new ObjectReader(table.Data, tree);
@@ -108,27 +142,6 @@ internal static class DataTable
             rows.Add((keys[i], record));
         }
 
-        return rows;
-    }
-
-    /// <summary>The records of a table whose records hold their own key in an <c>id</c>.</summary>
-    /// <exception cref="InvalidDataException">A key names a record of another id.</exception>
-    public static IReadOnlyList<Fields> ById(string name, IReadOnlyList<(long Key, Fields Record)> rows)
-    {
-        var records = new List<Fields>(rows.Count);
-
-        foreach (var (key, record) in rows)
-        {
-            var id = record.Integer("id");
-
-            if (key != id)
-            {
-                throw new InvalidDataException($"The {name} table keys record {id} as {key}.");
-            }
-
-            records.Add(record);
-        }
-
-        return records;
+        return (rows, records);
     }
 }
