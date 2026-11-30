@@ -22,6 +22,18 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
   client's reflexes and their gate, a walk's outcome on the server's last word ([lessons.md](../lessons.md#game)), and
   the fake game scripting the client's echoes; then F4 to F7, each family with its acts (use, dialog, storage, exchange, zaap,
   haven bag, party), and F10's fake game over the relay ([play.md](../play.md#the-stack), ADRs 0021 and 0028).
+- Paths and journeys quicker and never blocked, better than `main`'s (the owner, 2026-12-01), before the paths (F8,
+  F9) and the walk and map change acts are called done:
+  1. a study of every path blockage `main`'s decisions record (a walk's outcome: D85, D456, D517; action cells and
+     floors; doors refused and the miner stuck; maps with no way out left out of tours, D571; the world graph, D424,
+     D425; the Eliotrope's portals, D468, D492; the recovery ladder, D518; map exits, zaaps and NPCs on the way), each
+     with its cause and the test that replays it on the captures;
+  2. invariants, not a fix per case (lessons, rule 1): a walk's outcome on the server's last position; every walk with
+     a deadline and an outcome; a transition that fails marked for the scope it declares and gone round; a path that
+     cannot be said so, never looped;
+  3. optimality measured on the corpus: the paths' length against the shortest, the map changes and the walks refused
+     counted, with thresholds in CI so that a regression shows;
+  4. `main`'s blockages replayed as tests. The owner decides whether a case needs a capture of theirs.
 - Step 2: Q17, a build that changes the schema, at a later patch ([protocol.md](../protocol.md#on-the-wire)).
 
 ## From `main`
