@@ -16,12 +16,13 @@ if (input.stop_hook_active) {
   process.exit(0);
 }
 
-function run(command: string, args: string[]): { ok: boolean; output: string } {
+function run(command: string, args: string[]): { ok: boolean; stdout: string; output: string } {
   const result = spawnSync(command, args, { cwd: root, encoding: "utf8", shell: false });
-  return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+  const stdout = result.stdout ?? "";
+  return { ok: result.status === 0, stdout, output: `${stdout}${result.stderr ?? ""}` };
 }
 
-const changed = changedPaths(run("git", ["status", "--porcelain=v1", "-z", "--untracked-files=all"]).output);
+const changed = changedPaths(run("git", ["status", "--porcelain=v1", "-z", "--untracked-files=all"]).stdout);
 
 const failures: string[] = [];
 
