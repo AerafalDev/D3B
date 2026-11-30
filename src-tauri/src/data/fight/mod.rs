@@ -3,6 +3,7 @@
 //! what each spell does; this module only reads the tables and refuses a folder whose references break.
 
 mod breed_spells;
+mod challenges;
 mod effects;
 mod spells;
 mod states;
@@ -10,6 +11,7 @@ mod states;
 use std::path::Path;
 
 pub use breed_spells::{SpellBomb, SpellBombWall, SpellVariant};
+pub use challenges::Challenge;
 pub use effects::{Characteristic, Effect};
 pub use spells::Spell;
 pub use states::{SpellState, StateIcons};
@@ -29,6 +31,8 @@ pub struct FightTables {
     pub variants: Vec<SpellVariant>,
     pub bombs: Vec<SpellBomb>,
     pub bomb_walls: Vec<SpellBombWall>,
+    /// The fights' challenges.
+    pub challenges: Vec<Challenge>,
     /// The states' icons the folder holds, whose files [`StateIcons::file`] gives.
     pub state_icons: StateIcons,
 }
@@ -46,6 +50,7 @@ impl FightTables {
             variants: manifest.read(folder, "spell-variants")?,
             bombs: manifest.read(folder, "spell-bombs")?,
             bomb_walls: manifest.read(folder, "spell-bomb-walls")?,
+            challenges: manifest.read(folder, "challenges")?,
             state_icons: StateIcons::listed(manifest),
         }
         .checked()
@@ -66,6 +71,7 @@ impl FightTables {
         unique("spell variants", self.variants.iter().map(|variant| variant.id))?;
         unique("spell bombs", self.bombs.iter().map(|bomb| bomb.id))?;
         unique("spell bomb walls", self.bomb_walls.iter().map(|wall| wall.id))?;
+        unique("challenges", self.challenges.iter().map(|challenge| challenge.id))?;
         unique(
             "spell levels",
             self.spells
@@ -119,6 +125,7 @@ mod tests {
     const VARIANTS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-variants.json");
     const BOMBS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-bombs.json");
     const WALLS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-bomb-walls.json");
+    const CHALLENGES: &str = include_str!("../../../../tools/extractor/tests/fixtures/challenges/challenges.json");
 
     fn read<T: serde::de::DeserializeOwned>(text: &str) -> Vec<T> {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -133,6 +140,7 @@ mod tests {
             variants: read(VARIANTS),
             bombs: read(BOMBS),
             bomb_walls: read(WALLS),
+            challenges: read(CHALLENGES),
             state_icons: StateIcons::default(),
         }
     }
@@ -358,6 +366,36 @@ mod tests {
     fn refuses_an_operator_it_does_not_know() {
         let unknown = EFFECTS.replace(r#""operator":"+""#, r#""operator":"*""#);
         assert!(serde_json::from_str::<Vec<Effect>>(&unknown).is_err());
+    }
+
+    #[test]
+    fn reads_the_challenges_the_extractor_writes() {
+        let tables = fixtures().checked().unwrap_or_else(|error| panic!("{error}"));
+        let first = &tables.challenges[0];
+        assert_eq!(
+            (
+                first.completion_criterion.as_str(),
+                first.activation_criterion.as_deref()
+            ),
+            ("TM=1,0", Some("GL>4,0"))
+        );
+        assert_eq!(
+            (first.incompatible_ids.as_slice(), first.target_monster_id),
+            ([2, 805].as_slice(), None)
+        );
+        assert_eq!(
+            (tables.challenges[1].category_id, tables.challenges[1].target_monster_id),
+            (9, Some(47))
+        );
+        let mut twice = fixtures();
+        twice.challenges[1].id = 1;
+        assert!(matches!(
+            twice.checked(),
+            Err(DataError::Duplicate {
+                table: "challenges",
+                id: 1
+            })
+        ));
     }
 
     #[test]

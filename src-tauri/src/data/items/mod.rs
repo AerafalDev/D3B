@@ -7,6 +7,7 @@
 
 mod icons;
 mod jobs;
+mod recipes;
 mod search;
 
 use std::collections::HashSet;
@@ -19,6 +20,7 @@ use super::manifest::Manifest;
 use super::text::Text;
 use icons::Icons;
 pub use jobs::{Job, Skill};
+pub use recipes::{Recipe, load as load_recipes};
 
 /// An item, anything a character can carry.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

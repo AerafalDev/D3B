@@ -88,6 +88,8 @@ flowchart LR
 | `npcs.json` | `id`, `name`, `actions` (ids of `npc-actions.json`), `questions` and `replies` (`id`, `text`: a text or `null`), each in the client's order | `NpcData`, 6,487 records (3.7.14.18), 47,942 questions, 64,634 replies, 67 MB |
 | `npc-actions.json` | `id`, `realId`, `name` | `NpcActionData`, 16 records |
 | `dungeons.json` | `id`, `name`, `minLevel`, `optimalPlayerLevel`, `difficulty`, `entranceMapId`, `exitMapId`, `roomMapIds`, `onKeyring`, `requiredItems` (`itemId`, `quantity`), `bossIds` | `DungeonData`, 187 records |
+| `challenges.json` | `id`, `name`, `description`, `categoryId`, `incompatibleIds`, `completionCriterion`, `activationCriterion` (or `null`), `targetMonsterId` (or `null`) | `ChallengeData`, 842 records |
+| `recipes.json` | `resultId`, `jobId`, `skillId`, `ingredients` (`itemId`, `quantity`) | `RecipeData`, 4,743 records |
 | `effects.json` | `id`, `action` (its `ActionId`'s name, or `null`), `description` (a text, or `null`), `characteristicId`, `operator` (`+`, `-`, `/` or `null`), `categoryId`, `elementId` (-1 for none), `bonusType` (1, -1 or 0), `boost`, `active`, `useInFight`, `inPercent`, `priority`, `powerRate`, `oppositeId` (or `null`) | `EffectData`, 884 records (3.7.14.18) |
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 | `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
@@ -150,8 +152,8 @@ states, the breeds' spells (their variants, the spells every character has, the 
 monsters' spells and their grades' life, AP, MP and resistances, the weapons' casts and the items' effects (the
 keyring's keys, the capture nets, the soul stones), the dungeons and their keys, the challenges, and the jobs'
 recipes; the icons of the spells and the states; the names of every spell and the descriptions of the breeds' spells
-only. Format 7 is built as a stack of PRs from the first, each adding its tables, and published once whole, on the
-owner's go: no asset of an incomplete format 7 exists.
+only. Format 7 was built as a stack of nine PRs, each adding its tables, and is published once whole, on the owner's
+go: no asset of an incomplete format 7 exists. On 3.7.14.18 its archive is 136 MB, from 128.7 MB in format 6.
 
 **Effects** (measured on 3.7.14.18). A spell's level names its effects by their id, the client's `ActionId`, an enum
 of 1,029 named actions whose names `action` writes in camelCase, as flags are (ADR 0010): water damage is
@@ -256,6 +258,20 @@ maps the dungeons name have no position: counted, kept, not checked by the app. 
 the keyring holds (item 10207's 106 effects 814, `items.json`), are the groups' workstream's to derive; a dungeon's
 achievements and the group search's and lobby's flags are left out. The extraction fails on a dungeon without a name,
 an id held twice, an item or a boss the folder lacks; the app refuses a folder where any of these breaks.
+
+**Challenges** (measured on 3.7.14.18; `main:docs/client.md`, "Challenges", D466 and D497). 842, each named and
+described by the client's template; categories 1 (a fight's own, 43), 3 and 17 (a dungeon's), 4, 9 (a boss's version of
+one, 33), 11 and 12. A challenge keeps the client's criteria as text, its completion on every one and its activation on
+817, the fight workstream's to read (their grammar in `main:docs/client.md`), the challenges it excludes and the
+monster it names (713). 80 exclusions name a challenge the client lacks and 3 targets a monster the folder lacks:
+counted, kept, not checked by the app. Their icon is left out. The extraction fails on a challenge without a name, a
+description or a completion criterion, or an id held twice; the app refuses an id held twice.
+
+**Recipes** (measured on 3.7.14.18). 4,743, keyed by the item each crafts: its job (15 jobs), its skill and its
+ingredients, 1 to 8, each item once in a positive quantity, 24,591 in all; every item, job and skill they name is in
+the folder. The result's name, type and level, which its item holds, are left out. The extraction fails on a recipe
+keyed by another item, of ingredients and quantities of two counts, an ingredient twice or a quantity below 1, a result
+crafted twice, or an item, job or skill the folder lacks; the app refuses a folder where any of these references breaks.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling
