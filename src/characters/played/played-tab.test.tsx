@@ -7,7 +7,7 @@ import { type CharacterView, useCharacters } from "../character-store.ts";
 import { type PlayedCharacter, usePlayed } from "./played-store.ts";
 
 // The live tab, faked: which connection it shows is all that matters here.
-vi.mock("../character-tab.tsx", () => ({
+vi.mock("../tab/character-tab.tsx", () => ({
   CharacterTab: ({ params }: { params: { connection: number } }) => <p>live {params.connection}</p>,
 }));
 

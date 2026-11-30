@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useRelay } from "@/relay/relay-store.ts";
-import { FrameDetail } from "./frame-detail.tsx";
-import { FrameList } from "./frame-list.tsx";
+import { FrameDetail } from "./frames/frame-detail.tsx";
+import { FrameList } from "./frames/frame-list.tsx";
 import { type FrameSummary, useInspector } from "./inspector-store.ts";
 import { useWatchedConnection } from "./use-watched-connection.ts";
 

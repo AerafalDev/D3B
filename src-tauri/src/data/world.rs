@@ -1,3 +1,6 @@
+pub(super) mod graph;
+pub(super) mod world_maps;
+
 use std::path::Path;
 
 use serde::Deserialize;

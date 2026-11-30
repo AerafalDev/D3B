@@ -20,19 +20,14 @@ mod request;
 
 mod session;
 
-mod frames;
-
-pub(crate) use frames::{FieldValue, Frame, Frames, Kept, Line, detail};
 pub(crate) use pins::Pins;
+pub(crate) use session::frames::{FieldValue, Frame, Frames, Kept, Line, detail};
 
 #[cfg(test)]
 pub(crate) use session::Counts;
 #[cfg(test)]
 pub(crate) use session::Unobserved;
 pub(crate) use session::{Observer, ProtocolState, Session, open};
-
-#[cfg(test)]
-mod audit;
 
 #[cfg(test)]
 pub(crate) mod replay;

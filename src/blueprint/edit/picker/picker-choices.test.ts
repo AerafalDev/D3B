@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChoiceView_Serialize, PinCarries, PinSide, PinView_Serialize } from "@/bindings.ts";
-import type { LinkEnd } from "./link-check.ts";
+import type { LinkEnd } from "../link-check.ts";
 import { pickerChoices } from "./picker-choices.ts";
 
 function pin(id: string, side: PinSide, carries: PinCarries): PinView_Serialize {

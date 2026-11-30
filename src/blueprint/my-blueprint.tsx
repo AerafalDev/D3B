@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils.ts";
 import { givenText } from "@/library/given-text.ts";
 import type { BlueprintSummary } from "@/library/library-store.ts";
 import { shapedText } from "@/library/value-text.ts";
-import type { VariableDrag } from "./edit/variable-drop.ts";
+import type { VariableDrag } from "./edit/variables/variable-drop.ts";
 
 interface MyBlueprintProps {
   blueprint: BlueprintSummary;

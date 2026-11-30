@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use serde::Deserialize;
 
-use super::pins::Pins;
+use super::Pins;
 
 /// Our messages as `build.rs` describes them from our `.proto` files.
 const OURS: &str = include_str!(concat!(env!("OUT_DIR"), "/protocol-shapes.txt"));
@@ -193,7 +193,7 @@ fn compared<'a>(at: &str, field: &'a Field, other: &'a Field, oneofs: &mut HashM
 fn our_proto_files_describe_every_message_of_ours() {
     let ours = ours(OURS);
 
-    for &readable in super::message::READABLE {
+    for &readable in crate::protocol::message::READABLE {
         assert!(ours.messages.contains_key(readable), "{readable}");
     }
     let field = |number, kind: &str, label: Option<&str>, oneof: Option<&str>, of: Option<&str>| Field {

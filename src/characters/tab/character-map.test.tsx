@@ -3,7 +3,7 @@ import i18next from "i18next";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initI18n } from "@/i18n/i18n.ts";
-import type { CharacterView } from "./character-store.ts";
+import type { CharacterView } from "../character-store.ts";
 
 const backEnd = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@/lib/tauri.ts", () => ({ isTauri: () => true }));

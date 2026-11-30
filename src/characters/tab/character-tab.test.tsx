@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { GameConnectionStatus } from "@/bindings.ts";
 import { initI18n } from "@/i18n/i18n.ts";
 import { useRelay } from "@/relay/relay-store.ts";
-import { type CharacterView, useCharacters } from "./character-store.ts";
+import { type CharacterView, useCharacters } from "../character-store.ts";
 import { CharacterTab } from "./character-tab.tsx";
 
 const setTitle = vi.fn();

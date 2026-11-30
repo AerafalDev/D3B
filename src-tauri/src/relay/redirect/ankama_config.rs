@@ -2,7 +2,7 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use serde_json::{Map, Value};
 
-use super::RelayError;
+use crate::relay::RelayError;
 
 /// Ankama's configuration, the JSON the client's `ConfigUrl` names: 768 bytes and 15 keys on 2026-10-27 (inferred,
 /// `main:docs/client.md`, "Configuration", 3.7.12.12). The client takes its connection host from `connectionHosts`;

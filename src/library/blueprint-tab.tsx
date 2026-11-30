@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import type { GraphEdit_Deserialize, ProblemView } from "@/bindings.ts";
 import { BlueprintDetails, type Selection } from "@/blueprint/details/blueprint-details.tsx";
-import { draggedVariable, GRAPH_DROP } from "@/blueprint/edit/variable-drop.ts";
+import { draggedVariable, GRAPH_DROP } from "@/blueprint/edit/variables/variable-drop.ts";
 import { useGraphs } from "@/blueprint/graph-store.ts";
 import { MyBlueprint } from "@/blueprint/my-blueprint.tsx";
 import { Summary } from "@/blueprint/summary/summary.tsx";

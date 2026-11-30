@@ -30,7 +30,6 @@ mod problems;
 pub(crate) mod run;
 mod schema;
 mod variable;
-mod wiring;
 
 pub(crate) use blueprint::{Blueprint, Does, End, Graph, Id, Mode, Node, Options, Parameter, Wire};
 pub(crate) use catalogue::{Carries, Family, Side, Takes, kind};

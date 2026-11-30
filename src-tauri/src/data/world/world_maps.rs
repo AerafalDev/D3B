@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use super::text::Text;
+use crate::data::text::Text;
 
 /// A world of the client's map and the levels of zoom its tiles cut (`WorldMapsDataRoot`, 3.7.13.17). Its tiles are
 /// `tiles/<id>/<percent>/<n>.jpg`, numbered from 1 row by row from the top left, 1,024 pixels a side but for the last
@@ -108,8 +108,8 @@ mod tests {
     use super::*;
 
     // The extractor's own tests write these files byte for byte (tools/extractor/tests/Hints/HintTablesTests.cs).
-    const HINTS: &str = include_str!("../../../tools/extractor/tests/fixtures/hints/hints.json");
-    const CATEGORIES: &str = include_str!("../../../tools/extractor/tests/fixtures/hints/hint-categories.json");
+    const HINTS: &str = include_str!("../../../../tools/extractor/tests/fixtures/hints/hints.json");
+    const CATEGORIES: &str = include_str!("../../../../tools/extractor/tests/fixtures/hints/hint-categories.json");
 
     #[test]
     fn reads_the_hints_and_categories_the_extractor_writes() {
@@ -166,7 +166,7 @@ mod tests {
     }
 
     // The extractor's own tests write this file byte for byte (tools/extractor/tests/WorldMaps/WorldMapTablesTests.cs).
-    const WORLDS: &str = include_str!("../../../tools/extractor/tests/fixtures/world/worlds.json");
+    const WORLDS: &str = include_str!("../../../../tools/extractor/tests/fixtures/world/worlds.json");
 
     #[test]
     fn reads_the_worlds_the_extractor_writes() {

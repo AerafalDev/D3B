@@ -1,7 +1,6 @@
 import { DockviewReact } from "dockview-react";
-
-import { CharacterTab } from "@/characters/character-tab.tsx";
 import { PlayedTab } from "@/characters/played/played-tab.tsx";
+import { CharacterTab } from "@/characters/tab/character-tab.tsx";
 import { BlueprintTab } from "@/library/blueprint-tab.tsx";
 import { WorldTab } from "@/world/world-tab.tsx";
 import { EditorActions } from "./editor-actions.tsx";

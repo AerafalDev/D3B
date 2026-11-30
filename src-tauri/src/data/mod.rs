@@ -7,7 +7,6 @@
 
 mod breeds;
 mod game_data;
-mod graph;
 #[cfg_attr(
     not(test),
     expect(
@@ -44,21 +43,20 @@ mod monsters;
 mod npcs;
 mod text;
 mod world;
-mod world_maps;
 
 pub use breeds::{Breed, head_file};
 pub use game_data::GameData;
-#[cfg(test)]
-pub use graph::{Edge, TransitionType, Vertex};
-pub use graph::{Transition, WorldGraph};
 pub use items::{Item, ItemTables};
 pub use manifest::{DataError, Manifest};
 pub use map_flag::MapFlag;
 pub use maps::{CELL_COUNT, MapData, cell, read_map};
 pub use monsters::Monster;
 pub use text::Text;
+#[cfg(test)]
+pub use world::graph::{Edge, TransitionType, Vertex};
+pub use world::graph::{Transition, WorldGraph};
+pub use world::world_maps::{Hint, HintKind, WorldMap};
 pub use world::{MapPosition, SubArea, World};
-pub use world_maps::{Hint, HintKind, WorldMap};
 
 /// The format of the folder this version of the code reads. The extractor writes the same number in the manifest
 /// (`DataFolder.Format`); a different one is refused rather than half read. Format 2 adds the breeds and their heads,

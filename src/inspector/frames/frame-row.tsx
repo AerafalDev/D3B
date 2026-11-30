@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils.ts";
+import type { FrameSummary } from "../inspector-store.ts";
 import { frameTime } from "./frame-time.ts";
-import type { FrameSummary } from "./inspector-store.ts";
 
 /** The list's columns: number, time, side, message, outcome, size; the header and each row share them. */
 export const COLUMNS = "grid grid-cols-[64px_84px_18px_minmax(0,1fr)_84px_72px] items-center gap-x-1";

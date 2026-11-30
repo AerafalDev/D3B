@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { DetailLine } from "@/bindings.ts";
-import { useInspector } from "./inspector-store.ts";
+import { useInspector } from "../inspector-store.ts";
 
 /** A field read without our `.proto` files, by its number: a length-delimited one by its length alone, never its text. */
 function Field({ line }: { line: Exclude<DetailLine, { kind: "decoded" }> }) {

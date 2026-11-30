@@ -3,6 +3,8 @@
 //! it read at most once a second. Each message decoded goes to the connection's [`Observer`], which the protocol knows
 //! nothing more of (`docs/game.md`).
 
+pub(super) mod frames;
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
@@ -11,12 +13,12 @@ use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 use tokio::time::MissedTickBehavior;
 
-use super::frames::Frame;
 use super::message::Message;
 use super::outcome::Outcome;
 use super::pins::Pins;
 use super::{decoder, envelope};
 use crate::relay::Side;
+use frames::Frame;
 
 /// How many frames may wait for the protocol before one more is dropped and counted (`docs/protocol.md`, "The tap").
 const WAITING: usize = 1024;

@@ -17,7 +17,7 @@ vi.mock("@/bindings.ts", () => ({
   },
 }));
 // The map, faked: happy-dom draws no SVG images, and the tab's text is what is checked here.
-vi.mock("./world-map.tsx", () => ({
+vi.mock("./map/world-map.tsx", () => ({
   WorldMap: ({
     chosen,
     hints,
