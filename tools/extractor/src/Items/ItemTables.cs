@@ -85,15 +85,42 @@ internal static class ItemTables
         }
 
         var zone = effect.Nested("zoneDescr");
-        var constant = effect.Byte("m_flags") is 15 && effect.Int32("effectUid") is 0 && effect.Int32("order") is 0 && effect.Int16("targetId") is 0
-            && effect.String("targetMask").Length is 0 && effect.SByte("duration") is 0 && effect.Single("random") is 0 && effect.Int16("group") is 0
-            && effect.Int16("modificator") is 0 && effect.Byte("dispellable") is 1 && effect.Byte("delay") is 0 && effect.String("triggers").Length is 0
-            && effect.SByte("effectElement") is -1 && effect.Int32("spellId") is -1 && effect.Int32("effectTriggerDuration") is 0 && !effect.Boolean("displayZero")
-            && zone.Byte("shape") is 67 && zone.Byte("param1") is 1;
+        (string Field, bool Holds)[] constants =
+        [
+            ("m_flags", effect.Byte("m_flags") is 15),
+            ("effectUid", effect.Int32("effectUid") is 0),
+            ("order", effect.Int32("order") is 0),
+            ("targetId", effect.Int16("targetId") is 0),
+            ("targetMask", effect.String("targetMask").Length is 0),
+            ("duration", effect.SByte("duration") is 0),
+            ("random", effect.Single("random") is 0),
+            ("group", effect.Int16("group") is 0),
+            ("modificator", effect.Int16("modificator") is 0),
+            ("dispellable", effect.Byte("dispellable") is 1),
+            ("delay", effect.Byte("delay") is 0),
+            ("triggers", effect.String("triggers").Length is 0),
+            ("effectElement", effect.SByte("effectElement") is -1),
+            ("spellId", effect.Int32("spellId") is -1),
+            ("effectTriggerDuration", effect.Int32("effectTriggerDuration") is 0),
+            ("displayZero", !effect.Boolean("displayZero")),
+            ("zoneDescr.shape", zone.Byte("shape") is 67),
+            ("zoneDescr.param1", zone.Byte("param1") is 1),
+            ("zoneDescr.param2", zone.Byte("param2") is 0),
+            ("zoneDescr.cellIds", zone.Int32Array("cellIds").Length is 0),
+            ("zoneDescr.damageDecreaseStepPercent", zone.SByte("damageDecreaseStepPercent") is 10),
+            ("zoneDescr.maxDamageDecreaseApplyCount", zone.SByte("maxDamageDecreaseApplyCount") is 4),
+            ("zoneDescr.isStopAtTarget", !zone.Boolean("isStopAtTarget")),
+            ("zoneDescr.forcedDirection", zone.SByte("forcedDirection") is -1),
+            ("zoneDescr.includeCarried", !zone.Boolean("includeCarried")),
+            ("zoneDescr.onlyAffectIfInSightLine", !zone.Boolean("onlyAffectIfInSightLine")),
+        ];
 
-        return constant
-            ? new ItemEffect { EffectId = effect.UInt16("actionId"), BaseEffectId = effect.Int16("baseEffectId"), DiceNum = effect.Int32("diceNum"), DiceSide = effect.Int32("diceSide"), Value = effect.Int32("value") }
-            : throw new InvalidDataException($"Item {item}'s effect {reference} sets a field every item effect of 3.7.14.18 leaves as the others: the extractor needs updating.");
+        if (constants.FirstOrDefault(constant => !constant.Holds).Field is { } field)
+        {
+            throw new InvalidDataException($"Item {item}'s effect {reference} sets {field} unlike every item effect of 3.7.14.18: the extractor needs updating.");
+        }
+
+        return new ItemEffect { EffectId = effect.UInt16("actionId"), BaseEffectId = effect.Int16("baseEffectId"), DiceNum = effect.Int32("diceNum"), DiceSide = effect.Int32("diceSide"), Value = effect.Int32("value") };
     }
 
     /// <summary>Reads a weapon's blow.</summary>

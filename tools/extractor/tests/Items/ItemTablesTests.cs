@@ -89,16 +89,56 @@ public sealed class ItemTablesTests
         Assert.Equal("Item type 264 names text 0.", failure.Message);
     }
 
+    // An item's effect as every one of 3.7.14.18 is laid out: the keyring's first key.
+    private static readonly EffectRecord _keyring = new() { EffectId = 814, BaseEffectId = 331, DiceNum = 11174, DiceSide = 0, Flags = 15, Uid = 0, SpellId = -1, Element = -1, TargetMask = "", Triggers = "", Shape = 67, Size = 1, IncludeCarried = false };
+
+    public static TheoryData<string> Unlike =>
+    [
+        "m_flags", "effectUid", "targetMask", "duration", "random", "group", "dispellable", "delay", "triggers", "effectElement",
+        "spellId", "effectTriggerDuration", "displayZero", "zoneDescr.shape", "zoneDescr.param1", "zoneDescr.param2",
+        "zoneDescr.cellIds", "zoneDescr.isStopAtTarget", "zoneDescr.includeCarried",
+    ];
+
     [Fact]
-    public void AnItemsEffectIsReadFromTheRegistryAndAFieldMeasuredConstantRefused()
+    public void AnItemsEffectIsReadFromTheRegistry()
     {
-        var keyring = new EffectRecord { EffectId = 814, BaseEffectId = 331, DiceNum = 11174, DiceSide = 0, Flags = 15, Uid = 0, SpellId = -1, Element = -1, TargetMask = "", Triggers = "", Shape = 67, Size = 1 };
-        var registry = new Dictionary<long, Fields> { [7] = EffectRecord.Read(keyring), [8] = EffectRecord.Read(new EffectRecord { EffectId = 814, Flags = 15, Uid = 0, SpellId = -1, Element = -1, TargetMask = "a", Triggers = "", Shape = 67, Size = 1 }) };
+        var registry = new Dictionary<long, Fields> { [7] = EffectRecord.Read(_keyring) };
         var effect = ItemTables.EffectOf(10207, 7, registry);
 
         Assert.Equal((814, 331, 11174, 0, 0), (effect.EffectId, effect.BaseEffectId, effect.DiceNum, effect.DiceSide, effect.Value));
-        Assert.Throws<InvalidDataException>(() => ItemTables.EffectOf(10207, 8, registry));
         Assert.Equal("Item 10207 names effect 9, which the table's registry lacks.", Assert.Throws<InvalidDataException>(() => ItemTables.EffectOf(10207, 9, registry)).Message);
+    }
+
+    [Theory]
+    [MemberData(nameof(Unlike))]
+    public void AnItemsEffectUnlikeEveryOneIsRefusedByItsField(string field)
+    {
+        var record = field switch
+        {
+            "m_flags" => Like(flags: 79),
+            "effectUid" => Like(uid: 7),
+            "targetMask" => Like(mask: "a"),
+            "duration" => Like(duration: 1),
+            "random" => Like(random: 1),
+            "group" => Like(group: 1),
+            "dispellable" => Like(dispellable: 2),
+            "delay" => Like(delay: 1),
+            "triggers" => Like(triggers: "I"),
+            "effectElement" => Like(element: 0),
+            "spellId" => Like(spell: 201),
+            "effectTriggerDuration" => Like(triggerDuration: 1),
+            "displayZero" => Like(displayZero: true),
+            "zoneDescr.shape" => Like(shape: 80),
+            "zoneDescr.param1" => Like(size: 2),
+            "zoneDescr.param2" => Like(minSize: 1),
+            "zoneDescr.cellIds" => Like(cells: [12]),
+            "zoneDescr.isStopAtTarget" => Like(stop: true),
+            _ => Like(carried: true),
+        };
+        var registry = new Dictionary<long, Fields> { [8] = EffectRecord.Read(record) };
+        var error = Assert.Throws<InvalidDataException>(() => ItemTables.EffectOf(10207, 8, registry));
+
+        Assert.Equal($"Item 10207's effect 8 sets {field} unlike every item effect of 3.7.14.18: the extractor needs updating.", error.Message);
     }
 
     [Fact]
@@ -170,6 +210,33 @@ public sealed class ItemTablesTests
         Assert.Equal((21_621, 1, 236), (items.Count, skipped, types.Count));
         Assert.DoesNotContain(items, item => item.Id == 34_569);
         Assert.Equal(items.Select(item => item.Id).Order(), items.Select(item => item.Id));
+    }
+
+    private static EffectRecord Like(byte flags = 15, int uid = 0, string mask = "", sbyte duration = 0, float random = 0, short group = 0, byte dispellable = 1, byte delay = 0, string triggers = "", sbyte element = -1, int spell = -1, int triggerDuration = 0, bool displayZero = false, byte shape = 67, byte size = 1, byte minSize = 0, int[]? cells = null, bool stop = false, bool carried = false)
+    {
+        return new EffectRecord
+        {
+            EffectId = _keyring.EffectId,
+            Flags = flags,
+            Uid = uid,
+            TargetMask = mask,
+            Duration = duration,
+            Random = random,
+            Group = group,
+            Dispellable = dispellable,
+            Delay = delay,
+            Triggers = triggers,
+            Element = element,
+            SpellId = spell,
+            TriggerDuration = triggerDuration,
+            DisplayZero = displayZero,
+            Shape = shape,
+            Size = size,
+            MinSize = minSize,
+            Cells = cells ?? [],
+            StopAtTarget = stop,
+            IncludeCarried = carried,
+        };
     }
 
     private static byte[] Fixture(string name)

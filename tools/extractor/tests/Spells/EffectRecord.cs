@@ -55,6 +55,10 @@ internal sealed class EffectRecord
 
     public int[] Cells { get; init; } = [];
 
+    public bool IncludeCarried { get; init; } = true;
+
+    public bool StopAtTarget { get; init; }
+
     /// <summary>The nodes of an effect's fields, children of a node at <paramref name="level"/> - 1.</summary>
     public static IEnumerable<FlatNode> Nodes(int level)
     {
@@ -149,9 +153,9 @@ internal sealed class EffectRecord
         bytes.Byte(MinSize);
         bytes.Byte(10);
         bytes.Byte(4);
-        bytes.Byte(0);
+        bytes.Byte(StopAtTarget ? (byte)1 : (byte)0);
         bytes.Byte(0xFF);
-        bytes.Byte(1);
+        bytes.Byte(IncludeCarried ? (byte)1 : (byte)0);
         bytes.Byte(0);
         bytes.Align();
     }
