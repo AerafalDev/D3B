@@ -13,8 +13,9 @@ marked by a bar, as the character's other settings are. They weigh the search; n
 From top to bottom:
 
 1. **Style**: aggressive, balanced or defensive, one click. It sets the search's hidden weights (the risk taken,
-   damage against survival, the approach; keeping the approach below 1 is proposed, A5 in [now/fight.md](now/fight.md)) and the default of each switch below. Beside it,
-   "the class profile" or "changed, from the class profile".
+   damage against survival, the approach; keeping the approach below 1 is proposed, A5 in
+   [now/fight.md](now/fight.md)) and the default of each switch below. Beside it, "the class profile" or "changed,
+   from the class profile".
 2. **Switches**, each defaulted by the style:
 
    | Switch | Values |
