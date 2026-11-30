@@ -88,6 +88,21 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ABoxCheckedRemembersItsOwnSettingAloneNotTheOneTheHostsCommandLineGave()
+    {
+        // As the host's command line would have set it.
+        _play.Bots.Conduct = new FightConduct { ReadiesAtOnce = true };
+
+        var (settings, bots) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        settings.FightSpectators = true;
+
+        Assert.True(bots.Conduct.ReadiesAtOnce);
+        Assert.Equal("True", AppPreferences.Load(PreferencesPath).Host[FightConduct.SpectatorsKey]);
+        Assert.DoesNotContain(FightConduct.ReadyAtOnceKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+    }
+
+    [Fact]
     public async Task ThePageShowsTheConductTheHostRunsWith()
     {
         // As the host's command line would have set it.

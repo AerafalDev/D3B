@@ -13,7 +13,8 @@ A part of [the decisions](README.md); each decision has one line in [the index](
   fights" and "Ready as soon as placed", off by default, each with its bar and its reset when on, as the banking's zaaps. A box
   changed sets `Bots.Conduct` and writes `app.json` under `Host` (`FightConduct.ToConfiguration`, a value left off not
   written); the page shows the conduct the host runs with, its command line's included, and one changed while the host got
-  ready wins, as the delays do.
+  ready wins, as the delays do. A box writes its own key alone, so that what the host's command line set for the other is not
+  kept in `app.json` for the next starts.
 - **Applied at once.** Each bot reads the conduct as its fight's placement starts (`BotActor.ConductOf`, D590), so that a change
   applies from each bot's next fight, a fight already placing keeping the one it read. Nothing else holds it: the host need not
   start again.

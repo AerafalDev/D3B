@@ -671,8 +671,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
         return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce };
     }
 
-    // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596).
-    private void UseConduct()
+    // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596). Only
+    // the box's own key is remembered, so that what the host's command line set for the other is not kept for its next starts.
+    private void UseConduct(string key)
     {
         if (!_remembers)
             return;
@@ -684,7 +685,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         if (_bots is { } bots)
             bots.Conduct = conduct;
 
-        _preferences?.RememberHost(conduct.ToConfiguration());
+        _preferences?.RememberHost(new Dictionary<string, string?> { [key] = conduct.ToConfiguration()[key] });
         MarkChanges();
     }
 
@@ -710,12 +711,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnFightSpectatorsChanged(bool value)
     {
-        UseConduct();
+        UseConduct(FightConduct.SpectatorsKey);
     }
 
     partial void OnFightReadyAtOnceChanged(bool value)
     {
-        UseConduct();
+        UseConduct(FightConduct.ReadyAtOnceKey);
     }
 
     partial void OnFilterChanged(string value)
