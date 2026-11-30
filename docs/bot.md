@@ -193,6 +193,12 @@ flowchart LR
   the rule (a long regrowth waited inside Harvest until may block too); a night pause logs off. Paused, finished,
   blocked or away, a run has no watchdog; before step 6, a run entering a fight sends nothing, notifies, the player
   fights by hand and the action resumes after, the watchdog's clock starting again at the fight's end.
+- **One actor per character** (step 4's R1, `bot/run/actor/`): a Tokio task holding the character's one run, fed the
+  player's Play, Pause and Stop and the game's views, ticking at the run's wake or the watchdog's, and telling each
+  change of its status (stopped, running, waiting away or in a fight, paused, finished, blocked with its reason).
+  Play resumes a paused run, or starts a fresh one when none is under way; a run under way or paused keeps its copy
+  of the blueprint and the settings until Stop (the owner, 2026-11-30), and Play needs a blueprint chosen for the
+  character. Away (no view) the watchdog stops and counts again from the return.
 - **A finished or blocked run keeps the connection** (ADR 0032; B6, the owner, 2026-11-30): it sends nothing more, its
   status line gives the state and the reason, and the app sends a **system notification**, for blocked and finished
   alike, never for a pause (the player's own or "you took over"); an app setting turns it off. A blocked run stays

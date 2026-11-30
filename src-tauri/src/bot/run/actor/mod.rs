@@ -1,0 +1,182 @@
+//! A character's actor (`docs/play.md`, step 4's R1): the one run of a character, driven by the player's Play, Pause
+//! and Stop and by the views the game sends, on a clock it is given. It holds ADR 0022's watchdog: running, a run that
+//! sends nothing to the game for [`WATCHDOG`] blocks. Away (no view) or in a fight the run does nothing and has no
+//! watchdog; the node at work starts over once the character is back or the fight ended (the player fights by hand
+//! until step 6). [`task`] runs it as a Tokio task; the actor itself is plain, so tests drive it by hand.
+
+mod task;
+
+#[cfg(test)]
+mod tests;
+
+use std::time::{Duration, Instant};
+
+pub(crate) use task::spawn;
+
+use super::{Blocked, Knows, Run, State};
+use crate::game::{Context, View};
+
+/// How long a running run may send nothing to the game (ADR 0022): well before the server's idle kick at about 30
+/// minutes (the C# version's D464).
+pub(crate) const WATCHDOG: Duration = Duration::from_mins(10);
+
+/// What the player asks of a character's run.
+pub(crate) enum Command {
+    /// Resumes a paused run, or starts this one, its blueprint compiled with the character's settings and memory, when
+    /// none is under way: a run under way or paused keeps its copy until Stop (the owner, 2026-11-30).
+    Play(Box<Run>),
+    Pause,
+    /// Ends the run where it is; the next Play starts from On start.
+    Stop,
+}
+
+/// Where a character's run stands, as the interface says it.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Status {
+    /// No run: never played, or stopped.
+    Stopped,
+    Running {
+        waiting: Option<Waiting>,
+    },
+    Paused,
+    Finished,
+    Blocked(Blocked),
+}
+
+/// Why a running run does nothing for now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Waiting {
+    /// The character is not connected, or not chosen yet.
+    Away,
+    /// It fights, by hand until step 6.
+    Fight,
+}
+
+/// A character's run and what its actor knows of the game.
+#[derive(Default)]
+pub(crate) struct Actor {
+    run: Option<Run>,
+    view: Option<View>,
+    /// Since when the run, running and here, sent nothing: the watchdog's start.
+    quiet_since: Option<Instant>,
+}
+
+impl Actor {
+    /// What the player asked, at `now`.
+    pub(crate) fn command(&mut self, command: Command, knows: &dyn Knows, now: Instant) {
+        match command {
+            Command::Play(fresh) => match self.run.as_ref().map(Run::state) {
+                Some(State::Paused) => {
+                    if let Some(run) = &mut self.run {
+                        run.resume();
+                    }
+                }
+                Some(State::Ready | State::Running) => {}
+                Some(State::Finished | State::Blocked(_)) | None => {
+                    self.run = Some(*fresh);
+                    self.quiet_since = None;
+                }
+            },
+            Command::Pause => {
+                if let Some(run) = &mut self.run {
+                    run.pause();
+                }
+            }
+            Command::Stop => self.run = None,
+        }
+        self.advance(knows, now);
+    }
+
+    /// The game's view of the character changed; `None` once its connection closed. A view with no character chosen
+    /// yet is away too.
+    pub(crate) fn seen(&mut self, view: Option<View>, knows: &dyn Knows, now: Instant) {
+        self.view = view;
+        self.advance(knows, now);
+    }
+
+    /// The clock reached [`Actor::wake`].
+    pub(crate) fn tick(&mut self, knows: &dyn Knows, now: Instant) {
+        self.advance(knows, now);
+    }
+
+    /// The run sent a request to the game at `now`: the watchdog counts again from it.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "the acts send from step 4's R3, the first walk")
+    )]
+    pub(crate) fn sent(&mut self, now: Instant) {
+        if self.quiet_since.is_some() {
+            self.quiet_since = Some(now);
+        }
+    }
+
+    /// The latest moment to tick again: the node at work's, or the watchdog's.
+    pub(crate) fn wake(&self) -> Option<Instant> {
+        let run = self.run.as_ref()?.wake();
+        let watchdog = self.quiet_since.map(|since| since + WATCHDOG);
+        run.into_iter().chain(watchdog).min()
+    }
+
+    pub(crate) fn status(&self) -> Status {
+        let Some(run) = &self.run else {
+            return Status::Stopped;
+        };
+        match run.state() {
+            State::Ready | State::Running => Status::Running {
+                waiting: match self.here() {
+                    None => Some(Waiting::Away),
+                    Some(view) if fighting(view) => Some(Waiting::Fight),
+                    Some(_) => None,
+                },
+            },
+            State::Paused => Status::Paused,
+            State::Finished => Status::Finished,
+            State::Blocked(blocked) => Status::Blocked(blocked.clone()),
+        }
+    }
+
+    fn advance(&mut self, knows: &dyn Knows, now: Instant) {
+        let Some(run) = &mut self.run else {
+            self.quiet_since = None;
+            return;
+        };
+        if !matches!(run.state(), State::Ready | State::Running) {
+            self.quiet_since = None;
+            return;
+        }
+        let view = self.view.as_ref().filter(|view| view.who.is_some());
+        match view {
+            // Away or fighting, the run does nothing and its node at work starts over after: as when away.
+            None => {
+                run.advance(None, knows, now);
+                self.quiet_since = None;
+            }
+            Some(view) if fighting(view) => {
+                run.advance(None, knows, now);
+                self.quiet_since = None;
+            }
+            Some(view) => {
+                let since = *self.quiet_since.get_or_insert(now);
+                if now.saturating_duration_since(since) >= WATCHDOG {
+                    run.nothing_sent();
+                } else {
+                    run.advance(Some(view), knows, now);
+                }
+                if !matches!(run.state(), State::Ready | State::Running) {
+                    self.quiet_since = None;
+                }
+            }
+        }
+    }
+}
+
+impl Actor {
+    /// The view of a character chosen: before, at the selection, it is away.
+    fn here(&self) -> Option<&View> {
+        self.view.as_ref().filter(|view| view.who.is_some())
+    }
+}
+
+fn fighting(view: &View) -> bool {
+    view.context == Some(Context::Fight)
+}

@@ -2,6 +2,7 @@
 //! the observed state and on a clock it is given. Each kind's behaviour is its own; the engine follows the flow, calls
 //! functions, pulls values and stops on what blocks. Step 4's Play drives it; nothing acts in the game before.
 
+pub(crate) mod actor;
 mod behaviour;
 mod frame;
 mod kinds;
@@ -72,6 +73,8 @@ pub(crate) enum Reason {
     Fault(Fault),
     /// The character died: the game forces it, and the blueprint does not handle it before (26).
     Died,
+    /// The watchdog's: running, the run sent nothing to the game for [`actor::WATCHDOG`] (ADR 0022).
+    NothingSent,
 }
 
 /// A blueprint run for one character.
@@ -195,6 +198,13 @@ impl Run {
     pub(crate) fn resume(&mut self) {
         if self.state == State::Paused {
             self.state = State::Running;
+        }
+    }
+
+    /// The watchdog blocks a ready or running run on the node at work (ADR 0022).
+    pub(crate) fn nothing_sent(&mut self) {
+        if matches!(self.state, State::Ready | State::Running) {
+            self.block(Reason::NothingSent);
         }
     }
 
