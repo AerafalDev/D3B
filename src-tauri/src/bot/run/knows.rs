@@ -22,11 +22,10 @@ pub(crate) trait Knows {
     }
 }
 
-/// Knows nothing: what a blueprint reading no zone and no profession needs, in tests.
-#[cfg(test)]
-pub(super) struct Nothing;
+/// Knows nothing: what a blueprint reading no zone and no profession needs, and what a run knows until step 4's R3
+/// answers from the game data and the zones (the owner, 2026-11-30): an action asking waits, a query blocks.
+pub(crate) struct Nothing;
 
-#[cfg(test)]
 impl Knows for Nothing {
     fn in_zone(&self, _: &Value, _: i64) -> Option<bool> {
         None

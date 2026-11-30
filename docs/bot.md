@@ -199,6 +199,14 @@ flowchart LR
   Play resumes a paused run, or starts a fresh one when none is under way; a run under way or paused keeps its copy
   of the blueprint and the settings until Stop (the owner, 2026-11-30), and Play needs a blueprint chosen for the
   character. Away (no view) the watchdog stops and counts again from the return.
+- **The tab talks to the actors** (R1b, `ipc/bot/run.rs`): `play_character`, `pause_character`, `stop_character` and
+  `character_runs` by the character's file name, and `RunChanged` at each change. An actor lives as long as the app,
+  made at its character's first view or Play: a reconnection on any connection takes its run back, and another
+  character chosen on a connection leaves the first one away, unless another connection holds it. Play reads the
+  blueprint only to start a run, never to resume one under way or paused; it then refuses a character with no
+  blueprint, or one whose blueprint has problems, each typed. Pause and Stop on a character never played do nothing. Until R3 a run knows nothing of the game data and the zones (the owner,
+  2026-11-30): an action asking waits, a query blocks; its memory variables live in the run until a next PR writes
+  them to the character's file.
 - **A finished or blocked run keeps the connection** (ADR 0032; B6, the owner, 2026-11-30): it sends nothing more, its
   status line gives the state and the reason, and the app sends a **system notification**, for blocked and finished
   alike, never for a pause (the player's own or "you took over"); an app setting turns it off. A blocked run stays

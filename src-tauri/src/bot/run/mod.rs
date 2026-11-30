@@ -23,7 +23,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 pub(crate) use behaviour::{Behaviour, Cx, Exit, Fault, Notice, Resume, Step};
-pub(crate) use knows::Knows;
+pub(crate) use knows::{Knows, Nothing};
 pub(crate) use program::Refused;
 pub(crate) use values::Trace;
 
