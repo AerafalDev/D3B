@@ -8,6 +8,14 @@
 mod breeds;
 #[cfg_attr(
     not(test),
+    expect(
+        dead_code,
+        reason = "the groups' workstream finds a dungeon, its keeper and its keys"
+    )
+)]
+mod dungeons;
+#[cfg_attr(
+    not(test),
     expect(dead_code, reason = "the fight workstream's AI classes the spells by their effects")
 )]
 mod fight;

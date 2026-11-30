@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::breeds::{self, Breed};
+use super::dungeons::{self, Dungeon};
 use super::fight::FightTables;
 use super::items::ItemTables;
 use super::manifest::{DataError, Manifest};
@@ -34,6 +35,8 @@ pub struct GameData {
     pub npcs: NpcTables,
     /// The effects, characteristics, states and spells a fight reads.
     pub fight: FightTables,
+    /// The dungeons, their rooms, keys and bosses.
+    pub dungeons: Vec<Dungeon>,
 }
 
 impl GameData {
@@ -51,6 +54,8 @@ impl GameData {
         let monsters = MonsterTables::load(folder, &manifest, &item_ids, &world.sub_areas)?;
         let npcs = NpcTables::load(folder, &manifest)?;
         let fight = FightTables::load(folder, &manifest)?;
+        let monster_ids = monsters.monsters.iter().map(|monster| monster.id).collect();
+        let dungeons = dungeons::load(folder, &manifest, &item_ids, &monster_ids)?;
         Ok(Self {
             manifest,
             world,
@@ -63,6 +68,7 @@ impl GameData {
             monsters,
             npcs,
             fight,
+            dungeons,
         })
     }
 }
@@ -78,7 +84,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("d3b-data-test-folder-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{error}"));
         // Each table the extractor writes, by the folder of its fixture.
-        let fixtures_of: [(&str, &[&str]); 9] = [
+        let fixtures_of: [(&str, &[&str]); 10] = [
             (
                 "world",
                 &[
@@ -102,6 +108,7 @@ mod tests {
             ("effects", &["effects", "characteristics"]),
             ("states", &["states"]),
             ("spells", &["spells"]),
+            ("dungeons", &["dungeons"]),
         ];
         let mut tables = Vec::new();
         for (fixture, names) in fixtures_of {
@@ -178,6 +185,7 @@ mod tests {
         assert_ne!(data.fight.effects.len(), 0);
         assert_ne!(data.fight.spells.len(), 0);
         assert_ne!(data.fight.variants.len(), 0);
+        assert_ne!(data.dungeons.len(), 0);
         assert!(
             data.fight
                 .states
