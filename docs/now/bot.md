@@ -13,6 +13,8 @@ The runtime runs on the captures (ADR 0017); step 4's first slice, R1 to R9, wai
 B11's inventory policy is written (`bot/run/kinds/actions/inventory.rs`): equipment never banked, the bank's refusals
 never sent, judged by pods. `DepositAllBut` still fails until it reads the inventory (the game's F4), the storage acts
 (R8) and the items' weights and binding (data format 7).
+B7's progress guard is in the runtime: Harvest until and Hunt until fail after 15 minutes without their pods rising;
+the travels' goals (a map closer) come with R3 and R9's paths.
 
 ## Next
 
