@@ -173,3 +173,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The character's level after each fight (D593)](d593-level-after-fight.md): 1 decision, 2 KB.
 - [A follower the server did not join, mapping format 28 (D594)](d594-follower-joins-by-masters-fight.md): 1 decision, 4 KB.
 - [The app's 1.3.0 (D595)](d595-release-1-3-0.md): 1 decision, 2 KB.
+- [The fight conduct in the app's settings (D596)](d596-fight-conduct-settings.md): 1 decision, 2 KB.

@@ -389,7 +389,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
   (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), unless the host's
-  `Fights:Spectators` lets them in (`FightConduct`, D590), sets the challenges' bonus the
+  `Fights:Spectators` lets them in (`FightConduct`, D590, set from the app's settings too, D596), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
@@ -1078,7 +1078,8 @@ bottom panel and the Details hidden until needed.
 - **The settings** (D329, D354, `SettingsViewModel`, `D3B.App.ViewModels.AppSettings`, `SettingsView`): a tab of the
   editor, the activity bar's gear, Ctrl , or a setting found. Sections on the left under a search, in a player's order since D516 (General, Bots, Files, Advanced, About): Bots, the client's display
   time and every delay, the bots' at once (`Bots.Delays`), the relay's from the next start, the host's raised ones once
-  it runs; Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
+  it runs, the banking (D405) and the AI's conduct in fights, spectators and readiness, from each bot's next fight
+  (`Bots.Conduct`, D596); Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
   (Appearance before D516), the language and the layout given back; Files, the project, the database, the game's folder, chosen from the next start or the launcher's (D502), the client's data and `app.json`, copied or opened; About, the version, the
   client build, the update (D173) and the licences. A value changed shows a bar and an arrow giving its default back.
 - **The modules' pages** (D333): in the editor's tabs, opened from the View menu or the search. A module's page

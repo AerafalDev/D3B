@@ -5,8 +5,9 @@ namespace D3B.Bot.Fights;
 /// <summary>How the fight's AI sets up a fight it plays: whether it refuses spectators, and whether it says it is ready without its pace (D590).</summary>
 /// <remarks>
 /// Kept as the host's configuration names them, <c>Fights:Spectators</c> and <c>Fights:ReadyAtOnce</c>, both off by default, which
-/// is the AI's way since D203 and D216: spectators refused, and the readiness paced as the AI's other actions (D202). Read once
-/// as the host starts, so that a change applies from its next start.
+/// is the AI's way since D203 and D216: spectators refused, and the readiness paced as the AI's other actions (D202). Read as
+/// the host starts, then changed at once from the app's settings through <see cref="Runtime.Bots.Conduct"/>: each bot reads it as
+/// its next fight's placement starts (D596).
 /// </remarks>
 public sealed record FightConduct
 {
@@ -42,6 +43,17 @@ public sealed record FightConduct
         {
             AllowsSpectators = ReadFlag(configuration, SpectatorsKey),
             ReadiesAtOnce = ReadFlag(configuration, ReadyAtOnceKey),
+        };
+    }
+
+    /// <summary>Gets the configuration this conduct reads back from: a value left as the default is not set.</summary>
+    /// <returns>Each setting, with no value for one left as the default.</returns>
+    public IReadOnlyDictionary<string, string?> ToConfiguration()
+    {
+        return new Dictionary<string, string?>
+        {
+            [SpectatorsKey] = AllowsSpectators ? bool.TrueString : null,
+            [ReadyAtOnceKey] = ReadiesAtOnce ? bool.TrueString : null,
         };
     }
 

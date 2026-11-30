@@ -2123,6 +2123,21 @@
   <data name="SettingBankZaapsRowDetail" xml:space="preserve">
     <value>Desactivado, los bots siempre van al banco a pie. Activado, toman un zaap cuando ahorra suficientes mapas y pueden pagarlo; si no, caminan. Un perfil con los zaaps desactivados camina diga lo que diga este ajuste.</value>
   </data>
+  <data name="GroupFights" xml:space="preserve">
+    <value>Combates</value>
+  </data>
+  <data name="SettingFightSpectatorsRow" xml:space="preserve">
+    <value>Dejar que los espectadores vean los combates</value>
+  </data>
+  <data name="SettingFightSpectatorsRowDetail" xml:space="preserve">
+    <value>Desactivado, la IA rechaza a los espectadores en cada combate que prepara. Activado, los deja entrar; un combate que juega sola sigue cerrado a los demás jugadores. Se aplica desde el próximo combate de cada bot.</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRow" xml:space="preserve">
+    <value>Lista en cuanto termina su colocación</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
+    <value>Desactivado, la IA espera el ritmo del combate antes de declararse lista, como antes de sus otras acciones. Activado, se declara lista en cuanto termina su colocación. Se aplica desde el próximo combate de cada bot.</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Retrasos mínimos de los bots</value>
   </data>

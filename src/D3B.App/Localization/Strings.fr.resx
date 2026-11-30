@@ -2123,6 +2123,21 @@
   <data name="SettingBankZaapsRowDetail" xml:space="preserve">
     <value>Désactivé, les bots vont toujours à pied à la banque. Activé, ils prennent un zaap s'il évite assez de cartes et s'ils peuvent le payer ; sinon ils marchent. Un profil dont les zaaps sont désactivés marche quoi que dise ce réglage.</value>
   </data>
+  <data name="GroupFights" xml:space="preserve">
+    <value>Combats</value>
+  </data>
+  <data name="SettingFightSpectatorsRow" xml:space="preserve">
+    <value>Laisser les spectateurs regarder les combats</value>
+  </data>
+  <data name="SettingFightSpectatorsRowDetail" xml:space="preserve">
+    <value>Désactivé, l'IA refuse les spectateurs dans chaque combat qu'elle prépare. Activé, elle les laisse entrer ; un combat qu'elle joue seule reste fermé aux autres joueurs. S'applique dès le prochain combat de chaque bot.</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRow" xml:space="preserve">
+    <value>Prête dès son placement fait</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
+    <value>Désactivé, l'IA attend le rythme du combat avant de se dire prête, comme avant ses autres actions. Activé, elle se dit prête dès que son placement est fait. S'applique dès le prochain combat de chaque bot.</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Délais minimums des bots</value>
   </data>
