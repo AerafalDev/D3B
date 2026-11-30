@@ -82,7 +82,7 @@ flowchart LR
 | `hints.json` | `id`, `categoryId`, `gfx`, `name`, `mapId`, `x`, `y`, `outdoor`, `subAreaId`, `worldMapId` (the world the client draws it on), `level` | `HintsData`, 835 records in 6 categories |
 | `hint-categories.json` | `id`, `name` | `HintCategoryData`, 12 records |
 | `icons/hints/<gfx>.png` | one hint's picture, PNG, 64 or 62 px | 91 of the 92 pictures the hints name, 395 KB as PNG |
-| `monsters.json` | `id`, `name`, `raceId`, `flags` (`MonsterFlags`), `levels` (each grade's, grade 1 first), `drops` (`itemId`, `chances`: five percentages for grades 1 to 5, `criterion`: the client's text, or `null`) | `MonsterData`, 5,135 records, 5,129 written, 26,821 grades, 13,567 drops, 2.9 MB |
+| `monsters.json` | `id`, `name`, `raceId`, `flags` (`MonsterFlags`), `levels` (each grade's, grade 1 first), `drops` (`itemId`, `chances`: five percentages for grades 1 to 5, `criterion`: the client's text, or `null`), from format 7 `grades` (each grade's `lifePoints`, `actionPoints`, `movementPoints`, `resistances` and `flatResistances`: neutral, earth, fire, water and air, `startingSpellLevelId` or `null`) and `spells` (`spellId`, `grades`: the client's pairs of the spell's grade and a level or `null`) | `MonsterData`, 5,135 records, 5,129 written, 26,821 grades, 13,567 drops, 2.9 MB |
 | `monster-races.json` | `id`, `name`, `superRaceId` | `MonsterRaceData`, 266 records, 265 written |
 | `monster-super-races.json` | `id`, `name` | `MonsterSuperRaceData`, 35 records |
 | `npcs.json` | `id`, `name`, `actions` (ids of `npc-actions.json`), `questions` and `replies` (`id`, `text`: a text or `null`), each in the client's order | `NpcData`, 6,487 records (3.7.14.18), 47,942 questions, 64,634 replies, 67 MB |
@@ -125,8 +125,9 @@ actions, 17, Examiner, has `realId` 3 as 3 does; 5,935 NPCs offer 3. The extract
 offering an action the client lacks, and on an id held twice; the app refuses a folder where either breaks.
 
 A monster keeps what D3B's default blueprints compute their ranges from, and Chasseur its meats (the owner,
-2026-11-17): its grades' levels, its drops and its flags; its grades' characteristics, spells, looks and its own
-`subareas` are left out, the sub-areas' `monsters` saying where it lives (all 1,681 they list are in `monsters.json`).
+2026-11-17): its grades' levels, its drops and its flags; and from format 7 what a fight weighs (the owner,
+2026-11-30, below). Its looks, its grades' other characteristics and its own `subareas` are left out, the sub-areas'
+`monsters` saying where it lives (all 1,681 they list are in `monsters.json`).
 Measured on 3.7.13.17: 1 to 20 grades, 5 on 4,037 monsters, numbered from 1 in order, levels 1 to 2,400, falling from
 one grade to the next on 46 monsters (Wabbit Gm, 182: 80 five times, then 75, 130, 200), all written as they are. A drop
 gives chances for grades 1 to 5 only, `percentDropForGrade1` to `5`, even for the 611 dropping monsters of more grades;
@@ -221,6 +222,17 @@ spell it lacks: 12 references, counted and kept as they are, which the app does 
 variant not a pair, a spell in two variants or lacking, a breed's spell without a description, an icon lacking or not
 one level of BC7 at 48 px, or an id held twice; the app refuses a folder where a variant's spell is lacking or in two
 variants, its icon is missing, or an id is held twice.
+
+**Monsters in a fight** (measured on 3.7.14.18). Each grade's life, AP, MP and resistances, percent and flat, as its
+record holds them (life 0 to 1,000,000,000, AP -1 to 100, MP -100 to 999, resistances -100 to 1,000 percent and -100
+to 10,000 flat): what a hunt and the AI weigh before engaging; the server gives a fighter its own once in a fight
+(`main:docs/client.md`, "Lua formulas"). 10,188 grades cast a spell level as the fight starts, 6 of them one the
+client lacks. 14,489 spells of monsters, 14,469 on the monsters written, 37 of them a spell the client lacks: counted,
+kept, and not checked by the app. Each spell's `spellGrades` text is pairs of the spell's grade and a level, such as
+`1,16;1,17`: one pair a grade, of its level, on 13,427 spells; 1,062 have more pairs than grades, some of a level written `null`, such as
+`1,640;2,800;3,960;4,1120;5,1280;2,1280;3,null`, written as they are for the fight workstream to read. The grades'
+other characteristics, their summon bonus and the monster's characteristic ratios are left out. The extraction fails
+on spells and texts of two counts or a text of other pairs; the app refuses a grade without five resistances of each.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling

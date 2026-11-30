@@ -19,4 +19,10 @@ internal sealed class Monster
     public required IReadOnlyList<int> Levels { get; init; }
 
     public required IReadOnlyList<MonsterDrop> Drops { get; init; }
+
+    /// <summary>Gets each grade's characteristics, grade 1 first, as many as <see cref="Levels"/>.</summary>
+    public required IReadOnlyList<MonsterGrade> Grades { get; init; }
+
+    /// <summary>Gets the spells it casts, in the client's order.</summary>
+    public required IReadOnlyList<MonsterSpell> Spells { get; init; }
 }
