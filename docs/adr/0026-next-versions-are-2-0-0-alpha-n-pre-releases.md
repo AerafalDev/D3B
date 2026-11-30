@@ -31,5 +31,6 @@ unmerged by the owner on 2026-11-26.
 
 ## Consequences
 
-Windows Installer ignores the fourth field, so an alpha MSI may need uninstalling by hand before 2.0.0; NSIS and the
-updater do not. Forgetting to remove `release-as` after alpha.1 makes release-please propose alpha.1 again.
+Windows Installer ignores the fourth field when comparing versions; Tauri's MSI template allows downgrades, so an
+alpha MSI should be replaced in place by the next one and by 2.0.0: the first alpha's checklist measures it on Windows.
+Forgetting to remove `release-as` after alpha.1 makes release-please propose alpha.1 again.

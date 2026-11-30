@@ -125,7 +125,8 @@ Each on the owner's go, with installers for the six targets and its `latest.json
 
 0.15.0's release PR was closed unmerged (the owner, 2026-11-26): `main`'s 1.x sorted above `next`'s 0.x. The next
 pre-release is **v2.0.0-alpha.1**, then `v2.0.0-alpha.N` ([ADR 0026](adr/0026-next-versions-are-2-0-0-alpha-n-pre-releases.md));
-the MSI carries `2.0.0.N`, Windows Installer needing numbers.
+the MSI carries `2.0.0.N`, Windows Installer needing numbers; an alpha MSI replacing the previous one in place is
+measured with the first alpha.
 
 ## Not yet
 
