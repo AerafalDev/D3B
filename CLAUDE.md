@@ -7,7 +7,8 @@ reaches through a relay on the machine: it observes, travels, harvests, banks an
 The repository is the only memory between sessions. Read, in this order: this file, [docs/now.md](docs/now.md) (the
 session-start hook prints it), [ROADMAP.md](ROADMAP.md), then the page of the domain you touch in `docs/` and the
 ADRs in force for it ([docs/adr/README.md](docs/adr/README.md)). [docs/lessons.md](docs/lessons.md) says what went
-wrong in the C# version; do not repeat it.
+wrong in the C# version; do not repeat it. What the C# version already measured is not measured again: the `study`
+skill reads its docs and its decisions on `main` first.
 
 ## Working agreement
 
