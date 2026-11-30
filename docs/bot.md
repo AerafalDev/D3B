@@ -179,6 +179,18 @@ flowchart LR
   the rule (a long regrowth waited inside Harvest until may block too); a night pause logs off. Paused, finished,
   blocked or away, a run has no watchdog; before step 6, a run entering a fight sends nothing, notifies, the player
   fights by hand and the action resumes after, the watchdog's clock starting again at the fight's end.
+- **A finished or blocked run keeps the connection** (ADR 0032; B6, the owner, 2026-11-30): it sends nothing more, its
+  status line gives the state and the reason, and the app sends a **system notification**, for blocked and finished
+  alike, never for a pause (the player's own or "you took over"); an app setting turns it off. A blocked run stays
+  blocked when the character comes back after the server's idle kick, waiting for Play with its reason; a bounded
+  restart (the C# version's D519) is decided apart.
+- **Calm, at Play as at Stop** (B8, the owner, 2026-11-30): one routine brings the character back to calm, the list of
+  busy states complete, each with its way out and its test. At **Stop**, D3B closes what it opened (the bank, an NPC's
+  dialog, an exchange) and lets the walk at work end, then stops, so no window is left for the next Play (the C#
+  version lost 61 to 65 s on one, its D573). At **Play** on a character the player keeps busy (a bank, a dialog or an
+  exchange of their own), Play means "D3B's turn": it closes it, the status line saying so, and the run's first request
+  leaves within 5 s. At Play **in a fight**, before step 6, the run is running but sends nothing, its line saying the
+  fight is the player's, and starts at the fight's end, as a fight met on the way (ADR 0020).
 - **On the owner's captures** (2026-11-16, the 54 game connections of 3.7.13.17): a blueprint waiting for full life,
   then a minute, then reading its life and looping ran on each of the 49 characters chosen, 6,900 turns, blocked
   only by the 6 deaths, each at its fight's end, and never "runs without pause".

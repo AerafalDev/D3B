@@ -10,7 +10,8 @@ the runs' storage, `ipc/bot/`, `src/characters/run/` and `src/run/`. Tests its a
 ## The state
 
 The runtime runs on the captures (ADR 0017); step 4's first slice, R1 to R9, waits on the game's typed acts.
-`DepositAllBut` still fails (`bot/run/kinds/actions.rs`).
+`DepositAllBut` still fails (`bot/run/kinds/actions.rs`). The owner settled B6 (a finished or blocked run notifies,
+stays blocked) and B8 (calm at Play and Stop) on 2026-11-30 ([bot.md](../bot.md#the-runtime)); they land with R1 and R2.
 
 ## Next
 
