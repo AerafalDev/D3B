@@ -10,9 +10,9 @@ import { ZoneDetails } from "@/zone/zone-details.tsx";
 import { ZoneTools } from "@/zone/zone-tools.tsx";
 import { useZoneUndo } from "@/zone/zone-undo.ts";
 import { type MyZone, useZones } from "@/zone/zones-store.ts";
-import { drawable } from "./map-geometry.ts";
+import { drawable } from "./map/map-geometry.ts";
+import { type Painting, WorldMap } from "./map/world-map.tsx";
 import { WorldDetails } from "./world-details.tsx";
-import { type Painting, WorldMap } from "./world-map.tsx";
 import { findSubArea, useWorld } from "./world-store.ts";
 
 /**

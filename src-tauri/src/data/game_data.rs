@@ -1,13 +1,13 @@
 use std::path::Path;
 
 use super::breeds::{self, Breed};
-use super::graph::WorldGraph;
 use super::items::ItemTables;
 use super::manifest::{DataError, Manifest};
 use super::monsters::MonsterTables;
 use super::npcs::NpcTables;
 use super::world::World;
-use super::world_maps::{Hint, HintCategory, WorldMap};
+use super::world::graph::WorldGraph;
+use super::world::world_maps::{Hint, HintCategory, WorldMap};
 
 /// Everything a data folder holds, read and checked once when the app starts.
 #[derive(Debug, Clone, PartialEq)]

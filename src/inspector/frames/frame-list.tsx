@@ -2,8 +2,8 @@ import { type UIEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef,
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils.ts";
+import type { FrameSummary } from "../inspector-store.ts";
 import { COLUMNS, FrameRow } from "./frame-row.tsx";
-import type { FrameSummary } from "./inspector-store.ts";
 
 /** Each row's height: fixed, so the rows in view follow from the scroll alone. */
 const ROW = 22;

@@ -1,5 +1,5 @@
 import type { ChoiceView_Serialize, NodeFamily } from "@/bindings.ts";
-import { type LinkEnd, linkRefusal } from "./link-check.ts";
+import { type LinkEnd, linkRefusal } from "../link-check.ts";
 
 /** What the picker lists: "Often here" first, then every choice by family. */
 export interface PickerList {

@@ -31,10 +31,10 @@ import { deletion, type MenuTarget, menuDeletion, rightClicked } from "./edit/de
 import { GraphPins, type PinOf, pinFinder } from "./edit/graph-pins.ts";
 import { type LinkEnd, linkRefusal } from "./edit/link-check.ts";
 import { NodeEdit, pinRemoval } from "./edit/node-options.ts";
-import { Picker } from "./edit/picker.tsx";
+import { Picker } from "./edit/picker/picker.tsx";
 import { keptSelection } from "./edit/selection.ts";
-import { GRAPH_DROP, type Pointer, variableDropped } from "./edit/variable-drop.ts";
-import { VariableMenu } from "./edit/variable-menu.tsx";
+import { GRAPH_DROP, type Pointer, variableDropped } from "./edit/variables/variable-drop.ts";
+import { VariableMenu } from "./edit/variables/variable-menu.tsx";
 import { chosenNode, graphElements } from "./graph-elements.ts";
 import type { BoxNode } from "./node/blueprint-node.tsx";
 import { BlueprintNode } from "./node/blueprint-node.tsx";

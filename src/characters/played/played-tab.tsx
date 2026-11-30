@@ -5,8 +5,8 @@ import { CharacterSettings } from "@/settings/character-settings.tsx";
 import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { Avatar } from "../avatar.tsx";
 import { useCharacters } from "../character-store.ts";
-import { CharacterTab } from "../character-tab.tsx";
 import { named } from "../names.ts";
+import { CharacterTab } from "../tab/character-tab.tsx";
 import { usePlayed } from "./played-store.ts";
 import { seenOn, useNow } from "./played-time.ts";
 

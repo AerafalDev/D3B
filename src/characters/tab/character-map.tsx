@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { commands, type MapCells } from "@/bindings.ts";
 import { isTauri } from "@/lib/tauri.ts";
 import { cn } from "@/lib/utils.ts";
-import type { CharacterView } from "./character-store.ts";
+import type { CharacterView } from "../character-store.ts";
 import {
   CELL_HEIGHT,
   CELL_WIDTH,

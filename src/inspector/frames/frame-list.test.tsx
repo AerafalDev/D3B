@@ -3,8 +3,8 @@ import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { initI18n } from "@/i18n/i18n.ts";
+import type { FrameSummary } from "../inspector-store.ts";
 import { FrameList } from "./frame-list.tsx";
-import type { FrameSummary } from "./inspector-store.ts";
 
 function frame(number: number, change: Partial<FrameSummary> = {}): FrameSummary {
   return {

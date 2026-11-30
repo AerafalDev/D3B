@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { Icon } from "@/icons/icon.tsx";
-import { HINT_KINDS } from "./hint-layout.ts";
+import { HINT_KINDS } from "./map/hint-layout.ts";
 import { useWorld } from "./world-store.ts";
 
 /**

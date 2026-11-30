@@ -1,5 +1,5 @@
 import type { MapCells } from "@/bindings.ts";
-import type { CharacterView } from "./character-store.ts";
+import type { CharacterView } from "../character-store.ts";
 
 /** A cell's width and height: the client's diamonds are twice as wide as high. */
 export const CELL_WIDTH = 40;

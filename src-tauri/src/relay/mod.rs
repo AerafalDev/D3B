@@ -4,7 +4,6 @@
 //! on loopback, and puts the line back at quit. Every frame passes through untouched but the server-selection answer,
 //! whose game host and ports become the relay's. Nothing is sent to the game of the relay's own.
 
-mod ankama_config;
 pub(crate) mod capture;
 mod connection_phase;
 mod error;
@@ -12,7 +11,6 @@ pub(crate) mod frame;
 mod game_connection;
 mod handover;
 mod redirect;
-mod version_file;
 pub(crate) mod wire;
 
 pub use error::RelayError;
@@ -29,12 +27,12 @@ use tokio::task::JoinHandle;
 use tokio::time::MissedTickBehavior;
 
 use crate::protocol::{Observer, Session};
-use ankama_config::ConnectionHost;
 use capture::Recording;
 use connection_phase::Handed;
 use game_connection::Game;
 use handover::Handover;
 use redirect::Redirect;
+use redirect::ankama_config::ConnectionHost;
 
 /// The loopback address the relay listens on: not `127.0.0.1`, so that no other local program's port is taken
 /// (inferred, `main:docs/client.md`, D34 and D36, on Windows x64).

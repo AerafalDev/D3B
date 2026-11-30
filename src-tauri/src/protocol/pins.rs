@@ -2,6 +2,9 @@
 //! ones, for the messages a feature reads, and the names of the build's messages that carry a session secret. They are
 //! ours, committed in `src-tauri/protocol/pins/<build>.json` and embedded in the app; a build without them is unmapped.
 
+#[cfg(test)]
+mod audit;
+
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 

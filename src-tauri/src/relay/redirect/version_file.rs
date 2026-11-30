@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use super::RelayError;
+use crate::relay::RelayError;
 
 /// The client's `Dofus_Data/StreamingAssets/version` file, whose `ConfigUrl` line names the configuration the client
 /// loads at start. Three `Key=Value` lines ending in CRLF, 113 bytes (verified, 3.7.13.17). Only the `ConfigUrl`

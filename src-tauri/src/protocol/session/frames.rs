@@ -5,10 +5,10 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use super::envelope;
-use super::message::Message;
-use super::outcome::Outcome;
-use super::pins::Pins;
+use crate::protocol::envelope;
+use crate::protocol::message::Message;
+use crate::protocol::outcome::Outcome;
+use crate::protocol::pins::Pins;
 use crate::relay::Side;
 use crate::relay::wire::{self, Value};
 

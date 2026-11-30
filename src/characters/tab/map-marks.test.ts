@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MapCells } from "@/bindings.ts";
-import type { CharacterView } from "./character-store.ts";
+import type { CharacterView } from "../character-store.ts";
 import { cellCentre, floors, marks } from "./map-marks.ts";
 
 // Three cells: 0 walkable, 1 an obstacle, 2 walkable and an exit; one element without a cell in its update, on cell 1.

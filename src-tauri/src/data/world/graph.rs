@@ -2,8 +2,8 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use super::DataError;
-use super::manifest::Manifest;
+use crate::data::DataError;
+use crate::data::manifest::Manifest;
 
 /// The client's graph of the ways between maps (`PathFindingData`, 3.7.13.17): a vertex per zone of a map.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,8 +80,8 @@ mod tests {
     use super::*;
 
     // The extractor's own tests write these files byte for byte (tools/extractor/tests/Graph/GraphTablesTests.cs).
-    const VERTICES: &str = include_str!("../../../tools/extractor/tests/fixtures/world/world-graph-vertices.json");
-    const EDGES: &str = include_str!("../../../tools/extractor/tests/fixtures/world/world-graph-edges.json");
+    const VERTICES: &str = include_str!("../../../../tools/extractor/tests/fixtures/world/world-graph-vertices.json");
+    const EDGES: &str = include_str!("../../../../tools/extractor/tests/fixtures/world/world-graph-edges.json");
 
     #[test]
     fn reads_the_graph_the_extractor_writes() {
