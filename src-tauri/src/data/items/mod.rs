@@ -31,6 +31,48 @@ pub struct Item {
     /// Its icon's number; 0 on 3,130 items, 3,128 of them of type 203, the invisible items (verified on 3.7.13.17,
     /// `artifacts/studies/items.md`).
     pub icon_id: i32,
+    /// The client's criterion to use or wear it, such as a net's `PJ>79,99`, or `None` (format 7): the bot's to read.
+    /// The extractor writes it, its effects and its blow on every item; read as none where a record lacks them, so that
+    /// an item written by hand for another workstream's tests needs only what they read.
+    #[serde(default)]
+    pub criterion: Option<String>,
+    /// Its effects, in the client's order (format 7): the keyring's keys (814, the key's item in `dice_num`), a net's
+    /// spell (722), a soul stone's.
+    #[serde(default)]
+    pub effects: Vec<ItemEffect>,
+    /// A weapon's blow, or `None` for an item that is no weapon (769 weapons on 3.7.14.18).
+    #[serde(default)]
+    pub weapon: Option<Weapon>,
+}
+
+/// An effect an item has. 95 of 3.7.14.18's name an effect the client lacks, such as 205 or 971: not checked.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ItemEffect {
+    /// The effect it is, an id of `effects.json`.
+    pub effect_id: i32,
+    /// The client's `baseEffectId`, the effect the item's tooltip groups it under.
+    pub base_effect_id: i32,
+    pub dice_num: i32,
+    pub dice_side: i32,
+    pub value: i32,
+}
+
+/// What a weapon adds to its item to strike; its effects are the item's, its zone its type's `raw_zone` (D219, D220).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Weapon {
+    pub ap_cost: i32,
+    pub min_range: i32,
+    pub range: i32,
+    pub cast_in_line: bool,
+    pub cast_in_diagonal: bool,
+    /// Whether the blow needs a line of sight: true on every weapon of 3.7.14.18.
+    pub cast_test_los: bool,
+    pub critical_hit_probability: i32,
+    /// The damage a critical blow adds.
+    pub critical_hit_bonus: i32,
+    pub max_cast_per_turn: i32,
 }
 
 /// A type of item, such as wood.
@@ -42,6 +84,13 @@ pub struct ItemType {
     /// The inventory's tab its items are shown in, 0 to 5 on 3.7.13.17 (inferred from its types' names only,
     /// `artifacts/studies/items.md`).
     pub category_id: i32,
+    /// Its super type, 2 for the 13 types of weapons (format 7).
+    #[serde(default)]
+    pub super_type_id: i32,
+    /// The zone an item of the type hits, as the client writes it, such as `P` or `T1,10,1`: the weapons' types, the
+    /// soul stones' and the nets' (format 7); the fight workstream's to read.
+    #[serde(default)]
+    pub raw_zone: Option<String>,
 }
 
 /// The items, their types, the jobs and their skills of a data folder, each in order of id, and which items' icons it
@@ -132,6 +181,33 @@ mod tests {
         assert_eq!((tables.items[0].type_id, tables.items[0].level), (34, 1));
         assert_eq!(tables.types[0].name.en, "Cereal");
         assert_eq!(tables.types[0].category_id, 2);
+        let wheat = &tables.items[0];
+        assert_eq!(
+            (wheat.criterion.as_deref(), wheat.weapon.as_ref()),
+            (Some("PJ>79,99"), None)
+        );
+        assert_eq!(
+            (
+                wheat.effects[0].effect_id,
+                wheat.effects[0].dice_num,
+                wheat.effects[0].dice_side
+            ),
+            (96, 8, 10)
+        );
+        assert_eq!((wheat.effects[1].effect_id, wheat.effects[1].base_effect_id), (205, 14));
+        let blow = tables.items[1]
+            .weapon
+            .as_ref()
+            .unwrap_or_else(|| panic!("the fixture's wood carries a blow"));
+        assert_eq!(
+            (blow.ap_cost, blow.range, blow.cast_test_los, blow.critical_hit_bonus),
+            (3, 1, true, 5)
+        );
+        assert_eq!(
+            (tables.types[1].super_type_id, tables.types[1].raw_zone.as_deref()),
+            (2, Some("T1,10,1"))
+        );
+        assert_eq!(tables.types[0].raw_zone, None);
     }
 
     #[test]

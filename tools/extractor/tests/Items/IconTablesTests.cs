@@ -190,7 +190,7 @@ public sealed class IconTablesTests
         var client = Installed.Client("3.7.13.17");
         var texts = TextFiles.Open(client);
         var types = ItemTables.ReadTypes(DataTable.ReadById(client, "itemtypes"), texts);
-        var (items, _) = ItemTables.Kept(ItemTables.ReadItems(DataTable.ReadById(client, "items"), texts), types);
+        var (items, _) = ItemTables.Kept(ItemTables.ReadItems(DataTable.ById("items", DataTable.ReadWithRegistry(client, "items").Rows), texts, DataTable.ReadWithRegistry(client, "items").Registry), types);
         var textures = IconTables.ReadItemIcons(client);
         var (icons, missing) = IconTables.OfItems(items, textures);
         var jobs = IconTables.OfJobs(JobTables.ReadJobs(DataTable.ReadById(client, "jobs"), texts), IconTables.ReadJobIcons(client));
@@ -222,7 +222,7 @@ public sealed class IconTablesTests
 
     private static Item Item(int id, int icon)
     {
-        return new Item { Id = id, Name = _name, TypeId = 38, Level = 1, IconId = icon };
+        return new Item { Id = id, Name = _name, TypeId = 38, Level = 1, IconId = icon, Criterion = null, Effects = [], Weapon = null };
     }
 
     private static Job Job(int id, int icon)

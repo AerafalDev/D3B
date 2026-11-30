@@ -121,13 +121,12 @@ internal static class ExtractCommand
         HintTables.Extract(client, texts, positions, folder, output);
         BreedTables.Extract(client, texts, folder, output);
 
-        var items = ItemTables.Extract(client, texts, folder, output);
-
+        var effects = EffectTables.Extract(client, texts, code, folder, output);
+        var items = ItemTables.Extract(client, texts, [.. effects.Select(effect => effect.Id)], folder, output);
         var jobs = JobTables.Extract(client, texts, items, folder, output);
 
         IconTables.Extract(client, items, jobs, folder, output);
 
-        var effects = EffectTables.Extract(client, texts, code, folder, output);
         var states = StateTables.Extract(client, texts, folder, output);
         var breedSpells = BreedSpellTables.Extract(client, folder);
         var spells = SpellTables.Extract(client, texts, code, effects, states, breedSpells.Variants.SelectMany(variant => variant.SpellIds).ToHashSet(), folder, output);
