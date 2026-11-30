@@ -34,7 +34,7 @@ internal static class IconPictures
     /// <param name="largest">The largest side a texture may have, from <see cref="Size"/>.</param>
     /// <param name="formats">The formats a texture may be in.</param>
     /// <param name="path">The bundle's path, folder by folder.</param>
-    /// <exception cref="InvalidDataException">A texture is not what <see cref="CheckShape"/>, <see cref="Add"/> or <see cref="Png"/> accept.</exception>
+    /// <exception cref="InvalidDataException">A texture is not what <see cref="CheckShape"/>, <see cref="Add"/> or <see cref="Png(ReadOnlySpan{byte}, int, int)"/> accept.</exception>
     public static SortedDictionary<int, byte[]> Read(ClientInstall client, int largest, IReadOnlyCollection<int> formats, params string[] path)
     {
         using var bundle = Bundle.Open(Path.Combine([client.StreamingAssets, .. path]));
@@ -92,31 +92,38 @@ internal static class IconPictures
     /// <exception cref="InvalidDataException">The texture is of another format, outside <see cref="Size"/> to <see cref="Largest"/> px, or its bytes are not its side's.</exception>
     public static byte[] Png(ReadOnlySpan<byte> data, int format, int side)
     {
-        var blocks = (side + 3) / 4;
+        return Png(data, format, side, side, Largest);
+    }
+
+    /// <summary>Decodes a texture of one level, BC7 or RGBA32, and encodes it as a PNG of <see cref="Size"/> px, upright, its transparency kept: a texture taller than wide or wider than tall keeps its proportions, centred, the rest transparent.</summary>
+    /// <exception cref="InvalidDataException">The texture is of another format, its longer side outside <see cref="Size"/> to <paramref name="largest"/> px, or its bytes are not its sides'.</exception>
+    public static byte[] Png(ReadOnlySpan<byte> data, int format, int width, int height, int largest)
+    {
         var expected = format switch
         {
-            Bc7Format => blocks * blocks * 16,
-            Rgba32Format => side * side * 4,
+            Bc7Format => ((width + 3) / 4) * ((height + 3) / 4) * 16,
+            Rgba32Format => width * height * 4,
             _ => -1,
         };
+        var longer = Math.Max(width, height);
 
-        if (expected < 0 || side is < Size or > Largest || data.Length != expected)
+        if (expected < 0 || longer < Size || longer > largest || Math.Min(width, height) < 1 || data.Length != expected)
         {
-            throw new InvalidDataException($"An icon of {side} px in format {format} holds {data.Length} bytes: not BC7 or RGBA32 of {Size} to {Largest} px.");
+            throw new InvalidDataException($"An icon of {width}x{height} px in format {format} holds {data.Length} bytes: not BC7 or RGBA32 of {Size} to {largest} px.");
         }
 
         byte[] texels;
 
         if (format == Bc7Format)
         {
-            Bc7.Decompress<ColorRGBA<byte>, byte>(data, side, side, out texels);
+            Bc7.Decompress<ColorRGBA<byte>, byte>(data, width, height, out texels);
         }
         else
         {
             texels = data.ToArray();
         }
 
-        var pixels = Scaled(texels, side);
+        var pixels = Scaled(texels, width, height);
 
         using var bitmap = new SKBitmap(new SKImageInfo(Size, Size, SKColorType.Rgba8888, SKAlphaType.Unpremul));
 
@@ -130,31 +137,34 @@ internal static class IconPictures
 
     // Each icon texel is the mean of the texels it covers, weighted by their alpha, so that a transparent texel's colour
     // does not tint its neighbours: a 64 px icon's 2x2 squares, a 32 px icon's texels as they are, the few of 60 and 62
-    // px by the part of each texel covered. Done by hand rather than by Skia, so that every CPU gives the same bytes.
-    private static byte[] Scaled(byte[] texels, int side)
+    // px by the part of each texel covered. Done by hand rather than by Skia, so that every CPU gives the same bytes. A
+    // texture of two sides is scaled by its longer one and centred, a whole number of icon texels from the edge.
+    private static byte[] Scaled(byte[] texels, int width, int height)
     {
-        var scale = (double)side / Size;
+        var scale = (double)Math.Max(width, height) / Size;
+        var (columns, rows) = ((int)Math.Round(width / scale), (int)Math.Round(height / scale));
+        var (left, top) = ((Size - columns) / 2, (Size - rows) / 2);
         var pixels = new byte[Size * Size * 4];
 
-        for (var y = 0; y < Size; y++)
+        for (var y = 0; y < rows; y++)
         {
-            for (var x = 0; x < Size; x++)
+            for (var x = 0; x < columns; x++)
             {
                 double red = 0, green = 0, blue = 0, alpha = 0;
 
-                for (var sy = (int)(y * scale); sy < Math.Min(side, (int)Math.Ceiling((y + 1) * scale)); sy++)
+                for (var sy = (int)(y * scale); sy < Math.Min(height, (int)Math.Ceiling((y + 1) * scale)); sy++)
                 {
-                    for (var sx = (int)(x * scale); sx < Math.Min(side, (int)Math.Ceiling((x + 1) * scale)); sx++)
+                    for (var sx = (int)(x * scale); sx < Math.Min(width, (int)Math.Ceiling((x + 1) * scale)); sx++)
                     {
                         // Unity stores the bottom row first.
-                        var at = ((((side - 1 - sy) * side) + sx) * 4);
+                        var at = (((height - 1 - sy) * width) + sx) * 4;
                         var weight = Covered(y, sy, scale) * Covered(x, sx, scale) * texels[at + 3];
 
                         (red, green, blue, alpha) = (red + (weight * texels[at]), green + (weight * texels[at + 1]), blue + (weight * texels[at + 2]), alpha + weight);
                     }
                 }
 
-                var to = ((y * Size) + x) * 4;
+                var to = (((top + y) * Size) + left + x) * 4;
 
                 pixels[to + 3] = Rounded(alpha / (scale * scale));
 
