@@ -21,6 +21,18 @@ public static class StoredItems
         return !(items.TryGetItem(itemId, out var item) && items.TryGetType(item.TypeId, out var type) && type.CategoryId == (int)ItemCategory.Quest);
     }
 
+    /// <summary>Tells whether an item is equipment: of the inventory's first tab, amulets to shields, weapons, pets and mounts, Dofus and trophies.</summary>
+    /// <param name="items">The client's items and their types.</param>
+    /// <param name="itemId">The item's id in the client's tables.</param>
+    /// <returns>Whether it is; not for an item the tables lack, which a deposit then asks the storage for, as for every other.</returns>
+    /// <remarks>What a profile that keeps its equipment never deposits, nor gives its master at a group's bank (D592).</remarks>
+    public static bool IsEquipment(this ItemCatalog items, int itemId)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        return items.TryGetItem(itemId, out var item) && items.TryGetType(item.TypeId, out var type) && type.CategoryId == (int)ItemCategory.Equipment;
+    }
+
     /// <summary>Tells whether an activity's deposit puts an item in the bank or the guild's chest.</summary>
     /// <param name="items">The client's items and their types.</param>
     /// <param name="itemId">The item's id in the client's tables.</param>

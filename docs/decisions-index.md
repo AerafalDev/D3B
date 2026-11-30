@@ -1168,3 +1168,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Spectators and the readiness, the host's choice (D590)
 
 - [D590](decisions/d590-fight-conduct.md#d590-the-host-may-let-spectators-watch-the-ais-fights-and-leave-out-the-pace-before-its-readiness-both-off-by-default) The host may let spectators watch the AI's fights and leave out the pace before its readiness, both off by default (2026-11-30)
+
+## The equipment kept out of the bank (D592)
+
+- [D592](decisions/d592-keep-equipment.md#d592-the-hunt-the-harvest-and-the-dungeons-keep-the-equipment-the-character-does-not-wear-out-of-the-bank-and-the-guilds-chest-whatever-they-deposit-a-profile-setting-on-by-default-a-groups-followers-keeping-theirs-too) The hunt, the harvest and the dungeons keep the equipment the character does not wear out of the bank and the guild's chest, whatever they deposit, a profile setting on by default, a group's followers keeping theirs too (2026-11-30)

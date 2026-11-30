@@ -95,6 +95,12 @@
   <data name="DepositAll" xml:space="preserve">
     <value>Todo menos lo equipado</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Guardar el equipamiento</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activado, el personaje nunca deposita equipamiento en el banco ni en el cofre del gremio: amuletos a escudos, armas, mascotas y monturas, Dofus y trofeos, deposite lo que deposite. En grupo, sus seguidores guardan también el suyo. Unas bolsas llenas de él detienen el perfil.</value>
+  </data>
   <data name="RuleWhat" xml:space="preserve">
     <value>Elige recursos.</value>
   </data>
@@ -208,6 +214,9 @@
   </data>
   <data name="FailStillFullAll" xml:space="preserve">
     <value>Sigue lleno tras pasar por el banco, {0} de {1} pods: lo que lleva equipado pesa más que la parte del {2} %. Súbela.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Sigue lleno tras ir al banco, {0} de {1} pods: el equipamiento que guarda el perfil llena las bolsas. Sácalo, o desactiva «Guardar el equipamiento».</value>
   </data>
   <data name="IsolatedMaps" xml:space="preserve">
     <value>Mapas aislados</value>

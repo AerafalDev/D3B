@@ -169,3 +169,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The automatic place, the resources no bot saw (D586)](d586-unseen-resources-count.md): 1 decision, 4 KB.
 - [The harvest hurries rather than wait (D587)](d587-harvest-hurries.md): 1 decision, 3 KB.
 - [Spectators and the readiness, the host's choice (D590)](d590-fight-conduct.md): 1 decision, 3 KB.
+- [The equipment kept out of the bank (D592)](d592-keep-equipment.md): 1 decision, 3 KB.

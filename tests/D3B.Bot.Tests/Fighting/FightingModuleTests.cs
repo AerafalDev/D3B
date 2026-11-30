@@ -33,7 +33,16 @@ public sealed class FightingModuleTests
             ["AfterLostFight", "Excluded", "Food", "FullAt", "IsolatedMaps", "LeastMonsters", "MostMonsters", "OwnBanking", "RestartAfterFailure", "Rotation", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
-            ["Area", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Challenges", "Deposit", "Families", "FarmAnomalyFragments", "GoOnFull", "Heal", "HealBelow", "Mode", "Monsters", "Mule", "Place", "SubAreas", "Zone"],
+            ["Area", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Challenges", "Deposit", "Families", "FarmAnomalyFragments", "GoOnFull", "Heal", "HealBelow", "KeepEquipment", "Mode", "Monsters", "Mule", "Place", "SubAreas", "Zone"],
             [.. settings.Where(setting => !setting.IsAdvanced).Select(setting => setting.Key).Order()]);
+    }
+
+    [Fact]
+    public void AHuntProfileStoredBeforeItKeepsTheEquipment()
+    {
+        // The owner's default (D592).
+        var read = Assert.IsType<FightSettings>(Fight().Settings.Read("""{ "Deposit": "AllButWorn" }""").Settings);
+
+        Assert.True(read.KeepEquipment);
     }
 }

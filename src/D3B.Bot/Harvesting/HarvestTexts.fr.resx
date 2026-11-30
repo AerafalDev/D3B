@@ -95,6 +95,12 @@
   <data name="DepositAll" xml:space="preserve">
     <value>Tout sauf l'équipement porté</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Garder l'équipement</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activé, le perso ne dépose jamais d'équipement à la banque ni au coffre de guilde : amulettes à boucliers, armes, familiers et montures, Dofus et trophées, quoi qu'il dépose. En groupe, ses suiveurs gardent aussi le leur. Des sacs pleins d'équipement arrêtent le profil.</value>
+  </data>
   <data name="RuleWhat" xml:space="preserve">
     <value>Choisis des ressources.</value>
   </data>
@@ -208,6 +214,9 @@
   </data>
   <data name="FailStillFullAll" xml:space="preserve">
     <value>Encore plein après la banque, {0} sur {1} pods : ce que le perso porte pèse plus que le seuil de {2} %. Monte-le.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Encore plein après la banque, {0} sur {1} pods : l'équipement que le profil garde remplit les sacs. Retire-le, ou désactive « Garder l'équipement ».</value>
   </data>
   <data name="IsolatedMaps" xml:space="preserve">
     <value>Cartes isolées</value>

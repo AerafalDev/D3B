@@ -226,7 +226,16 @@ public sealed class FightActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return (_settings.Deposit is FightDeposit.AllButWorn || _loot.ContainsKey(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId);
+        return (_settings.Deposit is FightDeposit.AllButWorn || _loot.ContainsKey(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId) && !Keeps(stack);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The equipment it does not wear, when the profile keeps it (D592): neither the bank nor the guild's chest gets it.</remarks>
+    public override bool Keeps(InventoryItem stack)
+    {
+        ArgumentNullException.ThrowIfNull(stack);
+
+        return _settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId);
     }
 
     /// <inheritdoc/>
@@ -246,14 +255,16 @@ public sealed class FightActivity : BotActivity
         _banks++;
         Tally();
 
-        // What the settings leave in the inventory may weigh more than the share the character banks at (D129).
+        // What the settings leave in the inventory may weigh more than the share the character banks at (D129), the equipment the
+        // profile keeps among it (D592).
         if (IsFull(context.State))
         {
             var state = context.State;
+            var key = FullOfKept(state) ? "FailStillFullEquipment" : "FailStillFull";
 
             throw new ActivityException(
                 $"The character is still full once banked, {state.Weight} of {state.MaxWeight} pods.",
-                GameText.Of(FightTexts.Text("FailStillFull"), GameTextValue.Number(state.Weight), GameTextValue.Number(state.MaxWeight), GameTextValue.Number(FullAt)))
+                GameText.Of(FightTexts.Text(key), GameTextValue.Number(state.Weight), GameTextValue.Number(state.MaxWeight), GameTextValue.Number(FullAt)))
             {
                 IsFinal = true,
             };
@@ -704,6 +715,14 @@ public sealed class FightActivity : BotActivity
     private void Publish(GameText doing)
     {
         Volatile.Write(ref _report, new ActivityReport { Doing = doing, Counts = CountsOf(), Warnings = WarningsOf() });
+    }
+
+    // Whether the character would no longer be full without the equipment its profile keeps (D592), which the player alone takes out.
+    private bool FullOfKept(CharacterState state)
+    {
+        var kept = state.Inventory.Values.Where(stack => !stack.IsWorn && Keeps(stack)).Sum(stack => (_tables.Items.TryGetItem(stack.ItemId, out var item) ? item.Weight : 0) * (long)stack.Quantity);
+
+        return kept > 0 && (state.Weight - kept) * 100L < (long)FullAt * state.MaxWeight;
     }
 
     // Going on full, the card says the character is full (D578), as each step begins.
