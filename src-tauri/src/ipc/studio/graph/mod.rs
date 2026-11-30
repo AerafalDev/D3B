@@ -1,6 +1,7 @@
 //! A blueprint's graphs as the editor draws them (`docs/bot.md`, "In the app"): each node with what it does, its family
 //! and the step that makes it run, its pins from the catalogue, the values typed on them and where it sits; and the
-//! wires, and what the picker may add to each graph. The editor's changes go through `edit_blueprint` (`ipc::studio::edit`).
+//! wires, and what the picker may add to each graph. The editor's changes go through `edit_blueprint`
+//! (`ipc::studio::edit`).
 
 use std::collections::BTreeMap;
 
@@ -8,9 +9,19 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::Manager;
 
-use crate::bot::{self, Blueprint, Carries, Does, Family, Mode, Problem, Side, ValueType};
+use crate::bot::{self, Blueprint, Carries, Does, Family, Mode, ValueType};
 use crate::ipc::shared::PlayersFiles;
 use crate::storage::Store;
+
+mod picker;
+mod pin;
+mod problem;
+
+pub(crate) use pin::{PinCarries, PinSide};
+pub(crate) use problem::ProblemView;
+
+use picker::{ChoiceView, choices};
+use pin::{PinView, pin_views};
 
 /// A blueprint's graphs, and its problems, each where the editor marks it.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -18,154 +29,6 @@ pub struct BlueprintGraphs {
     pub id: String,
     pub graphs: Vec<GraphView>,
     pub problems: Vec<ProblemView>,
-}
-
-/// A problem of a blueprint (`bot::Problem`), its kind for the interface to word, and where it is: its graph, its node
-/// and pin, and the id it names as `subject`: the variable, function, kind, parameter or malformed id; for a wire to no
-/// node, that node; for a wire twice or of another type, the node it goes to, its source being `node` (and `pin`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-pub struct ProblemView {
-    pub kind: ProblemKind,
-    pub graph: Option<String>,
-    pub node: Option<String>,
-    pub pin: Option<String>,
-    pub subject: Option<String>,
-}
-
-/// The kinds of `bot::Problem`, by name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum ProblemKind {
-    MalformedId,
-    VariableTwice,
-    GraphTwice,
-    NodeTwice,
-    ParameterTwice,
-    DefaultNotOfType,
-    DefaultRangesOverlap,
-    WrongBounds,
-    DefaultOutOfBounds,
-    NoSuchVariable,
-    NoSuchFunction,
-    WireToNoNode,
-    WireTwice,
-    UnknownKind,
-    OutOfPlace,
-    EventSettingsOnNoEvent,
-    NoSuchInput,
-    ValueNotOfType,
-    RangesOverlap,
-    NoSuchOption,
-    OptionMissing,
-    CaseNotOfType,
-    CaseTwice,
-    TypeNotTaken,
-    WildcardWithoutType,
-    WireToNoPin,
-    WireTheWrongWay,
-    WireOfAnotherType,
-    WireOfAnotherShape,
-    OutputWiredTwice,
-    InputFedTwice,
-    InputWithoutValue,
-    EventTwice,
-    OwnEventTwice,
-    NoSuchEvent,
-    NoSuchExit,
-    NotPure,
-    LeaveOutsideLoop,
-    ZeroDivisor,
-    IndexBelowOne,
-}
-
-impl From<&Problem> for ProblemView {
-    fn from(problem: &Problem) -> Self {
-        use ProblemKind as K;
-        let text = |id: &bot::Id| Some(id.0.clone());
-        let (kind, graph, node, pin, subject) = match problem {
-            Problem::MalformedId { id } => (K::MalformedId, None, None, None, text(id)),
-            Problem::VariableTwice { variable } => (K::VariableTwice, None, None, None, text(variable)),
-            Problem::GraphTwice { graph } => (K::GraphTwice, text(graph), None, None, None),
-            Problem::NodeTwice { graph, node } => (K::NodeTwice, text(graph), text(node), None, None),
-            Problem::ParameterTwice { graph, parameter } => {
-                (K::ParameterTwice, text(graph), None, None, text(parameter))
-            }
-            Problem::DefaultNotOfType { variable } => (K::DefaultNotOfType, None, None, None, text(variable)),
-            Problem::DefaultRangesOverlap { variable } => (K::DefaultRangesOverlap, None, None, None, text(variable)),
-            Problem::WrongBounds { variable } => (K::WrongBounds, None, None, None, text(variable)),
-            Problem::DefaultOutOfBounds { variable } => (K::DefaultOutOfBounds, None, None, None, text(variable)),
-            Problem::NoSuchVariable { graph, node, variable } => {
-                (K::NoSuchVariable, text(graph), text(node), None, text(variable))
-            }
-            Problem::NoSuchFunction { graph, node, function } => {
-                (K::NoSuchFunction, text(graph), text(node), None, text(function))
-            }
-            Problem::WireToNoNode { graph, node } => (K::WireToNoNode, text(graph), None, None, text(node)),
-            Problem::WireTwice { graph, from, to } => (K::WireTwice, text(graph), text(from), None, text(to)),
-            Problem::UnknownKind { graph, node, kind } => (K::UnknownKind, text(graph), text(node), None, text(kind)),
-            Problem::OutOfPlace { graph, node } => (K::OutOfPlace, text(graph), text(node), None, None),
-            Problem::EventSettingsOnNoEvent { graph, node } => {
-                (K::EventSettingsOnNoEvent, text(graph), text(node), None, None)
-            }
-            Problem::NoSuchInput { graph, node, pin } => (K::NoSuchInput, text(graph), text(node), text(pin), None),
-            Problem::ValueNotOfType { graph, node, pin } => {
-                (K::ValueNotOfType, text(graph), text(node), text(pin), None)
-            }
-            Problem::RangesOverlap { graph, node, pin } => (K::RangesOverlap, text(graph), text(node), text(pin), None),
-            Problem::NoSuchOption { graph, node, option } => {
-                (K::NoSuchOption, text(graph), text(node), None, text(option))
-            }
-            Problem::OptionMissing { graph, node, option } => {
-                (K::OptionMissing, text(graph), text(node), None, text(option))
-            }
-            Problem::CaseNotOfType { graph, node, pin } => (K::CaseNotOfType, text(graph), text(node), text(pin), None),
-            Problem::CaseTwice { graph, node, pin } => (K::CaseTwice, text(graph), text(node), text(pin), None),
-            Problem::TypeNotTaken { graph, node } => (K::TypeNotTaken, text(graph), text(node), None, None),
-            Problem::WildcardWithoutType { graph, node } => {
-                (K::WildcardWithoutType, text(graph), text(node), None, None)
-            }
-            Problem::WireToNoPin { graph, node, pin } => (K::WireToNoPin, text(graph), text(node), text(pin), None),
-            Problem::WireTheWrongWay { graph, node, pin } => {
-                (K::WireTheWrongWay, text(graph), text(node), text(pin), None)
-            }
-            Problem::WireOfAnotherType { graph, from, to } => (
-                K::WireOfAnotherType,
-                text(graph),
-                text(&from.0),
-                text(&from.1),
-                text(&to.0),
-            ),
-            Problem::WireOfAnotherShape { graph, from, to } => (
-                K::WireOfAnotherShape,
-                text(graph),
-                text(&from.0),
-                text(&from.1),
-                text(&to.0),
-            ),
-            Problem::OutputWiredTwice { graph, node, pin } => {
-                (K::OutputWiredTwice, text(graph), text(node), text(pin), None)
-            }
-            Problem::InputFedTwice { graph, node, pin } => (K::InputFedTwice, text(graph), text(node), text(pin), None),
-            Problem::InputWithoutValue { graph, node, pin } => {
-                (K::InputWithoutValue, text(graph), text(node), text(pin), None)
-            }
-            Problem::EventTwice { graph, node } => (K::EventTwice, text(graph), text(node), None, None),
-            Problem::OwnEventTwice { event } => (K::OwnEventTwice, None, None, None, text(event)),
-            Problem::NoSuchEvent { graph, node, event } => (K::NoSuchEvent, text(graph), text(node), None, text(event)),
-            Problem::NoSuchExit { graph, node, exit } => (K::NoSuchExit, text(graph), text(node), None, text(exit)),
-            Problem::NotPure { graph, node } => (K::NotPure, text(graph), text(node), None, None),
-            Problem::LeaveOutsideLoop { graph, node } => (K::LeaveOutsideLoop, text(graph), text(node), None, None),
-            Problem::ZeroDivisor { graph, node, pin } => (K::ZeroDivisor, text(graph), text(node), text(pin), None),
-            Problem::IndexBelowOne { graph, node, pin } => (K::IndexBelowOne, text(graph), text(node), text(pin), None),
-        };
-        Self {
-            kind,
-            graph,
-            node,
-            pin,
-            subject,
-        }
-    }
 }
 
 /// An event's priority (1 before 2) and its mode against the flow at work.
@@ -227,19 +90,117 @@ pub struct GraphView {
     pub choices: Vec<ChoiceView>,
 }
 
-/// A node the picker may add: what it does, its family, the step from which it runs, and its pins.
+/// Why a blueprint's graphs are not given.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ChoiceView {
-    #[serde(flatten)]
-    pub does: NodeDoes,
-    pub family: Option<NodeFamily>,
-    pub from_step: Option<u8>,
-    pub pins: Vec<PinView>,
-    /// The types its wildcards may take, the first while its node notes none; omitted for any type.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    #[specta(optional)]
-    pub types: Vec<String>,
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum GraphsError {
+    /// No blueprint has this id: its file is gone, or no longer reads.
+    NoSuchBlueprint,
+    /// A bug of this version, said as it came: D3B's own blueprints do not read, or the read panicked.
+    Bug { reason: String },
+}
+
+/// A wire from a node's output to another's input: `[node, pin]` each.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct WireView {
+    pub from: [String; 2],
+    pub to: [String; 2],
+}
+
+fn parameters(parameters: Option<&Vec<bot::Parameter>>) -> Vec<ParameterView> {
+    let views = parameters.into_iter().flatten().map(|parameter| ParameterView {
+        id: parameter.id.0.clone(),
+        name: parameter.name.clone(),
+        value_type: Carries::one(parameter.value_type).into(),
+        list: parameter.list,
+        ranges: parameter.ranges,
+    });
+    views.collect()
+}
+
+/// `blueprint`'s graphs as the editor draws them.
+pub(crate) fn graphs(blueprint: &Blueprint) -> BlueprintGraphs {
+    let graphs = blueprint.graphs.iter().map(|graph| {
+        let layout = blueprint.layout.get(&graph.id);
+        let nodes = graph.nodes.iter().map(|node| {
+            let (family, from_step) = family(node);
+            let pins = bot::pins(blueprint, graph, node).unwrap_or_default();
+            NodeView {
+                id: node.id.0.clone(),
+                does: (&node.does).into(),
+                family,
+                from_step,
+                pins: pin_views(pins, &node.does),
+                options: (&node.options).into(),
+                types: kind_types(&node.does),
+                adds: adds(&node.does),
+                takes_cases: matches!(&node.does, Does::Kind(kind)
+                    if bot::kind(&kind.0).is_some_and(|kind| kind.takes.contains(&bot::Takes::Cases))),
+                takes_text: matches!(&node.does, Does::Kind(kind)
+                    if bot::kind(&kind.0).is_some_and(|kind| kind.takes.contains(&bot::Takes::Text))),
+                exits: exits(blueprint, &node.does),
+                inputs: node
+                    .inputs
+                    .iter()
+                    .map(|(pin, value)| (pin.0.clone(), value.to_string()))
+                    .collect(),
+                position: layout.and_then(|nodes| nodes.get(&node.id)).copied(),
+                event: node.event.map(|event| EventView {
+                    priority: event.priority.get(),
+                    mode: event.mode.into(),
+                }),
+            }
+        });
+        GraphView {
+            id: graph.id.0.clone(),
+            name: graph.name.clone(),
+            function: graph.function.is_some(),
+            inputs: parameters(graph.function.as_ref().map(|signature| &signature.inputs)),
+            outputs: parameters(graph.function.as_ref().map(|signature| &signature.outputs)),
+            nodes: nodes.collect(),
+            choices: choices(blueprint, graph),
+            wires: graph
+                .wires
+                .iter()
+                .map(|wire| WireView {
+                    from: [wire.from.0.0.clone(), wire.from.1.0.clone()],
+                    to: [wire.to.0.0.clone(), wire.to.1.0.clone()],
+                })
+                .collect(),
+        }
+    });
+    let problems = bot::problems(blueprint).iter().map(ProblemView::from).collect();
+    BlueprintGraphs {
+        id: blueprint.id.0.clone(),
+        graphs: graphs.collect(),
+        problems,
+    }
+}
+
+/// The blueprint `id`, D3B's or mine; an error only for a bug, D3B's own not reading.
+fn find(store: Option<&Store>, id: &str) -> Result<Option<Blueprint>, GraphsError> {
+    let given = bot::given().map_err(|error| GraphsError::Bug {
+        reason: error.to_string(),
+    })?;
+    let mine = store.map(|store| store.blueprints().read).unwrap_or_default();
+    Ok(given.into_iter().chain(mine).find(|blueprint| blueprint.id.0 == id))
+}
+
+/// The graphs of the blueprint `id`, or why not.
+#[tauri::command]
+#[specta::specta]
+pub async fn blueprint_graphs(app: tauri::AppHandle, id: String) -> Result<BlueprintGraphs, GraphsError> {
+    let read = tauri::async_runtime::spawn_blocking(move || {
+        let files = app.state::<PlayersFiles>();
+        find(files.store(), &id)?
+            .map(|blueprint| graphs(&blueprint))
+            .ok_or(GraphsError::NoSuchBlueprint)
+    });
+    read.await.unwrap_or_else(|error| {
+        Err(GraphsError::Bug {
+            reason: error.to_string(),
+        })
+    })
 }
 
 /// What a node holds beyond its inputs (`bot::Options`): the type its wildcards take, the pins its options make and what
@@ -430,28 +391,6 @@ fn adds(does: &Does) -> Option<AddsView> {
     })
 }
 
-/// A pin of a node.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-pub struct PinView {
-    pub id: String,
-    pub side: PinSide,
-    pub carries: PinCarries,
-    /// A list of values (a square pin), rather than one; omitted for no.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    #[specta(optional)]
-    pub list: bool,
-    /// One of its kind's wildcards, typed or not: the editor checks a wire into it by its kind's types.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    #[specta(optional)]
-    pub wildcard: bool,
-    /// Ranges whose rows hold a value, or a list with `list`.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    #[specta(optional)]
-    pub ranges: bool,
-    /// The value an input no wire feeds holds by default, as JSON.
-    pub default: Option<String>,
-}
-
 /// A node's family, which colours its icon; a get or a set is a `variable`, a call a `call`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -465,89 +404,6 @@ pub enum NodeFamily {
     Function,
     Variable,
     Call,
-}
-
-/// Which way a pin goes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum PinSide {
-    In,
-    Out,
-}
-
-/// What a pin carries: the flow, a value of a type, or a wildcard whose node notes no type yet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum PinCarries {
-    Exec,
-    Bool,
-    Number,
-    Percentage,
-    Text,
-    Zone,
-    Route,
-    Bank,
-    Items,
-    Job,
-    Map,
-    Item,
-    Duration,
-    Time,
-    Npc,
-    Wildcard,
-    /// Any value: a Text's hole.
-    Any,
-}
-
-impl From<Carries> for PinCarries {
-    fn from(carries: Carries) -> Self {
-        match carries {
-            Carries::Exec => Self::Exec,
-            Carries::Wildcard(_) => Self::Wildcard,
-            Carries::Any => Self::Any,
-            Carries::Value(typed) => match typed.of {
-                ValueType::Bool => Self::Bool,
-                ValueType::Number => Self::Number,
-                ValueType::Percentage => Self::Percentage,
-                ValueType::Text => Self::Text,
-                ValueType::Zone => Self::Zone,
-                ValueType::Route => Self::Route,
-                ValueType::Bank => Self::Bank,
-                ValueType::Items => Self::Items,
-                ValueType::Job => Self::Job,
-                ValueType::Map => Self::Map,
-                ValueType::Item => Self::Item,
-                ValueType::Duration => Self::Duration,
-                ValueType::Time => Self::Time,
-                ValueType::Npc => Self::Npc,
-            },
-        }
-    }
-}
-
-/// Whether what a pin carries is a list, and ranges.
-fn shape(carries: Carries) -> (bool, bool) {
-    match carries {
-        Carries::Exec | Carries::Any => (false, false),
-        Carries::Value(bot::Type { shape, .. }) | Carries::Wildcard(shape) => (shape.list, shape.ranges),
-    }
-}
-
-/// Why a blueprint's graphs are not given.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-pub enum GraphsError {
-    /// No blueprint has this id: its file is gone, or no longer reads.
-    NoSuchBlueprint,
-    /// A bug of this version, said as it came: D3B's own blueprints do not read, or the read panicked.
-    Bug { reason: String },
-}
-
-/// A wire from a node's output to another's input: `[node, pin]` each.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-pub struct WireView {
-    pub from: [String; 2],
-    pub to: [String; 2],
 }
 
 fn family(node: &bot::Node) -> (Option<NodeFamily>, Option<u8>) {
@@ -600,156 +456,11 @@ impl From<NodeDoes> for Does {
     }
 }
 
-fn pin_views(pins: Vec<bot::NodePin>, does: &Does) -> Vec<PinView> {
-    let kind = match does {
-        Does::Kind(kind) => bot::kind(&kind.0),
-        _ => None,
-    };
-    let views = pins.into_iter().map(|pin| {
-        let (list, ranges) = shape(pin.carries);
-        let wildcard = kind.is_some_and(|kind| {
-            kind.pins
-                .iter()
-                .any(|it| it.id == pin.id && it.side == pin.side && matches!(it.carries, Carries::Wildcard(_)))
-        });
-        PinView {
-            wildcard,
-            id: pin.id,
-            side: if pin.side == Side::In {
-                PinSide::In
-            } else {
-                PinSide::Out
-            },
-            carries: pin.carries.into(),
-            list,
-            ranges,
-            default: pin.default.map(|value| value.to_string()),
-        }
-    });
-    views.collect()
-}
-
-/// What the picker may add to `graph`, each as a node not placed yet.
-fn choices(blueprint: &Blueprint, graph: &bot::Graph) -> Vec<ChoiceView> {
-    let choices = bot::choices(blueprint, graph).into_iter().map(|does| {
-        let node = bot::Node {
-            id: bot::Id(String::new()),
-            does,
-            inputs: BTreeMap::new(),
-            event: None,
-            options: bot::Options::default(),
-        };
-        let (family, from_step) = family(&node);
-        ChoiceView {
-            does: (&node.does).into(),
-            family,
-            from_step,
-            pins: pin_views(bot::pins(blueprint, graph, &node).unwrap_or_default(), &node.does),
-            types: kind_types(&node.does),
-        }
-    });
-    choices.collect()
-}
-
-fn parameters(parameters: Option<&Vec<bot::Parameter>>) -> Vec<ParameterView> {
-    let views = parameters.into_iter().flatten().map(|parameter| ParameterView {
-        id: parameter.id.0.clone(),
-        name: parameter.name.clone(),
-        value_type: Carries::one(parameter.value_type).into(),
-        list: parameter.list,
-        ranges: parameter.ranges,
-    });
-    views.collect()
-}
-
-/// `blueprint`'s graphs as the editor draws them.
-pub(crate) fn graphs(blueprint: &Blueprint) -> BlueprintGraphs {
-    let graphs = blueprint.graphs.iter().map(|graph| {
-        let layout = blueprint.layout.get(&graph.id);
-        let nodes = graph.nodes.iter().map(|node| {
-            let (family, from_step) = family(node);
-            let pins = bot::pins(blueprint, graph, node).unwrap_or_default();
-            NodeView {
-                id: node.id.0.clone(),
-                does: (&node.does).into(),
-                family,
-                from_step,
-                pins: pin_views(pins, &node.does),
-                options: (&node.options).into(),
-                types: kind_types(&node.does),
-                adds: adds(&node.does),
-                takes_cases: matches!(&node.does, Does::Kind(kind)
-                    if bot::kind(&kind.0).is_some_and(|kind| kind.takes.contains(&bot::Takes::Cases))),
-                takes_text: matches!(&node.does, Does::Kind(kind)
-                    if bot::kind(&kind.0).is_some_and(|kind| kind.takes.contains(&bot::Takes::Text))),
-                exits: exits(blueprint, &node.does),
-                inputs: node
-                    .inputs
-                    .iter()
-                    .map(|(pin, value)| (pin.0.clone(), value.to_string()))
-                    .collect(),
-                position: layout.and_then(|nodes| nodes.get(&node.id)).copied(),
-                event: node.event.map(|event| EventView {
-                    priority: event.priority.get(),
-                    mode: event.mode.into(),
-                }),
-            }
-        });
-        GraphView {
-            id: graph.id.0.clone(),
-            name: graph.name.clone(),
-            function: graph.function.is_some(),
-            inputs: parameters(graph.function.as_ref().map(|signature| &signature.inputs)),
-            outputs: parameters(graph.function.as_ref().map(|signature| &signature.outputs)),
-            nodes: nodes.collect(),
-            choices: choices(blueprint, graph),
-            wires: graph
-                .wires
-                .iter()
-                .map(|wire| WireView {
-                    from: [wire.from.0.0.clone(), wire.from.1.0.clone()],
-                    to: [wire.to.0.0.clone(), wire.to.1.0.clone()],
-                })
-                .collect(),
-        }
-    });
-    let problems = bot::problems(blueprint).iter().map(ProblemView::from).collect();
-    BlueprintGraphs {
-        id: blueprint.id.0.clone(),
-        graphs: graphs.collect(),
-        problems,
-    }
-}
-
-/// The blueprint `id`, D3B's or mine; an error only for a bug, D3B's own not reading.
-fn find(store: Option<&Store>, id: &str) -> Result<Option<Blueprint>, GraphsError> {
-    let given = bot::given().map_err(|error| GraphsError::Bug {
-        reason: error.to_string(),
-    })?;
-    let mine = store.map(|store| store.blueprints().read).unwrap_or_default();
-    Ok(given.into_iter().chain(mine).find(|blueprint| blueprint.id.0 == id))
-}
-
-/// The graphs of the blueprint `id`, or why not.
-#[tauri::command]
-#[specta::specta]
-pub async fn blueprint_graphs(app: tauri::AppHandle, id: String) -> Result<BlueprintGraphs, GraphsError> {
-    let read = tauri::async_runtime::spawn_blocking(move || {
-        let files = app.state::<PlayersFiles>();
-        find(files.store(), &id)?
-            .map(|blueprint| graphs(&blueprint))
-            .ok_or(GraphsError::NoSuchBlueprint)
-    });
-    read.await.unwrap_or_else(|error| {
-        Err(GraphsError::Bug {
-            reason: error.to_string(),
-        })
-    })
-}
-
 #[cfg(test)]
 mod tests {
+    use super::problem::ProblemKind;
     use super::*;
+    use crate::bot::Problem;
     use crate::storage::tests::Folder;
 
     fn harvest() -> Blueprint {
