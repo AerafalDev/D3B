@@ -10,7 +10,9 @@ the runs' storage, `ipc/bot/`, `src/characters/run/` and `src/run/`. Tests its a
 ## The state
 
 The runtime runs on the captures (ADR 0017); step 4's first slice, R1 to R9, waits on the game's typed acts.
-`DepositAllBut` still fails (`bot/run/kinds/actions.rs`).
+B11's inventory policy is written (`bot/run/kinds/actions/inventory.rs`): equipment never banked, the bank's refusals
+never sent, judged by pods. `DepositAllBut` still fails until it reads the inventory (the game's F4), the storage acts
+(R8) and the items' weights and binding (data format 7).
 
 ## Next
 
@@ -19,6 +21,12 @@ The runtime runs on the captures (ADR 0017); step 4's first slice, R1 to R9, wai
   cutting a long action at its next inner step (ADR 0020).
 - The catalogue's slices ([bot.md](../bot.md#the-catalogue-complete-2026-11-23)): 4·Play (History, debugger),
   4·Travel, 5·Récolte (and the five profession blueprints).
+
+## From `main`
+
+- D592: hunting, harvest and dungeons keep unworn equipment out of the bank, on by default, and a group's followers
+  keep theirs too. `next`'s B11 makes it a rule with no setting (`bot/run/kinds/actions/inventory.rs`); the followers'
+  exchange will read the same policy.
 
 ## Open checklists
 
