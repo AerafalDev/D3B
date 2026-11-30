@@ -1,6 +1,7 @@
 using System.Globalization;
 using D3B.Extractor.Code;
 using D3B.Extractor.Items;
+using D3B.Extractor.Spells;
 using D3B.Extractor.Texts;
 using D3B.Extractor.Unity;
 using D3B.Extractor.World;
@@ -10,8 +11,9 @@ namespace D3B.Extractor.Monsters;
 /// <summary>The monsters of the data folder, their races and super races: <c>monsters.json</c>, <c>monster-races.json</c> and <c>monster-super-races.json</c>.</summary>
 /// <remarks>
 /// A monster keeps its grades' levels, its drops and its flags (the owner, 2026-11-17): what D3B's default blueprints
-/// compute their ranges from, and Chasseur its meats, whose criterion names job 41. Its grades' characteristics, its
-/// spells, its looks and its own sub-areas are left out: the sub-areas' <c>monsters</c> say where it lives.
+/// compute their ranges from, and Chasseur its meats, whose criterion names job 41; and, from format 7, its grades'
+/// life, AP, MP and resistances and its spells, what a fight weighs (the owner, 2026-11-30). Its looks and its own
+/// sub-areas are left out: the sub-areas' <c>monsters</c> say where it lives.
 /// </remarks>
 internal static class MonsterTables
 {
@@ -20,7 +22,7 @@ internal static class MonsterTables
 
     /// <summary>Reads the monsters, their races and super races from the client and writes them into the folder.</summary>
     /// <exception cref="InvalidDataException">The client's monsters are not what the extractor measured, or name a race the client lacks or an item <paramref name="items"/> lacks.</exception>
-    public static void Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Item> items, IReadOnlyList<SubArea> subAreas, DataFolder folder, TextWriter output)
+    public static void Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Item> items, IReadOnlyList<SubArea> subAreas, IReadOnlyList<Spell> spells, DataFolder folder, TextWriter output)
     {
         var monsters = ReadMonsters(DataTable.ReadById(client, "monsters"), texts.Name, code.FlagEnum("MonsterFlags"));
         var races = ReadRaces(DataTable.ReadById(client, "monsterraces"), texts.Name);
@@ -28,11 +30,13 @@ internal static class MonsterTables
 
         var (kept, keptRaces, skippedRaces, skippedMonsters) = Kept(monsters, races, superRaces, [.. items.Select(item => item.Id)], subAreas.Select(subArea => subArea.Monsters));
 
+        var (lackingSpells, lackingLevels) = MonsterFight.Lacking(kept, spells.Select(spell => spell.Id).ToHashSet(), spells.SelectMany(spell => spell.Levels).Select(level => level.Id).ToHashSet());
+
         folder.Write("monsters.json", WriteMonsters(kept));
         folder.Write("monster-races.json", WriteRaces(keptRaces));
         folder.Write("monster-super-races.json", WriteSuperRaces(superRaces));
 
-        output.WriteLine($"Monsters: {kept.Count:N0} monsters, {kept.Sum(monster => monster.Levels.Count):N0} grades, {kept.Sum(monster => monster.Drops.Count):N0} drops; {keptRaces.Count:N0} races, {superRaces.Count:N0} super races; left out {skippedRaces:N0} races of a super race the client lacks and their {skippedMonsters:N0} monsters");
+        output.WriteLine($"Monsters: {kept.Count:N0} monsters, {kept.Sum(monster => monster.Levels.Count):N0} grades, {kept.Sum(monster => monster.Drops.Count):N0} drops; {keptRaces.Count:N0} races, {superRaces.Count:N0} super races; left out {skippedRaces:N0} races of a super race the client lacks and their {skippedMonsters:N0} monsters; {kept.Sum(monster => monster.Spells.Count):N0} spells, {lackingSpells:N0} of them the client lacks, {lackingLevels:N0} starting spell levels it lacks");
     }
 
     /// <exception cref="InvalidDataException">A monster names text 0, sets a flag its enum does not name, or its grades or drops are not what the extractor measured.</exception>
@@ -53,6 +57,8 @@ internal static class MonsterTables
                         Flags = flags.Names((uint)record.Int32("m_flags")),
                         Levels = LevelsOf(id, [.. record.Items("grades").Select(grade => (grade.Int32("grade"), (int)grade.UInt16("monsterId"), (int)grade.UInt16("level")))]),
                         Drops = [.. record.Items("drops").Select(drop => ReadDrop(id, drop))],
+                        Grades = [.. record.Items("grades").Select(MonsterFight.Grade)],
+                        Spells = MonsterFight.Spells(id, record.Int32Array("spells"), record.StringArray("spellGrades")),
                     };
                 })
                 .OrderBy(monster => monster.Id),
@@ -223,6 +229,7 @@ internal static class MonsterTables
             }
 
             json.WriteEndArray();
+            MonsterFight.Write(json, monster);
         });
     }
 

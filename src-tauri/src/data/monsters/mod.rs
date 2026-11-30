@@ -2,7 +2,8 @@
 //!
 //! The client's `MonsterData`, `MonsterRaceData` and `MonsterSuperRaceData` (measured on 3.7.13.17 for format 5,
 //! `docs/data.md`). A monster keeps its grades' levels, its drops and its flags (the owner, 2026-11-17): what D3B's
-//! default blueprints compute their ranges from, and Chasseur its meats. The extractor leaves out a race of a super
+//! default blueprints compute their ranges from, and Chasseur its meats; and from format 7 its grades' life, AP, MP
+//! and resistances and its spells, what a fight weighs (the owner, 2026-11-30). The extractor leaves out a race of a super
 //! race the client lacks and its monsters (race 347 and 6 monsters no sub-area lists, the owner, 2026-11-17), so the
 //! app refuses a folder that names one.
 
@@ -36,6 +37,41 @@ pub struct Monster {
     /// not always rising (Wabbit Gm's fall from grade 5 to 6) (measured on 3.7.13.17, `docs/data.md`).
     pub levels: Vec<u16>,
     pub drops: Vec<MonsterDrop>,
+    /// Each grade's characteristics, grade 1 first, as many as `levels`. The extractor writes them on every monster;
+    /// read as none where a record lacks them, so that a monster written by hand for the bot's tests needs only what
+    /// they read.
+    #[serde(default)]
+    pub grades: Vec<MonsterGrade>,
+    /// The spells it casts, in the client's order. 37 of 3.7.14.18's name a spell the client lacks: not checked.
+    #[serde(default)]
+    pub spells: Vec<MonsterSpell>,
+}
+
+/// What a grade of a monster is in a fight: what a hunt and the fight's AI weigh before engaging. The server gives a
+/// fighter its own values once in a fight.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MonsterGrade {
+    pub life_points: i32,
+    pub action_points: i32,
+    pub movement_points: i32,
+    /// Its resistances in percent: neutral, earth, fire, water and air.
+    pub resistances: [i32; 5],
+    /// Its flat resistances, in the same order.
+    pub flat_resistances: [i32; 5],
+    /// The spell level it casts as the fight starts (10,188 grades; 6 name one the client lacks, not checked).
+    pub starting_spell_level_id: Option<i32>,
+}
+
+/// A spell a monster casts.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MonsterSpell {
+    pub spell_id: i32,
+    /// The client's pairs as it writes them: the spell's grade, and the level of the monster's grade it is cast at, or
+    /// `None`. One pair a grade, of its level, on most spells; 1,062 of 3.7.14.18 have more pairs than grades, some of no
+    /// level: the fight workstream's to read.
+    pub grades: Vec<(i32, Option<i32>)>,
 }
 
 /// An item a monster drops; a monster may drop one item twice, under two criteria (93 monsters on 3.7.13.17).
@@ -171,6 +207,22 @@ mod tests {
         assert_eq!(larva.drops[1].chances, [9.24, 9.5, 10.0, 10.5, 11.0]);
         assert_eq!(larva.drops[1].criterion, None);
         assert_eq!(tables.monsters[1].levels, [80, 75, 130]);
+        let first = &larva.grades[0];
+        assert_eq!(
+            (first.life_points, first.action_points, first.movement_points),
+            (90, 5, 2)
+        );
+        assert_eq!(first.resistances, [1, 6, 6, -9, -9]);
+        assert_eq!(
+            (first.starting_spell_level_id, larva.grades[1].starting_spell_level_id),
+            (Some(14523), None)
+        );
+        assert_eq!(
+            (larva.spells[0].spell_id, larva.spells[0].grades[4]),
+            (10198, (1, Some(20)))
+        );
+        assert_eq!(tables.monsters[1].grades[0].flat_resistances, [1, 2, 3, 4, 5]);
+        assert_eq!(tables.monsters[1].spells[0].grades[3], (2, None));
         assert_eq!(
             (tables.races[1].name.en.as_str(), tables.races[1].super_race_id),
             ("Larvae", 2)
@@ -184,6 +236,8 @@ mod tests {
         assert!(serde_json::from_str::<Vec<Monster>>(&four).is_err());
         let unknown = MONSTERS.replace("\"canPlay\"", "\"canFly\"");
         assert!(serde_json::from_str::<Vec<Monster>>(&unknown).is_err());
+        let four = MONSTERS.replace("[10,20,30,40,50]", "[10,20,30,40]");
+        assert!(serde_json::from_str::<Vec<Monster>>(&four).is_err());
     }
 
     #[test]

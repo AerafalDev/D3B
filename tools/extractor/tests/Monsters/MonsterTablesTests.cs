@@ -27,9 +27,21 @@ public sealed class MonsterTablesTests
             new MonsterDrop { ItemId = 289, Chances = [55, 55, 55, 55, 55], Criterion = "Pj>41,9&CU>0" },
             new MonsterDrop { ItemId = 303, Chances = [9.24f, 9.5f, 10, 10.5f, 11], Criterion = null },
         ],
+        Grades = [.. Enumerable.Range(0, 5).Select(grade => new MonsterGrade { LifePoints = 90 + (9 * grade), ActionPoints = 5, MovementPoints = 2, Resistances = [1, 6, 6, -9, -9], FlatResistances = [0, 0, 0, 0, 0], StartingSpellLevelId = grade is 0 ? 14523 : null })],
+        Spells = [new MonsterSpell { SpellId = 10198, Grades = [(1, 16), (1, 17), (1, 18), (1, 19), (1, 20)] }],
     };
 
-    private static readonly Monster _wabbitMonster = new() { Id = 47, Name = _wabbit, RaceId = -1, Flags = [], Levels = [80, 75, 130], Drops = [] };
+    private static readonly Monster _wabbitMonster = new()
+    {
+        Id = 47,
+        Name = _wabbit,
+        RaceId = -1,
+        Flags = [],
+        Levels = [80, 75, 130],
+        Drops = [],
+        Grades = [.. Enumerable.Range(0, 3).Select(_ => new MonsterGrade { LifePoints = 1000, ActionPoints = 8, MovementPoints = 4, Resistances = [10, 20, 30, 40, 50], FlatResistances = [1, 2, 3, 4, 5], StartingSpellLevelId = null })],
+        Spells = [new MonsterSpell { SpellId = 1105, Grades = [(1, 80), (2, 75), (3, 130), (2, null)] }],
+    };
     private static readonly MonsterRace[] _races = [new() { Id = -1, Name = _various, SuperRaceId = 1 }, new() { Id = 11, Name = _larvae, SuperRaceId = 2 }];
     private static readonly MonsterSuperRace[] _superRaces = [new() { Id = 1, Name = _various }, new() { Id = 2, Name = _fields }];
     private static readonly HashSet<int> _items = [303, 289];
@@ -207,7 +219,76 @@ public sealed class MonsterTablesTests
         Assert.DoesNotContain(keptRaces, race => race.Id == 347);
     }
 
-    // A monster's record as the client lays it out (3.7.13.17), with two grades and one drop, its other fields left out.
+    [Fact]
+    public void AMonstersGradesAndSpellsAreReadFromItsRecord()
+    {
+        var monster = Assert.Single(MonsterTables.ReadMonsters([MonsterRecord(false)], _ => _larva, FlagEnum.From("Test.MonsterFlags", [("UseSummonSlot", 1), ("CanPlay", 64)])));
+        var (first, second) = (monster.Grades[0], monster.Grades[1]);
+
+        Assert.Equal((90, 5, 2, 14523), (first.LifePoints, first.ActionPoints, first.MovementPoints, first.StartingSpellLevelId));
+        Assert.Equal([1, 6, 6, -9, -9], first.Resistances);
+        Assert.Equal([0, 0, 3, 0, 0], first.FlatResistances);
+        Assert.Equal((99, null), (second.LifePoints, second.StartingSpellLevelId));
+        Assert.Equal(10198, Assert.Single(monster.Spells).SpellId);
+        Assert.Equal([(1, 16), (1, 17)], monster.Spells[0].Grades);
+    }
+
+    [Fact]
+    public void ASpellsGradesArePairsALevelMayBeNull()
+    {
+        Assert.Equal([(1, 640), (2, 1280), (3, null)], MonsterFight.Pairs(423, 1105, "1,640;2,1280;3,null"));
+    }
+
+    [Theory]
+    [InlineData("1,16;1")]
+    [InlineData("1,16,2")]
+    [InlineData("null,16")]
+    [InlineData("1,-16")]
+    [InlineData("")]
+    public void AnotherTextOfGradesIsRefused(string text)
+    {
+        Assert.Throws<InvalidDataException>(() => MonsterFight.Pairs(31, 10198, text));
+    }
+
+    [Fact]
+    public void SpellsAndTheirTextsOfAnotherCountAreRefused()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => MonsterFight.Spells(31, [10198, 10199], ["1,16"]));
+
+        Assert.Equal("Monster 31 lists 2 spells and 1 texts of their grades.", error.Message);
+    }
+
+    [Fact]
+    public void TheSpellsAndStartingLevelsTheClientLacksAreCounted()
+    {
+        Assert.Equal((0, 0), MonsterFight.Lacking([_blueLarva, _wabbitMonster], new HashSet<int> { 10198, 1105 }, new HashSet<int> { 14523 }));
+        Assert.Equal((1, 1), MonsterFight.Lacking([_blueLarva, _wabbitMonster], new HashSet<int> { 10198 }, new HashSet<int>()));
+    }
+
+    [Fact]
+    public void TheInstalledClientsMonstersFightAsMeasured()
+    {
+        var client = Installed.Client("3.7.14.18");
+        var texts = TextFiles.Open(client);
+
+        using var code = ClientCode.Open(client);
+
+        var monsters = MonsterTables.ReadMonsters(DataTable.ReadById(client, "monsters"), texts.Name, code.FlagEnum("MonsterFlags"));
+        var spells = DataTable.ReadById(client, "spells").Select(spell => spell.Int32("id")).ToHashSet();
+        var levels = DataTable.ReadById(client, "spelllevels").Select(level => level.Int32("id")).ToHashSet();
+        var monsterSpells = monsters.SelectMany(monster => monster.Spells).ToList();
+
+        // 3.7.14.18, measured for format 7 (docs/data.md): 14,489 spells of monsters, 37 the client lacks; 1,062 with more
+        // pairs than grades; 10,188 grades start with a spell level, 6 of them one the client lacks.
+        Assert.Equal(14489, monsterSpells.Count);
+        Assert.Equal((37, 6), MonsterFight.Lacking(monsters, spells, levels));
+        Assert.Equal(1062, monsters.Sum(monster => monster.Spells.Count(spell => spell.Grades.Count > monster.Levels.Count)));
+        Assert.Equal(13427, monsters.Sum(monster => monster.Spells.Count(spell => spell.Grades.Select(pair => pair.Level).SequenceEqual(monster.Levels.Select(level => (int?)level)))));
+        Assert.Equal(10188, monsters.SelectMany(monster => monster.Grades).Count(grade => grade.StartingSpellLevelId is not null));
+        Assert.All(monsters, monster => Assert.Equal(monster.Levels.Count, monster.Grades.Count));
+    }
+
+    // A monster's record as the client lays it out (3.7.14.18), with two grades, one drop and one spell, its other fields left out.
     private static Fields MonsterRecord(bool sixthChance)
     {
         int[] chances = sixthChance ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
@@ -225,6 +306,12 @@ public sealed class MonsterTablesTests
             Node(4, "int", "grade", 4),
             Node(4, "UInt16", "monsterId", 2),
             Node(4, "UInt16", "level", 2),
+            Node(4, "int", "lifePoints", 4),
+            Node(4, "int", "startingSpellId", 4),
+            Node(4, "SInt16", "actionPoints", 2),
+            Node(4, "SInt16", "movementPoints", 2),
+            .. MonsterFight.Elements.Select(element => Node(4, "SInt16", $"reduction{element}", 2)),
+            .. MonsterFight.Elements.Select(element => Node(4, "SInt16", $"reduction{element}Flat", 2)),
             Node(1, "vector", "drops"),
             Array(2),
             Node(3, "int", "size", 4),
@@ -234,6 +321,11 @@ public sealed class MonsterTablesTests
             .. chances.Select(grade => Node(4, "float", $"percentDropForGrade{grade}", 4)),
             .. String(4, "criterions"),
             Node(4, "UInt8", "hasCriterions", 1, align: true),
+            .. Vector(1, "spells", "int", 4),
+            Node(1, "vector", "spellGrades"),
+            Array(2, align: true),
+            Node(3, "int", "size", 4),
+            .. String(3, "data"),
         ]);
         var bytes = new ObjectBytes();
 
@@ -246,6 +338,13 @@ public sealed class MonsterTablesTests
         {
             bytes.Int32(grade);
             bytes.Raw([.. BitConverter.GetBytes((ushort)31), .. BitConverter.GetBytes(level)]);
+            bytes.Int32(81 + (9 * grade));
+            bytes.Int32(grade is 1 ? 14523 : 0);
+
+            foreach (var value in (ReadOnlySpan<short>)[5, 2, 1, 6, 6, -9, -9, 0, 0, (short)(grade is 1 ? 3 : 0), 0, 0])
+            {
+                bytes.Raw(BitConverter.GetBytes(value));
+            }
         }
 
         bytes.Int32(1);
@@ -260,6 +359,10 @@ public sealed class MonsterTablesTests
         bytes.String("Qa=1198");
         bytes.Byte(1);
         bytes.Align();
+        bytes.Int32(1);
+        bytes.Int32(10198);
+        bytes.Int32(1);
+        bytes.String("1,16;1,17");
 
         var data = bytes.ToArray();
         var reader = new ObjectReader(data, tree);
