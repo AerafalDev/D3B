@@ -1,13 +1,12 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { openWorld } from "@/atlas/open-world.ts";
+import { useWorld } from "@/atlas/world-store.ts";
+import { type TreeArea, worldTree } from "@/atlas/world-tree.ts";
 import { Icon } from "@/icons/icon.tsx";
 import { MyZones } from "@/zone/my-zones.tsx";
 import { useZoneUndo } from "@/zone/zone-undo.ts";
-import { openWorld } from "./open-world.ts";
-import { useWorld } from "./world-store.ts";
-import { type TreeArea, worldTree } from "./world-tree.ts";
 
 /**
  * The World view of the primary side bar (the owner's mock-up 10 of 2026-11-15): a search, then the game's sub-areas

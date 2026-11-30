@@ -8,7 +8,7 @@ import { initI18n } from "@/i18n/i18n.ts";
 vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => `asset://${path}` }));
 
 const { WorldActions } = await import("./world-actions.tsx");
-const { useWorld } = await import("./world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 
 const hint = (id: number, kind: HintKind, picture: string | null): AtlasHint_Serialize => ({
   id,

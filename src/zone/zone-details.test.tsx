@@ -19,7 +19,7 @@ vi.mock("@/bindings.ts", () => ({
 
 const { ZoneDetails } = await import("./zone-details.tsx");
 const { useZones } = await import("./zones-store.ts");
-const { useWorld } = await import("@/world/world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 const { usePlayed } = await import("@/characters/played/played-store.ts");
 const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 

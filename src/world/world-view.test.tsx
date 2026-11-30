@@ -17,7 +17,7 @@ vi.mock("@/shell/parts/editor-store.ts", () => ({
 }));
 
 const { WorldView } = await import("./world-view.tsx");
-const { useWorld } = await import("./world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 
 const names = (fr: string) => ({ fr, en: fr });
 const ATLAS = {

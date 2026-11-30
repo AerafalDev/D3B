@@ -1,11 +1,10 @@
 import { Brush, Eraser, Grid2x2Plus, MousePointer2 } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
+import { WORLD_EDITOR } from "@/atlas/open-world.ts";
+import { type Tool, useWorld } from "@/atlas/world-store.ts";
 import { cn } from "@/lib/utils.ts";
 import { useEditors } from "@/shell/parts/editor-store.ts";
-import { WORLD_EDITOR } from "@/world/open-world.ts";
-import { type Tool, useWorld } from "@/world/world-store.ts";
 
 /** The tools in order, each with its picture and key (the owner, 2026-11-16). */
 const TOOLS = [

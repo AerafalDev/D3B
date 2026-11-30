@@ -101,7 +101,7 @@ vi.mock("@/shell/parts/editor-store.ts", () => ({
 
 const { WorldTab } = await import("./world-tab.tsx");
 const { WorldActions } = await import("./world-actions.tsx");
-const { useWorld } = await import("./world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 
 const names = (fr: string, en = fr) => ({ fr, en });
 const BASE = { origin: [0, 0], mapSize: [10, 10], size: [100, 100], minScale: 0.2, maxScale: 1, startScale: 0.5 };

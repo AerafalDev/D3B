@@ -21,7 +21,7 @@ vi.mock("@/shell/parts/editor-store.ts", () => ({
 }));
 
 const { MyZones } = await import("./my-zones.tsx");
-const { useWorld } = await import("@/world/world-store.ts");
+const { useWorld } = await import("@/atlas/world-store.ts");
 const { useZones } = await import("./zones-store.ts");
 
 const ZONES = [
