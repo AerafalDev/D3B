@@ -17,6 +17,10 @@ B7's progress guard is in the runtime: Harvest until and Hunt until fail after 1
 the travels' goals (a map closer) come with R3 and R9's paths. The owner settled B6 (a finished or blocked run
 notifies, stays blocked) and B8 (calm at Play and Stop) on 2026-11-30 ([bot.md](../bot.md#the-runtime)); they land
 with R1 and R2.
+R1 is split in two (the owner, 2026-11-30): R1a, the actor per character with the watchdog, Play, Pause and Stop
+(`bot/run/actor/`), tested on a fixed clock and on Tokio's paused one; R1b, `ipc/bot/`'s commands and `RunChanged`,
+the actor fed each connection's views, and what a run knows from the data and the zones. Play needs a blueprint
+chosen; a run keeps its copy of the blueprint until Stop.
 
 ## Next
 

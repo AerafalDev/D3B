@@ -1,0 +1,348 @@
+//! The actor on a fixed clock, then as a task on Tokio's paused clock: Play, Pause and Stop, the watchdog, a character
+//! away or fighting.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use tokio::sync::{mpsc, watch};
+
+use super::*;
+use crate::bot::read;
+use crate::bot::run::knows::Nothing;
+use crate::bot::run::{Reason, Run};
+use crate::game::{Context, Fights, View, Who};
+
+/// On start → `it` of `kind` → Finish.
+fn run(kind: &str, inputs: &str) -> Box<Run> {
+    let blueprint = read(&format!(
+        r#"{{"schema": 1, "id": "one", "name": "One", "version": 1, "graphs": [{{"id": "events", "name": "Events",
+  "nodes": [{{"id": "start", "kind": "on_start"}}, {{"id": "it", "kind": "{kind}", "inputs": {inputs}}},
+            {{"id": "end", "kind": "finish"}}],
+  "wires": [{{"from": ["start", "then"], "to": ["it", "run"]}}, {{"from": ["it", "then"], "to": ["end", "run"]}}]}}]}}"#
+    ))
+    .unwrap_or_else(|error| panic!("{error}"));
+    let run = Run::new(&blueprint, &BTreeMap::new(), &BTreeMap::new()).unwrap_or_else(|error| panic!("{error:?}"));
+    Box::new(run)
+}
+
+/// A wait of `minutes`.
+fn waits(minutes: u32) -> Box<Run> {
+    run("wait", &format!(r#"{{"minutes": {minutes}}}"#))
+}
+
+/// Ends at once.
+fn quick() -> Box<Run> {
+    waits(0)
+}
+
+fn here() -> View {
+    View {
+        who: Some(Who {
+            id: 7,
+            name: "Lyra".to_owned(),
+            level: 42,
+            breed: 9,
+            sex: None,
+        }),
+        context: Some(Context::Roleplay),
+        map_id: Some(1),
+        ..View::default()
+    }
+}
+
+fn fighting() -> View {
+    View {
+        context: Some(Context::Fight),
+        ..here()
+    }
+}
+
+/// Just before the watchdog.
+const ALMOST: Duration = Duration::from_millis(10 * 60 * 1000 - 1);
+
+const RUNNING: Status = Status::Running { waiting: None };
+
+fn reason(actor: &Actor) -> Option<(Reason, String)> {
+    match actor.status() {
+        Status::Blocked(blocked) => Some((blocked.reason, blocked.node)),
+        _ => None,
+    }
+}
+
+/// An actor whose character is here, playing `run` at `at`.
+fn playing(run: Box<Run>, at: Instant) -> Actor {
+    let mut actor = Actor::default();
+    actor.seen(Some(here()), &Nothing, at);
+    actor.command(Command::Play(run), &Nothing, at);
+    actor
+}
+
+#[test]
+fn a_run_that_sends_nothing_for_10_minutes_blocks_its_own_waits_included() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    assert_eq!(actor.status(), RUNNING);
+    assert_eq!(
+        actor.wake(),
+        Some(at + WATCHDOG),
+        "the watchdog comes before the wait's 40 minutes"
+    );
+    actor.tick(&Nothing, at + ALMOST);
+    assert_eq!(actor.status(), RUNNING);
+    actor.tick(&Nothing, at + WATCHDOG);
+    assert_eq!(reason(&actor), Some((Reason::NothingSent, "it".to_owned())));
+    assert_eq!(actor.wake(), None, "a blocked run waits on nothing");
+}
+
+#[test]
+fn a_request_sent_counts_the_10_minutes_again() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    let later = at + Duration::from_mins(5);
+    actor.sent(later);
+    assert_eq!(actor.wake(), Some(later + WATCHDOG));
+    actor.tick(&Nothing, at + WATCHDOG);
+    assert_eq!(actor.status(), RUNNING);
+}
+
+#[test]
+fn after_a_request_the_watchdog_blocks_10_minutes_after_it() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    let later = at + Duration::from_mins(5);
+    actor.sent(later);
+    actor.tick(&Nothing, later + ALMOST);
+    assert_eq!(actor.status(), RUNNING);
+    actor.tick(&Nothing, later + WATCHDOG);
+    assert_eq!(reason(&actor).map(|(reason, _)| reason), Some(Reason::NothingSent));
+}
+
+#[test]
+fn a_request_while_paused_or_away_starts_no_watchdog() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.command(Command::Pause, &Nothing, at);
+    actor.sent(at + Duration::from_mins(1));
+    assert_eq!(actor.wake(), None, "paused");
+    let mut away = Actor::default();
+    away.command(Command::Play(waits(40)), &Nothing, at);
+    away.sent(at + Duration::from_mins(1));
+    assert_eq!(away.wake(), None, "away");
+}
+
+#[test]
+fn a_view_with_no_character_chosen_is_away() {
+    let at = Instant::now();
+    let mut actor = Actor::default();
+    let selecting = View { who: None, ..here() };
+    actor.seen(Some(selecting), &Nothing, at);
+    actor.command(Command::Play(quick()), &Nothing, at);
+    assert_eq!(
+        actor.status(),
+        Status::Running {
+            waiting: Some(Waiting::Away)
+        }
+    );
+    assert_eq!(actor.wake(), None);
+    actor.seen(Some(here()), &Nothing, at + Duration::from_secs(5));
+    assert_eq!(actor.status(), Status::Finished);
+}
+
+#[test]
+fn a_shorter_wait_wakes_before_the_watchdog_and_ends() {
+    let at = Instant::now();
+    let mut actor = playing(waits(2), at);
+    assert_eq!(actor.wake(), Some(at + Duration::from_mins(2)));
+    actor.tick(&Nothing, at + Duration::from_mins(2));
+    assert_eq!(actor.status(), Status::Finished);
+    assert_eq!(actor.wake(), None);
+}
+
+#[test]
+fn away_the_run_waits_without_watchdog_and_counts_again_once_back() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.seen(None, &Nothing, at + Duration::from_mins(1));
+    assert_eq!(
+        actor.status(),
+        Status::Running {
+            waiting: Some(Waiting::Away)
+        }
+    );
+    assert_eq!(actor.wake(), None);
+    let back = at + Duration::from_mins(30);
+    actor.seen(Some(here()), &Nothing, back);
+    assert_eq!(actor.status(), RUNNING);
+    assert_eq!(
+        actor.wake(),
+        Some(back + WATCHDOG),
+        "the watchdog starts again from the return"
+    );
+}
+
+#[test]
+fn a_fight_has_no_watchdog_and_its_end_starts_it_again() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.seen(Some(fighting()), &Nothing, at + Duration::from_mins(9));
+    assert_eq!(
+        actor.status(),
+        Status::Running {
+            waiting: Some(Waiting::Fight)
+        }
+    );
+    assert_eq!(actor.wake(), None);
+    let ended = at + Duration::from_mins(25);
+    actor.seen(Some(here()), &Nothing, ended);
+    assert_eq!(actor.status(), RUNNING);
+    assert_eq!(actor.wake(), Some(ended + WATCHDOG));
+}
+
+#[test]
+fn play_in_a_fight_waits_for_its_end() {
+    let at = Instant::now();
+    let mut actor = Actor::default();
+    actor.seen(Some(fighting()), &Nothing, at);
+    actor.command(Command::Play(quick()), &Nothing, at);
+    assert_eq!(
+        actor.status(),
+        Status::Running {
+            waiting: Some(Waiting::Fight)
+        }
+    );
+    actor.seen(Some(here()), &Nothing, at + Duration::from_secs(90));
+    assert_eq!(actor.status(), Status::Finished);
+}
+
+#[test]
+fn a_fight_lost_blocks_the_run_once_it_ends() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.seen(Some(fighting()), &Nothing, at);
+    let lost = View {
+        fights: Fights { won: 0, lost: 1 },
+        ..here()
+    };
+    actor.seen(Some(lost), &Nothing, at + Duration::from_mins(1));
+    assert_eq!(reason(&actor).map(|(reason, _)| reason), Some(Reason::Died));
+}
+
+#[test]
+fn pause_has_no_watchdog_and_play_resumes_the_same_run() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.command(Command::Pause, &Nothing, at + Duration::from_mins(1));
+    assert_eq!((actor.status(), actor.wake()), (Status::Paused, None));
+    // A fresh run that would end at once is left aside: the paused one keeps its copy until Stop.
+    let resumed = at + Duration::from_mins(20);
+    actor.command(Command::Play(quick()), &Nothing, resumed);
+    assert_eq!(actor.status(), RUNNING);
+    assert_eq!(actor.wake(), Some(resumed + WATCHDOG));
+}
+
+#[test]
+fn play_while_running_keeps_the_run_under_way() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.command(Command::Play(quick()), &Nothing, at + Duration::from_mins(1));
+    assert_eq!(actor.status(), RUNNING);
+}
+
+#[test]
+fn stop_ends_the_run_and_play_starts_a_fresh_one() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.command(Command::Stop, &Nothing, at);
+    assert_eq!((actor.status(), actor.wake()), (Status::Stopped, None));
+    actor.command(Command::Play(quick()), &Nothing, at);
+    assert_eq!(actor.status(), Status::Finished);
+}
+
+#[test]
+fn play_after_a_finished_or_blocked_run_starts_a_fresh_one() {
+    let at = Instant::now();
+    let mut actor = playing(quick(), at);
+    assert_eq!(actor.status(), Status::Finished);
+    actor.command(Command::Play(waits(40)), &Nothing, at);
+    assert_eq!(actor.status(), RUNNING);
+    actor.tick(&Nothing, at + WATCHDOG);
+    assert!(reason(&actor).is_some());
+    actor.command(Command::Play(waits(40)), &Nothing, at + WATCHDOG);
+    assert_eq!(actor.status(), RUNNING);
+}
+
+#[test]
+fn pause_and_stop_without_a_run_do_nothing() {
+    let mut actor = Actor::default();
+    actor.command(Command::Pause, &Nothing, Instant::now());
+    actor.command(Command::Stop, &Nothing, Instant::now());
+    assert_eq!((actor.status(), actor.wake()), (Status::Stopped, None));
+}
+
+/// Sends Play, within a second of Tokio's clock.
+async fn play(commands: &mpsc::Sender<Command>, run: Box<Run>) {
+    let sent = tokio::time::timeout(Duration::from_secs(1), commands.send(Command::Play(run))).await;
+    assert!(matches!(sent, Ok(Ok(()))), "the actor takes its commands");
+}
+
+/// The statuses the task told, received within a second of Tokio's clock each.
+async fn next(told: &mut mpsc::UnboundedReceiver<Status>) -> Status {
+    tokio::time::timeout(Duration::from_secs(1), told.recv())
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| panic!("no status told"))
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_task_tells_each_change_and_blocks_after_10_quiet_minutes() {
+    let (commands, receiver) = mpsc::channel(4);
+    let (views, viewed) = watch::channel(None);
+    let (tell, mut told) = mpsc::unbounded_channel();
+    let task = spawn(Arc::new(Nothing), receiver, viewed, move |status: &Status| {
+        let _ = tell.send(status.clone());
+    });
+    assert_eq!(next(&mut told).await, Status::Stopped);
+
+    play(&commands, waits(40)).await;
+    assert_eq!(
+        next(&mut told).await,
+        Status::Running {
+            waiting: Some(Waiting::Away)
+        }
+    );
+    views.send_replace(Some(here()));
+    assert_eq!(next(&mut told).await, RUNNING);
+
+    tokio::time::advance(WATCHDOG).await;
+    let blocked = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
+    assert!(
+        matches!(blocked, Ok(Some(Status::Blocked(ref it))) if it.reason == Reason::NothingSent),
+        "{blocked:?}"
+    );
+
+    drop(commands);
+    let ended = tokio::time::timeout(Duration::from_secs(1), task).await;
+    assert!(matches!(ended, Ok(Ok(()))), "the task ends with its commands");
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_task_reads_the_character_away_once_its_views_end() {
+    let (commands, receiver) = mpsc::channel(4);
+    let (views, viewed) = watch::channel(Some(here()));
+    let (tell, mut told) = mpsc::unbounded_channel();
+    let _task = spawn(Arc::new(Nothing), receiver, viewed, move |status: &Status| {
+        let _ = tell.send(status.clone());
+    });
+    assert_eq!(next(&mut told).await, Status::Stopped);
+    play(&commands, waits(40)).await;
+    assert_eq!(next(&mut told).await, RUNNING);
+    drop(views);
+    assert_eq!(
+        next(&mut told).await,
+        Status::Running {
+            waiting: Some(Waiting::Away)
+        }
+    );
+}

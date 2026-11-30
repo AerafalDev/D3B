@@ -10,7 +10,7 @@ flowchart LR
   relay <--> client["official client"]
   relay -->|frames| sess["protocol: decode by pins"]
   sess --> char["game::Character: the whole state, outcomes latched"]
-  char -->|"View every 200 ms"| actor["bot::play: one actor per character"]
+  char -->|"View every 200 ms"| actor["bot::run::actor: one actor per character"]
   char -->|"the client's own requests"| actor
   actor --> run["Run::advance (ADR 0017)"]
   run --> kinds["kinds: travel, harvest, bank"] --> acts["game::act + game::path"]
@@ -117,7 +117,8 @@ Each PR is one behaviour, under 1,000 lines, its checklist small, so that nothin
 | F8 | The cell path | none |
 | F9 | The world path | none |
 | F10 | Acts: walk and map change on the contract (ADR 0028), the fake game over the relay | none (fake) |
-| R1 | The actor, its knowledge, the watchdog, `play`, `pause`, `stop`, `RunChanged` | with R2 |
+| R1a | The actor per character, the watchdog, Play, Pause and Stop (`bot/run/actor/`) | with R2 |
+| R1b | `ipc/bot/`: `play`, `pause`, `stop`, `RunChanged`; the actor fed each connection's views, its knowledge | with R2 |
 | R2 | The tab's actions and its line | Play, Pause, Stop; the client closed says "Déconnecté" |
 | R3 | Go to a zone | a zone three maps away, one through a map action, reached |
 | R4 | The player wins, the run taken back | a click pauses it; Wi-Fi off and on: it goes on |
