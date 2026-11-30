@@ -83,8 +83,7 @@
   "overrides": [
     {
       "includes": [
-        "src/components/ui/**",
-        "src/components/flow/**"
+        "src/components/ui/**"
       ],
       "linter": {
         "enabled": false
