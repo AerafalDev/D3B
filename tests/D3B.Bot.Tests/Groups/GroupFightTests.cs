@@ -197,18 +197,19 @@ public sealed class GroupFightTests
         masterConnection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
         Assert.Equal(new FightJoinRequest { FightId = FightId, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, followerConnection, 3));
 
+        // Measured (D445): the follower's client says by itself it is not ready as it joins, which pauses nothing.
+        followerConnection.Client(new FightReadyRequest());
+
+        // The server answers the join at once: a follower left out longer would ask again (D594). In its master's fight,
+        // placed by its AI, it sets none of its team's options, which are its master's.
+        Placement(followerConnection, TestGroup.FollowerId, 301, Beside(monster, -2, 1), monster, true, TestPlay.EastMapId, Character(TestGroup.MasterId, near));
+        var placed = Assert.IsType<FightPlacementPositionRequest>(await TestGroup.SentAsync(play, followerConnection, 4));
+
         Assert.IsType<FightPlacementPositionRequest>(await TestGroup.SentAsync(play, masterConnection, sent + 2));
         masterConnection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = TestGroup.MasterId, CellId = near } } });
         await WaitingAsync(play);
 
         var waited = play.Time.GetUtcNow();
-
-        // Measured (D445): the follower's client says by itself it is not ready as it joins, which pauses nothing.
-        followerConnection.Client(new FightReadyRequest());
-
-        // The follower in its master's fight, placed by its AI: it sets none of its team's options, which are its master's.
-        Placement(followerConnection, TestGroup.FollowerId, 301, Beside(monster, -2, 1), monster, true, TestPlay.EastMapId, Character(TestGroup.MasterId, near));
-        var placed = Assert.IsType<FightPlacementPositionRequest>(await TestGroup.SentAsync(play, followerConnection, 4));
 
         followerConnection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = TestGroup.FollowerId, CellId = placed.CellId } } });
         Assert.IsType<FightReadyRequest>(await TestGroup.SentAsync(play, followerConnection, 5));
