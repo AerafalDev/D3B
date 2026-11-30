@@ -87,6 +87,7 @@ flowchart LR
 | `monster-super-races.json` | `id`, `name` | `MonsterSuperRaceData`, 35 records |
 | `npcs.json` | `id`, `name`, `actions` (ids of `npc-actions.json`), `questions` and `replies` (`id`, `text`: a text or `null`), each in the client's order | `NpcData`, 6,487 records (3.7.14.18), 47,942 questions, 64,634 replies, 67 MB |
 | `npc-actions.json` | `id`, `realId`, `name` | `NpcActionData`, 16 records |
+| `dungeons.json` | `id`, `name`, `minLevel`, `optimalPlayerLevel`, `difficulty`, `entranceMapId`, `exitMapId`, `roomMapIds`, `onKeyring`, `requiredItems` (`itemId`, `quantity`), `bossIds` | `DungeonData`, 187 records |
 | `effects.json` | `id`, `action` (its `ActionId`'s name, or `null`), `description` (a text, or `null`), `characteristicId`, `operator` (`+`, `-`, `/` or `null`), `categoryId`, `elementId` (-1 for none), `bonusType` (1, -1 or 0), `boost`, `active`, `useInFight`, `inPercent`, `priority`, `powerRate`, `oppositeId` (or `null`) | `EffectData`, 884 records (3.7.14.18) |
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
 | `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
@@ -246,6 +247,15 @@ types of super type 2, keep their blow's AP, ranges, line, diagonal and line of 
 casts a turn; the zone a blow hits is its type's `rawZone`, such as `P` or `T1,10,1`, which the soul stones' and the
 nets' types also set, 15 in all, how the client reads it not measured (D219). The app reads an item's or a type's
 format 7 fields as none where a record lacks them, so that the items other workstreams' tests write by hand still read.
+
+**Dungeons** (measured on 3.7.14.18; `main:docs/client.md`, "Dungeons", and D520 for the same build). 187, each named,
+with its least and advised levels, its difficulty (0 to 5, 0 on the 60 expeditions), its rooms, its entrance and exit
+maps (the only place the data says where a dungeon's door is), whether the keyring opens it (107) and the items it
+asks for, 133 in all, one of each, 127 of them keys of type 84; 141 bosses, every one a monster held. 7 of the 1,137
+maps the dungeons name have no position: counted, kept, not checked by the app. Which items are keys, and which keys
+the keyring holds (item 10207's 106 effects 814, `items.json`), are the groups' workstream's to derive; a dungeon's
+achievements and the group search's and lobby's flags are left out. The extraction fails on a dungeon without a name,
+an id held twice, an item or a boss the folder lacks; the app refuses a folder where any of these breaks.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling

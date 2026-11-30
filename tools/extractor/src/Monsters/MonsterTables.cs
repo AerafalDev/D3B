@@ -22,7 +22,8 @@ internal static class MonsterTables
 
     /// <summary>Reads the monsters, their races and super races from the client and writes them into the folder.</summary>
     /// <exception cref="InvalidDataException">The client's monsters are not what the extractor measured, or name a race the client lacks or an item <paramref name="items"/> lacks.</exception>
-    public static void Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Item> items, IReadOnlyList<SubArea> subAreas, IReadOnlyList<Spell> spells, DataFolder folder, TextWriter output)
+    /// <returns>The monsters written, which the dungeons name as bosses.</returns>
+    public static IReadOnlyList<Monster> Extract(ClientInstall client, TextFiles texts, ClientCode code, IReadOnlyList<Item> items, IReadOnlyList<SubArea> subAreas, IReadOnlyList<Spell> spells, DataFolder folder, TextWriter output)
     {
         var monsters = ReadMonsters(DataTable.ReadById(client, "monsters"), texts.Name, code.FlagEnum("MonsterFlags"));
         var races = ReadRaces(DataTable.ReadById(client, "monsterraces"), texts.Name);
@@ -37,6 +38,8 @@ internal static class MonsterTables
         folder.Write("monster-super-races.json", WriteSuperRaces(superRaces));
 
         output.WriteLine($"Monsters: {kept.Count:N0} monsters, {kept.Sum(monster => monster.Levels.Count):N0} grades, {kept.Sum(monster => monster.Drops.Count):N0} drops; {keptRaces.Count:N0} races, {superRaces.Count:N0} super races; left out {skippedRaces:N0} races of a super race the client lacks and their {skippedMonsters:N0} monsters; {kept.Sum(monster => monster.Spells.Count):N0} spells, {lackingSpells:N0} of them the client lacks, {lackingLevels:N0} starting spell levels it lacks");
+
+        return kept;
     }
 
     /// <exception cref="InvalidDataException">A monster names text 0, sets a flag its enum does not name, or its grades or drops are not what the extractor measured.</exception>
