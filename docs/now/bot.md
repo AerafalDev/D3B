@@ -14,7 +14,9 @@ B11's inventory policy is written (`bot/run/kinds/actions/inventory.rs`): equipm
 never sent, judged by pods. `DepositAllBut` still fails until it reads the inventory (the game's F4), the storage acts
 (R8) and the items' weights and binding (data format 7).
 B7's progress guard is in the runtime: Harvest until and Hunt until fail after 15 minutes without their pods rising;
-the travels' goals (a map closer) come with R3 and R9's paths.
+the travels' goals (a map closer) come with R3 and R9's paths. The owner settled B6 (a finished or blocked run
+notifies, stays blocked) and B8 (calm at Play and Stop) on 2026-11-30 ([bot.md](../bot.md#the-runtime)); they land
+with R1 and R2.
 
 ## Next
 
