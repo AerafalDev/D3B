@@ -89,6 +89,8 @@ flowchart LR
 | `npc-actions.json` | `id`, `realId`, `name` | `NpcActionData`, 16 records |
 | `effects.json` | `id`, `action` (its `ActionId`'s name, or `null`), `description` (a text, or `null`), `characteristicId`, `operator` (`+`, `-`, `/` or `null`), `categoryId`, `elementId` (-1 for none), `bonusType` (1, -1 or 0), `boost`, `active`, `useInFight`, `inPercent`, `priority`, `powerRate`, `oppositeId` (or `null`) | `EffectData`, 884 records (3.7.14.18) |
 | `characteristics.json` | `id`, `keyword`, `name` (a text, or `null`), `categoryId` | `CharacteristicData`, 123 records |
+| `states.json` | `id`, `name`, `description` (a text, or `null`), `flags` (the client's field names, below), `effects` (`id`, `name`), `icon` (the client's name, or `null`), `spellLevelId` (or `null`) | `SpellStateData`, 6,378 records |
+| `icons/states/<name>.png` | one state's icon, PNG, 32 px | 391 textures, BC7 and RGBA32 |
 
 **3.7.14.18** (built 2026-11-16, extracted on 2026-11-17 by `next` 220473d): every table holds the same bytes as
 3.7.13.17's but the world graph's two (verified, the manifests' SHA-256 compared). The graph gains 42 vertices and 85
@@ -157,6 +159,22 @@ element on 118, `bonusType` 1 on 78 and -1 on 54, `boost` on 251, `active` on 17
 their dice's display and how tooltips and sets show them are left out. The extraction fails on an operator other
 than `+`, `-` and `/`, an id held twice or a missing opposite; the app refuses a folder where an id is held twice or
 an opposite is missing.
+
+**States** (measured on 3.7.14.18). 6,378, every one named; 4,317 without a description. `flags` lists the booleans
+of `SpellStateData` a state sets, by the client's field names in an order of ours, as a cell's are: `preventsSpellCast`
+5, `preventsFight` 13, `isSilent` 3,031, `cantBeMoved` 22, `cantBePushed` 25, `cantDealDamage` 5, `invulnerable` 26,
+`invulnerableMelee` and `invulnerableRange` 14 each, `cantSwitchPosition` 18, `incurable` 9, `cantTackle` 19,
+`cantBeTackled` 17, `displayTurnRemaining` 165, `isMainState` 5. `effects` are the kinds the client's tooltip lists, an
+id and its name, 3,302 on 3,142 states (16, 3,032 times). 206 states name a spell level. Their icon's visibility mask
+is left out. **Their icons**: `Content/Picto/Spells/spellstate_assets_all.bundle` holds 391 textures named by a word,
+one level each: BC7 at 64 px, the Ecaflip's 16 cards BC7 at 48 by 64 px, the Jugement's two RGBA32 at 66 px. Each is
+written under its name at the items' 32 px, its proportions kept and centred, the rest transparent. 1,112 states name
+an icon; 7 by another case than its texture's (`StateEte`, `StateAutomne`, `StateOne`), which the app finds ignoring
+case (inferred, not measured, of the client); 124 name one the bundle lacks, such as `10068`, `0`, `-1` or
+`stateBombe2`: they keep the name, are counted, and have no icon in the app. The extraction fails on a state or a kind
+of effect without a name, an id held twice, or a texture of another of these three shapes and formats, of a name other than ASCII
+letters and digits, or of a name another has ignoring case; the app refuses a folder where a state's id is held twice
+or a flag is one it does not know.
 
 **Characteristics.** 123, ids -1 to 199, each with a keyword the client's code names it by, such as `actionPoints`,
 unique; 17 and 109 name a text a language lacks and have a `null` name, counted. Their asset, order and scaling

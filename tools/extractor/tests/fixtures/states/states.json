@@ -1,0 +1,4 @@
+[
+{"id":7,"name":{"fr":"Pesanteur","en":"Gravity","de":"Schwerkraft","es":"Gravedad","pt":"Gravidade"},"description":{"fr":"Ne peut pas être déplacé.","en":"Cannot be moved.","de":"Kann nicht bewegt werden.","es":"No puede ser desplazado.","pt":"Não pode ser movido."},"flags":["cantBeMoved","cantSwitchPosition","displayTurnRemaining"],"effects":[{"id":18,"name":{"fr":"Inébranlable","en":"Unshakeable","de":"Unerschütterlich","es":"Inquebrantable","pt":"Inabalável"}}],"icon":"stateImmobilization","spellLevelId":null},
+{"id":8,"name":{"fr":"Saoul","en":"Drunk","de":"Betrunken","es":"Borracho","pt":"Bêbado"},"description":null,"flags":[],"effects":[],"icon":null,"spellLevelId":14523}
+]

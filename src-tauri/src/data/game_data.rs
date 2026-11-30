@@ -130,9 +130,13 @@ mod tests {
             .unwrap_or_else(|error| panic!("{error}"));
             tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
         }
-        for name in ["effects", "characteristics"] {
+        for (folder_name, name) in [
+            ("effects", "effects"),
+            ("effects", "characteristics"),
+            ("states", "states"),
+        ] {
             std::fs::copy(
-                fixtures.join(format!("../effects/{name}.json")),
+                fixtures.join(format!("../{folder_name}/{name}.json")),
                 folder.join(format!("{name}.json")),
             )
             .unwrap_or_else(|error| panic!("{error}"));
@@ -160,7 +164,7 @@ mod tests {
         assert_eq!((data.hints.len(), data.hint_categories.len()), (2, 1));
         assert_eq!(data.monsters.monsters.len(), 2);
         assert_eq!(data.npcs.bankers.len(), 1);
-        assert_eq!(data.fight.effects.len(), 3);
+        assert_eq!((data.fight.effects.len(), data.fight.states.len()), (3, 2));
     }
 
     #[test]
@@ -185,5 +189,11 @@ mod tests {
         assert_ne!(data.monsters.monsters.len(), 0);
         assert_ne!(data.npcs.bankers.len(), 0);
         assert_ne!(data.fight.effects.len(), 0);
+        assert!(
+            data.fight
+                .states
+                .iter()
+                .any(|state| data.fight.state_icons.file(state).is_some())
+        );
     }
 }
