@@ -1,30 +1,38 @@
 # Now
 
-_Updated 2026-11-23._ Under 150 lines (`bun run rules`): the step, what is done, what comes next, and the open
+_Updated 2026-11-30._ Under 150 lines (`bun run rules`): the step, what is done, what comes next, and the open
 checklists. History is in git and the ADRs, design in the domain pages, measures in [checklists/](checklists/README.md).
 
 ## The step
 
-**Step 3, the bot's model** ([ROADMAP.md](../ROADMAP.md), [bot.md](bot.md), ADRs 0014 to 0019), started on 2026-11-13 by
-two exceptions of the owner to "the next feature does not start": step 2 is measured on Windows but for items waiting on
-outside events. The last feature, **blueprints v2's (v2.4), the values** ([bot.md](bot.md#the-values-v24)), is done
-in code and waits on its checklist.
+**Step 4, Act** ([ROADMAP.md](../ROADMAP.md), [play.md](play.md), ADRs 0021 and 0022), its first slice started on the
+owner's go of 2026-11-23: Récolte automatique playing in game. Its reading side is under way (F1 to F3, F8, F9 done);
+nothing acts in game yet. Step 3, the bot's model, is done in code up to v2.4 and waits on its checklists; the
+editor's remaining items, (14) to (21), are a condition of the switch (ADR 0025).
 
-**The cap** (`CLAUDE.md`; the owner, 2026-11-23): more than five checklists are open (`bun run rules` counts them), so
-no new feature PR until at most five are; fixes, docs and step 4's first slice, started on the owner's go of
-2026-11-23 (`step-finish`), go on.
-The owner's session of tests closes them.
+**`main`**, the C# app, is at 1.2.1 (Latest, 2026-11-28) and in minimal maintenance: a protocol change or a blocking
+bug only. `next` replaces it at parity on every OS, with steps 4 to 7 and the blueprints finished, and the owner's
+list ([ROADMAP.md](../ROADMAP.md#before-the-switch), ADR 0025).
+
+**Releases**: the last of `next` is v0.14.0 (2026-11-13). Release 0.15.0's PR was closed unmerged by the owner on
+2026-11-26; its versions collide with `main`'s 1.x, which a versioning decision settles before the next release.
+
+**The cap** (`CLAUDE.md`; the owner, 2026-11-23): 21 checklists are open, 2 waiting, against a cap of five
+(`bun run rules` counts them), so no new feature PR until at most five are; fixes, docs and step 4's first slice
+(`step-finish`) go on. The owner's session of tests closes them.
 
 ## Done
 
 Steps 0 (the shell, typed IPC, packed data, i18n, the Claude setup, CI, release-please, six targets, signed updates) and
-1 (the extractor) are done and measured on Windows x64; the data is now in format 6, the NPCs added for step 4's R7, published on 2026-11-23 ([data.md](data.md)). Step 2 (the
-relay, the protocol and its pins, the live view, the inspector, the new shell) is done in code and measured on Windows
-x64 but for the items below. Step 3 is done in code up to v2.4, where the blueprint language is frozen (ADR 0019, the
-owner, 2026-11-23): the blueprint and its storage, the Library, D3B's three blueprints, the editor (graph, Details,
-Summary, picker, undo), the World and my zones, a character's blueprint and settings, the `.d3b` file, the runtime on
-the captures, v2.1 to v2.4, and v2.10's ranges; the blueprints' whole catalogue (ADR 0019) and step 4's first slice
-(ADR 0021) are designed. Pre-releases up to v0.14.0
+1 (the extractor) are done and measured on Windows x64; the data is now in format 6, the NPCs added for step 4's R7,
+published on 2026-11-23 ([data.md](data.md)). Step 2 (the relay, the protocol and its pins, the live view, the
+inspector, the new shell) is done in code and measured on Windows x64 but for the items below. Step 3 is done in code
+up to v2.4, where the blueprint language is frozen (ADR 0019, the owner, 2026-11-23): the blueprint and its storage,
+the Library, D3B's three blueprints, the editor (graph, Details, Summary, picker, undo), the World and my zones, a
+character's blueprint and settings, the `.d3b` file, the runtime on the captures, v2.1 to v2.4, and v2.10's ranges;
+the blueprints' whole catalogue (ADR 0019) and step 4's first slice (ADR 0021) are designed. Step 4: F1
+([protocol-coverage.md](protocol-coverage.md)), F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths), and
+the replays on the owner's 243 connections of 3.7.14.18. Pre-releases up to v0.14.0
 ([updates.md](updates.md#pre-releases)); data assets in [data.md](data.md#published).
 
 ## Next
@@ -32,10 +40,9 @@ the captures, v2.1 to v2.4, and v2.10's ranges; the blueprints' whole catalogue 
 One line per item, in order; each is designed in [bot.md](bot.md) or [play.md](play.md).
 
 - Step 4's first slice, F4 to F7 and F10: the game layer reading every family the C# version reads, typed acts
-  ([play.md](play.md#the-stack), ADR 0021); started on the owner's go of 2026-11-23, its PRs labelled `step-finish`;
-  F1 ([protocol-coverage.md](protocol-coverage.md)), F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths)
-  done.
+  ([play.md](play.md#the-stack), ADR 0021); its PRs labelled `step-finish`.
 - Step 4's first slice, R1 to R9: Récolte automatique playing on Windows; its measure, a 30-minute loop unblocked.
+  `DepositAllBut` still fails (`bot/run/kinds/actions.rs`).
 - (26) events at run time: priorities, modes, thresholds, settings at safe points, When, Every, At, Trigger; an
   event cutting a long action at its next inner step (ADR 0020).
 - The catalogue's slices, each node with its first user ([bot.md](bot.md#the-catalogue-complete-2026-11-23)): 4·Play

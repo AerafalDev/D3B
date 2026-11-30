@@ -17,9 +17,10 @@ paths:
 - **State**: `zustand` stores per domain, read through selectors; a blueprint's undo is Rust's, which writes each step
   (the owner, 2026-11-16). Server state from the back end arrives by typed events into a store. No React state for
   what changes per frame: use a ref and `requestAnimationFrame`.
-- **Editor pieces**: `dockview-react` for the docked layout, `@xyflow/react` (+ `elkjs` for layout) for node graphs,
-  `react-arborist` for trees, Monaco for text, xterm for logs, `@dnd-kit` for drag and drop, `react-hotkeys-hook` for
-  shortcuts, `react-hook-form` + `zod` for forms. Load the heavy ones (Monaco, xterm, React Flow) with `React.lazy`.
+- **Editor pieces**, the ones the code uses: `dockview-react` for the docked layout, `@xyflow/react` for node graphs,
+  `@dnd-kit` for drag and drop, `react-hotkeys-hook` for shortcuts, `cmdk` for the command palette, `sonner` for
+  toasts. Another library comes with the feature that needs it, through the `dependency` skill. Load the heavy ones
+  (React Flow) with `React.lazy`.
 - **Every visible string** goes through `useTranslation()`; keys are typed from `src/i18n/locales/en.json`, and
   `fr.json` has the same keys (a test checks it); the nodes' sentences, descriptions and pin labels are the untyped
   namespace `nodes` (`nodes.en.json`, `nodes.fr.json`, read by `nodeWord`; the owner, 2026-11-17). No string
