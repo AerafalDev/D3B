@@ -1,4 +1,6 @@
+using D3B.Extractor.Code;
 using D3B.Extractor.Dungeons;
+using D3B.Extractor.Monsters;
 using D3B.Extractor.Tests.Unity;
 using D3B.Extractor.Texts;
 using D3B.Extractor.Unity;
@@ -44,7 +46,7 @@ public sealed class DungeonTablesTests
     [Fact]
     public void DungeonsAreWrittenAsTheAppReadsThem()
     {
-        // The app's own tests read the same fixture (src-tauri/src/data/fight/).
+        // The app's own tests read the same fixture (src-tauri/src/data/dungeons.rs).
         Assert.Equal(Fixture("dungeons.json"), DungeonTables.WriteDungeons([_dungeon, _expedition]));
     }
 
@@ -88,15 +90,27 @@ public sealed class DungeonTablesTests
         var client = Installed.Client("3.7.14.18");
         var texts = TextFiles.Open(client);
         var dungeons = DungeonTables.ReadDungeons(DataTable.ReadById(client, "dungeons"), texts.Name);
-        var items = DataTable.ReadById(client, "items").Select(item => item.Int32("id")).ToList();
-        var monsters = DataTable.ReadById(client, "monsters").Select(monster => (int)monster.UInt16("id")).ToList();
+        var items = DataTable.ReadById(client, "items").ToDictionary(item => item.Int32("id"), item => (int)item.UInt16("typeId"));
         var positions = DataTable.Read(client, "mapsinformation").Select(row => (uint)row.Key).ToList();
 
-        // 3.7.14.18, measured for format 7 (docs/data.md): 187 dungeons, 107 on the keyring, 133 items required, 141
-        // bosses; 7 of their 1,137 maps without a position.
+        using var code = ClientCode.Open(client);
+
+        // The bosses are checked against the monsters the folder holds, as the extraction does: 6 of a race left out.
+        var (monsters, _, _, _) = MonsterTables.Kept(
+            MonsterTables.ReadMonsters(DataTable.ReadById(client, "monsters"), texts.Name, code.FlagEnum("MonsterFlags")),
+            MonsterTables.ReadRaces(DataTable.ReadById(client, "monsterraces"), texts.Name),
+            MonsterTables.ReadSuperRaces(DataTable.ReadById(client, "monstersuperraces"), texts.Name),
+            items.Keys,
+            DataTable.ReadById(client, "subareas").Select(record => record.Int32Array("monsters")));
+        var required = dungeons.SelectMany(dungeon => dungeon.RequiredItems).ToList();
+
+        // 3.7.14.18, measured for format 7 (docs/data.md): 187 dungeons, 107 on the keyring, 133 items required, one of
+        // each, 127 of them keys of type 84; 141 bosses; 7 of their 1,137 maps without a position.
         Assert.Equal((187, 107), (dungeons.Count, dungeons.Count(dungeon => dungeon.OnKeyring)));
-        Assert.Equal((133, 141), (dungeons.Sum(dungeon => dungeon.RequiredItems.Count), dungeons.Sum(dungeon => dungeon.BossIds.Count)));
-        Assert.Equal(7, DungeonTables.Checked(dungeons, items, monsters, positions));
+        Assert.Equal((133, 141), (required.Count, dungeons.Sum(dungeon => dungeon.BossIds.Count)));
+        Assert.All(required, item => Assert.Equal(1, item.Quantity));
+        Assert.Equal(127, required.Count(item => items[item.ItemId] is 84));
+        Assert.Equal(7, DungeonTables.Checked(dungeons, items.Keys, [.. monsters.Select(monster => monster.Id)], positions));
     }
 
     // A dungeon's record as the client lays it out (3.7.14.18), its achievements and flags of the group search left out.

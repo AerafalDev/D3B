@@ -41,7 +41,7 @@ pub struct Dungeon {
     pub boss_ids: Vec<i32>,
 }
 
-/// An item a dungeon asks for, and how many: one key on every one of 3.7.14.18.
+/// An item a dungeon asks for, and how many: one of each on 3.7.14.18, 127 of the 133 a key of type 84.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RequiredItem {
