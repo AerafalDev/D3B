@@ -7,8 +7,8 @@ const LIMIT = 10;
 const ROOTS = ["src", "src-tauri/src", "scripts", "tools/extractor/src"];
 const CODE = /\.(rs|ts|tsx|cs)$/;
 const TEST = /(\.test\.tsx?$|^tests?\.rs$)/;
-// Copied from the shadcn and React Flow registries, updated by their CLI rather than by hand.
-const EXEMPT = new Set(["src/components/ui", "src/components/flow"]);
+// Copied from the shadcn registry, updated by its CLI rather than by hand.
+const EXEMPT = new Set(["src/components/ui"]);
 
 function over(folder: string): string[] {
   const entries = readdirSync(folder, { withFileTypes: true });
