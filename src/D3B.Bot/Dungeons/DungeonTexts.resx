@@ -140,6 +140,9 @@
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>No group of the dungeon's room could be attacked.</value>
+  </data>
   <data name="FailNoExit" xml:space="preserve">
     <value>No NPC of the dungeon's last map let the character out.</value>
   </data>
