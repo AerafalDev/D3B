@@ -7,7 +7,7 @@ import { folded, worldTree } from "@/atlas/world-tree.ts";
 import { named } from "@/characters/names.ts";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command.tsx";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
-import { useZones } from "./zones-store.ts";
+import { useZones } from "@/zone/zones-store.ts";
 
 /** A Zone's value as a blueprint's file holds it (`bot::variable`): a game's sub-area, or a zone of mine. */
 export type ZoneValue = { sub_area: number } | { zone: string };

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { GraphEdit_Deserialize } from "@/bindings.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { cn } from "@/lib/utils.ts";
-import { SettingEditor } from "@/settings/setting-editor.tsx";
+import { SettingEditor } from "@/values/editors/setting-editor.tsx";
 import type { GraphNode } from "../node-sentence.ts";
 
 interface CasesEditorProps {

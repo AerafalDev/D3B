@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 
 import { Switch } from "@/components/ui/switch.tsx";
 import { parseDuration } from "@/values/duration.ts";
-import { ItemField } from "@/values/item-field.tsx";
-import { MapField } from "@/values/map-field.tsx";
 import { valueText } from "@/values/value-text.ts";
-import { ZoneField, type ZoneValue } from "@/zone/zone-field.tsx";
+import { ItemField } from "./item-field.tsx";
 import { JobSelect } from "./job-select.tsx";
 import { ListEditor } from "./list-editor.tsx";
+import { MapField } from "./map-field.tsx";
 import { RangesTable } from "./ranges-table.tsx";
+import { ZoneField, type ZoneValue } from "./zone-field.tsx";
 
 /** The step of the roadmap whose actions use a bank and items, which brings their editors (the owner, 2026-11-16). */
 const LATER = 5;

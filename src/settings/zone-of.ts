@@ -1,6 +1,6 @@
 import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import type { PlayedCharacter } from "@/characters/played/played-store.ts";
-import type { ZoneValue } from "@/zone/zone-field.tsx";
+import type { ZoneValue } from "@/values/editors/zone-field.tsx";
 
 /**
  * The characters whose Zone is `zone`, a sub-area or a zone of mine (`docs/bot.md`, the World tab's Details "from step 3's PR 11"):
