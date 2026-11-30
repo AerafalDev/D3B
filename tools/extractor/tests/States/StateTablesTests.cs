@@ -90,6 +90,26 @@ public sealed class StateTablesTests
         Assert.Throws<InvalidDataException>(() => StatePictures.CheckName("states.bundle", name, []));
     }
 
+    [Theory]
+    [InlineData(25, 64, 64, 1, 1)]
+    [InlineData(25, 48, 64, 1, 1)]
+    [InlineData(4, 66, 66, 1, 1)]
+    public void ATextureOfAShapeMeasuredPasses(int format, int width, int height, int levels, int images)
+    {
+        StatePictures.CheckShape("stateAir", format, width, height, levels, images);
+    }
+
+    [Theory]
+    [InlineData(25, 60, 60, 1, 1)]
+    [InlineData(25, 64, 48, 1, 1)]
+    [InlineData(4, 64, 64, 1, 1)]
+    [InlineData(25, 64, 64, 2, 1)]
+    [InlineData(25, 64, 64, 1, 2)]
+    public void ATextureOfAnotherShapeFails(int format, int width, int height, int levels, int images)
+    {
+        Assert.Throws<InvalidDataException>(() => StatePictures.CheckShape("stateAir", format, width, height, levels, images));
+    }
+
     [Fact]
     public void TwoTexturesOfOneNameIgnoringCaseFail()
     {
