@@ -1188,3 +1188,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The fight conduct in the app's settings (D596)
 
 - [D596](decisions/d596-fight-conduct-settings.md#d596-the-apps-settings-set-the-ais-spectators-and-readiness-applied-from-each-bots-next-fight) The app's settings set the AI's spectators and readiness, applied from each bot's next fight (2026-11-30)
+
+## The 1.3.0 holds the fight conduct's settings (D597)
+
+- [D597](decisions/d597-release-1-3-0-fight-conduct.md#d597-the-apps-130-also-holds-the-fight-conduct-set-from-the-apps-settings) The app's 1.3.0 also holds the fight conduct set from the app's settings (2026-11-30)
