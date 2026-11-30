@@ -203,6 +203,12 @@
   <data name="GoOnFullHelp" xml:space="preserve">
     <value>Le perso ne part jamais à la banque à cause de ses pods : il continue au-delà, en gardant les drops des combats, et marche plus lentement. Sa carte dit quand il est plein.</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Garder l'équipement</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activé, le perso ne dépose jamais d'équipement à la banque ni au coffre de guilde : amulettes à boucliers, armes, familiers et montures, Dofus et trophées, quoi qu'il dépose. En groupe, ses suiveurs gardent aussi le leur. Des sacs pleins d'équipement arrêtent le profil.</value>
+  </data>
   <data name="Mule" xml:space="preserve">
     <value>Mule en combat</value>
   </data>

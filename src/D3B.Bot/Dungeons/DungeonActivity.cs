@@ -342,21 +342,24 @@ public sealed class DungeonActivity : BotActivity
     }
 
     /// <inheritdoc/>
-    /// <remarks>The loot of its fights, but a dungeon's key and the keyring, which the next runs open the dungeons with (D526).</remarks>
+    /// <remarks>The loot of its fights, but what it keeps: a dungeon's key and the keyring, which the next runs open the dungeons with (D526), and its equipment when the profile keeps it (D592).</remarks>
     public override bool Deposits(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return _loot.ContainsKey(stack.ItemId) && !IsKey(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId);
+        return _loot.ContainsKey(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId) && !Keeps(stack);
     }
 
     /// <inheritdoc/>
-    /// <remarks>A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529).</remarks>
+    /// <remarks>
+    /// A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529); the equipment it does not
+    /// wear, when the profile keeps it (D592).
+    /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return IsKey(stack.ItemId);
+        return IsKey(stack.ItemId) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId));
     }
 
     /// <inheritdoc/>

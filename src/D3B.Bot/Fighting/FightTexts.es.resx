@@ -197,6 +197,12 @@
   <data name="DepositAllButWorn" xml:space="preserve">
     <value>Todo salvo el equipamiento</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Guardar el equipamiento</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activado, el personaje nunca deposita equipamiento en el banco ni en el cofre del gremio: amuletos a escudos, armas, mascotas y monturas, Dofus y trofeos, deposite lo que deposite. En grupo, sus seguidores guardan también el suyo. Unas bolsas llenas de él detienen el perfil.</value>
+  </data>
   <data name="ChallengeReward" xml:space="preserve">
     <value>Bonus de los desafíos</value>
   </data>
@@ -301,6 +307,9 @@
   </data>
   <data name="FailStillFull" xml:space="preserve">
     <value>Sigue lleno tras ir al banco: {0} de {1} pods, lleno al {2} %.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Sigue lleno tras ir al banco, {0} de {1} pods: el equipamiento que guarda el perfil llena las bolsas. Sácalo, o desactiva «Guardar el equipamiento».</value>
   </data>
   <data name="CountLoot" xml:space="preserve">
     <value>{0} {1}</value>

@@ -95,6 +95,12 @@
   <data name="DepositAll" xml:space="preserve">
     <value>Everything but what is worn</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Keep equipment</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>On, the character never puts equipment in the bank or the guild's chest: amulets to shields, weapons, pets and mounts, Dofus and trophies, whatever it deposits. In a group, its followers keep theirs too. Bags full of it stop the profile.</value>
+  </data>
   <data name="RuleWhat" xml:space="preserve">
     <value>Choose resources.</value>
   </data>
@@ -208,6 +214,9 @@
   </data>
   <data name="FailStillFullAll" xml:space="preserve">
     <value>Still full once banked, {0} of {1} pods: what is worn weighs more than the {2}% share. Raise it.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Still full once banked, {0} of {1} pods: the equipment the profile keeps fills the bags. Take it out, or turn off Keep equipment.</value>
   </data>
   <data name="IsolatedMaps" xml:space="preserve">
     <value>Isolated maps</value>

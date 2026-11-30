@@ -187,7 +187,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   kamas by another, and leaves. A journey there that says no path while a way to a bank leads from where the character
   stands, a way that failed on it left out, is not travelled, not without a bank, so the caller tries again (D517).
   The activities' deposits, a group master's too, leave out a quest's objects, which neither the bank nor the guild's chest
-  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). `BankDirectory`, one per host and shared by its bots, holds the banks' insides
+  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). The hunt's, the harvest's and the dungeons' also leave out the
+  equipment the character does not wear while their profile keeps it (`KeepEquipment`, on by default; `StoredItems.IsEquipment`, the
+  inventory's equipment tab), which their `Keeps` says, so that a master's group's bank leaves it with every member too (D592); the
+  transfer between the bank and the guild's chest does not ask. `BankDirectory`, one per host and shared by its bots, holds the banks' insides
   (`WorldInsides`), the bankers and their replies, the insides the server showed holding no banker, and the maps where a
   banker's question offered none of the bank's replies, refused for the run (D251). Walking, using,
   changing maps and travelling answer `Busy` during a dialog or an exchange, which the server refuses a walk during.

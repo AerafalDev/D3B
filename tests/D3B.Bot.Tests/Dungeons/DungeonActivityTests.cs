@@ -623,6 +623,22 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public void ADungeonKeepsTheEquipmentOfItsLootUnlessItsProfileSaysOtherwise()
+    {
+        // D592: kept as a dungeon's key is, so that a group's followers keep theirs too (D529).
+        var activity = Activity(TestPlay.DungeonId);
+        var banked = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], KeepEquipment = false, RestartAfterFailure = false }, _play.Tables);
+        var amulet = new InventoryItem(23, TestPlay.Amulet, 1, InventoryItem.NotWorn);
+        var drop = new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty.Add(TestPlay.Amulet, 1));
+
+        activity.OnFightOver(drop, InterruptionResponse.Resume);
+        banked.OnFightOver(drop, InterruptionResponse.Resume);
+
+        Assert.Equal((false, true), (activity.Deposits(amulet), activity.Keeps(amulet)));
+        Assert.Equal((true, false), (banked.Deposits(amulet), banked.Keeps(amulet)));
+    }
+
+    [Fact]
     public async Task AFightLostLeavesTheDungeonForTheRun()
     {
         var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));

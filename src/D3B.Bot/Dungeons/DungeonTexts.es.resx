@@ -203,6 +203,12 @@
   <data name="GoOnFullHelp" xml:space="preserve">
     <value>El personaje nunca va al banco por sus pods: sigue por encima de ellos, con los drops de los combates, y camina más lento. Su tarjeta dice cuándo está lleno.</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Guardar el equipamiento</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activado, el personaje nunca deposita equipamiento en el banco ni en el cofre del gremio: amuletos a escudos, armas, mascotas y monturas, Dofus y trofeos, deposite lo que deposite. En grupo, sus seguidores guardan también el suyo. Unas bolsas llenas de él detienen el perfil.</value>
+  </data>
   <data name="Mule" xml:space="preserve">
     <value>Mula en combate</value>
   </data>
