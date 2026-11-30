@@ -2,6 +2,7 @@ using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.Bot.Fights;
+using D3B.Bot.Hosting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
@@ -97,6 +98,22 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
         Assert.True(settings.FightSpectators);
         Assert.True(settings.FightReadyAtOnce);
         Assert.True(settings.Bots.HasChanges);
+    }
+
+    [Fact]
+    public void AConductChangedBeforeTheHostRanIsGivenToItsBots()
+    {
+        var main = new MainViewModel(new HostRunner(_ => new TaskCompletionSource<BotHostStart>().Task), _localizer, AppPreferences.Load(PreferencesPath));
+        var settings = main.Settings;
+        var host = TestHosts.Of(_play);
+
+        _hosts.Add(host);
+        main.Refresh();
+        settings.FightSpectators = true;
+        settings.Refresh(host.Services);
+
+        Assert.True(_play.Bots.Conduct.AllowsSpectators);
+        Assert.True(settings.FightSpectators);
     }
 
     [Fact]
