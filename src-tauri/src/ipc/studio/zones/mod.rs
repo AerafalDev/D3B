@@ -6,8 +6,9 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::Manager;
 
-use super::blueprints::{KeptFile, PlayersFiles};
 use super::played::to_trash;
+use crate::ipc::shared::PlayersFiles;
+use crate::ipc::studio::blueprints::KeptFile;
 use crate::storage::{StorageError, Store, Zone, ZoneState};
 
 /// A zone of mine, as the World view, the World tab and the Zone field show it.

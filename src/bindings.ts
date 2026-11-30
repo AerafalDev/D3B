@@ -7,6 +7,25 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	/**  The relay's status now. */
+	relayStatus: () => __TAURI_INVOKE<RelayStatus_Serialize>("relay_status"),
+	/**
+	 *  Ends the relayed connections and puts Ankama's configuration back in the client, before an update installs; why it
+	 *  could not, when the `version` file stayed redirected. Off the main thread, since a refused write is tried again.
+	 */
+	relayRestore: () => __TAURI_INVOKE<null>("relay_restore"),
+	/**
+	 *  The cells of the map `map_id` from the packed game data, read off the main thread; why not, when there is no data
+	 *  or no such map.
+	 */
+	mapCells: (mapId: number) => __TAURI_INVOKE<MapCells>("map_cells", { mapId }),
+	/**
+	 *  Watches the frames of `connection`, or none: those kept now; the next come as `InspectorFrames`. The front end
+	 *  watches none as it starts, so that a reload leaves nothing streamed to no one.
+	 */
+	inspectorWatch: (connection: number | null) => __TAURI_INVOKE<FrameSummary_Serialize[]>("inspector_watch", { connection }),
+	/**  The detail of the `number`th frame of `connection`, or why there is none. */
+	inspectorFrame: (connection: number, number: number) => __TAURI_INVOKE<FrameAnswer>("inspector_frame", { connection, number }),
 	appInfo: () => __TAURI_INVOKE<AppInfo_Serialize>("app_info"),
 	/**  Reads the app's settings away from the webview's thread: a sync client may hold the file. */
 	appSettings: () => __TAURI_INVOKE<SettingsRead_Serialize>("app_settings"),
@@ -59,18 +78,6 @@ export const commands = {
 	setCharacterSetting: (key: string, variable: string, value: string | null) => __TAURI_INVOKE<null>("set_character_setting", { key, variable, value }),
 	/**  Closes the notice of the settings a new version of the character `key`'s blueprint could not keep. */
 	dismissDroppedSettings: (key: string) => __TAURI_INVOKE<null>("dismiss_dropped_settings", { key }),
-	/**  The relay's status now. */
-	relayStatus: () => __TAURI_INVOKE<RelayStatus_Serialize>("relay_status"),
-	/**
-	 *  Ends the relayed connections and puts Ankama's configuration back in the client, before an update installs; why it
-	 *  could not, when the `version` file stayed redirected. Off the main thread, since a refused write is tried again.
-	 */
-	relayRestore: () => __TAURI_INVOKE<null>("relay_restore"),
-	/**
-	 *  The cells of the map `map_id` from the packed game data, read off the main thread; why not, when there is no data
-	 *  or no such map.
-	 */
-	mapCells: (mapId: number) => __TAURI_INVOKE<MapCells>("map_cells", { mapId }),
 	/**  The atlas of the packed game data, or why there is none; built off the main thread, its 15,000 positions grouped. */
 	worldAtlas: () => __TAURI_INVOKE<Atlas_Serialize>("world_atlas"),
 	/**
@@ -102,13 +109,6 @@ export const commands = {
 	undoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("undo_zone"),
 	/**  Redo of my zones' last undo: the zone it changed as it now is, or `None` when there was nothing to redo. */
 	redoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("redo_zone"),
-	/**
-	 *  Watches the frames of `connection`, or none: those kept now; the next come as `InspectorFrames`. The front end
-	 *  watches none as it starts, so that a reload leaves nothing streamed to no one.
-	 */
-	inspectorWatch: (connection: number | null) => __TAURI_INVOKE<FrameSummary_Serialize[]>("inspector_watch", { connection }),
-	/**  The detail of the `number`th frame of `connection`, or why there is none. */
-	inspectorFrame: (connection: number, number: number) => __TAURI_INVOKE<FrameAnswer>("inspector_frame", { connection, number }),
 };
 
 /** Events */

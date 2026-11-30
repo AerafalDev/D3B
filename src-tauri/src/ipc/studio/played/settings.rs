@@ -8,9 +8,9 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use super::super::blueprints::PlayersFiles;
 use super::PlayedChanged;
 use crate::bot::{self, Blueprint};
+use crate::ipc::shared::PlayersFiles;
 use crate::storage::{StorageError, Store};
 
 /// Why a character's blueprint or setting was not changed.

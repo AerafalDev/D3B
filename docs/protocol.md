@@ -183,7 +183,7 @@ right. Its header holds, on one line, the connection's counts (understood, read,
   as are those frames' outcome in the list.
 - **Kept**: each connection's last 3,000 frames and 16 MiB at most, whichever comes first, from its start, freed at
   its close: the protocol hands each frame of a connection with pins to the connection's observer, which the IPC keeps
-  in `ipc::inspector` (`protocol::Frames`), each with its number, time, side, name, readable name, outcome and size. A
+  in `ipc::game::inspector` (`protocol::Frames`), each with its number, time, side, name, readable name, outcome and size. A
   secret's frame keeps its name and size only, never its bytes. A frame the tap dropped is not there; the relay's
   status counts them.
 - **Streamed only while watched**: `inspector_watch(Some(connection))` answers with the kept frames' summaries and

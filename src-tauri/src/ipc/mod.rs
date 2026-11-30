@@ -1,24 +1,18 @@
 //! The typed bridge to the webview: every command and event it may use. `src/bindings.ts` is generated from
 //! [`builder`] by the `bindings_are_current` test, so the TypeScript side never declares an IPC type by hand.
+//!
+//! One folder per workstream (ADR 0027), which only that workstream edits; `shared` is what they all read. Tauri takes
+//! one list of commands, so [`builder`] keeps one block per workstream: a workstream adds its command at the end of
+//! its own block, and never merges `src/bindings.ts` by hand but regenerates it with `cargo test`.
 
-mod atlas;
-mod blueprints;
-mod character;
-mod commands;
-mod edit;
-mod graph;
-mod inspector;
-mod lookup;
-mod map;
-mod played;
-mod relay;
-mod zones;
+mod game;
+mod shared;
+mod studio;
 
-pub use blueprints::open_store;
-pub use commands::LoadedData;
-pub use played::start_writer as start_played_writer;
-pub use played::update::start as update_played;
-pub use relay::{start as start_relay, stop as stop_relay};
+pub use game::relay::{start as start_relay, stop as stop_relay};
+pub use shared::{LoadedData, open_store};
+pub use studio::played::start_writer as start_played_writer;
+pub use studio::played::update::start as update_played;
 
 use tauri_specta::{Builder, collect_commands, collect_events};
 
@@ -27,47 +21,55 @@ use tauri_specta::{Builder, collect_commands, collect_events};
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         .commands(collect_commands![
-            commands::app_info,
-            commands::app_settings,
-            commands::set_app_settings,
-            blueprints::blueprints,
-            blueprints::duplicate_blueprint,
-            blueprints::delete_blueprint,
-            blueprints::export_blueprint,
-            blueprints::pick_shared,
-            blueprints::preview_shared,
-            blueprints::import_shared,
-            graph::blueprint_graphs,
-            edit::edit_blueprint,
-            edit::undo_blueprint,
-            edit::redo_blueprint,
-            played::played_characters,
-            played::forget_character,
-            played::settings::set_character_blueprint,
-            played::settings::set_character_setting,
-            played::update::dismiss_dropped_settings,
-            relay::relay_status,
-            relay::relay_restore,
-            map::map_cells,
-            atlas::world_atlas,
-            lookup::items::find_items,
-            lookup::maps::map_at,
-            lookup::maps::find_maps,
-            zones::zones,
-            zones::create_zone,
-            zones::rename_zone,
-            zones::paint_zone,
-            zones::delete_zone,
-            zones::undo_zone,
-            zones::redo_zone,
-            inspector::inspector_watch,
-            inspector::inspector_frame
+            // The game.
+            game::relay::relay_status,
+            game::relay::relay_restore,
+            game::map::map_cells,
+            game::inspector::inspector_watch,
+            game::inspector::inspector_frame,
+            // The studio.
+            studio::app::app_info,
+            studio::app::app_settings,
+            studio::app::set_app_settings,
+            studio::blueprints::blueprints,
+            studio::blueprints::duplicate_blueprint,
+            studio::blueprints::delete_blueprint,
+            studio::blueprints::export_blueprint,
+            studio::blueprints::pick_shared,
+            studio::blueprints::preview_shared,
+            studio::blueprints::import_shared,
+            studio::graph::blueprint_graphs,
+            studio::edit::edit_blueprint,
+            studio::edit::undo_blueprint,
+            studio::edit::redo_blueprint,
+            studio::played::played_characters,
+            studio::played::forget_character,
+            studio::played::settings::set_character_blueprint,
+            studio::played::settings::set_character_setting,
+            studio::played::update::dismiss_dropped_settings,
+            studio::atlas::world_atlas,
+            studio::lookup::items::find_items,
+            studio::lookup::maps::map_at,
+            studio::lookup::maps::find_maps,
+            studio::zones::zones,
+            studio::zones::create_zone,
+            studio::zones::rename_zone,
+            studio::zones::paint_zone,
+            studio::zones::delete_zone,
+            studio::zones::undo_zone,
+            studio::zones::redo_zone,
+            // The bot.
+            // Fights.
         ])
         .events(collect_events![
-            relay::RelayChanged,
-            character::CharacterChanged,
-            inspector::InspectorFrames,
-            played::PlayedChanged
+            // The game.
+            game::relay::RelayChanged,
+            game::character::CharacterChanged,
+            game::inspector::InspectorFrames,
+            // The studio.
+            studio::played::PlayedChanged,
+            // The bot.
+            // Fights.
         ])
 }
 

@@ -3,9 +3,9 @@
 //! once its client is closed, and forgotten into the system's trash; with the blueprint each runs and its settings,
 //! which `settings` changes and `update` brings to a given blueprint's new version.
 
-pub(super) mod follow;
-pub(super) mod settings;
-pub(super) mod update;
+pub(in crate::ipc) mod follow;
+pub(in crate::ipc) mod settings;
+pub(in crate::ipc) mod update;
 
 use std::collections::BTreeMap;
 
@@ -14,10 +14,11 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use super::LoadedData;
-use super::blueprints::{KeptFile, PlayersFiles};
-use super::character::{CharacterSex, Names, Place, breed, place};
 use crate::game::{Sex, View, Who};
+use crate::ipc::game::character::{CharacterSex, Place, breed, place};
+use crate::ipc::shared::Names;
+use crate::ipc::shared::{LoadedData, PlayersFiles};
+use crate::ipc::studio::blueprints::KeptFile;
 use crate::storage::{CHARACTER_SCHEMA, Played, StorageError};
 
 /// How long the last sight of a character on another map waits before it is written again: the owner's "at most once a
@@ -428,7 +429,7 @@ mod tests {
             matches!(
                 list.kept.as_slice(),
                 [KeptFile {
-                    why: crate::ipc::blueprints::KeptWhy::NotACharacter { .. },
+                    why: crate::ipc::studio::blueprints::KeptWhy::NotACharacter { .. },
                     ..
                 }]
             ),

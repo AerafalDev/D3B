@@ -9,8 +9,8 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use super::LoadedData;
 use crate::data::{GameData, MapPosition};
+use crate::ipc::shared::LoadedData;
 use crate::protocol::{ProtocolState, Session};
 use crate::relay::{self, Relay};
 

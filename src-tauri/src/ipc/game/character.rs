@@ -6,14 +6,14 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use std::path::Path;
 use std::sync::Arc;
 
-use super::LoadedData;
 use super::inspector::{self, Inspected, Inspector};
 use super::relay::MapAt;
-use crate::data::{Breed, World, head_file};
+use crate::data::{World, head_file};
 use crate::game::{ActorKind, Context, Live, Monster, Seen, Sex, View, Who};
+use crate::ipc::shared::LoadedData;
+use crate::ipc::shared::{Named, Names};
 use crate::protocol::Observer;
 use crate::relay::BotFrames;
 
@@ -32,10 +32,10 @@ pub(crate) fn follow(
         let handle = handle.clone();
         let build = build.map(str::to_owned);
         let its_build = build.clone();
-        let mut remembering = super::played::Remembering::default();
+        let mut remembering = crate::ipc::studio::played::Remembering::default();
         let live = Box::new(Live::new(move |view: Option<View>| {
             for character in remembering.seen(view.as_ref(), now()) {
-                super::played::remember(&handle, character);
+                crate::ipc::studio::played::remember(&handle, character);
             }
             let loaded = handle.try_state::<LoadedData>();
             let data = loaded
@@ -62,13 +62,6 @@ fn now() -> u64 {
 pub struct CharacterChanged {
     pub connection: u32,
     pub view: Option<CharacterView>,
-}
-
-/// A name in the app's two languages.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
-pub struct Names {
-    pub fr: String,
-    pub en: String,
 }
 
 /// Where the character stands, named when the data is of its connection's build.
@@ -295,16 +288,6 @@ fn actor(seen: &Seen) -> ActorSeen {
     }
 }
 
-/// What the game data names a view with.
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Named<'a> {
-    pub world: &'a World,
-    /// The breeds, in order of id.
-    pub breeds: &'a [Breed],
-    /// The data's folder, which holds the heads; `None` when unknown.
-    pub folder: Option<&'a Path>,
-}
-
 /// What the game data names, given with its build, when that build is `build`, the connection's: another build may
 /// number its maps and breeds otherwise.
 fn for_build<T>(data: Option<(&str, T)>, build: Option<&str>) -> Option<T> {
@@ -313,7 +296,7 @@ fn for_build<T>(data: Option<(&str, T)>, build: Option<&str>) -> Option<T> {
 }
 
 /// The name of `who`'s breed and the file of its head for its sex, from `named`.
-pub(super) fn breed(who: Option<&Who>, named: Option<Named<'_>>) -> (Option<Names>, Option<String>) {
+pub(crate) fn breed(who: Option<&Who>, named: Option<Named<'_>>) -> (Option<Names>, Option<String>) {
     let (Some(who), Some(named)) = (who, named) else {
         return (None, None);
     };
@@ -340,7 +323,7 @@ pub(super) fn breed(who: Option<&Who>, named: Option<Named<'_>>) -> (Option<Name
 }
 
 /// `map_id` placed and named from `world`, which the caller gives only when its build is the connection's.
-pub(super) fn place(map_id: i64, world: Option<&World>) -> Place {
+pub(crate) fn place(map_id: i64, world: Option<&World>) -> Place {
     let position = world.and_then(|world| {
         let id = u32::try_from(map_id).ok()?;
         let index = world.positions.binary_search_by_key(&id, |position| position.id).ok()?;
@@ -378,6 +361,9 @@ pub(super) fn place(map_id: i64, world: Option<&World>) -> Place {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
+
+    use crate::data::Breed;
     use crate::game::Characteristics;
 
     fn json<T: serde::de::DeserializeOwned>(text: &str) -> T {

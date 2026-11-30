@@ -6,11 +6,11 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use super::blueprints::PlayersFiles;
 use super::graph::{BlueprintGraphs, NodeDoes, PinSide, graphs};
 use super::played::PlayedChanged;
 use super::played::follow::follow;
 use crate::bot::{self, End, Id, Refusal, Side};
+use crate::ipc::shared::PlayersFiles;
 use crate::storage::{StorageError, Store};
 
 /// One change to a graph.
