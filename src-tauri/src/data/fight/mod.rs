@@ -2,12 +2,14 @@
 //! with their levels, then the breeds' spells and the monsters' (the owner, 2026-11-30, `docs/data.md`). The fight workstream derives from them
 //! what each spell does; this module only reads the tables and refuses a folder whose references break.
 
+mod breed_spells;
 mod effects;
 mod spells;
 mod states;
 
 use std::path::Path;
 
+pub use breed_spells::{SpellBomb, SpellBombWall, SpellVariant};
 pub use effects::{Characteristic, Effect};
 pub use spells::Spell;
 pub use states::{SpellState, StateIcons};
@@ -23,6 +25,10 @@ pub struct FightTables {
     pub characteristics: Vec<Characteristic>,
     pub states: Vec<SpellState>,
     pub spells: Vec<Spell>,
+    /// The breeds' spells in pairs, whose icons the folder holds at [`breed_spells::icon_file`].
+    pub variants: Vec<SpellVariant>,
+    pub bombs: Vec<SpellBomb>,
+    pub bomb_walls: Vec<SpellBombWall>,
     /// The states' icons the folder holds, whose files [`StateIcons::file`] gives.
     pub state_icons: StateIcons,
 }
@@ -37,9 +43,16 @@ impl FightTables {
             characteristics: manifest.read(folder, "characteristics")?,
             states: manifest.read(folder, "states")?,
             spells: manifest.read(folder, "spells")?,
+            variants: manifest.read(folder, "spell-variants")?,
+            bombs: manifest.read(folder, "spell-bombs")?,
+            bomb_walls: manifest.read(folder, "spell-bomb-walls")?,
             state_icons: StateIcons::listed(manifest),
         }
         .checked()
+        .and_then(|tables| {
+            breed_spells::check(&tables.variants, &tables.spells, manifest)?;
+            Ok(tables)
+        })
     }
 
     fn checked(self) -> Result<Self, DataError> {
@@ -50,6 +63,9 @@ impl FightTables {
         )?;
         unique("states", self.states.iter().map(|state| state.id))?;
         unique("spells", self.spells.iter().map(|spell| spell.id))?;
+        unique("spell variants", self.variants.iter().map(|variant| variant.id))?;
+        unique("spell bombs", self.bombs.iter().map(|bomb| bomb.id))?;
+        unique("spell bomb walls", self.bomb_walls.iter().map(|wall| wall.id))?;
         unique(
             "spell levels",
             self.spells
@@ -89,6 +105,7 @@ impl FightTables {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use breed_spells::icon_file;
     use effects::Operator;
     use spells::{EffectFlag, SpellFlag, SpellLevelFlag, ZoneShape};
     use states::StateFlag;
@@ -99,6 +116,9 @@ mod tests {
         include_str!("../../../../tools/extractor/tests/fixtures/effects/characteristics.json");
     const STATES: &str = include_str!("../../../../tools/extractor/tests/fixtures/states/states.json");
     const SPELLS: &str = include_str!("../../../../tools/extractor/tests/fixtures/spells/spells.json");
+    const VARIANTS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-variants.json");
+    const BOMBS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-bombs.json");
+    const WALLS: &str = include_str!("../../../../tools/extractor/tests/fixtures/breeds/spell-bomb-walls.json");
 
     fn read<T: serde::de::DeserializeOwned>(text: &str) -> Vec<T> {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -110,6 +130,9 @@ mod tests {
             characteristics: read(CHARACTERISTICS),
             states: read(STATES),
             spells: read(SPELLS),
+            variants: read(VARIANTS),
+            bombs: read(BOMBS),
+            bomb_walls: read(WALLS),
             state_icons: StateIcons::default(),
         }
     }
@@ -264,6 +287,65 @@ mod tests {
             let text = SPELLS.replace(known, unknown);
             assert!(serde_json::from_str::<Vec<Spell>>(&text).is_err());
         }
+    }
+
+    #[test]
+    fn reads_the_breeds_spells_the_extractor_writes() {
+        let tables = fixtures().checked().unwrap_or_else(|error| panic!("{error}"));
+        let variant = &tables.variants[0];
+        assert_eq!((variant.breed_id, variant.spell_ids), (8, [201, 32763]));
+        assert_eq!((tables.bombs[0].id, tables.bombs[0].wall_id), (3112, 2));
+        assert_eq!(
+            (tables.bomb_walls[0].spell_id, tables.bomb_walls[0].linear),
+            (13458, true)
+        );
+        let pression = &tables.spells[0];
+        assert_eq!(
+            pression.description.as_ref().map(|text| text.fr.as_str()),
+            Some("Occasionne des dommages Terre.")
+        );
+        assert_eq!(icon_file(pression), "icons/spells/201.png");
+    }
+
+    fn icons(names: &[&str]) -> Manifest {
+        let tables: Vec<String> = names
+            .iter()
+            .map(|name| format!(r#"{{"name":"icons/spells/{name}","path":"icons/spells/{name}.png","sha256":"00"}}"#))
+            .collect();
+        let text = format!(
+            r#"{{"format":7,"build":"0","extractor":"0","tables":[{}]}}"#,
+            tables.join(",")
+        );
+        Manifest::parse(&text).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    #[test]
+    fn refuses_a_variants_spell_lacking_twice_or_without_its_icon() {
+        let tables = fixtures();
+        assert!(breed_spells::check(&tables.variants, &tables.spells, &icons(&["201", "0"])).is_ok());
+        assert!(matches!(
+            breed_spells::check(&tables.variants, &tables.spells, &icons(&["201"])),
+            Err(DataError::MissingTable(name)) if name == "icons/spells/0"
+        ));
+        let mut lacking = tables.variants.clone();
+        lacking[0].spell_ids[1] = 413;
+        assert!(matches!(
+            breed_spells::check(&lacking, &tables.spells, &icons(&["201", "0"])),
+            Err(DataError::Reference {
+                field: "spellIds",
+                target: 413,
+                ..
+            })
+        ));
+        let mut twice = tables.variants.clone();
+        twice[0].spell_ids[1] = 201;
+        assert!(matches!(
+            breed_spells::check(&twice, &tables.spells, &icons(&["201", "0"])),
+            Err(DataError::Duplicate {
+                table: "spell variants' spells",
+                id: 201
+            })
+        ));
     }
 
     #[test]

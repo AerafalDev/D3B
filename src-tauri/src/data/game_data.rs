@@ -77,73 +77,52 @@ mod tests {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/extractor/tests/fixtures/world");
         let folder = std::env::temp_dir().join(format!("d3b-data-test-folder-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{error}"));
-        let names = [
-            "map-positions",
-            "sub-areas",
-            "areas",
-            "zaaps",
-            "worlds",
-            "world-graph-vertices",
-            "world-graph-edges",
+        // Each table the extractor writes, by the folder of its fixture.
+        let fixtures_of: [(&str, &[&str]); 9] = [
+            (
+                "world",
+                &[
+                    "map-positions",
+                    "sub-areas",
+                    "areas",
+                    "zaaps",
+                    "worlds",
+                    "world-graph-vertices",
+                    "world-graph-edges",
+                ],
+            ),
+            (
+                "breeds",
+                &["breeds", "spell-variants", "spell-bombs", "spell-bomb-walls"],
+            ),
+            ("hints", &["hints", "hint-categories"]),
+            ("items", &["items", "item-types", "jobs", "skills"]),
+            ("monsters", &["monsters", "monster-races", "monster-super-races"]),
+            ("npcs", &["npcs", "npc-actions"]),
+            ("effects", &["effects", "characteristics"]),
+            ("states", &["states"]),
+            ("spells", &["spells"]),
         ];
         let mut tables = Vec::new();
-        for name in names {
-            std::fs::copy(
-                fixtures.join(format!("{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
+        for (fixture, names) in fixtures_of {
+            for name in names {
+                std::fs::copy(
+                    fixtures.join(format!("../{fixture}/{name}.json")),
+                    folder.join(format!("{name}.json")),
+                )
+                .unwrap_or_else(|error| panic!("{error}"));
+                tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
+            }
         }
-        std::fs::copy(fixtures.join("../breeds/breeds.json"), folder.join("breeds.json"))
-            .unwrap_or_else(|error| panic!("{error}"));
-        tables.push(r#"{"name":"breeds","path":"breeds.json","sha256":"00"}"#.to_owned());
-        for name in ["hints", "hint-categories"] {
-            std::fs::copy(
-                fixtures.join(format!("../hints/{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
-        }
-        for name in ["items", "item-types", "jobs", "skills"] {
-            std::fs::copy(
-                fixtures.join(format!("../items/{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
-        }
-        for name in ["monsters", "monster-races", "monster-super-races"] {
-            std::fs::copy(
-                fixtures.join(format!("../monsters/{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
-        }
-        for name in ["npcs", "npc-actions"] {
-            std::fs::copy(
-                fixtures.join(format!("../npcs/{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
-        }
-        for (folder_name, name) in [
-            ("effects", "effects"),
-            ("effects", "characteristics"),
-            ("states", "states"),
-            ("spells", "spells"),
+        for picture in [
+            "icons/spells/201",
+            "icons/spells/0",
+            "heads/8-0",
+            "heads/8-1",
+            "heads/9-0",
+            "heads/9-1",
+            "icons/jobs/1",
         ] {
-            std::fs::copy(
-                fixtures.join(format!("../{folder_name}/{name}.json")),
-                folder.join(format!("{name}.json")),
-            )
-            .unwrap_or_else(|error| panic!("{error}"));
-            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
-        }
-        for picture in ["heads/8-0", "heads/8-1", "heads/9-0", "heads/9-1", "icons/jobs/1"] {
             tables.push(format!(
                 r#"{{"name":"{picture}","path":"{picture}.png","sha256":"00"}}"#
             ));
@@ -198,6 +177,7 @@ mod tests {
         assert_ne!(data.npcs.bankers.len(), 0);
         assert_ne!(data.fight.effects.len(), 0);
         assert_ne!(data.fight.spells.len(), 0);
+        assert_ne!(data.fight.variants.len(), 0);
         assert!(
             data.fight
                 .states
