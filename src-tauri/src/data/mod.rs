@@ -9,10 +9,7 @@ mod breeds;
 mod game_data;
 #[cfg_attr(
     not(test),
-    expect(
-        dead_code,
-        reason = "D3B's blueprints per harvesting profession and the items' picker read them from step 3's PR 4"
-    )
+    expect(dead_code, reason = "D3B's blueprints per harvesting profession read them")
 )]
 mod items;
 mod manifest;
@@ -52,6 +49,7 @@ pub use map_flag::MapFlag;
 pub use maps::{CELL_COUNT, MapData, cell, read_map};
 pub use monsters::Monster;
 pub use text::Text;
+pub use world::atlas::{atlas, hint_picture, hints_on, in_folder, tile_files};
 #[cfg(test)]
 pub use world::graph::{Edge, TransitionType, Vertex};
 pub use world::graph::{Transition, WorldGraph};

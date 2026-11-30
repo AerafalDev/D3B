@@ -2,14 +2,13 @@
 //! each zoom with the files of its tiles and its hints, and the game's sub-areas grouped by area, each with the maps it
 //! covers on each of those worlds, the resources it holds and how many monsters live there.
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde::Serialize;
 use specta::Type;
 use tauri::Manager;
 
-use crate::data::{self, Hint, ItemTables, MapFlag, World, WorldMap};
+use crate::data::{self, Hint, ItemTables, World, WorldMap, in_folder};
 use crate::ipc::shared::Names;
 use crate::ipc::shared::{LoadedData, Unfinished, Unloaded, blocking};
 
@@ -185,9 +184,6 @@ pub async fn world_atlas(app: tauri::AppHandle) -> Result<Atlas, AtlasError> {
     .await
 }
 
-/// The coordinates of a sub-area's maps on one world, and those where one of them has the priority.
-type Covered = (BTreeSet<[i16; 2]>, BTreeSet<[i16; 2]>);
-
 /// The game data's world, worlds, hints and items.
 type Game<'a> = (&'a World, &'a [WorldMap], &'a [Hint], &'a ItemTables);
 
@@ -211,96 +207,53 @@ fn names(text: &crate::data::Text) -> Names {
     }
 }
 
-/// The atlas of the game data, whose tiles and pictures are in `folder`: the worlds the client shows with their hints,
-/// and the named areas' named sub-areas that hold at least one map, their maps on the worlds shown and their resources.
+/// The atlas of the game data, whose tiles and pictures are in `folder`, as the World view draws it.
 fn atlas((world, worlds, hints, items): Game, folder: &Path) -> Atlas {
-    let shown: Vec<&WorldMap> = worlds.iter().filter(|one| one.visible).collect();
-    let shown_ids: BTreeSet<i32> = shown.iter().map(|one| one.id).collect();
-    // Each sub-area's maps, by world then by coordinates: a map's floors share them; and those with the priority.
-    let mut maps: BTreeMap<i32, BTreeMap<i32, Covered>> = BTreeMap::new();
-    let mut held = BTreeSet::new();
-    for position in &world.positions {
-        held.insert(position.sub_area_id);
-        let priority = position.flags.contains(&MapFlag::HasPriorityOnWorldmap);
-        // The client parks at 0, 0 the maps it draws nowhere (1,820 on the Twelve: dungeons, houses, guild halls); only
-        // those with the priority are truly there (Village d'Amakna's). 3.7.13.17, inferred from the data and checked on
-        // the World tab, not read from the client's code.
-        let parked = (position.x, position.y) == (0, 0) && !priority;
-        if shown_ids.contains(&position.world_map) && !parked {
-            let (at, first) = maps
-                .entry(position.sub_area_id)
-                .or_default()
-                .entry(position.world_map)
-                .or_default();
-            at.insert([position.x, position.y]);
-            if priority {
-                first.insert([position.x, position.y]);
-            }
-        }
-    }
-    // The professions and resources the sub-areas listed hold, gathered as they are listed.
-    let mut jobs = BTreeMap::new();
-    let mut resources = BTreeMap::new();
-    let areas = world
-        .areas
-        .iter()
-        .filter_map(|area| {
-            // Named first, so that what a sub-area left out holds never enters the tables.
-            let name = area.name.as_ref()?;
-            let sub_areas: Vec<AtlasSubArea> = world
-                .sub_areas
-                .iter()
-                .filter(|sub_area| sub_area.area_id == area.id && held.contains(&sub_area.id))
-                .filter_map(|sub_area| {
-                    let name = sub_area.name.as_ref()?;
-                    let held = items.resources(&sub_area.harvestables);
-                    for resource in &held {
-                        jobs.entry(resource.job.id).or_insert(resource.job);
-                        resources
-                            .entry((resource.job.id, resource.item.level, resource.item.id))
-                            .or_insert(resource.item);
-                    }
-                    Some(AtlasSubArea {
-                        id: sub_area.id,
-                        name: names(name),
-                        level: sub_area.level,
-                        maps: maps
-                            .get(&sub_area.id)
-                            .into_iter()
-                            .flatten()
-                            .map(|(world, (at, first))| WorldMaps {
-                                world: *world,
-                                at: at.iter().copied().collect(),
-                                priority: first.iter().copied().collect(),
-                            })
-                            .collect(),
-                        resources: held.iter().map(|resource| resource.item.id).collect(),
-                        monsters: u32::try_from(sub_area.monsters.iter().collect::<BTreeSet<_>>().len())
-                            .unwrap_or(u32::MAX),
+    let atlas = data::atlas(world, worlds, items);
+    let areas = atlas.areas.into_iter().map(|area| AtlasArea {
+        id: area.area.id,
+        name: names(area.name),
+        sub_areas: area
+            .sub_areas
+            .into_iter()
+            .map(|listed| AtlasSubArea {
+                id: listed.sub_area.id,
+                name: names(listed.name),
+                level: listed.sub_area.level,
+                maps: listed
+                    .maps
+                    .into_iter()
+                    .map(|(world, covered)| WorldMaps {
+                        world,
+                        at: covered.at.into_iter().collect(),
+                        priority: covered.priority.into_iter().collect(),
                     })
-                })
-                .collect();
-            (!sub_areas.is_empty()).then(|| AtlasArea {
-                id: area.id,
-                name: names(name),
-                sub_areas,
+                    .collect(),
+                resources: listed.resources,
+                monsters: listed.monsters,
             })
-        })
-        .collect();
+            .collect(),
+    });
     Atlas {
-        worlds: shown.into_iter().map(|one| atlas_world(one, hints, folder)).collect(),
-        areas,
-        jobs: jobs
-            .into_values()
+        worlds: atlas
+            .worlds
+            .into_iter()
+            .map(|one| atlas_world(one, hints, folder))
+            .collect(),
+        areas: areas.collect(),
+        jobs: atlas
+            .jobs
+            .into_iter()
             .map(|job| AtlasJob {
                 id: job.id,
                 name: names(&job.name),
                 icon: ItemTables::job_icon(job).map(|file| in_folder(folder, &file)),
             })
             .collect(),
-        resources: resources
+        resources: atlas
+            .resources
             .into_iter()
-            .map(|((job, _, _), item)| AtlasResource {
+            .map(|(job, item)| AtlasResource {
                 id: item.id,
                 name: names(&item.name),
                 level: item.level,
@@ -311,33 +264,15 @@ fn atlas((world, worlds, hints, items): Game, folder: &Path) -> Atlas {
     }
 }
 
-/// The file of the data folder's `file`, a path relative to it, as the platform writes it.
-pub(super) fn in_folder(folder: &Path, file: &str) -> String {
-    file.split('/')
-        .fold(folder.to_path_buf(), |path, part| path.join(part))
-        .to_string_lossy()
-        .into_owned()
-}
-
 fn atlas_world(world: &WorldMap, hints: &[Hint], folder: &Path) -> AtlasWorld {
-    let tiles = folder.join("tiles").join(world.id.to_string());
-    let pictures = folder.join("icons").join("hints");
-    let mut drawn: Vec<&Hint> = hints.iter().filter(|hint| hint.world_map_id == world.id).collect();
-    drawn.sort_by_key(|hint| (hint.kind(), hint.id));
-    let drawn = drawn
-        .into_iter()
-        .map(|hint| {
-            let picture = pictures.join(format!("{}.png", hint.gfx));
-            AtlasHint {
-                id: hint.id,
-                kind: hint.kind().into(),
-                name: names(&hint.name),
-                at: [hint.x, hint.y],
-                level: hint.level,
-                picture: picture.is_file().then(|| picture.to_string_lossy().into_owned()),
-            }
-        })
-        .collect();
+    let drawn = data::hints_on(hints, world).into_iter().map(|hint| AtlasHint {
+        id: hint.id,
+        kind: hint.kind().into(),
+        name: names(&hint.name),
+        at: [hint.x, hint.y],
+        level: hint.level,
+        picture: data::hint_picture(folder, hint),
+    });
     AtlasWorld {
         id: world.id,
         name: world.name.as_ref().map(names),
@@ -350,21 +285,16 @@ fn atlas_world(world: &WorldMap, hints: &[Hint], folder: &Path) -> AtlasWorld {
         zooms: world
             .zooms
             .iter()
-            .map(|zoom| {
-                let level = tiles.join(zoom.percent.to_string());
-                AtlasZoom {
-                    percent: zoom.percent,
-                    width: zoom.width,
-                    height: zoom.height,
-                    columns: zoom.columns,
-                    rows: zoom.rows,
-                    tiles: (1..=zoom.columns * zoom.rows)
-                        .map(|n| level.join(format!("{n}.jpg")).to_string_lossy().into_owned())
-                        .collect(),
-                }
+            .map(|zoom| AtlasZoom {
+                percent: zoom.percent,
+                width: zoom.width,
+                height: zoom.height,
+                columns: zoom.columns,
+                rows: zoom.rows,
+                tiles: data::tile_files(folder, world, zoom),
             })
             .collect(),
-        hints: drawn,
+        hints: drawn.collect(),
     }
 }
 

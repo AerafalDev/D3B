@@ -1,3 +1,4 @@
+pub(super) mod atlas;
 pub(super) mod graph;
 pub(super) mod world_maps;
 

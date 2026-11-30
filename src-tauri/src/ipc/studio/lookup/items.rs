@@ -7,10 +7,11 @@ use serde::Serialize;
 use specta::Type;
 use tauri::Manager;
 
+use crate::data::in_folder;
 use crate::data::{Item, ItemTables};
 use crate::ipc::shared::LoadedData;
 use crate::ipc::shared::Names;
-use crate::ipc::studio::atlas::{AtlasError, in_folder};
+use crate::ipc::studio::atlas::AtlasError;
 
 /// An item as the field shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
