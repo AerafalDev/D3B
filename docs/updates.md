@@ -123,6 +123,10 @@ Each on the owner's go, with installers for the six targets and its `latest.json
 - **v0.14.0** (2026-11-13), the data's format 2 and the new shell (status bar, inspector, Lucide icons, the breed's
   head), its packages carrying `THIRD-PARTY-NOTICES.txt` (#205, #213, #214).
 
+0.15.0's release PR was closed unmerged (the owner, 2026-11-26): `main`'s 1.x sorted above `next`'s 0.x. The next
+pre-release is **v2.0.0-alpha.1**, then `v2.0.0-alpha.N` ([ADR 0026](adr/0026-next-versions-are-2-0-0-alpha-n-pre-releases.md));
+the MSI carries `2.0.0.N`, Windows Installer needing numbers.
+
 ## Not yet
 
 - A bot running will veto the restart and the install on close, once bots exist.

@@ -128,6 +128,18 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: bun scripts/appimage-notices.ts "$TARGET"
+      - name: The MSI's version, from the tag
+        if: contains(matrix.bundles, 'msi')
+        shell: bash
+        env:
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: |
+          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-alpha\.([0-9]+)$ ]]; then
+            version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+            jq --arg version "$version" '.bundle.windows.wix.version = $version' src-tauri/tauri.release.conf.json > release.conf.json
+            mv release.conf.json src-tauri/tauri.release.conf.json
+            echo "The MSI is version $version"
+          fi
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -16,7 +16,8 @@ paths:
 - **Releases**: release-please keeps a release PR from the Conventional Commits on `next`; Claude merges it only on the
   owner's go. Its release triggers `release.yml`, which builds the six targets (Windows, macOS, Linux; x64 and ARM64),
   with the game data of the build named in `.github/game-data.json`, and attaches the installers and the updater's
-  `latest.json`. Until `next` replaces `main`, releases are pre-releases.
+  `latest.json`. Until `next` replaces `main` (ADR 0025), releases are pre-releases `v2.0.0-alpha.N` (ADR 0026),
+  the MSI's numeric version set from the tag; remove `release-as` from `release-config.json` once alpha.1 is out.
 - **release-please runs as the owner's GitHub App** (variable `RELEASE_APP_CLIENT_ID`, secret `RELEASE_APP_PRIVATE_KEY`), never with
   `GITHUB_TOKEN`: GitHub runs no workflow on a PR that `GITHUB_TOKEN` opens, and the ruleset needs CI's checks.
 - **Formatting**: Biome expands every JSON object and array, as release-please's `JSON.stringify` writes them; keep it

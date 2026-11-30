@@ -10,6 +10,9 @@
       "release-type": "node",
       "package-name": "d3b",
       "prerelease": true,
+      "versioning": "prerelease",
+      "prerelease-type": "alpha",
+      "release-as": "2.0.0-alpha.1",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
