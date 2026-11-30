@@ -178,7 +178,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   on the zaaps it knows and the kamas it carries (`WorldTravel.RulesOf`, D83), none when the running activity takes no zaap
   (`BotActivity.UsesTeleports`, the profile's `UseZaaps`, D436). A teleport counts as as many map changes as
   the running activity says (`BotActivity.TeleportChanges`, `WorldPathRules.TeleportChanges`), so that a zaap is taken only
-  when it saves that many, and never on a tie with a walk (D167). A journey may also seek zones of maps, vertices of the world graph
+  when it saves that many, and never on a tie with a walk (D167). The running activity may amend the rules of all its journeys, its
+  banking's too (`BotActivity.JourneyRules`, through `BotContext.JourneyRules`), such as the harvest's safe journeys going round
+  sub-areas and maps (D591). A journey may also seek zones of maps, vertices of the world graph
   (`TravelAsync(maps, zones, ...)`, D425): the character has arrived when its vertex, found from its cell, is one of them, so another zone
   of its own map is reached by leaving the map and coming back. An activity may also end a journey on the map it is about to leave,
   asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495).
@@ -307,7 +309,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   nothing, a resource no bot saw counting on 17 % of the maps of the sub-areas listing it, those listing over 40 left out
   (`AutomaticPlace.UnseenShare`, `MostListed`), until a bot sees it (`HarvestPlace`, `AutomaticPlace`, D166, D264, D586), its name before
   the tour on the card; a zaap only when it saves the profile's number of maps, 5 by default (`HarvestSettings.ZaapSaving`,
-  D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). The module reads a profile stored before as it harvested, and gives six presets (D168).
+  D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). Its journeys, to the place, through
+  the tours, to the bank and back, go round the sub-areas above the character's level, none while its level is unknown, and the maps
+  `HarvestShutMaps` holds lost to a group (D582), but for the sub-areas of the rotation's zones, crossing the fewest when no other way
+  leads (`HarvestSettings.SafeJourneys`, on by default, `HarvestActivity.JourneyRules`, D591). The module reads a profile stored before as it harvested, and gives six presets (D168).
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character
@@ -1348,7 +1353,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   also teleports, from every map the server lets it teleport from and has not refused a teleport from, to the
   zaap of every map it knows one on whose cost it carries (`TeleportCost`), one change like the others (D83). It gives
   the cells each map is left from (`ExitCells`), a door's around its element. Built once per pack and shared; a search
-  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400).
+  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400). A vertex of a
+  sub-area or a map the rules avoid (`WorldPathRules.AvoidedSubAreas`, `AvoidedMaps`) costs 100,000 more to enter, over any path
+  entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D591).
 - The rules of a fight, in `D3B.Engine.Fights` (9c, D185 to D190), pure, on the pack's catalogs (D182):
   - `Combatant`, a fighter as the rules see it: team, cell, AP, MP, range, lock, dodge, life, summons, breed or monster,
     its grade and properties, summoner, states, and the buffs it holds by the spell that gave each (`HeldBuff`, D227). `CellSet`, a set of a map's cells as 560 bits, which the rules pass around

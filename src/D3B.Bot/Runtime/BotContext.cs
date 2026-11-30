@@ -85,6 +85,16 @@ public sealed class BotContext
     /// <summary>Gets whether a journey may teleport to a zaap at all: as the running activity says, yes without one (D436).</summary>
     public bool UsesTeleports => _bot.Activity?.Activity.UsesTeleports ?? true;
 
+    /// <summary>Gets the rules a journey follows: as the running activity makes them from those given, those given without one (D591).</summary>
+    /// <param name="rules">The rules the character's state gives.</param>
+    /// <returns>The rules.</returns>
+    public WorldPathRules JourneyRules(WorldPathRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        return _bot.Activity?.Activity.JourneyRules(rules, State) ?? rules;
+    }
+
     /// <summary>Gets the bot's log.</summary>
     public ILogger Log => _bot.Log;
 

@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using D3B.Bot.Characters;
 
 namespace D3B.Bot.Harvesting;
@@ -73,6 +74,13 @@ internal sealed class HarvestShutMaps
     public bool IsLost(long mapId)
     {
         return _lost.ContainsKey(mapId);
+    }
+
+    /// <summary>Gets the maps a group beat the character on, below the level that brings each back.</summary>
+    /// <returns>The maps, a copy.</returns>
+    public IReadOnlySet<long> LostMaps()
+    {
+        return _lost.Count is 0 ? FrozenSet<long>.Empty : _lost.Keys.ToFrozenSet();
     }
 
     /// <summary>Gets whether the tours leave a map out.</summary>

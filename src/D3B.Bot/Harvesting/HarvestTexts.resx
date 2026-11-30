@@ -413,6 +413,12 @@
   <data name="SafeLevelHelp" xml:space="preserve">
     <value>Leaves out the sub-areas above the character's level, whose monsters would attack it.</value>
   </data>
+  <data name="SafeJourneys" xml:space="preserve">
+    <value>Safe journeys</value>
+  </data>
+  <data name="SafeJourneysHelp" xml:space="preserve">
+    <value>Its journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing them only when no other way leads, but for the place harvested.</value>
+  </data>
   <data name="Rotation" xml:space="preserve">
     <value>Sub-areas in rotation</value>
   </data>

@@ -413,6 +413,12 @@
   <data name="SafeLevelHelp" xml:space="preserve">
     <value>Descarta las subzonas por encima del nivel del personaje, cuyos monstruos lo atacarían.</value>
   </data>
+  <data name="SafeJourneys" xml:space="preserve">
+    <value>Trayectos seguros</value>
+  </data>
+  <data name="SafeJourneysHelp" xml:space="preserve">
+    <value>Sus trayectos rodean las subzonas por encima del nivel del personaje y los mapas donde un grupo lo venció, y solo los cruzan si ningún otro camino lleva, salvo el lugar cosechado.</value>
+  </data>
   <data name="Rotation" xml:space="preserve">
     <value>Subzonas en rotación</value>
   </data>

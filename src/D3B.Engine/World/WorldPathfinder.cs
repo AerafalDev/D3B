@@ -32,7 +32,9 @@ namespace D3B.Engine.World;
 /// Every map change costs the same, a teleport and an NPC's dialog too: the character walks across a map or the server moves it, then the
 /// client loads the next, a few seconds either way (client.md), so the quickest path is the one with the fewest. A
 /// teleport may count as more (<see cref="WorldPathRules.TeleportChanges"/>), so that a zaap is taken only when it saves
-/// that many changes, and paid only then; one that saves nothing is never taken (D167). Dijkstra's search, with no estimate: map actions and teleports lead anywhere, so no distance between maps bounds what
+/// that many changes, and paid only then; one that saves nothing is never taken (D167). A vertex the rules avoid
+/// (<see cref="WorldPathRules.AvoidedSubAreas"/>, <see cref="WorldPathRules.AvoidedMaps"/>) costs more to enter than any path
+/// entering none, so that the path crosses the fewest of them, then makes the fewest changes (D591). Dijkstra's search, with no estimate: map actions and teleports lead anywhere, so no distance between maps bounds what
 /// is left.
 /// </para>
 /// <para>
@@ -50,6 +52,10 @@ public sealed class WorldPathfinder
     private const int ChangeCost = 2;
     private const int KamasPerCoordinate = 10;
     private const int OtherWorldMapCost = 1000;
+
+    // Over what any path entering no avoided vertex costs, a change for each of the graph's 11,025 vertices and a teleport to
+    // each zaap: the search crosses the fewest avoided vertices first, then makes the fewest changes (D591).
+    private const int AvoidedCost = 100_000;
     private const int NoVertex = -1;
 
     private readonly Criterion?[] _criteria;
@@ -284,7 +290,7 @@ public sealed class WorldPathfinder
                     continue;
 
                 var transition = Followed(vertex, edge, rules);
-                var cost = costs[vertex] + ChangeCost;
+                var cost = costs[vertex] + ChangeCost + AvoidanceOf(edge.To, rules);
 
                 if (transition < 0 || cost >= costs[edge.To])
                     continue;
@@ -300,7 +306,7 @@ public sealed class WorldPathfinder
                 {
                     var to = _npcWayTo[way];
                     var index = WorldStep.OfNpcWay(way);
-                    var cost = costs[vertex] + ChangeCost;
+                    var cost = costs[vertex] + ChangeCost + AvoidanceOf(to, rules);
 
                     if (closed[to] || cost >= costs[to] || !MayEnter(to, rules.Facts) || rules.Banned.Contains(index) || rules.NoNpcWays.Contains(way))
                         continue;
@@ -314,14 +320,15 @@ public sealed class WorldPathfinder
 
             if (origins is not null && zaaps.Count > 0 && _positions[vertex] is { AllowsTeleport: true } place && !rules.NoTeleportFrom.Contains(vertices[vertex].MapId))
             {
-                var cost = costs[vertex] + (ChangeCost * rules.TeleportChanges) + 1;
+                var teleport = costs[vertex] + (ChangeCost * rules.TeleportChanges) + 1;
 
-                // Vertices come in order of cost, and every teleport costs the same: a zaap this one reaches, or one
+                // Vertices come in order of cost, and every teleport to a zaap costs the same: a zaap this one reaches, or one
                 // already as near, no later vertex brings nearer, so it leaves the list. One the character cannot pay
                 // from here stays, for a vertex nearer it.
                 for (var i = zaaps.Count - 1; i >= 0; i--)
                 {
                     var zaap = zaaps[i];
+                    var cost = teleport + AvoidanceOf(zaap, rules);
 
                     if (!closed[zaap] && cost < costs[zaap])
                     {
@@ -426,6 +433,11 @@ public sealed class WorldPathfinder
         }
 
         return exits;
+    }
+
+    private int AvoidanceOf(int vertex, WorldPathRules rules)
+    {
+        return rules.AvoidedMaps.Contains(Graph.Vertices.Span[vertex].MapId) || rules.AvoidedSubAreas.Contains(_subAreas[vertex]) ? AvoidedCost : 0;
     }
 
     private bool MayEnter(int vertex, CriterionFacts facts)

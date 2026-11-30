@@ -29,6 +29,9 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets whether the place the activity chooses is never above the character's level, so that its monsters do not overwhelm it.</summary>
     public bool SafeLevel { get; set; } = true;
 
+    /// <summary>Gets or sets whether the activity's journeys, to its place, through its tours, to the bank and back, go round the maps of the sub-areas above the character's level and those a group beat it on, crossing the fewest when no other way leads, but for the place's own (D591).</summary>
+    public bool SafeJourneys { get; set; } = true;
+
     /// <summary>Gets or sets the zone of the project to harvest in, by its id, when <see cref="Place"/> is <see cref="HarvestPlace.Zone"/> (D415).</summary>
     public string Zone { get; set; } = "";
 

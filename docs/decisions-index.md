@@ -1164,3 +1164,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.2.1 (D589)
 
 - [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
+
+## The harvest's safe journeys (D591)
+
+- [D591](decisions/d591-harvest-safe-journeys.md#d591-the-harvests-journeys-go-round-the-sub-areas-above-the-characters-level-and-the-maps-a-group-beat-it-on-crossing-the-fewest-only-when-no-other-way-leads-a-setting-on-by-default) The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default (2026-11-30)
+  - Measured on the pack of 3.7.14.18 and the world graph; the client's aggression fields, the highest monster less 20, learning in game and `SafeLevel` widened rejected.

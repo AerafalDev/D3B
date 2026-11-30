@@ -3,6 +3,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
+using D3B.Engine.World;
 
 namespace D3B.Bot.Activities;
 
@@ -52,6 +53,15 @@ public abstract class BotActivity
     /// <summary>Gets whether the activity's journeys to the bank may teleport to a zaap, the general banking settings weighed (D405, D436).</summary>
     /// <remarks>As its other journeys by default; a master's group goes to the bank by it (D442).</remarks>
     public virtual bool BanksByTeleport => UsesTeleports;
+
+    /// <summary>Gets the rules the activity's journeys follow, its banking's included, from those the character's state gives: such as the maps they go round (D591).</summary>
+    /// <param name="rules">The rules the character's state gives.</param>
+    /// <param name="state">The character's state.</param>
+    /// <returns>The rules; those given by default, as before.</returns>
+    public virtual WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        return rules;
+    }
 
     /// <summary>Gets whether the AI plays the fights that cut the activity's steps, then the activity answers them once over (D198, D202).</summary>
     /// <remarks>None by default: the player plays them, as before step 9, unless the bot's switch has the AI play every fight.</remarks>
