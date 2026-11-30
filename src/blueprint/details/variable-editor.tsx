@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableChange } from "@/bindings.ts";
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { cn } from "@/lib/utils.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
 import { SettingEditor } from "@/settings/setting-editor.tsx";
 import { DetailRow } from "./detail-row.tsx";
 

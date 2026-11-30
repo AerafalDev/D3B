@@ -1,9 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import { initI18n } from "@/i18n/i18n.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
 import { VariableEditor } from "./variable-editor.tsx";
 
 const pods: BlueprintSummary["variables"][number] = {

@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Atlas_Serialize } from "@/bindings.ts";
+import { useLibrary } from "@/blueprint/blueprints-store.ts";
 import { named } from "@/characters/names.ts";
 import { usePlayed } from "@/characters/played/played-store.ts";
 import { Button } from "@/components/ui/button.tsx";
-import { useLibrary } from "@/library/library-store.ts";
 import { zoneOf } from "@/settings/zone-of.ts";
 import { useWorld } from "@/world/world-store.ts";
 import { ResourcesByJob } from "./resources-by-job.tsx";

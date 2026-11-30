@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
-
+import { ImportPreview } from "@/blueprint/share/import-preview.tsx";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable.tsx";
 import { Inspector } from "@/inspector/inspector.tsx";
 import { InspectorHeader } from "@/inspector/inspector-header.tsx";
 import { usePanelOpening } from "@/inspector/use-panel-opening.ts";
 import { cn } from "@/lib/utils.ts";
 import { useAppSettings } from "@/settings/app-settings.ts";
-import { ImportPreview } from "@/share/import-preview.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 import { useLayout } from "./layout-store.ts";
 import { ActivityBar } from "./parts/activity-bar.tsx";

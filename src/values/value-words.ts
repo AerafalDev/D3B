@@ -3,11 +3,11 @@ import i18next from "i18next";
 import { commands } from "@/bindings.ts";
 import { named } from "@/characters/names.ts";
 import { languages } from "@/i18n/i18n.ts";
-import { valueText } from "@/library/value-text.ts";
 import { useWorld } from "@/world/world-store.ts";
 import { folded } from "@/world/world-tree.ts";
 import { useZones } from "@/zone/zones-store.ts";
 import { parseDuration } from "./duration.ts";
+import { valueText } from "./value-text.ts";
 
 /** Whether `sought`, folded, is one of `words` in any language the interface speaks: "oui" is true in English too. */
 function said(sought: string, ...words: ("yes" | "no" | "true" | "false")[]): boolean {

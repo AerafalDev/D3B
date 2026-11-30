@@ -2,12 +2,12 @@ import { ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
+import { type BlueprintSummary, useLibrary } from "@/blueprint/blueprints-store.ts";
+import { givenText } from "@/blueprint/given-text.ts";
+import { blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 import { type PlayedCharacter, usePlayed } from "@/characters/played/played-store.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
-import { givenText } from "@/library/given-text.ts";
-import { type BlueprintSummary, useLibrary } from "@/library/library-store.ts";
-import { blueprintName, openBlueprint } from "@/library/open-blueprint.ts";
-import { shapedText } from "@/library/value-text.ts";
+import { shapedText } from "@/values/value-text.ts";
 import { SettingEditor } from "./setting-editor.tsx";
 
 /** The list's value for "no blueprint": no blueprint's id holds a space. */

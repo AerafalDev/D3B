@@ -1,6 +1,6 @@
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
+import { givenText } from "@/blueprint/given-text.ts";
 import { openEditor } from "@/shell/parts/editor-store.ts";
-import { givenText } from "./given-text.ts";
-import type { BlueprintSummary } from "./library-store.ts";
 
 /** The editor id of a blueprint's tab. */
 export const BLUEPRINT_EDITOR = "blueprint:";

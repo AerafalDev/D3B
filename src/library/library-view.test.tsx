@@ -1,9 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import i18next from "i18next";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
 import { initI18n } from "@/i18n/i18n.ts";
-import type { BlueprintSummary } from "./library-store.ts";
 
 // The editor area, faked: the editors opened.
 const opened = vi.hoisted(() => ({ editors: [] as unknown[], closed: [] as string[] }));
@@ -13,10 +12,10 @@ vi.mock("@/shell/parts/editor-store.ts", () => ({
   useEditors: (select: (store: { active: string | null }) => unknown) => select({ active: "blueprint:hunt" }),
 }));
 
-const { useLibrary } = await import("./library-store.ts");
+const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 const { LibraryView } = await import("./library-view.tsx");
 const { useGraphs } = await import("@/blueprint/graph-store.ts");
-const { useShare } = await import("@/share/share-store.ts");
+const { useShare } = await import("@/blueprint/share/share-store.ts");
 
 function blueprint(id: string, given: boolean, more: Partial<BlueprintSummary> = {}): BlueprintSummary {
   const base = { id, name: id, description: `${id}'s description`, given, version: 1, basedOn: null, problems: 0 };

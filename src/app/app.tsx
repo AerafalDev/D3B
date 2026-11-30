@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-
+import { useLibrary } from "@/blueprint/blueprints-store.ts";
 import { useCharacters } from "@/characters/character-store.ts";
 import { usePlayed } from "@/characters/played/played-store.ts";
 import { useInspector } from "@/inspector/inspector-store.ts";
-import { useLibrary } from "@/library/library-store.ts";
 import { useRelay } from "@/relay/relay-store.ts";
 import { useAppSettings } from "@/settings/app-settings.ts";
 import { Shell } from "@/shell/shell.tsx";

@@ -3,7 +3,7 @@ import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { initI18n } from "@/i18n/i18n.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
+import type { BlueprintSummary } from "./blueprints-store.ts";
 import { MyBlueprint } from "./my-blueprint.tsx";
 
 const variable = (id: string, valueType: string, json: string | null, perCharacter: boolean) => ({

@@ -28,7 +28,7 @@ vi.mock("@/bindings.ts", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: (text: string) => backEnd.toasts.push(text) } }));
 
-const { useLibrary } = await import("./library-store.ts");
+const { useLibrary } = await import("./blueprints-store.ts");
 
 const harvest = {
   id: "automatic-harvest",

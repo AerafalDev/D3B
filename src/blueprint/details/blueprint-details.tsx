@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import type { GraphEdit_Deserialize, GraphView_Serialize, ProblemView, VariableChange } from "@/bindings.ts";
+import type { BlueprintSummary } from "@/blueprint/blueprints-store.ts";
+import { givenText } from "@/blueprint/given-text.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
-import { givenText } from "@/library/given-text.ts";
-import type { BlueprintSummary } from "@/library/library-store.ts";
-import { shapedText, typeText, valueText } from "@/library/value-text.ts";
+import { shapedText, typeText, valueText } from "@/values/value-text.ts";
 import { type GraphNode, graphSentences } from "../node-sentence.ts";
 import { pinLabel } from "../pin-label.ts";
 import { CasesEditor } from "./cases-editor.tsx";

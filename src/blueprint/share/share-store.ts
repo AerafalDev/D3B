@@ -3,8 +3,8 @@ import { toast } from "sonner";
 import { create } from "zustand";
 
 import { commands, type SharedPreview_Serialize, type ShareFailure } from "@/bindings.ts";
-import { type BlueprintSummary, playerTexts, useLibrary } from "@/library/library-store.ts";
-import { blueprintName, openBlueprint } from "@/library/open-blueprint.ts";
+import { type BlueprintSummary, playerTexts, useLibrary } from "@/blueprint/blueprints-store.ts";
+import { blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 
 /** A `.d3b` file read, as the import's preview shows it (`docs/bot.md`, "Storage"). */
 export type SharedPreview = SharedPreview_Serialize;
