@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::breeds::{self, Breed};
+use super::fight::FightTables;
 use super::items::ItemTables;
 use super::manifest::{DataError, Manifest};
 use super::monsters::MonsterTables;
@@ -31,6 +32,8 @@ pub struct GameData {
     pub monsters: MonsterTables,
     /// The NPCs, their actions and dialogs, and the bankers.
     pub npcs: NpcTables,
+    /// The effects and characteristics a fight reads.
+    pub fight: FightTables,
 }
 
 impl GameData {
@@ -47,6 +50,7 @@ impl GameData {
         let item_ids = items.items.iter().map(|item| item.id).collect();
         let monsters = MonsterTables::load(folder, &manifest, &item_ids, &world.sub_areas)?;
         let npcs = NpcTables::load(folder, &manifest)?;
+        let fight = FightTables::load(folder, &manifest)?;
         Ok(Self {
             manifest,
             world,
@@ -58,6 +62,7 @@ impl GameData {
             items,
             monsters,
             npcs,
+            fight,
         })
     }
 }
@@ -125,6 +130,14 @@ mod tests {
             .unwrap_or_else(|error| panic!("{error}"));
             tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
         }
+        for name in ["effects", "characteristics"] {
+            std::fs::copy(
+                fixtures.join(format!("../effects/{name}.json")),
+                folder.join(format!("{name}.json")),
+            )
+            .unwrap_or_else(|error| panic!("{error}"));
+            tables.push(format!(r#"{{"name":"{name}","path":"{name}.json","sha256":"00"}}"#));
+        }
         for picture in ["heads/8-0", "heads/8-1", "heads/9-0", "heads/9-1", "icons/jobs/1"] {
             tables.push(format!(
                 r#"{{"name":"{picture}","path":"{picture}.png","sha256":"00"}}"#
@@ -147,6 +160,7 @@ mod tests {
         assert_eq!((data.hints.len(), data.hint_categories.len()), (2, 1));
         assert_eq!(data.monsters.monsters.len(), 2);
         assert_eq!(data.npcs.bankers.len(), 1);
+        assert_eq!(data.fight.effects.len(), 3);
     }
 
     #[test]
@@ -170,5 +184,6 @@ mod tests {
         assert_ne!(data.hints.len(), 0);
         assert_ne!(data.monsters.monsters.len(), 0);
         assert_ne!(data.npcs.bankers.len(), 0);
+        assert_ne!(data.fight.effects.len(), 0);
     }
 }

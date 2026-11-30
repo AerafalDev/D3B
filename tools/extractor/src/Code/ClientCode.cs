@@ -93,6 +93,14 @@ internal sealed class ClientCode : IDisposable
         }
     }
 
+    /// <summary>An enum's members and their values, as the bits they set.</summary>
+    private static IEnumerable<(string Name, ulong Value)> Members(TypeAnalysisContext type)
+    {
+        return type.Fields
+            .Where(field => field.IsStatic && field.Attributes.HasFlag(FieldAttributes.Literal))
+            .Select(field => (field.Name, ValueOf(type.FullName, field.Name, field.ConstantValue)));
+    }
+
     /// <summary>A member's value as the bits it sets, whatever the enum's underlying type, without sign extension.</summary>
     private static ulong ValueOf(string enumName, string member, object? value)
     {
@@ -168,25 +176,18 @@ internal sealed class ClientCode : IDisposable
     /// <exception cref="InvalidDataException">No type or several bear the name, or it is no enum.</exception>
     public FlagEnum FlagEnum(string name)
     {
-        var types = _application.Assemblies.SelectMany(assembly => assembly.Types).Where(type => type.Name == name).ToList();
+        var type = EnumType(name);
 
-        if (types.Count is not 1)
-        {
-            throw new InvalidDataException($"The client's code declares {types.Count} types named {name}, where the extractor reads one.");
-        }
+        return Code.FlagEnum.From(type.FullName, Members(type));
+    }
 
-        var type = types[0];
+    /// <summary>Reads the enum of a name whose values are names, such as <c>ActionId</c>, wherever the client declares it.</summary>
+    /// <exception cref="InvalidDataException">No type or several bear the name, it is no enum, or two members hold one value.</exception>
+    public NamedEnum NamedEnum(string name)
+    {
+        var type = EnumType(name);
 
-        if (!type.IsEnumType)
-        {
-            throw new InvalidDataException($"{type.FullName} is no enum.");
-        }
-
-        var members = type.Fields
-            .Where(field => field.IsStatic && field.Attributes.HasFlag(FieldAttributes.Literal))
-            .Select(field => (field.Name, ValueOf(type.FullName, field.Name, field.ConstantValue)));
-
-        return Code.FlagEnum.From(type.FullName, members);
+        return Code.NamedEnum.From(type.FullName, Members(type).Select(member => (member.Name, (long)member.Value)));
     }
 
     /// <summary>The shapes of the game protocol's types, nested ones included, from the metadata alone.</summary>
@@ -235,4 +236,17 @@ internal sealed class ClientCode : IDisposable
         }
     }
 
+    /// <summary>The one enum of a name, wherever the client declares it.</summary>
+    /// <exception cref="InvalidDataException">No type or several bear the name, or it is no enum.</exception>
+    private TypeAnalysisContext EnumType(string name)
+    {
+        var types = _application.Assemblies.SelectMany(assembly => assembly.Types).Where(type => type.Name == name).ToList();
+
+        if (types.Count is not 1)
+        {
+            throw new InvalidDataException($"The client's code declares {types.Count} types named {name}, where the extractor reads one.");
+        }
+
+        return types[0].IsEnumType ? types[0] : throw new InvalidDataException($"{types[0].FullName} is no enum.");
+    }
 }

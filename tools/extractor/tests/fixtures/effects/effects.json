@@ -1,0 +1,5 @@
+[
+{"id":96,"action":"characterLifePointsLostFromWater","description":{"fr":"#1{~1~2 à }#2 (dommages Eau)","en":"#1{~1~2 to }#2 (Water damage)","de":"#1{~1~2 bis }#2 (Wasserschaden)","es":"#1{~1~2 a }#2 (daños de agua)","pt":"#1{~1~2 a }#2 (dano de Água)"},"characteristicId":0,"operator":null,"categoryId":2,"elementId":3,"bonusType":0,"boost":false,"active":false,"useInFight":true,"inPercent":false,"priority":400,"powerRate":2,"oppositeId":null},
+{"id":111,"action":"characterBoostActionPoints","description":null,"characteristicId":1,"operator":"+","categoryId":1,"elementId":-1,"bonusType":1,"boost":true,"active":true,"useInFight":false,"inPercent":false,"priority":12,"powerRate":0.5,"oppositeId":168},
+{"id":168,"action":null,"description":null,"characteristicId":1,"operator":"-","categoryId":1,"elementId":-1,"bonusType":-1,"boost":false,"active":true,"useInFight":false,"inPercent":true,"priority":13,"powerRate":0.5,"oppositeId":111}
+]
