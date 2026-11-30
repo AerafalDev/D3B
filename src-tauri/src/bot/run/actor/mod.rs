@@ -4,6 +4,7 @@
 //! watchdog; the node at work starts over once the character is back or the fight ended (the player fights by hand
 //! until step 6). [`task`] runs it as a Tokio task; the actor itself is plain, so tests drive it by hand.
 
+mod actors;
 mod task;
 
 #[cfg(test)]
@@ -11,6 +12,7 @@ mod tests;
 
 use std::time::{Duration, Instant};
 
+pub(crate) use actors::{Actors, Told};
 pub(crate) use task::spawn;
 
 use super::{Blocked, Knows, Run, State};
@@ -23,8 +25,9 @@ pub(crate) const WATCHDOG: Duration = Duration::from_mins(10);
 /// What the player asks of a character's run.
 pub(crate) enum Command {
     /// Resumes a paused run, or starts this one, its blueprint compiled with the character's settings and memory, when
-    /// none is under way: a run under way or paused keeps its copy until Stop (the owner, 2026-11-30).
-    Play(Box<Run>),
+    /// none is under way: a run under way or paused keeps its copy until Stop (the owner, 2026-11-30). With none given
+    /// it only resumes, so that a blueprint changed since is not read for a run that keeps its copy.
+    Play(Option<Box<Run>>),
     Pause,
     /// Ends the run where it is; the next Play starts from On start.
     Stop,
@@ -73,8 +76,10 @@ impl Actor {
                 }
                 Some(State::Ready | State::Running) => {}
                 Some(State::Finished | State::Blocked(_)) | None => {
-                    self.run = Some(*fresh);
-                    self.quiet_since = None;
+                    if let Some(fresh) = fresh {
+                        self.run = Some(*fresh);
+                        self.quiet_since = None;
+                    }
                 }
             },
             Command::Pause => {

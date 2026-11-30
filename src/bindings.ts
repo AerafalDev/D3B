@@ -109,6 +109,17 @@ export const commands = {
 	undoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("undo_zone"),
 	/**  Redo of my zones' last undo: the zone it changed as it now is, or `None` when there was nothing to redo. */
 	redoZone: () => __TAURI_INVOKE<ZoneStepped_Serialize | null>("redo_zone"),
+	/**
+	 *  Play on the character `key`'s tab: resumes its paused run, or starts its blueprint when none is under way. A run
+	 *  under way or paused keeps its copy, so its blueprint is read only to start one (the owner, 2026-11-30).
+	 */
+	playCharacter: (key: string) => __TAURI_INVOKE<null>("play_character", { key }),
+	/**  Pause on the character `key`'s tab: the node at work starts over at Play. */
+	pauseCharacter: (key: string) => __TAURI_INVOKE<null>("pause_character", { key }),
+	/**  Stop on the character `key`'s tab: the next Play starts from On start. */
+	stopCharacter: (key: string) => __TAURI_INVOKE<null>("stop_character", { key }),
+	/**  Each character's run told since D3B started, for a tab opened after. */
+	characterRuns: () => __TAURI_INVOKE<CharacterRun_Serialize[]>("character_runs"),
 };
 
 /** Events */
@@ -117,6 +128,7 @@ export const events = {
 	inspectorFrames: makeEvent<InspectorFrames_Serialize, InspectorFrames_Deserialize>("inspector-frames"),
 	playedChanged: makeEvent<PlayedChanged, PlayedChanged>("played-changed"),
 	relayChanged: makeEvent<RelayChanged_Serialize, RelayChanged_Deserialize>("relay-changed"),
+	runChanged: makeEvent<RunChanged_Serialize, RunChanged_Deserialize>("run-changed"),
 };
 
 /* Types */
@@ -393,6 +405,23 @@ export type BasedOnView_Serialize = {
 	newer: number | null,
 };
 
+/**  Why a run blocked, each worded by the interface. */
+export type BlockReason = 
+/**  An action or a function failed with this reason, nothing wired to its Failed. */
+{ kind: "failed"; reason: string } | 
+/**  A Block node's reason. */
+{ kind: "said"; reason: string } | 
+/**  Too many nodes in a row without waiting. */
+{ kind: "withoutPause" } | 
+/**  Calls too deep. */
+{ kind: "tooDeep" } | 
+/**  A value that cannot be had, in the system's words. */
+{ kind: "fault"; reason: string } | 
+/**  The character died. */
+{ kind: "died" } | 
+/**  Running, nothing was sent to the game for 10 minutes (ADR 0022). */
+{ kind: "nothingSent" };
+
 /**  A blueprint's graphs, and its problems, each where the editor marks it. */
 export type BlueprintGraphs = BlueprintGraphs_Serialize | BlueprintGraphs_Deserialize;
 
@@ -475,6 +504,21 @@ export type CharacterChanged_Deserialize = {
 export type CharacterChanged_Serialize = {
 	connection: number,
 	view: CharacterView_Serialize | null,
+};
+
+/**  A character's run and where it stands. */
+export type CharacterRun = CharacterRun_Serialize | CharacterRun_Deserialize;
+
+/**  A character's run and where it stands. */
+export type CharacterRun_Deserialize = {
+	key: string,
+	status: RunStatus_Deserialize,
+};
+
+/**  A character's run and where it stands. */
+export type CharacterRun_Serialize = {
+	key: string,
+	status: RunStatus_Serialize,
 };
 
 /**  The character's sex, which picks its breed's head. */
@@ -1224,6 +1268,23 @@ export type Place_Serialize = {
 	area: Names | null,
 };
 
+/**  Why Play did not start a run. */
+export type PlayError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | 
+/**  The character runs no blueprint: the player chooses one first (the owner, 2026-11-30). */
+{ kind: "noBlueprint" } | 
+/**  Its blueprint is gone from the folder. */
+{ kind: "noSuchBlueprint" } | 
+/**  Its blueprint has problems, which the editor lists. */
+{ kind: "problems"; count: number } | { kind: "noStart" } | 
+/**  A kind of node this version cannot run yet. */
+{ kind: "notRunnable"; kind_id: string } | 
+/**  A variable left without value. */
+{ kind: "unset"; variable: string } | 
+/**  The character's actor takes no command now. */
+{ kind: "busy" } | 
+/**  The system could not read a file: its own words. */
+{ kind: "notRead"; reason: string };
+
 /**  The characters played changed: one was remembered or forgotten. */
 export type PlayedChanged = null;
 
@@ -1395,6 +1456,54 @@ export type RelayStatus_Serialize = {
 export type RestoreError = 
 /**  The relay could not stop or write the client's file back, or it stopped before it ended: its own words. */
 { kind: "notRestored"; reason: string };
+
+/**  A character's run changed. */
+export type RunChanged = RunChanged_Serialize | RunChanged_Deserialize;
+
+/**  A character's run changed. */
+export type RunChanged_Deserialize = {
+	/**  The character's file name, `<server>-<id>`. */
+	key: string,
+	status: RunStatus_Deserialize,
+};
+
+/**  A character's run changed. */
+export type RunChanged_Serialize = {
+	/**  The character's file name, `<server>-<id>`. */
+	key: string,
+	status: RunStatus_Serialize,
+};
+
+/**  Why Pause or Stop was not told. */
+export type RunError = { kind: "noSuchCharacter" } | { kind: "busy" };
+
+/**  Where a character's run stands. */
+export type RunStatus = RunStatus_Serialize | RunStatus_Deserialize;
+
+/**  Where a character's run stands. */
+export type RunStatus_Deserialize = 
+/**  Never played since D3B started, or stopped. */
+{ state: "stopped" } | 
+/**  Running; `waiting` says why it does nothing for now. */
+{ state: "running"; waiting?: RunWaiting | null } | { state: "paused" } | { state: "finished" } | 
+/**  Blocked on `node` of `graph`, with its reason. */
+{ state: "blocked"; reason: BlockReason; graph: string; node: string };
+
+/**  Where a character's run stands. */
+export type RunStatus_Serialize = 
+/**  Never played since D3B started, or stopped. */
+{ state: "stopped" } | 
+/**  Running; `waiting` says why it does nothing for now. */
+{ state: "running"; waiting: RunWaiting | null } | { state: "paused" } | { state: "finished" } | 
+/**  Blocked on `node` of `graph`, with its reason. */
+{ state: "blocked"; reason: BlockReason; graph: string; node: string };
+
+/**  Why a running run does nothing for now. */
+export type RunWaiting = 
+/**  The character is not connected, or not chosen. */
+"away" | 
+/**  It fights, by hand. */
+"fight";
 
 /**  Why a character's blueprint or setting was not changed. */
 export type SettingError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | { kind: "noSuchBlueprint" } | 

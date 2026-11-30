@@ -23,8 +23,8 @@ pub(crate) fn follow(
     handle: tauri::AppHandle,
     inspector: Arc<Inspector>,
 ) -> impl Fn(u64, Option<&str>, BotFrames) -> Box<dyn Observer> + Send + Sync + 'static {
-    // The bot's frames are dropped, which closes their way: nothing writes to the game before the bot plays (step 4's
-    // R1, docs/play.md).
+    // The bot's frames are dropped, which closes their way: nothing writes to the game before the bot's first act
+    // (step 4's R3, docs/play.md).
     move |number, build, _bot| {
         let connection = u32::try_from(number).unwrap_or(u32::MAX);
         let streamed = handle.clone();
@@ -37,6 +37,7 @@ pub(crate) fn follow(
             for character in remembering.seen(view.as_ref(), now()) {
                 crate::ipc::studio::played::remember(&handle, character);
             }
+            crate::ipc::bot::run::seen(&handle, connection, view.as_ref());
             let loaded = handle.try_state::<LoadedData>();
             let data = loaded
                 .as_deref()

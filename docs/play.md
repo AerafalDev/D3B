@@ -118,9 +118,9 @@ Each PR is one behaviour, under 1,000 lines, its checklist small, so that nothin
 | F9 | The world path | none |
 | F10 | Acts: walk and map change on the contract (ADR 0028), the fake game over the relay | none (fake) |
 | R1a | The actor per character, the watchdog, Play, Pause and Stop (`bot/run/actor/`) | with R2 |
-| R1b | `ipc/bot/`: `play`, `pause`, `stop`, `RunChanged`; the actor fed each connection's views, its knowledge | with R2 |
+| R1b | `ipc/bot/`: `play`, `pause`, `stop`, `RunChanged`; the actor fed each connection's views | with R2 |
 | R2 | The tab's actions and its line | Play, Pause, Stop; the client closed says "Déconnecté" |
-| R3 | Go to a zone | a zone three maps away, one through a map action, reached |
+| R3 | Go to a zone; what a run knows of the data and the zones | a zone three maps away, one through a map action, reached |
 | R4 | The player wins, the run taken back | a click pauses it; Wi-Fi off and on: it goes on |
 | R5 | Use an element; doors in travel | a zone behind a door reached |
 | R6 | Harvest until: the tour, the floors' and neighbours' rules | Forêt d'Astrub harvested map after map, pods rising |

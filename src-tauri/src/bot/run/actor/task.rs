@@ -14,15 +14,16 @@ use crate::game::View;
 /// The shortest sleep between two ticks.
 const SOONEST: std::time::Duration = std::time::Duration::from_millis(1);
 
-/// Runs a character's actor until its commands' sender is dropped, which is how it is cancelled. Its views come from
+/// Runs a character's actor on `runtime` until its commands' sender is dropped, which is how it is cancelled. Its views come from
 /// `views`, `None` while the character is away; each change of its status goes to `told`, the first one included.
 pub(crate) fn spawn(
+    runtime: &tokio::runtime::Handle,
     knows: Arc<dyn Knows + Send + Sync>,
     mut commands: mpsc::Receiver<Command>,
     mut views: watch::Receiver<Option<View>>,
     mut told: impl FnMut(&Status) + Send + 'static,
 ) -> JoinHandle<()> {
-    tokio::spawn(async move {
+    runtime.spawn(async move {
         let mut actor = Actor::default();
         let mut said = actor.status();
         told(&said);

@@ -5,6 +5,7 @@
 //! one list of commands, so [`builder`] keeps one block per workstream: a workstream adds its command at the end of
 //! its own block, and never merges `src/bindings.ts` by hand but regenerates it with `cargo test`.
 
+mod bot;
 mod game;
 mod shared;
 mod studio;
@@ -59,6 +60,10 @@ pub fn builder() -> Builder<tauri::Wry> {
             studio::zones::undo_zone,
             studio::zones::redo_zone,
             // The bot.
+            bot::run::play_character,
+            bot::run::pause_character,
+            bot::run::stop_character,
+            bot::run::character_runs,
             // Fights.
         ])
         .events(collect_events![
@@ -69,6 +74,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             // The studio.
             studio::played::PlayedChanged,
             // The bot.
+            bot::run::RunChanged,
             // Fights.
         ])
 }
