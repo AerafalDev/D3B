@@ -4,10 +4,8 @@
 //! the variables of that version, which this one no longer ships: a value is kept when the new version's setting of
 //! the same id accepts it (the owner, 2026-11-16).
 
-use tauri_specta::Event;
-
-use super::PlayedChanged;
-use super::settings::{SettingError, changed};
+use super::NotCarried;
+use super::settings::SettingError;
 use crate::bot::{self, Blueprint};
 use crate::storage::{Played, StorageError, Store};
 
@@ -40,9 +38,11 @@ fn carry(character: &mut Played, blueprint: &Blueprint) {
     character.blueprint_version = Some(blueprint.version.get());
 }
 
-/// Brings every character running one of `given` to its version, once; how many were.
-pub(crate) fn update(store: &Store, given: &[Blueprint]) -> usize {
+/// Brings every character running one of `given` to its version, once; how many were, and those whose file could not
+/// be written.
+pub(crate) fn update(store: &Store, given: &[Blueprint]) -> (usize, Vec<NotCarried>) {
     let mut updated = 0;
+    let mut failed = Vec::new();
     for character in store.played().read {
         if newer(&character, given).is_none() {
             continue;
@@ -59,43 +59,17 @@ pub(crate) fn update(store: &Store, given: &[Blueprint]) -> usize {
         match carried {
             Ok(()) if carried_now => updated += 1,
             Ok(()) => {}
-            Err(error) => tauri_plugin_log::log::warn!(
-                "{} is not brought to its blueprint's new version: {error}",
-                character.name
-            ),
+            Err(error) => failed.push(NotCarried {
+                name: character.name,
+                error,
+            }),
         }
     }
-    updated
-}
-
-/// At start, brings the characters to the versions of D3B's blueprints this version ships, away from the webview.
-pub fn start(app: &tauri::AppHandle) {
-    use tauri::Manager;
-    let app = app.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let given = match bot::given() {
-            Ok(given) => given,
-            Err(error) => {
-                tauri_plugin_log::log::error!("D3B's blueprints do not read, no character is updated: {error}");
-                return;
-            }
-        };
-        let files = app.state::<crate::ipc::shared::PlayersFiles>();
-        let Some(store) = files.store() else { return };
-        if update(store, &given) > 0 {
-            let _ = PlayedChanged.emit(&app);
-        }
-    });
+    (updated, failed)
 }
 
 /// Closes the notice of the settings a new version of the character `key`'s blueprint could not keep.
-#[tauri::command]
-#[specta::specta]
-pub async fn dismiss_dropped_settings(app: tauri::AppHandle, key: String) -> Result<(), SettingError> {
-    changed(app, move |store| dismiss(store, &key)).await
-}
-
-fn dismiss(store: &Store, key: &str) -> Result<(), SettingError> {
+pub(crate) fn dismiss(store: &Store, key: &str) -> Result<(), SettingError> {
     store.change_character(key, |character| {
         character.dropped.clear();
         Ok(())
@@ -188,7 +162,7 @@ mod tests {
         let store = Store::new(folder.path().to_path_buf());
         store.remember(&harvester()).unwrap_or_else(|error| panic!("{error}"));
         let (_, second) = versions();
-        assert_eq!(update(&store, std::slice::from_ref(&second)), 1);
+        assert_eq!(update(&store, std::slice::from_ref(&second)).0, 1);
         let after = read(&store, harvester().id);
         assert_eq!(after.blueprint.as_deref(), Some("automatic-harvest"), "still run");
         assert_eq!(after.blueprint_version, Some(2));
@@ -210,11 +184,15 @@ mod tests {
         let store = Store::new(folder.path().to_path_buf());
         store.remember(&harvester()).unwrap_or_else(|error| panic!("{error}"));
         let (first, second) = versions();
-        assert_eq!(update(&store, std::slice::from_ref(&second)), 1);
+        assert_eq!(update(&store, std::slice::from_ref(&second)).0, 1);
         let path = folder.path().join(format!("characters/{}.json", harvester().key()));
         let written = std::fs::read_to_string(&path).unwrap_or_default();
-        assert_eq!(update(&store, std::slice::from_ref(&second)), 0, "already at version 2");
-        assert_eq!(update(&store, &[first]), 0, "an older version takes nothing back");
+        assert_eq!(
+            update(&store, std::slice::from_ref(&second)).0,
+            0,
+            "already at version 2"
+        );
+        assert_eq!(update(&store, &[first]).0, 0, "an older version takes nothing back");
         assert_eq!(std::fs::read_to_string(&path).unwrap_or_default(), written);
         assert_eq!(dismiss(&store, &harvester().key()), Ok(()));
         let after = read(&store, harvester().id);
@@ -235,7 +213,7 @@ mod tests {
             store.remember(other).unwrap_or_else(|error| panic!("{error}"));
         }
         let (_, second) = versions();
-        assert_eq!(update(&store, &[second]), 0);
+        assert_eq!(update(&store, &[second]).0, 0);
         for other in others {
             assert_eq!(read(&store, other.id), other);
         }

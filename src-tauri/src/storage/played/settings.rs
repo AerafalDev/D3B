@@ -2,38 +2,27 @@
 //! 2026-11-16: none until the player chooses one; another blueprint keeps the values of its settings of the same id and
 //! type; a value set back to the default is no longer the character's own, so it shows unmarked.
 
-use serde::Serialize;
 use serde_json::Value;
-use specta::Type;
-use tauri::Manager;
-use tauri_specta::Event;
 
-use super::PlayedChanged;
 use crate::bot::{self, Blueprint};
-use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::{StorageError, Store};
 
 /// Why a character's blueprint or setting was not changed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-pub enum SettingError {
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub(crate) enum SettingError {
+    #[error("no such character")]
     NoSuchCharacter,
-    NoFolder,
+    #[error("no such blueprint")]
     NoSuchBlueprint,
     /// The character's blueprint sets no such variable per character, or it runs none.
+    #[error("no such setting")]
     NoSuchSetting,
     /// Not a value of the setting's type, or out of its bounds.
+    #[error("not a value of the setting")]
     Refused,
     /// The system could not read or write its file: its own words.
-    NotSaved {
-        reason: String,
-    },
-}
-
-impl Unfinished for SettingError {
-    fn unfinished(reason: String) -> Self {
-        Self::NotSaved { reason }
-    }
+    #[error("{reason}")]
+    NotSaved { reason: String },
 }
 
 impl From<StorageError> for SettingError {
@@ -60,7 +49,7 @@ fn find<'a>(blueprints: &'a [Blueprint], id: &str) -> Option<&'a Blueprint> {
 }
 
 /// The character `key` runs `blueprint`, or none, keeping the values its settings of the same id and type had.
-fn choose(store: &Store, key: &str, blueprint: Option<&str>) -> Result<(), SettingError> {
+pub(crate) fn choose(store: &Store, key: &str, blueprint: Option<&str>) -> Result<(), SettingError> {
     let blueprints = runnable(store);
     let to = match blueprint {
         Some(id) => Some(find(&blueprints, id).ok_or(SettingError::NoSuchBlueprint)?),
@@ -84,7 +73,7 @@ fn choose(store: &Store, key: &str, blueprint: Option<&str>) -> Result<(), Setti
 }
 
 /// The character `key`'s own value of its setting `variable`, as JSON; none, or the default, resets it.
-fn set(store: &Store, key: &str, variable: &str, value: Option<&str>) -> Result<(), SettingError> {
+pub(crate) fn set(store: &Store, key: &str, variable: &str, value: Option<&str>) -> Result<(), SettingError> {
     let value: Option<Value> = value
         .map(serde_json::from_str)
         .transpose()
@@ -111,46 +100,6 @@ fn set(store: &Store, key: &str, variable: &str, value: Option<&str>) -> Result<
         }
         Ok(())
     })
-}
-
-/// Runs `change` on the player's folder away from the webview's thread, and says the characters changed when it did.
-pub(super) async fn changed(
-    app: tauri::AppHandle,
-    change: impl FnOnce(&Store) -> Result<(), SettingError> + Send + 'static,
-) -> Result<(), SettingError> {
-    let handle = app.clone();
-    let done = blocking(move || {
-        let files = app.state::<PlayersFiles>();
-        change(files.store().ok_or(SettingError::NoFolder)?)
-    })
-    .await;
-    if done.is_ok() {
-        let _ = PlayedChanged.emit(&handle);
-    }
-    done
-}
-
-/// The character `key` runs the blueprint `blueprint`, or none.
-#[tauri::command]
-#[specta::specta]
-pub async fn set_character_blueprint(
-    app: tauri::AppHandle,
-    key: String,
-    blueprint: Option<String>,
-) -> Result<(), SettingError> {
-    changed(app, move |store| choose(store, &key, blueprint.as_deref())).await
-}
-
-/// The character `key`'s own value of its setting `variable`, as JSON; none resets it to the blueprint's default.
-#[tauri::command]
-#[specta::specta]
-pub async fn set_character_setting(
-    app: tauri::AppHandle,
-    key: String,
-    variable: String,
-    value: Option<String>,
-) -> Result<(), SettingError> {
-    changed(app, move |store| set(store, &key, &variable, value.as_deref())).await
 }
 
 #[cfg(test)]

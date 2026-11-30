@@ -32,7 +32,7 @@ pub(crate) fn follow(
         let handle = handle.clone();
         let build = build.map(str::to_owned);
         let its_build = build.clone();
-        let mut remembering = crate::ipc::studio::played::Remembering::default();
+        let mut remembering = crate::storage::played::Remembering::default();
         let live = Box::new(Live::new(move |view: Option<View>| {
             for character in remembering.seen(view.as_ref(), now()) {
                 crate::ipc::studio::played::remember(&handle, character);

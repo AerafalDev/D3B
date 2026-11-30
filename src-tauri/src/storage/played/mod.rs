@@ -1,7 +1,12 @@
 //! The characters the player has played (`docs/bot.md`, "In the app"; ADR 0015): one file each in
 //! `characters/<server>-<id>.json`, so the Characters view keeps a character whose client is closed, greyed, and
-//! its blueprint and settings, which are the player's: what the game shows never writes over them. Its key is stable across servers: a character's id carries its server in its low
-//! 16 bits (3.7.13.17, `artifacts/studies/character-key.md`, verified on two servers).
+//! its blueprint and settings, which are the player's: what the game shows never writes over them. Its key is stable
+//! across servers: a character's id carries its server in its low 16 bits (3.7.13.17,
+//! `artifacts/studies/character-key.md`, verified on two servers).
+//!
+//! Beside the files, their rules: when a character seen in game is written (`remembering`), the blueprint it runs and
+//! its settings (`settings`), carried to a given blueprint's new version (`update`) and to my blueprint's variables
+//! changed (`follow`).
 
 use std::collections::BTreeMap;
 use std::io;
@@ -10,8 +15,18 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::atomic;
-use super::store::{Kept, StorageError, Store, Why};
+use crate::storage::atomic;
+use crate::storage::store::{Kept, StorageError, Store, Why};
+
+mod follow;
+mod remembering;
+mod settings;
+mod update;
+
+pub(crate) use follow::follow;
+pub(crate) use remembering::Remembering;
+pub(crate) use settings::{SettingError, choose, set};
+pub(crate) use update::{dismiss, update};
 
 /// The folder of the characters' files, in the player's folder.
 const CHARACTERS: &str = "characters";
@@ -20,6 +35,13 @@ const CHARACTERS: &str = "characters";
 /// no settings, and reads as a character without either; schema 2, before PR 23, had no version of the blueprint run,
 /// and reads as running its first.
 pub(crate) const SCHEMA: u32 = 3;
+
+/// A character whose file a change to every character running a blueprint could not write: its name and why.
+#[derive(Debug)]
+pub(crate) struct NotCarried {
+    pub(crate) name: String,
+    pub(crate) error: StorageError,
+}
 
 /// A character played, as its file holds it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

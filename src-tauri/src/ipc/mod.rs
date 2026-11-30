@@ -11,8 +11,8 @@ mod studio;
 
 pub use game::relay::{start as start_relay, stop as stop_relay};
 pub use shared::{LoadedData, open_store};
+pub use studio::played::commands::update_at_start as update_played;
 pub use studio::played::start_writer as start_played_writer;
-pub use studio::played::update::start as update_played;
 
 use tauri_specta::{Builder, collect_commands, collect_events};
 
@@ -44,9 +44,9 @@ pub fn builder() -> Builder<tauri::Wry> {
             studio::edit::redo_blueprint,
             studio::played::played_characters,
             studio::played::forget_character,
-            studio::played::settings::set_character_blueprint,
-            studio::played::settings::set_character_setting,
-            studio::played::update::dismiss_dropped_settings,
+            studio::played::commands::set_character_blueprint,
+            studio::played::commands::set_character_setting,
+            studio::played::commands::dismiss_dropped_settings,
             studio::atlas::world_atlas,
             studio::lookup::items::find_items,
             studio::lookup::maps::map_at,
