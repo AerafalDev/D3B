@@ -22,22 +22,11 @@ blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
 
 ## Open checklists
 
-- [v2.2, the editor reads it](../checklists/studio-v2-2-editor-reads-it.md): open, items 1 to 7.
-- [v2.3, the flow's kinds](../checklists/studio-v2-3-flow-kinds.md): open, items 1 to 5.
-- [deleting and undoing in a graph](../checklists/studio-graph-delete-undo.md): open, item 1, the parts of 2 to 5 not
-  tried.
-- [a character's blueprint and settings](../checklists/studio-character-blueprint.md): open, item 9, the parts of 2,
-  5, 7.
-- [Advanced tools](../checklists/studio-advanced-tools.md): open, items 4 and 6.
-- [v2.4, the values](../checklists/studio-v2-4-values.md): open, items 1 to 10.
-- [values typed on a node's inputs](../checklists/studio-node-values.md): open, item 4, the parts of 2 and 3 not tried.
-- [my variables](../checklists/studio-my-variables.md): open, items 1 and 4, the parts of 2, 3 and 6 not tried.
-- [the World](../checklists/studio-world.md): open, item 8's pictures, unticking, "Tout cacher", "Tout montrer",
-  Incarnam.
-- [my zones painted](../checklists/studio-zones-painted.md): open, items 6 to 8 and the parts of 2 to 5 not tried.
-- [undo and redo of my zones](../checklists/studio-zones-undo.md): open, items 3 and 5, and the parts of 4 and 6 not
-  tried.
-- [the Library](../checklists/studio-library.md): open, items 1 to 6.
-- [renaming a blueprint of mine](../checklists/studio-rename-blueprint.md): open, the parts of 1 to 3 not tried.
-- [a given blueprint's update](../checklists/studio-blueprint-update.md): open, items 1 to 3; 4 waits on a given v2.
-- [the `.d3b` file](../checklists/studio-d3b-file.md): open, items 4 and 6, and the rest of 5.
+- [the editor](../checklists/studio-editor.md): open; v2.2 items 1 to 7, v2.3 items 1 to 5, deleting and undoing
+  item 1 and the parts of 2 to 5, a character's blueprint item 9 and the parts of 2, 5, 7, Advanced tools items 4 and 6.
+- [the values](../checklists/studio-values.md): open; v2.4 items 1 to 10, values typed item 4 and the parts of 2 and 3,
+  my variables items 1 and 4 and the parts of 2, 3 and 6.
+- [the World and my zones](../checklists/studio-world-and-zones.md): open; the World's item 8 and the rest, zones
+  painted items 6 to 8 and the parts of 2 to 5, undo items 3 and 5 and the parts of 4 and 6.
+- [the blueprints' files](../checklists/studio-files.md): open; the Library items 1 to 6, renaming the parts of 1 to 3,
+  a given blueprint's update items 1 to 3 (4 waits on a given v2), the `.d3b` file items 4 and 6 and the rest of 5.
