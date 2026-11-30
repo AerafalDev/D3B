@@ -13,15 +13,13 @@ pass. Not measured yet: items 1 and 2 (the owner's own extraction and `data:fetc
 
 On Windows x64:
 
-1. on `next` at 25c5c4c or before (format 2; since the items' PR the extractor writes format 3),
-   `dotnet run --project tools/extractor/src` also prints "Breeds: 19 breeds, 38 heads of 64 px" and writes
-   `artifacts/data/client-3.7.13.17-format2.tar.gz`; then `tar -xzf artifacts/data/client-3.7.13.17-format2.tar.gz
-   -C data` (after emptying `data/` but its README): a `data/` still in format 1 makes `bun run app` say there is
-   no game data and fails the Rust test that reads `data/`. On a later `next`, the same with format 4's archive,
-   `client-3.7.13.17-format4.tar.gz`, whose run also prints the breeds' and the hints' lines;
-2. on the same commit, `bun run data:fetch 3.7.13.17` fills `data/` with format 2 (published on 2026-11-13, from
-   `next` 2b0577c), and `bun run app`'s status bar says "Client 3.7.13.17"; on `next` at 55e4be8 or later, the
-   same with format 4 (published on 2026-11-16);
+1. on `next`, the client 3.7.14.18 installed, `dotnet run --project tools/extractor/src` also prints "Breeds: 19
+   breeds, 38 heads of 64 px" and writes `artifacts/data/client-3.7.14.18-format6.tar.gz`, whose archive holds
+   `breeds.json` and `heads/`; unpacked into `data/` (emptied but its README, `tar -xzf <archive> -C data`),
+   `bun run app`'s status bar says "Client 3.7.14.18" and a character's tab shows its head (the formats 2 and 4 this item named first are no longer read: since step 4's R7,
+   `next` reads format 6 only);
+2. `bun run data:fetch 3.7.14.18` fills `data/` with format 6 (published on
+   2026-11-23, from `next` 3951826), and `bun run app`'s status bar says "Client 3.7.14.18";
 3. with that data, start D3B, then a client, and open a character from the Characters view: its tab shows its
    breed's head, 40 px in a rounded square, in place of its initials, the head of its sex, and "Niveau <n> ·
    <breed> · <state>" with the breed's French name (in English after switching the language: "Level <n> ·

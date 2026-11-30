@@ -15,7 +15,13 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
 
 ## Next
 
-- F4 to F7 and F10: reading every family the C# version reads, typed acts ([play.md](../play.md#the-stack), ADR 0021).
+- The owner's session of measures: every item left in the six open checklists below is measurable now, on `next`
+  (the breed's 1 and 2, the Protocol panel, the walks named, the bot's frames, the characters played) and with v0.14.0
+  on client 3.7.14.18 (the protocol's 7, the breed's 5). Until then the feature PRs wait as a stack of branches.
+- The real walk and map change first, so that the bot leaves the fake game early (the owner, 2026-11-30), with the
+  client's reflexes and their gate, a walk's outcome on the server's last word ([lessons.md](../lessons.md#game)), and
+  the fake game scripting the client's echoes; then F4 to F7, each family with its acts (use, dialog, storage, exchange, zaap,
+  haven bag, party), and F10's fake game over the relay ([play.md](../play.md#the-stack), ADRs 0021 and 0028).
 - Step 2: Q17, a build that changes the schema, at a later patch ([protocol.md](../protocol.md#on-the-wire)).
 
 ## Open checklists

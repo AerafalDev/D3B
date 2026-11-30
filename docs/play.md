@@ -127,5 +127,8 @@ Each PR is one behaviour, under 1,000 lines, its checklist small, so that nothin
 | R8 | NPC dialog and storage acts | none (fake) |
 | R9 | Go to the nearest bank, deposit all but what is worn | **the loop runs 30 minutes unblocked** |
 
+The owner, 2026-11-30: the real walk and map change come first, before F4 to F7, so that the bot leaves the fake game
+early; each later act comes with its family's reading, and F10's fake game over the relay last.
+
 R9's half hour is the slice's measure; it also measures the runtime (ADR 0017) and the owner's choices of 2026-11-23.
 Before F4, a study of the existing captures: the inventory sent at the character's selection.
