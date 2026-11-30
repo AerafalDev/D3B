@@ -59,9 +59,9 @@ Each line: the rule, then how it is checked, then `main`'s evidence.
 
 - An interface for an unshipped feature is not drawn: no empty section, no placeholder (D544 drew Planning, Combat and
   Variables, then removed them).
-- Every visible word goes through the glossary and the `common` namespace for shared labels; one French register.
-  Check: a script fails on a forbidden synonym or a label duplicated under two keys. (Route, Trajet and Parcours for one
-  thing; « tu » and « vous » mixed, on `main` and already on `next`.)
+- Every visible word goes through the glossary and the `common` namespace for shared labels, in the client's five
+  languages, the French in « tu » (ADR 0031). Check: a script fails on a forbidden synonym or a label duplicated under
+  two keys. (Route, Trajet and Parcours for one thing; « tu » and « vous » mixed, on `main` and already on `next`.)
 - A UI change is seen by the owner in the running app before the next one (D513 to D516 and D540 to D543 were checked
   on headless renders; using the app the same day gave D544 to D549).
 
@@ -88,8 +88,8 @@ Each line: the rule, then how it is checked, then `main`'s evidence.
   succeeds on pods, not on the bank's answers; silence, refusal and a full storage are three outcomes; "still full after
   depositing" is said before the journey. Check: table tests over item categories × settings; a silent bank on the fake
   game. (D452, D457, D568, D592.)
-- **Liveness is ADR 0022's watchdog for every run, followers included.** What an ended or blocked run does with the
-  connection is decided with the owner once. Check: a 2-hour soak on the fake game dropping one answer a minute; the
+- **Liveness is ADR 0022's watchdog for every run, followers included.** An ended or blocked run stays connected,
+  sends nothing and says so loudly (ADR 0032). Check: a 2-hour soak on the fake game dropping one answer a minute; the
   analyzer counts connections closed 1790 to 1799 s after D3B's last request. (D481 to D576.)
 - **Progress is toward the goal**, not motion: a run that sends but neither harvests, banks nor reaches new maps for N
   minutes is blocked with its reason, and a repeated cycle of maps counts as no progress. Check: a tour of empty maps
@@ -129,7 +129,8 @@ fighters, refused casts looping, turns passed with MP left, endless waits). Besi
 - **The AI never blocks the relay**: bounded workers with hard deadlines. Check: a load bench of N bots planning
   recorded turns. (D508, D509: 10 s queues, 800 ms searches running 5.5 to 9.8 s.)
 - **"Not entered" is an outcome of the fight entry.** (D594.)
-- **The group is an object**, designed with the owner on a mockup before its first code: its members, its leader, its
+- **The group is an object** (the owner's choice, 2026-11-30), designed with the owner on a mockup before its first
+  code: its members, its leader, its
   shared settings set once, each member's effective values and state shown, its mode and why. (D430 refused it; the
   follower's inherited settings were invisible, D441, D446, D592; the owner could not tell where each member stood.)
 
