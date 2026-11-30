@@ -172,7 +172,7 @@ written under its name at the items' 32 px, its proportions kept and centred, th
 an icon; 7 by another case than its texture's (`StateEte`, `StateAutomne`, `StateOne`), which the app finds ignoring
 case (inferred, not measured, of the client); 124 name one the bundle lacks, such as `10068`, `0`, `-1` or
 `stateBombe2`: they keep the name, are counted, and have no icon in the app. The extraction fails on a state or a kind
-of effect without a name, an id held twice, or a texture of another shape or format, of a name other than ASCII
+of effect without a name, an id held twice, or a texture of another of these three shapes and formats, of a name other than ASCII
 letters and digits, or of a name another has ignoring case; the app refuses a folder where a state's id is held twice
 or a flag is one it does not know.
 
