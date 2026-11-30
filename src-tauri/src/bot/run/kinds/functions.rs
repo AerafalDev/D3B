@@ -73,3 +73,15 @@ impl Behaviour for ReturnFailed {
         })
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "entry" => &Entry,
+        "return_done" => &ReturnDone,
+        "return_failed" => &ReturnFailed,
+        "return_exit" => &ReturnExit,
+        "result" => &PureResult,
+        _ => return None,
+    })
+}

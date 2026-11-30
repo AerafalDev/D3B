@@ -3,8 +3,9 @@
 _Updated 2026-11-30._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
 Under 150 lines (`bun run rules`). Its checklists are named `studio-…`; at most two open before a new feature PR.
 
-Owns `tools/extractor`, `src-tauri/src/data`, the blueprints' editing and storage,
-`ipc/studio/`, and the studio's front end.
+Owns `tools/extractor`, `src-tauri/src/data`, the blueprints' editing and storage, the language's nodes
+(`bot/catalogue/` but `actions.rs` and `fight.rs`), `ipc/studio/`, and the studio's front end: the shell, the
+blueprints, the Library, the World, the zones, the values, the characters' views.
 
 ## The state
 

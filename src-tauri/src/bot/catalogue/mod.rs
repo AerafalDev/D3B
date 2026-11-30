@@ -6,6 +6,14 @@
 
 use super::variable::{Shape, Type, ValueType};
 
+mod actions;
+mod events;
+mod fight;
+mod flow;
+mod functions;
+mod queries;
+mod values;
+
 /// A node's family, which colours its icon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Family {
@@ -219,146 +227,32 @@ const fn of(id: &'static str, family: Family, pins: &'static [Pin], from_step: O
     }
 }
 
-const MAIN: EventRole = EventRole {
-    settings: false,
-    once: true,
-    forced: None,
-};
-const THRESHOLD: EventRole = EventRole {
-    settings: true,
-    once: false,
-    forced: None,
-};
-const FIGHT: EventRole = EventRole {
-    settings: true,
-    once: true,
-    forced: Some(Fallback::DefaultFight),
-};
-const BLOCKS: EventRole = EventRole {
-    settings: false,
-    once: true,
-    forced: Some(Fallback::Block),
-};
-/// An event of mine: once per event it names, which `wiring::once_twice` counts.
-const MINE: EventRole = EventRole {
-    settings: true,
-    once: false,
-    forced: None,
-};
-
-use Family::{Action, Flow, Function, Query, Value};
-use ValueType::{Bank, Bool, Duration, Items, Job, Number, Percentage, Text, Zone};
+use ValueType::{Duration, Number, Percentage};
 
 /// The types compared by their order: numbers, percentages, durations, and times through the day; the first while a
 /// node notes none (the owner, 2026-11-17: as "at least" read numbers).
 const ORDERED: &[ValueType] = &[Number, Percentage, Duration, ValueType::Time];
 
-/// Every kind, the owner's v1 list of 2026-11-13: what D3B's blueprints and the six scenarios need, the rest later.
-#[rustfmt::skip] // One kind per line reads as a table.
-pub(crate) const KINDS: &[Kind] = &[
-    event("on_start", &[THEN], MAIN),
-    event("life_below", &[THEN, input("threshold", Percentage, Some("40")), input("rearm", Percentage, Some("60"))], THRESHOLD),
-    event("pods_above", &[THEN, input("threshold", Percentage, Some("90")), input("rearm", Percentage, Some("70"))], THRESHOLD),
-    event("fight_starts", &[THEN], FIGHT),
-    event("died", &[THEN], BLOCKS),
-    event("action_failed", &[THEN, REASON], BLOCKS),
-    of("go_to_zone", Action, &[RUN, DONE, FAILED, REASON, input("zone", Zone, None)], Some(4)),
-    of("harvest_until", Action, &[RUN, DONE, FAILED, REASON, input("zone", Zone, None), input("what", Items, Some("\"all\"")), input("pods", Percentage, Some("90")), output("count", Number)], Some(5)),
-    of("go_to_bank", Action, &[RUN, DONE, FAILED, REASON, input("bank", Bank, Some("\"nearest\""))], Some(5)),
-    of("deposit_all_but", Action, &[RUN, DONE, FAILED, REASON, input("keep", Items, Some("\"none\""))], Some(5)),
-    of("hunt_until", Action, &[RUN, DONE, FAILED, REASON, input("zone", Zone, None), input("pods", Percentage, Some("90"))], Some(6)),
-    of("notify", Action, &[RUN, DONE, input("text", Text, None)], None),
-    of("if", Flow, &[RUN, input("condition", Bool, None), exec("true", Side::Out), exec("false", Side::Out)], None),
-    of("wait", Flow, &[RUN, THEN, input("duration", Duration, Some("60"))], None),
-    // Sitting no longer gives life back faster: life comes back alone, out of a fight (the owner, 2026-11-14).
-    of("wait_for_life", Flow, &[RUN, THEN, input("life", Percentage, Some("90"))], None),
-    of("finish", Flow, &[RUN], None),
-    // v2's flow (`docs/bot.md`, "The flow's kinds (v2.3)"): Sequence runs its outputs in turn, its last the rest of the
-    // flow; Switch follows the case its value is, or Otherwise.
-    Kind { takes: &[Takes::Count { pin: exec("then", Side::Out), least: 2 }], ..of("sequence", Flow, &[RUN], None) },
-    Kind { takes: &[Takes::Cases], ..of("switch", Flow, &[RUN, wildcard("value", Side::In, false), exec("otherwise", Side::Out)], None) },
-    // The loops (the owner, 2026-11-17): each its body, run again as its flow ends, then Completed; indexes from 1, a
-    // list read once as the flow enters; Leave the loop ends the nearest one's body and goes on out of its Completed.
-    of("repeat", Flow, &[RUN, input("times", Number, Some("3")), exec("body", Side::Out), output("index", Number), exec("completed", Side::Out)], None),
-    of("while", Flow, &[RUN, input("condition", Bool, None), exec("body", Side::Out), exec("completed", Side::Out)], None),
-    of("for_each", Flow, &[RUN, wildcard("list", Side::In, true), exec("body", Side::Out), wildcard("element", Side::Out, false), output("index", Number), exec("completed", Side::Out)], None),
-    of("leave_loop", Flow, &[RUN], None),
-    // The kinds that remember, each its memory for the whole run (the owner, 2026-11-17): Do N times, 1 by default for
-    // Do once, re-armed by its second flow input; Alternate, first then second; Pick the least recently picked.
-    of("do_n_times", Flow, &[RUN, exec("reset", Side::In), input("times", Number, Some("1")), THEN], None),
-    of("alternate", Flow, &[RUN, exec("first", Side::Out), exec("second", Side::Out)], None),
-    of("pick", Flow, &[RUN, wildcard("list", Side::In, true), THEN, wildcard("element", Side::Out, false)], None),
-    // Waits and stops (the owner, 2026-11-17): Wait until a condition, at most a duration (0 for no limit); Block with a
-    // reason; Pause and notify, which pauses the run past itself, so that resuming (step 4) goes on after it.
-    of("wait_until", Flow, &[RUN, input("condition", Bool, None), input("longest", Duration, Some("0")), THEN, exec("too_long", Side::Out)], None),
-    of("block", Flow, &[RUN, input("reason", Text, None)], None),
-    of("pause_notify", Flow, &[RUN, input("text", Text, None), THEN], None),
-    // Retry (the owner, 2026-11-17): a node whose body is tried up to N times, the first included; an unlinked Failed
-    // inside it starts the next try, and after the last one it goes out of Failed with the reason.
-    of("retry", Flow, &[RUN, input("times", Number, Some("3")), exec("try", Side::Out), output("index", Number), THEN, FAILED, REASON], None),
-    of("life_percent", Query, &[output("value", Percentage)], None),
-    of("pods_percent", Query, &[output("value", Percentage)], None),
-    // The items a profession harvests, from the data's skills (3.7.13.17, `artifacts/studies/items.md`, verified):
-    // `job-harvest` reads its setting through it (the owner, 2026-11-14).
-    of("job_resources", Query, &[input("job", Job, None), output("value", Items)], None),
-    of("level", Query, &[output("value", Number)], None),
-    // v1's "at least", now any two values compared in order (ADR 0016): numbers, percentages, durations, times.
-    Kind { types: ORDERED, ..of("greater_or_equal", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None) },
-    of("minutes", Value, &[input("minutes", Number, Some("1")), output("value", Duration)], None),
-    of("add", Value, &[input("a", Number, None), input("b", Number, None), output("value", Number)], None),
-    // The comparisons, logic and Choose (the owner, 2026-11-17): `=` and `≠` of any one type; the order of numbers,
-    // percentages, durations and times; AND and OR of N inputs; Choose reading only the side it takes.
-    of("equal", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None),
-    of("not_equal", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None),
-    Kind { types: ORDERED, ..of("less", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None) },
-    Kind { types: ORDERED, ..of("less_or_equal", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None) },
-    Kind { types: ORDERED, ..of("greater", Value, &[wildcard("a", Side::In, false), wildcard("b", Side::In, false), output("value", Bool)], None) },
-    Kind { types: ORDERED, ..of("between", Value, &[wildcard("value", Side::In, false), wildcard("low", Side::In, false), wildcard("high", Side::In, false), output("value", Bool)], None) },
-    Kind { takes: &[Takes::Count { pin: input("in", Bool, None), least: 2 }], ..of("and", Value, &[output("value", Bool)], None) },
-    Kind { takes: &[Takes::Count { pin: input("in", Bool, None), least: 2 }], ..of("or", Value, &[output("value", Bool)], None) },
-    of("not", Value, &[input("value", Bool, None), output("value", Bool)], None),
-    of("choose", Value, &[input("condition", Bool, None), wildcard("if_true", Side::In, false), wildcard("if_false", Side::In, false), wildcard("value", Side::Out, false)], None),
-    // Arithmetic of whole numbers only (the owner, 2026-11-17), two inputs each; ÷ and % of round down, a remainder is
-    // never negative (settled alone); a duration by N seconds, as by N minutes.
-    of("subtract", Value, &[input("a", Number, None), input("b", Number, None), output("value", Number)], None),
-    of("multiply", Value, &[input("a", Number, None), input("b", Number, None), output("value", Number)], None),
-    of("divide", Value, &[input("a", Number, None), input("b", Number, Some("1")), output("value", Number)], None),
-    of("remainder", Value, &[input("a", Number, None), input("b", Number, Some("2")), output("value", Number)], None),
-    of("min", Value, &[input("a", Number, None), input("b", Number, None), output("value", Number)], None),
-    of("max", Value, &[input("a", Number, None), input("b", Number, None), output("value", Number)], None),
-    of("clamp", Value, &[input("value", Number, None), input("low", Number, None), input("high", Number, None), output("value", Number)], None),
-    of("percent_of", Value, &[input("percent", Number, Some("50")), input("of", Number, None), output("value", Number)], None),
-    of("seconds", Value, &[input("seconds", Number, Some("30")), output("value", Duration)], None),
-    // Randomness, numbers only (the owner, 2026-11-17: no random duration node, which would look like the humanlike
-    // timings `CLAUDE.md` refuses); each draw from the run's fresh seed, kept in the trace.
-    of("random_number", Value, &[input("low", Number, Some("1")), input("high", Number, Some("6")), output("value", Number)], None),
-    of("chance", Value, &[input("percent", Percentage, Some("50")), output("value", Bool)], None),
-    of("random_element", Value, &[wildcard("list", Side::In, true), wildcard("element", Side::Out, false)], None),
-    // The lists (the owner, 2026-11-17): one made of its inputs (at least 1, "+"), its length, contains, element n°
-    // from 1, first, position of (0 when absent), and `=` of two lists by their order.
-    Kind { takes: &[Takes::Count { pin: wildcard("in", Side::In, false), least: 1 }], ..of("make_list", Value, &[wildcard("value", Side::Out, true)], None) },
-    of("length", Value, &[wildcard("list", Side::In, true), output("value", Number)], None),
-    of("contains", Value, &[wildcard("list", Side::In, true), wildcard("element", Side::In, false), output("value", Bool)], None),
-    of("element_at", Value, &[wildcard("list", Side::In, true), input("index", Number, Some("1")), wildcard("element", Side::Out, false)], None),
-    of("first", Value, &[wildcard("list", Side::In, true), wildcard("element", Side::Out, false)], None),
-    of("position_of", Value, &[wildcard("list", Side::In, true), wildcard("element", Side::In, false), output("value", Number)], None),
-    // Text and Join (the owner, 2026-11-17): a template whose `{holes}` are inputs of any value, each read by its words,
-    // a game thing by its name; Join, a list's elements one after another, its separator ", " by default.
-    Kind { takes: &[Takes::Text], ..of("text", Value, &[output("value", Text)], None) },
-    of("join", Value, &[wildcard("list", Side::In, true), input("separator", Text, Some("\", \"")), output("value", Text)], None),
-    of("equal_lists", Value, &[wildcard("a", Side::In, true), wildcard("b", Side::In, true), output("value", Bool)], None),
-    of("entry", Function, &[THEN], None),
-    of("return_done", Function, &[RUN], None),
-    of("return_failed", Function, &[RUN, input("reason", Text, Some("\"\""))], None),
-    // v2's (ADR 0016): an event of mine, a return by a named exit, and a pure function's result, its outputs its inputs.
-    Kind { takes: &[Takes::Event], ..event("my_event", &[THEN], MINE) },
-    Kind { takes: &[Takes::Exit], ..of("return_exit", Function, &[RUN], None) },
-    of("result", Function, &[], None),
+/// Every family's kinds, in the picker's order: each family's file holds its own, and every fight's node, whatever
+/// its family, is the fight workstream's `fight.rs` (the owner, 2026-11-30).
+const FAMILIES: &[&[Kind]] = &[
+    events::KINDS,
+    actions::KINDS,
+    flow::KINDS,
+    queries::KINDS,
+    values::KINDS,
+    functions::KINDS,
+    fight::KINDS,
 ];
+
+/// Every kind this version knows.
+pub(crate) fn kinds() -> impl Iterator<Item = &'static Kind> {
+    FAMILIES.iter().flat_map(|family| family.iter())
+}
 
 /// The kind of this id, if this version knows it.
 pub(crate) fn kind(id: &str) -> Option<&'static Kind> {
-    let kinds = KINDS.iter();
+    let kinds = kinds();
     #[cfg(test)]
     let kinds = kinds.chain(tests::WILDCARDS);
     kinds.into_iter().find(|kind| kind.id == id)
@@ -370,6 +264,8 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::bot::blueprint::Id;
+    use Family::{Flow, Query};
+    use ValueType::{Bank, Bool, Items, Text, Zone};
 
     const fn taking(kind: Kind, takes: &'static [Takes]) -> Kind {
         Kind { takes, ..kind }
@@ -385,7 +281,7 @@ pub(crate) mod tests {
     #[test]
     fn every_kind_and_pin_has_a_well_formed_id_unique_where_it_is() {
         let mut kinds = HashSet::new();
-        for kind in KINDS {
+        for kind in super::kinds() {
             assert!(
                 Id(kind.id.to_owned()).is_well_formed() && kinds.insert(kind.id),
                 "{}",
@@ -404,7 +300,7 @@ pub(crate) mod tests {
 
     #[test]
     fn every_default_is_held_by_its_pin_and_only_inputs_have_one() {
-        for pin in KINDS.iter().flat_map(|kind| kind.pins) {
+        for pin in super::kinds().flat_map(|kind| kind.pins) {
             let Some(default) = pin.default else { continue };
             let value = serde_json::from_str(default).unwrap_or_else(|error| panic!("{}: {error}", pin.id));
             assert!(
@@ -418,7 +314,7 @@ pub(crate) mod tests {
 
     #[test]
     fn only_events_have_a_role_and_every_action_ends_done() {
-        for kind in KINDS {
+        for kind in super::kinds() {
             assert_eq!(kind.event.is_some(), kind.family == Family::Event, "{}", kind.id);
             if kind.family == Family::Action {
                 assert!(kind.pins.contains(&RUN) && kind.pins.contains(&DONE), "{}", kind.id);
@@ -508,11 +404,11 @@ pub(crate) mod tests {
                 .map(|kinds| kinds.keys().cloned().collect::<HashSet<_>>());
             assert_eq!(
                 listed,
-                Some(KINDS.iter().map(|kind| kind.id.to_owned()).collect()),
+                Some(super::kinds().map(|kind| kind.id.to_owned()).collect()),
                 "no kind more or less"
             );
             let mut holes = Vec::new();
-            for kind in KINDS {
+            for kind in super::kinds() {
                 let read = |key: &str| kinds[kind.id][key].as_str().filter(|text| !text.is_empty());
                 let (Some(sentence), Some(_)) = (read("sentence"), read("description")) else {
                     panic!("{}", kind.id)
@@ -541,7 +437,7 @@ pub(crate) mod tests {
                 }
             }
             // A label for every pin, empty only for the flow's own: no more, no less.
-            let pins: HashSet<&str> = KINDS.iter().flat_map(|kind| kind.pins).map(|pin| pin.id).collect();
+            let pins: HashSet<&str> = super::kinds().flat_map(|kind| kind.pins).map(|pin| pin.id).collect();
             let labelled = labels
                 .as_object()
                 .map(|labels| labels.keys().map(String::as_str).collect::<HashSet<_>>());

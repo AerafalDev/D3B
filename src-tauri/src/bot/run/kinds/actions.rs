@@ -78,3 +78,15 @@ impl Behaviour for Notify {
         Ok(Step::go("done"))
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "go_to_zone" => &GoToZone,
+        "harvest_until" | "hunt_until" => &UntilPods,
+        "go_to_bank" => &GoToBank,
+        "deposit_all_but" => &DepositAllBut,
+        "notify" => &Notify,
+        _ => return None,
+    })
+}

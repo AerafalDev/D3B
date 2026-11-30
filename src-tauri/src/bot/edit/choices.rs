@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 
 use super::super::blueprint::{Blueprint, Does, Graph, Id};
-use super::super::catalogue::{Carries, Family, KINDS, Takes};
+use super::super::catalogue::{Carries, Family, Takes, kinds};
 
 /// What may be added to `graph`, in the catalogue's order, then the gets and sets, then the calls.
 pub(crate) fn choices(blueprint: &Blueprint, graph: &Graph) -> Vec<Does> {
@@ -27,8 +27,7 @@ pub(crate) fn choices(blueprint: &Blueprint, graph: &Graph) -> Vec<Does> {
         .nodes
         .iter()
         .any(|node| matches!(&node.does, Does::Kind(kind) if kind.0 == "entry"));
-    let kinds = KINDS
-        .iter()
+    let kinds = kinds()
         .filter(|kind| match kind.family {
             Family::Event if in_function => false,
             // An event of mine and a return by an exit name theirs: the editor adds them from My Blueprint ((15), (16)).

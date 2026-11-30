@@ -103,3 +103,14 @@ impl Behaviour for Leave {
         Ok(Step::Leave)
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "repeat" => &Repeat,
+        "while" => &While,
+        "for_each" => &ForEach,
+        "leave_loop" => &Leave,
+        _ => return None,
+    })
+}

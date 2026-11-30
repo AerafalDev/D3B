@@ -85,3 +85,13 @@ impl Behaviour for Pick {
         Ok(Step::go("then"))
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "do_n_times" => &DoNTimes,
+        "alternate" => &Alternate,
+        "pick" => &Pick,
+        _ => return None,
+    })
+}

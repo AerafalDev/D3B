@@ -28,3 +28,12 @@ impl Behaviour for Event {
         Ok(Step::go("then"))
     }
 }
+
+/// The behaviour of `kind`, when it is one of this file's.
+pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
+    Some(match kind {
+        "on_start" => &OnStart,
+        "life_below" | "pods_above" | "fight_starts" | "died" | "action_failed" | "my_event" => &Event,
+        _ => return None,
+    })
+}

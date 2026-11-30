@@ -3,6 +3,7 @@
 
 mod actions;
 mod events;
+mod fight;
 mod flow;
 mod functions;
 mod loops;
@@ -16,42 +17,17 @@ mod tests;
 
 use super::behaviour::Behaviour;
 
-/// The behaviour of `kind`, if this version runs it.
+/// The behaviour of `kind`, if this version runs it: each family's file answers for its own kinds, and the fights' for
+/// every fight's kind (the owner, 2026-11-30).
 pub(super) fn behaviour(kind: &str) -> Option<&'static dyn Behaviour> {
-    Some(match kind {
-        "on_start" => &events::OnStart,
-        "life_below" | "pods_above" | "fight_starts" | "died" | "action_failed" | "my_event" => &events::Event,
-        "go_to_zone" => &actions::GoToZone,
-        "harvest_until" | "hunt_until" => &actions::UntilPods,
-        "go_to_bank" => &actions::GoToBank,
-        "deposit_all_but" => &actions::DepositAllBut,
-        "notify" => &actions::Notify,
-        "if" => &flow::If,
-        "wait" => &waits::Wait,
-        "wait_for_life" => &waits::WaitForLife,
-        "finish" => &flow::Finish,
-        "sequence" => &flow::Sequence,
-        "switch" => &flow::Switch,
-        "repeat" => &loops::Repeat,
-        "while" => &loops::While,
-        "for_each" => &loops::ForEach,
-        "leave_loop" => &loops::Leave,
-        "do_n_times" => &memory::DoNTimes,
-        "alternate" => &memory::Alternate,
-        "pick" => &memory::Pick,
-        "wait_until" => &waits::WaitUntil,
-        "block" => &flow::Block,
-        "pause_notify" => &flow::PauseNotify,
-        "retry" => &flow::Retry,
-        "life_percent" => &queries::LifePercent,
-        "pods_percent" => &queries::PodsPercent,
-        "job_resources" => &queries::JobResources,
-        "level" => &queries::Level,
-        "entry" => &functions::Entry,
-        "return_done" => &functions::ReturnDone,
-        "return_failed" => &functions::ReturnFailed,
-        "return_exit" => &functions::ReturnExit,
-        "result" => &functions::PureResult,
-        _ => return values::behaviour(kind),
-    })
+    events::behaviour(kind)
+        .or_else(|| actions::behaviour(kind))
+        .or_else(|| flow::behaviour(kind))
+        .or_else(|| waits::behaviour(kind))
+        .or_else(|| loops::behaviour(kind))
+        .or_else(|| memory::behaviour(kind))
+        .or_else(|| queries::behaviour(kind))
+        .or_else(|| functions::behaviour(kind))
+        .or_else(|| values::behaviour(kind))
+        .or_else(|| fight::behaviour(kind))
 }

@@ -18,6 +18,8 @@ mod decoder;
 
 mod request;
 
+pub(crate) use request::Request;
+
 mod session;
 
 pub(crate) use pins::Pins;

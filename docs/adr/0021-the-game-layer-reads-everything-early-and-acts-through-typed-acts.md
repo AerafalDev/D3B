@@ -1,6 +1,6 @@
 # 0021. The game layer reads everything early and acts through typed acts with deadlines
 
-- Status: accepted
+- Status: accepted; its one table of deadlines amended by 0028
 - Date: 2026-11-23
 - Decided by: the owner
 
