@@ -39,17 +39,26 @@ pub fn app_info(data: tauri::State<'_, LoadedData>) -> AppInfo {
 }
 
 /// The app's settings (`docs/shell.md`, "Settings"), each with its default.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     /// Shows the Protocol view and its panel; off by default.
     pub advanced_tools: bool,
+    /// A system notification when a character's run finishes or blocks; on by default.
+    pub notify_runs: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        AppSettings::default().into()
+    }
 }
 
 impl From<AppSettings> for Settings {
     fn from(settings: AppSettings) -> Self {
         Self {
             advanced_tools: settings.advanced_tools,
+            notify_runs: settings.notify_runs,
         }
     }
 }
@@ -58,6 +67,7 @@ impl From<&Settings> for AppSettings {
     fn from(settings: &Settings) -> Self {
         Self {
             advanced_tools: settings.advanced_tools,
+            notify_runs: settings.notify_runs,
         }
     }
 }
@@ -151,13 +161,16 @@ mod tests {
     use crate::storage::Store;
     use crate::storage::tests::Folder;
 
-    const ON: Settings = Settings { advanced_tools: true };
+    const ON: Settings = Settings {
+        advanced_tools: true,
+        notify_runs: true,
+    };
 
     #[test]
     fn settings_set_are_read_back_and_default_to_advanced_tools_off() {
         let folder = Folder::new("ipc-settings");
         let files = PlayersFiles::new(Some(Store::new(folder.path().to_path_buf())));
-        assert_eq!(read_settings(&files).settings, Settings { advanced_tools: false });
+        assert_eq!(read_settings(&files).settings, Settings::default());
         assert_eq!(save_settings(&files, &ON), Ok(()));
         assert_eq!(read_settings(&files).settings, ON);
     }

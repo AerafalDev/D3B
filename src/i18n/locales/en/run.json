@@ -3,6 +3,11 @@
   "pause": "Pause",
   "stop": "Stop",
   "chooseBlueprint": "Choose a blueprint to play",
+  "notifyMenu": "Notify when a run finishes or blocks",
+  "notice": {
+    "finished": "{{name}} finished",
+    "blocked": "{{name}} is blocked"
+  },
   "line": {
     "noBlueprint": "Choose a blueprint to play",
     "stopped": "Stopped · Play to start “{{blueprint}}”",

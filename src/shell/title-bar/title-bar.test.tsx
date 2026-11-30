@@ -167,7 +167,7 @@ describe("the title bar", () => {
     expect(useAppSettings.getState().advancedTools).toBe(true);
     // The panel opens with a connected character's tab (`src/inspector/use-panel-opening.ts`), none here.
     expect(useLayout.getState().visible.panel).toBe(false);
-    await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: true }]));
+    await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: true, notifyRuns: true }]));
     expect(screen.getByRole("button", { name: "Toggle the panel" })).toBeTruthy();
   });
 
@@ -178,6 +178,17 @@ describe("the title bar", () => {
     expect(advanced.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(advanced);
     expect(useLayout.getState().visible.panel).toBe(false);
-    await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: false }]));
+    await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: false, notifyRuns: true }]));
+  });
+
+  it("turns the runs' notification off from View, checked while on, which saves it", async () => {
+    useAppSettings.setState({ advancedTools: false, notifyRuns: true });
+    renderBar();
+    openMenu("View");
+    const notify = screen.getByRole("menuitemcheckbox", { name: "Notify when a run finishes or blocks" });
+    expect(notify.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(notify);
+    expect(useAppSettings.getState()).toMatchObject({ advancedTools: false, notifyRuns: false });
+    await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: false, notifyRuns: false }]));
   });
 });

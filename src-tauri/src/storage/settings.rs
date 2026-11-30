@@ -16,11 +16,22 @@ pub(crate) const SCHEMA: u32 = 1;
 const FILE: &str = "settings.json";
 
 /// The app's settings. Each one has its default, so a file written before it came reads.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct AppSettings {
     /// Shows the Protocol view and its panel (the owner, 2026-11-16: off by default).
     pub(crate) advanced_tools: bool,
+    /// A system notification when a character's run finishes or blocks (B6, the owner, 2026-11-30: on by default).
+    pub(crate) notify_runs: bool,
+}
+
+impl Default for AppSettings {
+    fn default() -> Self {
+        Self {
+            advanced_tools: false,
+            notify_runs: true,
+        }
+    }
 }
 
 /// The file as written: its schema, then the settings.
@@ -118,14 +129,17 @@ mod tests {
     use crate::storage::tests::Folder;
 
     fn on() -> AppSettings {
-        AppSettings { advanced_tools: true }
+        AppSettings {
+            advanced_tools: true,
+            ..AppSettings::default()
+        }
     }
 
     #[test]
     fn no_file_gives_the_defaults_advanced_tools_off() {
         let folder = Folder::new("settings-none");
         let store = Store::new(folder.path().join("D3B"));
-        assert_eq!(store.settings().ok(), Some(AppSettings { advanced_tools: false }));
+        assert_eq!(store.settings().ok(), Some(AppSettings::default()));
     }
 
     #[test]
@@ -136,11 +150,27 @@ mod tests {
         store.save_settings(&on()).unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(store.settings().ok(), Some(on()));
         let text = std::fs::read_to_string(folder.path().join("D3B").join("settings.json")).unwrap_or_default();
-        assert_eq!(text, "{\n  \"schema\": 1,\n  \"advancedTools\": true\n}\n");
+        assert_eq!(
+            text,
+            "{\n  \"schema\": 1,\n  \"advancedTools\": true,\n  \"notifyRuns\": true\n}\n"
+        );
         store
             .save_settings(&AppSettings::default())
             .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(store.settings().ok(), Some(AppSettings::default()));
+    }
+
+    #[test]
+    fn a_file_written_before_the_runs_notification_has_it_on() {
+        let folder = Folder::new("settings-before-notify");
+        let store = Store::new(folder.path().to_path_buf());
+        std::fs::write(
+            folder.path().join("settings.json"),
+            "{\"schema\": 1, \"advancedTools\": true}",
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
+        let read = store.settings().map(|it| (it.advanced_tools, it.notify_runs));
+        assert_eq!(read.ok(), Some((true, true)));
     }
 
     #[test]

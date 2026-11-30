@@ -1518,6 +1518,8 @@ export type SettingError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | 
 export type Settings = {
 	/**  Shows the Protocol view and its panel; off by default. */
 	advancedTools: boolean,
+	/**  A system notification when a character's run finishes or blocks; on by default. */
+	notifyRuns: boolean,
 };
 
 /**  Why the settings were not saved; they still hold for the session. */

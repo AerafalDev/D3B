@@ -17,7 +17,8 @@
     "primarySideBar": "Toggle the primary side bar",
     "panel": "Toggle the panel",
     "secondarySideBar": "Toggle the secondary side bar",
-    "advancedTools": "Toggle advanced tools"
+    "advancedTools": "Toggle advanced tools",
+    "notifyRuns": "Turn the runs' notification on or off"
   },
   "keys": {
     "ctrl": "Ctrl",
