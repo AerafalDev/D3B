@@ -1,14 +1,16 @@
 # Now
 
-_Updated 2026-11-30._ Under 150 lines (`bun run rules`): the step, what is done, what comes next, and the open
-checklists. History is in git and the ADRs, design in the domain pages, measures in [checklists/](checklists/README.md).
+_Updated 2026-11-30._ The index: the step, `main`, the releases, the cap, and a page per workstream. Only the steering
+session edits this page and [ROADMAP.md](../ROADMAP.md); each workstream edits its own page (ADR 0027). Under 150 lines
+(`bun run rules`). History is in git and the ADRs, design in the domain pages, measures in
+[checklists/](checklists/README.md).
 
 ## The step
 
 **Step 4, Act** ([ROADMAP.md](../ROADMAP.md), [play.md](play.md), ADRs 0021 and 0022), its first slice started on the
-owner's go of 2026-11-23: Récolte automatique playing in game. Its reading side is under way (F1 to F3, F8, F9 done);
-nothing acts in game yet. Step 3, the bot's model, is done in code up to v2.4 and waits on its checklists; the
-editor's remaining items, (14) to (21), are a condition of the switch (ADR 0025).
+owner's go of 2026-11-23: Récolte automatique playing in game. Its reading side is under way; nothing acts in game yet.
+Step 3, the bot's model, is done in code up to v2.4 and waits on its checklists; the editor's remaining items, (14) to
+(21), are a condition of the switch (ADR 0025).
 
 **`main`**, the C# app, is at 1.2.1 (Latest, 2026-11-28) and in minimal maintenance: a protocol change or a blocking
 bug only. `next` replaces it at parity on every OS, with steps 4 to 7 and the blueprints finished, and the owner's
@@ -17,9 +19,16 @@ list ([ROADMAP.md](../ROADMAP.md#before-the-switch), ADR 0025).
 **Releases**: the last of `next` is v0.14.0 (2026-11-13). Release 0.15.0's PR was closed unmerged by the owner on
 2026-11-26; its versions collide with `main`'s 1.x, which a versioning decision settles before the next release.
 
-**The cap** (`CLAUDE.md`; the owner, 2026-11-23): 21 checklists are open, 2 waiting, against a cap of five
-(`bun run rules` counts them), so no new feature PR until at most five are; fixes, docs and step 4's first slice
-(`step-finish`) go on. The owner's session of tests closes them.
+**The cap** (ADR 0027): at most two checklists open per workstream before it opens a new feature PR, which carries its
+workstream's label; `bun run rules` counts them. The game has six open and the studio four: the owner's session of
+measures comes first, then the workstreams start.
+
+## The workstreams
+
+- [The game](now/game.md): reading every family and acting through typed acts.
+- [The bot](now/bot.md): the runtime, harvest and bank.
+- [Fights](now/fight.md), then groups and dungeons.
+- [The studio and the data](now/studio.md): the blueprints finished, the data's formats.
 
 ## Done
 
@@ -35,53 +44,8 @@ the blueprints' whole catalogue (ADR 0019) and step 4's first slice (ADR 0021) a
 the replays on the owner's 243 connections of 3.7.14.18. Pre-releases up to v0.14.0
 ([updates.md](updates.md#pre-releases)); data assets in [data.md](data.md#published).
 
-## Next
+## Waiting checklists of no workstream
 
-One line per item, in order; each is designed in [bot.md](bot.md) or [play.md](play.md).
-
-- Step 4's first slice, F4 to F7 and F10: the game layer reading every family the C# version reads, typed acts
-  ([play.md](play.md#the-stack), ADR 0021); its PRs labelled `step-finish`.
-- Step 4's first slice, R1 to R9: Récolte automatique playing on Windows; its measure, a 30-minute loop unblocked.
-  `DepositAllBut` still fails (`bot/run/kinds/actions.rs`).
-- (26) events at run time: priorities, modes, thresholds, settings at safe points, When, Every, At, Trigger; an
-  event cutting a long action at its next inner step (ADR 0020).
-- The catalogue's slices, each node with its first user ([bot.md](bot.md#the-catalogue-complete-2026-11-23)): 4·Play
-  (History, debugger), 4·Travel, 5·Récolte (and the five profession blueprints), 6·Combat (and Chasseur), 7.
-- (14) variables, with locals, lists and the new types' editors.
-- (15) functions opened in place, with their exits and the pure ones.
-- (16) events: priority, re-arming, modes, the defaults, and the events of mine declared.
-- (17) comments and reroutes.
-- (18) Align, copy and paste, search.
-- (19) editing by keyboard.
-- (21) routes: an action and a forced exit per anchor, the recorder, the text import and export.
-- Step 2: Q17, a build that changes the schema, at a later patch ([protocol.md](protocol.md#on-the-wire)).
-
-## Open checklists
-
-One line each: what is left to measure. Step 3's own measure is [bot.md](bot.md#measure), taken with these.
-
-- [v2.2, the editor reads it](checklists/v2-2-editor-reads-it.md): open, items 1 to 7.
-- [v2.3, the flow's kinds](checklists/v2-3-flow-kinds.md): open, items 1 to 5.
-- [v2.4, the values](checklists/v2-4-values.md): open, items 1 to 10.
-- [the protocol](checklists/protocol.md): open, item 7 with v0.14.0 on client 3.7.14.18, before the next release.
-- [the breed](checklists/breed.md): open, items 1 and 2 (the owner's extraction and `data:fetch`), 5 with v0.14.0.
-- [the characters played](checklists/characters-played.md): open, items 1 to 6.
-- [the Library](checklists/library.md): open, items 1 to 6.
-- [the World](checklists/world.md): open, item 8's pictures, unticking, "Tout cacher", "Tout montrer", Incarnam.
-- [my zones painted](checklists/zones-painted.md): open, items 6 to 8 and the parts of 2 to 5 not tried.
-- [undo and redo of my zones](checklists/zones-undo.md): open, items 3 and 5, and the parts of 4 and 6 not tried.
-- [a character's blueprint and settings](checklists/character-blueprint.md): open, item 9, the parts of 2, 5, 7.
-- [deleting and undoing in a graph](checklists/graph-delete-undo.md): open, item 1, the parts of 2 to 5 not tried.
-- [values typed on a node's inputs](checklists/node-values.md): open, item 4, the parts of 2 and 3 not tried.
-- [my variables](checklists/my-variables.md): open, items 1 and 4, the parts of 2, 3 and 6 not tried.
-- [renaming a blueprint of mine](checklists/rename-blueprint.md): open, the parts of 1 to 3 not tried.
-- [Advanced tools](checklists/advanced-tools.md): open, items 4 and 6.
-- [the Protocol panel's opening](checklists/protocol-panel.md): open, item 5, the parts of 1 and 3 not tried.
-- [the bot's frames in the relay](checklists/step4-bot-frames.md): open, items 1 and 2 (step 4's F2).
-- [the walks named](checklists/step4-walks-named.md): open, items 1 and 2 (step 4's F3).
-- [a given blueprint's update](checklists/blueprint-update.md): open, items 1 to 3; 4 waits on a given v2.
-- [the `.d3b` file](checklists/d3b-file.md): open, items 4 and 6, and the rest of 5.
-- [the relay](checklists/relay.md): waiting, item 10's offer on the release after v0.14.0, 11 on an accented account.
 - [macOS, Linux and ARM64](checklists/platforms.md): waiting on testers.
 
 Measured, kept as records: [step 0](checklists/app-and-updates.md), [step 1](checklists/step1-extractor.md),

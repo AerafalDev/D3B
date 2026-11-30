@@ -1,6 +1,7 @@
 # Step 2, the protocol
 
 Status: open
+Workstream: game
 
 **step 2, the protocol** ([protocol.md](../protocol.md)), on Windows x64 with client 3.7.13.17 or 3.7.14.18, from `bun run app` on
 `next` or the next release. Never paste a capture. Measured by the owner on 2026-11-12, Windows x64, `bun run app`

@@ -1,12 +1,14 @@
-// The cap on open checklists and the size of docs/now.md (CLAUDE.md, The cap; the owner, 2026-11-23): read from the
-// texts alone, so that scripts/check-checklists.ts only reads the files and the environment.
+// The cap on open checklists per workstream and the size of the "now" pages (CLAUDE.md, The cap; ADR 0027): read from
+// the texts alone, so that scripts/check-checklists.ts only reads the files and the environment.
 
-/** At most this many checklists open before a new feature PR. */
-export const CAP = 5;
-/** docs/now.md stays under a page (docs/lessons.md). */
+/** The four workstreams that run in parallel, each with its own checklists and its page `docs/now/<name>.md`. */
+export const WORKSTREAMS = ["game", "bot", "fight", "studio"] as const;
+export type Workstream = (typeof WORKSTREAMS)[number];
+
+/** At most this many checklists open in a workstream before it opens a new feature PR (ADR 0027). */
+export const CAP = 2;
+/** docs/now.md and each docs/now/<workstream>.md stay under a page (docs/lessons.md). */
 export const NOW_LIMIT = 150;
-/** The label of a feature PR that finishes the feature already started, which the cap lets through. */
-export const FINISHING = "step-finish";
 
 /** Where a checklist stands (docs/checklists/README.md); only `open` counts toward the cap. */
 export type Status = "open" | "waiting" | "measured";
@@ -17,6 +19,9 @@ export type Checklist = { name: string; text: string };
 /** The pull request being checked, when CI names it. */
 export type PullRequest = { title: string; labels: string[] };
 
+/** The "now" pages: `docs/now.md`, and `docs/now/<workstream>.md` for those that exist. */
+export type NowPages = { index: string; workstreams: Partial<Record<Workstream, string>> };
+
 /** A checklist's status from its `Status: …` line, or `undefined` when it has none. */
 export function statusOf(text: string): Status | undefined {
   const match = /^Status: (open|waiting|measured)\r?$/m.exec(text);
@@ -24,44 +29,93 @@ export function statusOf(text: string): Status | undefined {
   return match?.[1] as Status | undefined;
 }
 
+function isWorkstream(word: string | undefined): word is Workstream {
+  return WORKSTREAMS.some((workstream) => workstream === word);
+}
+
+/**
+ * A checklist's workstream: its file name's prefix (`game-relay.md`), or else its `Workstream: …` line, for a file
+ * whose name generated pages link to.
+ */
+export function workstreamOf(checklist: Checklist): Workstream | undefined {
+  const prefix = /^([a-z]+)-/.exec(checklist.name)?.[1];
+  if (isWorkstream(prefix)) {
+    return prefix;
+  }
+  const line = /^Workstream: ([a-z]+)\r?$/m.exec(checklist.text)?.[1];
+  return isWorkstream(line) ? line : undefined;
+}
+
 /** Whether a Conventional Commits title is a feature's. */
 function isFeature(title: string): boolean {
   return /^feat(\([^)]*\))?!?:/.test(title);
 }
 
-/** What breaks the cap or the index, with the number of checklists open and of now.md's lines. */
-export function checklistProblems(input: { now: string; checklists: Checklist[]; pr?: PullRequest }): {
-  open: number;
-  nowLines: number;
+function lineCount(text: string): number {
+  return text.replace(/\r?\n$/, "").split(/\r?\n/).length;
+}
+
+/** What breaks the cap or the index, with the number of checklists open per workstream. */
+export function checklistProblems(input: { now: NowPages; checklists: Checklist[]; pr?: PullRequest }): {
+  open: Record<Workstream, number>;
   problems: string[];
 } {
   const problems: string[] = [];
-  const nowLines = input.now.replace(/\r?\n$/, "").split(/\r?\n/).length;
-  if (nowLines > NOW_LIMIT) {
-    problems.push(
-      `docs/now.md: ${nowLines} lines (limit ${NOW_LIMIT}): move what is not the step, the next items or the index out`,
-    );
+  const pages: [string, string][] = [["docs/now.md", input.now.index]];
+  for (const workstream of WORKSTREAMS) {
+    const page = input.now.workstreams[workstream];
+    if (page !== undefined) {
+      pages.push([`docs/now/${workstream}.md`, page]);
+    }
   }
-  let open = 0;
+  for (const [path, text] of pages) {
+    const lines = lineCount(text);
+    if (lines > NOW_LIMIT) {
+      problems.push(`${path}: ${lines} lines (limit ${NOW_LIMIT}): move what is not the state or the next items out`);
+    }
+  }
+
+  const open: Record<Workstream, number> = { game: 0, bot: 0, fight: 0, studio: 0 };
   for (const checklist of input.checklists) {
     const status = statusOf(checklist.text);
     if (status === undefined) {
       problems.push(`docs/checklists/${checklist.name}: no \`Status: open\`, \`waiting\` or \`measured\` line`);
       continue;
     }
+    const workstream = workstreamOf(checklist);
     if (status === "open") {
-      open += 1;
+      if (workstream === undefined) {
+        problems.push(
+          `docs/checklists/${checklist.name}: open with no workstream: name it ${WORKSTREAMS.map((w) => `${w}-…`).join(", ")}`,
+        );
+      } else {
+        open[workstream] += 1;
+      }
     }
-    // An index line reads `- [<title>](checklists/<name>): <status>, <what is left>.`
-    if (status !== "measured" && !input.now.includes(`](checklists/${checklist.name}): ${status}`)) {
-      problems.push(`docs/now.md: no index line "[…](checklists/${checklist.name}): ${status}, …"`);
+    if (status === "measured") {
+      continue;
+    }
+    // An index line reads `- [<title>](<path>/<name>): <status>, <what is left>.`, on its workstream's page, or on
+    // docs/now.md for a waiting checklist of none.
+    const page = workstream === undefined ? input.now.index : input.now.workstreams[workstream];
+    const path = workstream === undefined ? "docs/now.md" : `docs/now/${workstream}.md`;
+    const link = workstream === undefined ? "checklists" : "../checklists";
+    if (page === undefined || !page.includes(`](${link}/${checklist.name}): ${status}`)) {
+      problems.push(`${path}: no index line "[…](${link}/${checklist.name}): ${status}, …"`);
     }
   }
+
   const pr = input.pr;
-  if (pr !== undefined && open > CAP && isFeature(pr.title) && !pr.labels.includes(FINISHING)) {
-    problems.push(
-      `${open} checklists open (cap ${CAP}): a new feature waits for the owner's measures; the remaining PRs of the feature already started carry the \`${FINISHING}\` label`,
-    );
+  if (pr !== undefined && isFeature(pr.title)) {
+    const named = pr.labels.filter(isWorkstream);
+    const [workstream] = named;
+    if (workstream === undefined || named.length > 1) {
+      problems.push(`a feature PR carries one workstream's label: ${WORKSTREAMS.join(", ")}`);
+    } else if (open[workstream] > CAP) {
+      problems.push(
+        `${open[workstream]} checklists of ${workstream} open (cap ${CAP}): its new feature waits for the owner's measures`,
+      );
+    }
   }
-  return { open, nowLines, problems };
+  return { open, problems };
 }

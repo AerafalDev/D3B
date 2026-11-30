@@ -1,0 +1,23 @@
+# Now: the bot (runtime, harvest, bank)
+
+_Updated 2026-11-30._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
+Under 150 lines (`bun run rules`). Its checklists are named `bot-…`; at most two open before a new feature PR.
+
+Owns `src-tauri/src/bot/run` (but its fight kinds), `bot/places`, the runs' storage and `ipc`, `src/characters/run/`.
+
+## The state
+
+The runtime runs on the captures (ADR 0017); step 4's first slice, R1 to R9, waits on the game's typed acts.
+`DepositAllBut` still fails (`bot/run/kinds/actions.rs`).
+
+## Next
+
+- R1 to R9: Récolte automatique playing on Windows; its measure, a 30-minute loop unblocked.
+- (26) events at run time: priorities, modes, thresholds, settings at safe points, When, Every, At, Trigger; an event
+  cutting a long action at its next inner step (ADR 0020).
+- The catalogue's slices ([bot.md](../bot.md#the-catalogue-complete-2026-11-23)): 4·Play (History, debugger),
+  4·Travel, 5·Récolte (and the five profession blueprints).
+
+## Open checklists
+
+None yet.

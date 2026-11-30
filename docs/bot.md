@@ -653,7 +653,7 @@ flowchart LR
   the Summary, a run on the captures and the checklist (done in code: `node-sentence.ts`, a value of two values or more
   read in parentheses inside another value, none in a flow node's, settled alone; AND's, OR's and a List's inputs
   joined by their kind's `between`, the compact node's word its `word`; a Text's template filled as the run fills it, a
-  brace naming no input kept; `replay.rs`'s values blueprint; [the checklist](checklists/v2-4-values.md)). Each kind
+  brace naming no input kept; `replay.rs`'s values blueprint; [the checklist](checklists/studio-v2-4-values.md)). Each kind
   replaces the catalogue's test kinds (`test_equal`, `test_list`, `test_text`) as it comes.
 - **Measured** (nothing acts in the game before step 4): the picker's group; a compact `<` with a chip; "Tant que Pods
   % < 80" and parentheses read; a ÷ 0 problem; a list's "+" and Remove; a Text's holes; Choose typed by a wire;
