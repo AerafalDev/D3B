@@ -1164,3 +1164,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.2.1 (D589)
 
 - [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
+
+## The character's level after each fight (D591)
+
+- [D591](decisions/d591-level-after-fight.md#d591-the-characters-level-follows-each-fights-end-whose-result-names-the-level-reached-and-the-characters-lines-show-the-bots-before-the-one-last-listed) The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed (2026-11-30)

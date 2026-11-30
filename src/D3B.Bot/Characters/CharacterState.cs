@@ -25,7 +25,7 @@ public sealed record CharacterState
     /// <summary>Gets the character's name.</summary>
     public required string Name { get; init; }
 
-    /// <summary>Gets the character's level, when the character choice gave it.</summary>
+    /// <summary>Gets the character's level, when the character choice gave it, then as each fight's end gives it (D591).</summary>
     public int? Level { get; init; }
 
     /// <summary>Gets the map the character is on, once the server named it.</summary>

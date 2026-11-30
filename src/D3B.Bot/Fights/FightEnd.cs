@@ -15,4 +15,7 @@ public sealed record FightEnd(FightOutcome Outcome, long Experience, long Kamas,
 
     /// <summary>Gets the highest level of the monsters the character's team fought, 0 when none was shown (D582).</summary>
     public int HighestMonsterLevel { get; init; }
+
+    /// <summary>Gets the character's level once the fight's experience is counted, as its result gives it, or <see langword="null"/> when it gives none (D591).</summary>
+    public int? Level { get; init; }
 }

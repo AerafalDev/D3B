@@ -110,7 +110,13 @@ public static class CharacterEvents
 
         // In a fight the fight's state takes the fighters' moves, the character's among them, which no confirmation ends.
         if (state.Fight is { } fight && FightEvents.TryApply(fight, self, message, out var fought))
-            return ReferenceEquals(fought, fight) ? state : state with { Fight = fought };
+        {
+            if (ReferenceEquals(fought, fight))
+                return state;
+
+            // The character choice gives the level once: a level gained in a session is known from the fight's end (D591).
+            return message is FightEndEvent && fought.End?.Level is { } level ? state with { Fight = fought, Level = level } : state with { Fight = fought };
+        }
 
         return message switch
         {
