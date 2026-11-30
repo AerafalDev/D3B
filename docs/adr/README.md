@@ -32,3 +32,5 @@ Smaller choices are in their pull requests. An ADR is never rewritten: a later o
 | [0025](0025-next-replaces-main-at-parity-on-every-os-with-the-roadmap-done.md) | `next` replaces `main` at parity on every OS, with its roadmap done and the blueprints finished | accepted |
 | [0026](0026-next-versions-are-2-0-0-alpha-n-pre-releases.md) | `next`'s versions are `2.0.0-alpha.N` pre-releases | accepted |
 | [0027](0027-at-most-two-open-checklists-per-workstream.md) | At most two open checklists per workstream, each workstream with its own "now" page | accepted |
+| [0031](0031-the-interface-speaks-the-clients-five-languages-french-says-tu.md) | The interface speaks the client's five languages, and its French says « tu » | accepted |
+| [0032](0032-an-ended-or-blocked-run-stays-connected-and-says-so.md) | An ended or blocked run stays connected, sends nothing and says so | accepted |
