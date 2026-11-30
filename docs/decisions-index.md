@@ -1164,3 +1164,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.2.1 (D589)
 
 - [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
+
+## Spectators and the readiness, the host's choice (D590)
+
+- [D590](decisions/d590-fight-conduct.md#d590-the-host-may-let-spectators-watch-the-ais-fights-and-leave-out-the-pace-before-its-readiness-both-off-by-default) The host may let spectators watch the AI's fights and leave out the pace before its readiness, both off by default (2026-11-30)

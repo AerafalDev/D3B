@@ -176,6 +176,20 @@ public sealed class FightPlayTests : IAsyncDisposable
         connection.Server(new FightTurnStartPlayingEvent());
     }
 
+    private static async Task<IMessage> SentUnpacedAsync(TestConnection connection, int count)
+    {
+        // The clock stands still: what is sent comes without any of the AI's delays.
+        var deadline = DateTime.UtcNow + Polling.Deadline;
+
+        while (connection.Sent.Count < count)
+        {
+            Assert.True(DateTime.UtcNow < deadline, $"D3B sent {connection.Sent.Count} requests without its clock moving, not {count}.");
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        return connection.Sent[count - 1];
+    }
+
     private async Task<IMessage> SentAsync(TestConnection connection, int count)
     {
         // The AI waits the client's display and the fight's pace before each request: the clock moves until it sent.
@@ -246,6 +260,74 @@ public sealed class FightPlayTests : IAsyncDisposable
             Assert.True(DateTime.UtcNow < deadline, $"The log never said: {message}");
             await Task.Delay(5, TestContext.Current.CancellationToken);
         }
+    }
+
+    [Fact]
+    public async Task TheAILetsSpectatorsInWhenTheHostSaysSo()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        _play.Bots.Conduct = new FightConduct { AllowsSpectators = true };
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+
+        Assert.Equal(FightOption.Closed, Assert.IsType<FightOptionToggleRequest>(await SentAsync(connection, sent + 1)).Option);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+
+        // Closed to other players still, but no toggle refuses spectators: the next request is the placement.
+        var placed = Assert.IsType<FightPlacementPositionRequest>(await SentAsync(connection, sent + 2));
+
+        Assert.Equal((near, Self), (placed.CellId, placed.FighterId));
+    }
+
+    [Fact]
+    public async Task TheAIOpensToSpectatorsAFightTheServerKeptRefusingThem()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        _play.Bots.Conduct = new FightConduct { AllowsSpectators = true };
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+
+        // As the server keeps a leader's options from one fight to the next (D471): spectators refused from the last.
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+
+        Assert.Equal(FightOption.Closed, Assert.IsType<FightOptionToggleRequest>(await SentAsync(connection, sent + 1)).Option);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        Assert.Equal(FightOption.NoSpectators, Assert.IsType<FightOptionToggleRequest>(await SentAsync(connection, sent + 2)).Option);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = false });
+
+        Assert.IsType<FightPlacementPositionRequest>(await SentAsync(connection, sent + 3));
+    }
+
+    [Fact]
+    public async Task TheAISaysItIsReadyAtOnceWhenTheHostSaysSo()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        _play.Bots.Conduct = new FightConduct { ReadiesAtOnce = true };
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+
+        Assert.Equal(FightOption.Closed, Assert.IsType<FightOptionToggleRequest>(await SentAsync(connection, sent + 1)).Option);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        Assert.Equal(FightOption.NoSpectators, Assert.IsType<FightOptionToggleRequest>(await SentAsync(connection, sent + 2)).Option);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+        Assert.IsType<FightPlacementPositionRequest>(await SentAsync(connection, sent + 3));
+
+        // The server answers the placement, and the readiness follows with the clock standing still: no pace before it.
+        connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Self, CellId = near } } });
+
+        Assert.True(Assert.IsType<FightReadyRequest>(await SentUnpacedAsync(connection, sent + 4)).Ready);
     }
 
     [Fact]
