@@ -411,6 +411,30 @@ public sealed class FightEventsTests
 
         Assert.Equal(FightPhase.Ended, ended.Fight!.Phase);
         Assert.Null(ended.Fight.End);
+        Assert.Equal(_chosen.Level, ended.Level);
+    }
+
+    [Fact]
+    public void TheEndGivesTheCharacterTheLevelItReached()
+    {
+        var reached = new FightResult { Outcome = FightOutcome.Won, Fighter = new FightResultFighter { FighterId = Self, Alive = true, Character = new FightResultCharacter { Level = 19 } } };
+        var ended = Apply(Playing(), new FightEndEvent { Results = { reached } });
+
+        Assert.Equal((19, 19), (ended.Fight!.End!.Level, ended.Level));
+
+        var over = Apply(ended, new ContextDestroyEvent(), new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay });
+
+        Assert.Equal(19, over.Level);
+    }
+
+    [Fact]
+    public void AnEndThatNamesNoLevelKeepsTheCharacters()
+    {
+        var unnamed = new FightResult { Outcome = FightOutcome.Won, Fighter = new FightResultFighter { FighterId = Self, Alive = true, Character = new FightResultCharacter() } };
+        var ended = Apply(Playing(), new FightEndEvent { Results = { unnamed } });
+
+        Assert.Null(ended.Fight!.End!.Level);
+        Assert.Equal(_chosen.Level, ended.Level);
     }
 
     [Fact]

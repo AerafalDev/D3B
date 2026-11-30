@@ -87,7 +87,7 @@ internal static class ReportSourcesFactory
             CharacterId = choice?.Id ?? 0,
             CharacterName = choice?.Name ?? string.Empty,
             OtherNames = [.. choices.Where(other => other.Id != choice?.Id || other.AccountId != choice?.AccountId).Select(other => other.Name)],
-            Level = known?.Level ?? bot?.State.Level,
+            Level = bot?.State.Level ?? known?.Level,
             Breed = known?.BreedId,
             CapturePath = games is not null ? ReportCaptures.Find(games, bot?.ConnectionId) : null,
             Translation = services.GetService<ProtocolTranslation>(),

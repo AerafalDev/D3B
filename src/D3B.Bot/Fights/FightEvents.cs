@@ -473,6 +473,10 @@ public static class FightEvents
 
         var highest = fight.Fighters.Values.Where(fighter => fighter.Team != fight.Team && fighter.MonsterId is not null).Select(fighter => fighter.Level ?? 0).DefaultIfEmpty().Max();
 
-        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items) { FromMapId = fight.FromMapId, HighestMonsterLevel = highest };
+        // Measured (client-game.md): the result's experience lies between its level's floor and the next's, so the level is
+        // the one the fight's experience reached, a level gained included.
+        var level = result.Fighter.Character is { Level: > 0 } character ? character.Level : (int?)null;
+
+        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items) { FromMapId = fight.FromMapId, HighestMonsterLevel = highest, Level = level };
     }
 }

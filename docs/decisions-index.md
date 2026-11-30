@@ -1172,3 +1172,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The equipment kept out of the bank (D592)
 
 - [D592](decisions/d592-keep-equipment.md#d592-the-hunt-the-harvest-and-the-dungeons-keep-the-equipment-the-character-does-not-wear-out-of-the-bank-and-the-guilds-chest-whatever-they-deposit-a-profile-setting-on-by-default-a-groups-followers-keeping-theirs-too) The hunt, the harvest and the dungeons keep the equipment the character does not wear out of the bank and the guild's chest, whatever they deposit, a profile setting on by default, a group's followers keeping theirs too (2026-11-30)
+
+## The character's level after each fight (D593)
+
+- [D593](decisions/d593-level-after-fight.md#d593-the-characters-level-follows-each-fights-end-whose-result-names-the-level-reached-and-the-characters-lines-show-the-bots-before-the-one-last-listed) The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed (2026-11-30)
