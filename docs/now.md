@@ -15,7 +15,7 @@ bug only. `next` replaces it at parity on every OS, with steps 4 to 7 and the bl
 list ([ROADMAP.md](../ROADMAP.md#before-the-switch), ADR 0025).
 
 **Releases**: the last of `next` is v0.14.0 (2026-11-13). Release 0.15.0's PR was closed unmerged by the owner on
-2026-11-26; its versions collide with `main`'s 1.x, which a versioning decision settles before the next release.
+2026-11-26, `main`'s 1.x sorting above `next`'s 0.x; the next is v2.0.0-alpha.1, then `v2.0.0-alpha.N` (ADR 0026).
 
 **The cap** (`CLAUDE.md`; the owner, 2026-11-23): 21 checklists are open, 2 waiting, against a cap of five
 (`bun run rules` counts them), so no new feature PR until at most five are; fixes, docs and step 4's first slice

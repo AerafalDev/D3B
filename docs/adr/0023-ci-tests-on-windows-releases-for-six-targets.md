@@ -1,6 +1,6 @@
 # 0023. CI tests on Ubuntu and Windows; releases build six targets through release-please, unsigned for now
 
-- Status: accepted
+- Status: accepted; its versions superseded by 0026
 - Date: 2026-11-23
 - Decided by: the owner
 - Supersedes 0006
