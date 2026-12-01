@@ -65,7 +65,10 @@ public sealed class HarvestZone
     /// <summary>Gets whether a tour goes through the isolated maps too, last, rather than leave them out.</summary>
     public bool IncludesIsolated { get; }
 
-    private HarvestZone(FrozenDictionary<int, HarvestTarget> targets, FrozenDictionary<int, int> harvests, FrozenSet<int> wanted, IReadOnlyList<int> subAreas, FrozenDictionary<long, int> maps, FrozenSet<long> insides, FrozenSet<long> interiors, FrozenDictionary<int, FrozenSet<int>> listed, FrozenDictionary<long, ImmutableArray<int>> graphics, FrozenSet<long> isolated, bool includesIsolated)
+    /// <summary>Gets each profession's tiers, when the settings harvest its current one alone and up (D599); else <see cref="HarvestTiers.None"/>.</summary>
+    public HarvestTiers Tiers { get; }
+
+    private HarvestZone(FrozenDictionary<int, HarvestTarget> targets, FrozenDictionary<int, int> harvests, FrozenSet<int> wanted, IReadOnlyList<int> subAreas, FrozenDictionary<long, int> maps, FrozenSet<long> insides, FrozenSet<long> interiors, FrozenDictionary<int, FrozenSet<int>> listed, FrozenDictionary<long, ImmutableArray<int>> graphics, FrozenSet<long> isolated, bool includesIsolated, HarvestTiers tiers)
     {
         Targets = targets;
         Harvests = harvests;
@@ -78,6 +81,7 @@ public sealed class HarvestZone
         Graphics = graphics;
         Isolated = isolated;
         IncludesIsolated = includesIsolated;
+        Tiers = tiers;
     }
 
     /// <summary>Reckons the zone of settings from the pack.</summary>
@@ -135,7 +139,8 @@ public sealed class HarvestZone
             ListedOf(subAreas, atlas, wanted),
             graphics.ToFrozenDictionary(),
             within is not null ? FrozenSet<long>.Empty : IsolatedMaps.Of(graph, maps),
-            settings.IsolatedMaps);
+            settings.IsolatedMaps,
+            HarvestTiers.Of(targets.Values, settings.Mode is HarvestMode.ByProfession && settings.CurrentTierOnly));
     }
 
     /// <summary>Finds the skills settings use, and the resource each gathers, with its priority.</summary>
@@ -273,7 +278,8 @@ public sealed class HarvestZone
     /// <returns>
     /// <see cref="MapForecast.Probable"/> when one of its graphics offers a skill the zone uses, at the character's level, <see cref="MapForecast.Without"/>
     /// when every one is known and none offers a skill the zone uses, a map without elements included, else <see cref="MapForecast.Unknown"/>:
-    /// a graphic that offers such a skill only above the character's level is not known to offer nothing, since a level gained brings it back.
+    /// a graphic that offers such a skill only above the character's level is not known to offer nothing, since a level gained brings it back;
+    /// one that offers only skills below their professions' current tiers offers nothing, as no level brings them back (D599).
     /// </returns>
     public MapForecast Foresee(long mapId, GraphicSkills graphics, Func<int, int>? levelOf = null)
     {
@@ -290,7 +296,7 @@ public sealed class HarvestZone
                 known = false;
             else if (skills.Any(skill => CanUse(skill, levelOf)))
                 return MapForecast.Probable;
-            else if (skills.Any(Targets.ContainsKey))
+            else if (skills.Any(skill => Targets.TryGetValue(skill, out var target) && !IsOutgrown(target, levelOf)))
                 known = false;
         }
 
@@ -300,10 +306,46 @@ public sealed class HarvestZone
     /// <summary>Tells whether a skill is one the zone uses, and the character may use at its level.</summary>
     /// <param name="skillId">The skill.</param>
     /// <param name="levelOf">The character's level in a profession; none when the level is not weighed.</param>
-    /// <returns>Whether it is.</returns>
+    /// <returns>Whether it is: a skill below its profession's current tier, when the settings harvest it alone and up, is not (D599).</returns>
     public bool CanUse(int skillId, Func<int, int>? levelOf)
     {
-        return Targets.TryGetValue(skillId, out var target) && (levelOf is null || levelOf(target.JobId) >= target.Level);
+        return Targets.TryGetValue(skillId, out var target) && (levelOf is null || (levelOf(target.JobId) >= target.Level && !Tiers.IsOutgrown(target, levelOf)));
+    }
+
+    /// <summary>Tells whether a skill the zone uses is below its profession's current tier, when the settings harvest it alone and up (D599).</summary>
+    /// <param name="skillId">The skill.</param>
+    /// <param name="levelOf">The character's level in a profession; none when the level is not weighed, no skill then outgrown.</param>
+    /// <returns>Whether it is outgrown: never harvested again, a profession's level only rising.</returns>
+    public bool IsOutgrown(int skillId, Func<int, int>? levelOf)
+    {
+        return Targets.TryGetValue(skillId, out var target) && IsOutgrown(target, levelOf);
+    }
+
+    /// <summary>Gets the resources asked for that the character may still harvest: those of a skill not outgrown (D599).</summary>
+    /// <param name="levelOf">The character's level in a profession; none when the level is not weighed.</param>
+    /// <returns>The resources, by item; <see cref="Wanted"/> itself while no skill is outgrown.</returns>
+    public IReadOnlySet<int> WantedAt(Func<int, int>? levelOf)
+    {
+        if (levelOf is null || !Tiers.IsOn)
+            return Wanted;
+
+        HashSet<int> kept = [.. Targets.Values.Where(target => !Tiers.IsOutgrown(target, levelOf)).Select(target => target.ItemId)];
+
+        return kept.Count == Wanted.Count ? Wanted : kept;
+    }
+
+    /// <summary>Leaves out the skills below their professions' current tiers, when the settings harvest them alone and up (D599).</summary>
+    /// <param name="targets">The skills, by id: the zone's, or their priorities in the activity's order.</param>
+    /// <param name="levelOf">The character's level in a profession.</param>
+    /// <returns>The skills the character may still harvest; <paramref name="targets"/> itself when none is outgrown.</returns>
+    public FrozenDictionary<int, HarvestTarget> Floor(FrozenDictionary<int, HarvestTarget> targets, Func<int, int> levelOf)
+    {
+        return Tiers.Floor(targets, levelOf);
+    }
+
+    private bool IsOutgrown(HarvestTarget target, Func<int, int>? levelOf)
+    {
+        return levelOf is not null && Tiers.IsOutgrown(target, levelOf);
     }
 
     /// <summary>Gets the resources asked for that the zone's sub-areas list among their harvestables.</summary>

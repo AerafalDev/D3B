@@ -331,6 +331,74 @@ public sealed class HarvestZoneTests : IAsyncDisposable
         Assert.Equal([TestPlay.InsideMapId], tour.Remaining(zone));
     }
 
+    [Fact]
+    public void AZoneOfTheCurrentTierAloneUsesNoSkillBelowItsProfessionsTier()
+    {
+        var tiered = ZoneOf(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, SubAreas = [TestPlay.SubAreaId] });
+        var whole = ZoneOf(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], SubAreas = [TestPlay.SubAreaId] });
+
+        // The ash asks level 1, the chestnut 20: a lumberjack of 19 cuts the ash, one of 20 the chestnut alone.
+        Assert.True(tiered.CanUse(TestPlay.TreeSkillId, _ => 19));
+        Assert.False(tiered.CanUse(TestPlay.ChestnutSkillId, _ => 19));
+        Assert.False(tiered.CanUse(TestPlay.TreeSkillId, _ => 20));
+        Assert.True(tiered.CanUse(TestPlay.ChestnutSkillId, _ => 20));
+        Assert.True(tiered.IsOutgrown(TestPlay.TreeSkillId, _ => 20));
+        Assert.Equal([TestPlay.ChestnutSkillId], tiered.Floor(tiered.Targets, _ => 20).Keys);
+        Assert.Equal([TestPlay.Chestnut], tiered.WantedAt(_ => 20));
+        Assert.Same(tiered.Wanted, tiered.WantedAt(_ => 19));
+
+        // Its levels not weighed, or the settings not asking it, nothing is outgrown.
+        Assert.True(tiered.CanUse(TestPlay.TreeSkillId, null));
+        Assert.False(tiered.IsOutgrown(TestPlay.TreeSkillId, null));
+        Assert.True(whole.CanUse(TestPlay.TreeSkillId, _ => 20));
+        Assert.Same(whole.Targets, whole.Floor(whole.Targets, _ => 20));
+
+        // A list asks for its resources whatever their tier.
+        var list = ZoneOf(new HarvestSettings { Resources = [TestPlay.Ash, TestPlay.Chestnut], CurrentTierOnly = true, SubAreas = [TestPlay.SubAreaId] });
+
+        Assert.True(list.CanUse(TestPlay.TreeSkillId, _ => 20));
+    }
+
+    [Fact]
+    public void AGraphicOfferingOnlyWhatIsBelowTheTierForetellsAMapWithoutResource()
+    {
+        var zone = ZoneOf(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, SubAreas = [TestPlay.SubAreaId] });
+        var graphics = new GraphicSkills();
+
+        graphics.Learn(TestPlay.TreeGfxId, [TestPlay.TreeSkillId]);
+        graphics.Learn(TestPlay.DoorGfxId, [WorldPathfinder.DoorSkillId]);
+
+        // No level brings the ash back once the chestnut is reached, unlike a resource above the level (D417).
+        Assert.Equal(MapForecast.Probable, zone.Foresee(TestPlay.MapId, graphics, _ => 19));
+        Assert.Equal(MapForecast.Without, zone.Foresee(TestPlay.MapId, graphics, _ => 20));
+    }
+
+    [Fact]
+    public void ATourOfTheCurrentTierAloneLeavesOutTheMapsHoldingOnlyWhatALevelGainedOutgrew()
+    {
+        var zone = ZoneOf(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, SubAreas = [TestPlay.SubAreaId] });
+        var sightings = new HarvestSightings();
+        var tour = new HarvestTour(sightings, new GraphicSkills());
+
+        sightings.SeenElements(TestPlay.NorthMapId, [new SightedElement(1, TestPlay.ChestnutSkillId, TestPlay.Chestnut, true)], DateTimeOffset.UnixEpoch);
+        sightings.SeenElements(TestPlay.MapId, [new SightedElement(2, TestPlay.TreeSkillId, TestPlay.Ash, true)], DateTimeOffset.UnixEpoch);
+        sightings.Seen(TestPlay.EastMapId, [TestPlay.Ash], DateTimeOffset.UnixEpoch);
+        sightings.SeenElements(TestPlay.InsideMapId, [new SightedElement(3, TestPlay.TreeSkillId, TestPlay.Ash, true)], DateTimeOffset.UnixEpoch);
+        sightings.Seen(TestPlay.OtherInsideMapId, [], DateTimeOffset.UnixEpoch);
+        tour.Know(Lumberjack(19));
+
+        // The lumberjack of 19 cuts the ash wherever it grows; the chestnut's map comes after, as the server may offer it.
+        Assert.Equal(new[] { TestPlay.MapId, TestPlay.EastMapId, TestPlay.InsideMapId }.Order(), tour.Remaining(zone).Order());
+        Assert.Equal(3, tour.Probable(zone));
+
+        // A level gained reaches the chestnut: the maps of the ash alone are left out from then on, those seen by their elements or their resources.
+        tour.Know(Lumberjack(20));
+
+        Assert.Equal([TestPlay.NorthMapId], tour.Remaining(zone));
+        Assert.Equal(1, tour.Probable(zone));
+        Assert.Equal(ZoneMapState.Empty, tour.Maps(zone).Single(map => map.MapId == TestPlay.EastMapId).State);
+    }
+
     private static CharacterState Lumberjack(int level)
     {
         return new CharacterState { Key = TestPlay.Key, Name = "Character", Jobs = ImmutableSortedDictionary<int, CharacterJob>.Empty.Add(TestPlay.Lumberjack, new CharacterJob(TestPlay.Lumberjack, level, 0, 0, 0, [])) };

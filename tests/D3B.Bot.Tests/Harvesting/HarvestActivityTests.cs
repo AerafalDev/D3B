@@ -237,6 +237,34 @@ public sealed class HarvestActivityTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
     }
 
+    [Theory]
+    [InlineData(19, true)]
+    [InlineData(20, false)]
+    public async Task TheCurrentTierAloneLeavesTheResourcesBelowItOnTheMapAndGoesOn(int lumberjack, bool cut)
+    {
+        var (connection, bot) = await _play.EnterAsync(433);
+
+        connection.Server(new JobExperiencesEvent { Jobs = { new JobExperience { JobId = TestPlay.Lumberjack, Level = lumberjack } } });
+        await WaitForAsync(() => bot.State.Jobs.ContainsKey(TestPlay.Lumberjack));
+
+        // The map's tree gives the ash, of level 1; the chestnut asks 20: a lumberjack of 20 has outgrown the ash (D599).
+        var activity = Activity(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, SubAreas = [TestPlay.SubAreaId] });
+        var run = bot.StartActivity(activity);
+
+        await TestWalks.WalkedAsync(_play, connection, 1);
+
+        var sent = await TestWalks.SentAsync(_play, connection, 2);
+
+        if (cut)
+            Assert.Equal(new InteractiveUseRequest { SkillInstanceId = TestPlay.TreeInstanceId, ElementId = TestPlay.TreeElementId }, sent);
+        else
+            Assert.IsType<MapChangeRequest>(sent);
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
     [Fact]
     public async Task TheWantedResourceIsHarvestedThenTheTourGoesOnToTheNextMap()
     {

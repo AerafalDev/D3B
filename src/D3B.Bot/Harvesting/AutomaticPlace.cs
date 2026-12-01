@@ -15,6 +15,10 @@ namespace D3B.Bot.Harvesting;
 /// of the sub-areas listing it <see cref="UnseenShare"/> of its worth, until a bot sees it (D586).
 /// </para>
 /// <para>
+/// When the settings harvest each profession's current tier alone and up, a resource below it counts for nothing, nor makes the
+/// profession's top (<see cref="HarvestTiers"/>, D599).
+/// </para>
+/// <para>
 /// A sub-area above the character's level is left out when the settings ask it, its monsters attacking (D144). Measured on
 /// the pack of 3.7.12.12 with the owner's 109 graphics learned, about 10 ms a ranking once the graphics' index is built: a
 /// lumberjack of 20 of a character of 60 goes to the Forêt d'Astrub, 69 maps; one of 80 of a character of 200 to the Bois
@@ -45,6 +49,7 @@ public static class AutomaticPlace
     /// <param name="graph">The world graph, holding the maps a character may travel to.</param>
     /// <param name="places">Where each graphic is drawn.</param>
     /// <param name="graphics">What the host learned of the graphics.</param>
+    /// <param name="currentTierOnly">Whether each profession's resources below its current tier count for nothing, nor make its top (D599).</param>
     /// <returns>The sub-areas holding something the character can harvest, the richest first, then the lowest, then by id.</returns>
     public static IReadOnlyList<PlaceCandidate> Rank(
         IEnumerable<HarvestTarget> targets,
@@ -55,9 +60,10 @@ public static class AutomaticPlace
         WorldAtlas atlas,
         WorldGraph graph,
         GraphicPlaces places,
-        GraphicSkills graphics)
+        GraphicSkills graphics,
+        bool currentTierOnly = false)
     {
-        return Reckon(targets, level, jobLevels, safeLevel, isolatedMaps, atlas, graph, places, graphics).Candidates;
+        return Reckon(targets, level, jobLevels, safeLevel, isolatedMaps, atlas, graph, places, graphics, currentTierOnly).Candidates;
     }
 
     /// <summary>Ranks the sub-areas where a character may harvest, and finds where each profession's highest-level resource grows most (D391).</summary>
@@ -70,6 +76,7 @@ public static class AutomaticPlace
     /// <param name="graph">The world graph, holding the maps a character may travel to.</param>
     /// <param name="places">Where each graphic is drawn.</param>
     /// <param name="graphics">What the host learned of the graphics.</param>
+    /// <param name="currentTierOnly">Whether each profession's resources below its current tier count for nothing, nor make its top (D599).</param>
     /// <returns>The ranking, <see cref="Rank"/>'s sub-areas and each profession's top sub-area.</returns>
     /// <remarks>
     /// The sum of the resources' worth favours the most advanced profession, so that the richest sub-areas alone would all be its:
@@ -84,7 +91,8 @@ public static class AutomaticPlace
         WorldAtlas atlas,
         WorldGraph graph,
         GraphicPlaces places,
-        GraphicSkills graphics)
+        GraphicSkills graphics,
+        bool currentTierOnly = false)
     {
         ArgumentNullException.ThrowIfNull(targets);
         ArgumentNullException.ThrowIfNull(jobLevels);
@@ -97,12 +105,19 @@ public static class AutomaticPlace
         var worths = new Dictionary<int, double>();
         var skills = new Dictionary<int, HashSet<int>>();
         var jobItems = new Dictionary<int, List<(int Level, int ItemId)>>();
+        var asked = targets.ToList();
+        var tiers = HarvestTiers.Of(asked, currentTierOnly);
 
-        foreach (var target in targets)
+        int LevelOf(int job)
         {
-            var jobLevel = jobLevels.TryGetValue(target.JobId, out var known) && known > 0 ? known : 1;
+            return jobLevels.TryGetValue(job, out var known) && known > 0 ? known : 1;
+        }
 
-            if (target.Level > jobLevel)
+        foreach (var target in asked)
+        {
+            var jobLevel = LevelOf(target.JobId);
+
+            if (target.Level > jobLevel || tiers.IsOutgrown(target, LevelOf))
                 continue;
 
             var worth = Math.Pow(2, (double)(target.Level - jobLevel) / HalvingLevels);

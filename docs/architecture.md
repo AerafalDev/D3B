@@ -312,10 +312,11 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   nothing, a resource no bot saw counting on 17 % of the maps of the sub-areas listing it, those listing over 40 left out
   (`AutomaticPlace.UnseenShare`, `MostListed`), until a bot sees it (`HarvestPlace`, `AutomaticPlace`, D166, D264, D586), its name before
   the tour on the card; a zaap only when it saves the profile's number of maps, 5 by default (`HarvestSettings.ZaapSaving`,
-  D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). Its journeys, to the place, through
-  the tours, to the bank and back, go round the sub-areas above the character's level, none while its level is unknown, and the maps
-  `HarvestShutMaps` holds lost to a group (D582), but for the sub-areas of the rotation's zones, crossing the fewest when no other way
-  leads (`HarvestSettings.SafeJourneys`, on by default, `HarvestActivity.JourneyRules`, D599). The module reads a profile stored before as it harvested, and gives six presets (D168).
+  D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). The module reads a profile stored before as it harvested, and gives six presets (D168).
+  By profession, a profile may take only each profession's current tier and up, the highest level of the resources asked for
+  that its level reaches (`HarvestSettings.CurrentTierOnly`, `HarvestTiers`, D599): the zone floors its skills at the levels of
+  each step (`HarvestZone.Floor`, `CanUse`, `Foresee`, `WantedAt`), so that the map, the journey, the tour and the automatic place
+  leave the outgrown ones out, a level gained dropping the tier below at the next step.
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character

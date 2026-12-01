@@ -17,6 +17,10 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets which resource of a map is harvested first by profession.</summary>
     public HarvestOrder Order { get; set; } = HarvestOrder.Nearest;
 
+    /// <summary>Gets or sets whether each profession harvests by profession only its current tier and up, its resources below the highest level its level reaches left as if left out, its levels weighed as they rise (D599).</summary>
+    /// <remarks>Off by default, so that a profile stored before harvests as it did; <c>Base</c>'s resources have no tier (<see cref="HarvestTiers"/>).</remarks>
+    public bool CurrentTierOnly { get; set; }
+
     /// <summary>Gets or sets the resources to harvest as a list, by their items' ids, of any profession, the first harvested first on each map.</summary>
     public IReadOnlyList<int> Resources { get; set; } = [];
 

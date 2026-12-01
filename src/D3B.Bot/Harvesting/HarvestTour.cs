@@ -41,6 +41,8 @@ internal sealed class HarvestTour
     private readonly TimeProvider _time;
     private readonly HarvestShutMaps _shut;
     private Func<int, int>? _levelOf;
+    private HarvestZone? _keptOf;
+    private IReadOnlySet<int>? _kept;
     private int _harvests;
     private int _noWays;
     private int _doneAtArrival = -1;
@@ -81,7 +83,7 @@ internal sealed class HarvestTour
         _shut = shut ?? new HarvestShutMaps();
     }
 
-    /// <summary>Takes the character's levels, which the tour weighs: a resource above the level of its profession makes no map probable, and no interior worth entering (D417).</summary>
+    /// <summary>Takes the character's levels, which the tour weighs: a resource above the level of its profession makes no map probable, and no interior worth entering (D417); one below its profession's current tier, when the settings harvest it alone and up, makes no map worth going to (D599).</summary>
     /// <param name="state">The character's state; one whose professions the server has not described yet leaves the levels unweighed.</param>
     /// <remarks>
     /// A level gained, of the character or of a profession, a subscription taken or a zaap learned may open a way the graph's criteria
@@ -93,6 +95,7 @@ internal sealed class HarvestTour
         ArgumentNullException.ThrowIfNull(state);
 
         _levelOf = state.Jobs.Count is 0 ? null : job => MapHarvest.LevelOf(state, job);
+        _kept = null;
         _shut.Know(state, _time.GetUtcNow());
     }
 
@@ -434,7 +437,7 @@ internal sealed class HarvestTour
 
         foreach (var element in sighting.Elements)
         {
-            if (!zone.Targets.ContainsKey(element.SkillId))
+            if (!zone.Targets.ContainsKey(element.SkillId) || zone.IsOutgrown(element.SkillId, _levelOf))
                 continue;
 
             if (element.IsEnabled || !_regrowths.TryGet(element.SkillId, out var regrowth) || (Hurried ? regrowth.Shortest : regrowth.Reckoned) is not { } takes
@@ -463,7 +466,7 @@ internal sealed class HarvestTour
             return true;
 
         if (_sightings.TryGet(mapId, out var sighting))
-            return zone.Interiors.Contains(mapId) ? !HoldsAResource(sighting, zone) : !sighting.Resources.Overlaps(zone.Wanted);
+            return zone.Interiors.Contains(mapId) ? !HoldsAResource(sighting, zone) : !sighting.Resources.Overlaps(KeptOf(zone));
 
         // An outdoor map never seen is gone to, to learn what it holds; a house of a town is not: a player's report is that the bot went
         // into all of Astrub's, and a graphic nothing taught is a door or a piece of furniture more often than a resource (D416). But a
@@ -542,8 +545,21 @@ internal sealed class HarvestTour
     private bool HoldsAResource(MapSighting sighting, HarvestZone zone)
     {
         if (sighting.Elements.IsDefaultOrEmpty)
-            return sighting.Resources.Overlaps(zone.Wanted);
+            return sighting.Resources.Overlaps(KeptOf(zone));
 
         return sighting.Elements.Any(element => zone.CanUse(element.SkillId, _levelOf));
+    }
+
+    // The resources the character may still harvest, those below their professions' current tiers left out (D599): reckoned once for
+    // the levels known, as a tour weighs thousands of maps.
+    private IReadOnlySet<int> KeptOf(HarvestZone zone)
+    {
+        if (_kept is null || !ReferenceEquals(_keptOf, zone))
+        {
+            _kept = zone.WantedAt(_levelOf);
+            _keptOf = zone;
+        }
+
+        return _kept;
     }
 }

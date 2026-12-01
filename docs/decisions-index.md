@@ -1197,7 +1197,6 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D598](decisions/d598-dungeon-boss-room.md#d598-a-rooms-groups-that-began-no-fight-are-attacked-again-before-the-room-is-won-the-last-rooms-failing-the-run-and-an-activity-begun-on-the-map-the-bosss-win-leads-to-leaves-by-its-npc) A room's groups that began no fight are attacked again before the room is won, the last room's failing the run, and an activity begun on the map the boss's win leads to leaves by its NPC (2026-11-30)
 
-## The harvest's safe journeys (D599)
+## The harvest's current tier alone (D599)
 
-- [D599](decisions/d599-harvest-safe-journeys.md#d599-the-harvests-journeys-go-round-the-sub-areas-above-the-characters-level-and-the-maps-a-group-beat-it-on-crossing-the-fewest-only-when-no-other-way-leads-a-setting-on-by-default) The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default (2026-11-30)
-  - Measured on the pack of 3.7.14.18 and the world graph; the client's aggression fields, the highest monster less 20, learning in game and `SafeLevel` widened rejected.
+- [D599](decisions/d599-harvest-current-tier.md#d599-a-harvest-by-profession-may-take-only-each-professions-current-tier-and-up-its-levels-read-as-they-rise) A harvest by profession may take only each profession's current tier and up, its levels read as they rise: `HarvestSettings.CurrentTierOnly`, off by default; the tier, the highest level of the resources asked for that a profession reaches, `Base` aside; the map, the journey, the tour and the automatic place leave the outgrown ones out (2026-12-01)

@@ -395,6 +395,12 @@
   <data name="OrderHelp" xml:space="preserve">
     <value>On each map; the map\'s other resources follow. In turn: the profession harvested least lately first, and the zones the activity chooses are shared between the professions.</value>
   </data>
+  <data name="CurrentTierOnly" xml:space="preserve">
+    <value>Current tier and up only</value>
+  </data>
+  <data name="CurrentTierOnlyHelp" xml:space="preserve">
+    <value>Each profession harvests only its resources of the highest level its own reaches, and above, following its level as it rises, so that the character goes where its best ones grow. Base's resources are all kept.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Nearest first</value>
   </data>
