@@ -47,7 +47,7 @@ interface PickerSearchProps {
 export function PickerSearch({ search, query, onQuery, groups, notice, searchAside, className }: PickerSearchProps) {
   const { t } = useTranslation();
   return (
-    <Command shouldFilter={false} label={search} className={className}>
+    <Command shouldFilter={false} loop label={search} className={className}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <CommandInput placeholder={search} value={query} onValueChange={onQuery} />
