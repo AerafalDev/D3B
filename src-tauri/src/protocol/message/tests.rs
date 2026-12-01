@@ -566,9 +566,13 @@ fn reads_the_fights_frame() {
         panic!("not a synchronization")
     };
     // The round trip below checks every number; this checks a member of the fighter's oneof lands where it should.
-    let summoned = read.fighters[0].information.and_then(|information| information.fighter);
+    let summoned = read.fighters[0]
+        .information
+        .clone()
+        .and_then(|information| information.fighter);
     assert_eq!(
         summoned
+            .clone()
             .and_then(|fighter| fighter.stats)
             .map(|stats| stats.summoner_id),
         Some(7)
@@ -652,5 +656,50 @@ fn reads_the_fights_actions_that_move_add_or_take_out_fighters() {
         action(27, &message(&[varint(1, -1), varint(2, 342)])),
     ] {
         assert_eq!(decoded("GameActionFightEvent", &body).encode(), body);
+    }
+}
+
+#[test]
+fn reads_the_fights_life_and_points() {
+    let action = |member: u32, body: &[u8]| message(&[bytes(member, body), varint(22, 102), varint(36, 7)]);
+    let points = message(&[varint(4, 6), varint(6, -2), varint(7, 2)]);
+    let characteristic = message(&[bytes(1, &points), varint(2, 1)]);
+    let refresh = message(&[
+        bytes(1, &message(&[varint(1, 2), bytes(4, &characteristic)])),
+        varint(2, -1),
+    ]);
+    let Message::FightRefreshCharacterStatsEvent(read) = decoded("FightRefreshCharacterStatsEvent", &refresh) else {
+        panic!("not a refresh")
+    };
+    let read = read.stats.unwrap_or_default().characteristics;
+    assert_eq!(read[0].id, 1);
+    assert!(matches!(
+        read[0].kind,
+        Some(Kind::Usable(game::UsableCharacteristic {
+            number_6: -2,
+            spent: 2,
+            ..
+        }))
+    ));
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for (readable, body) in [
+        ("FightRefreshCharacterStatsEvent", refresh.clone()),
+        (
+            "GameActionFightEvent",
+            action(13, &message(&[varint(2, -3), varint(3, 7)])),
+        ),
+        (
+            "GameActionFightEvent",
+            action(
+                37,
+                &message(&[varint(1, 4), varint(2, 0), varint(5, -1), varint(6, 40)]),
+            ),
+        ),
+        (
+            "GameActionFightEvent",
+            action(39, &message(&[varint(2, -1), varint(4, 25)])),
+        ),
+    ] {
+        assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
     }
 }

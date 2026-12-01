@@ -52,6 +52,22 @@ pub(crate) struct Fighter {
     pub(crate) alive: bool,
     /// Who summoned it, for a summon.
     pub(crate) summoner: Option<i64>,
+    /// Its life and points, once its characteristics were read.
+    pub(crate) points: Option<Points>,
+}
+
+/// A fighter's life and points left. AP and MP may go below 0, as the server keeps them (`main`'s D470); `None`
+/// until a characteristic said them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "the game's words: action points, movement points"
+)]
+pub(crate) struct Points {
+    pub(crate) life: i64,
+    pub(crate) max_life: i64,
+    pub(crate) action_points: Option<i64>,
+    pub(crate) movement_points: Option<i64>,
 }
 
 /// A fight, as the protocol has told it so far.
@@ -91,6 +107,7 @@ mod tests {
             position,
             alive,
             summoner: None,
+            points: None,
         }
     }
 

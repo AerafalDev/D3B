@@ -95,3 +95,98 @@ fn the_owners_fights_read_through_the_fights_reading() {
     // No fighter of the C# version's captures was invisible (its D407).
     assert_eq!(counts.not_seen, 0, "fighters not seen: {counts:?}");
 }
+
+/// What the replay of life and points counted, over every connection.
+#[derive(Debug, Default)]
+struct LifeAndPoints {
+    /// Fighters as each fight's turns began, and those whose life was not read.
+    fighters: u32,
+    without_life: u32,
+    /// Deaths by another fighter's blow, and those of a fighter the reading still had alive with life left: a damage
+    /// the reading left out, or counted short, shows here (a summon ending itself, its own death's source, is left out).
+    deaths: u32,
+    deaths_with_life: u32,
+    /// Turns begun by a fighter the reading had alive at 0 life: a damage counted too high shows here.
+    turns_at_no_life: u32,
+    /// Fights, and those where the character's MP differ from its own MP out of the fight (a mount equipped, but not
+    /// ridden in a fight: the owner, 2026-12-01).
+    fights: u32,
+    movement_points_compared: u32,
+    movement_points_unlike: u32,
+}
+
+#[test]
+#[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
+fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
+    use crate::protocol::game::game_action_fight_event::Action;
+    let start = Instant::now();
+    let mut counts = LifeAndPoints::default();
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        let mut counted = false;
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            if let Message::GameActionFightEvent(event) = message
+                && let Some(Action::Death(death)) = &event.action
+                && event.source_id != death.target_id
+                && let Some(fight) = character.view(now, 0).fight
+                && let Some(points) = (fight.fighters.iter())
+                    .find(|fighter| fighter.id == death.target_id)
+                    .and_then(|fighter| fighter.points)
+            {
+                counts.deaths += 1;
+                counts.deaths_with_life += u32::from(points.life > 0);
+            }
+            if let Message::FightTurnEvent(turn) = message
+                && let Some(fight) = character.view(now, 0).fight
+                && let Some(fighter) = fight.fighters.iter().find(|fighter| fighter.id == turn.fighter_id)
+            {
+                counts.turns_at_no_life +=
+                    u32::from(fighter.alive && fighter.points.is_some_and(|points| points.life == 0));
+            }
+            if matches!(message, Message::ContextCreationEvent(_)) {
+                counted = false;
+            }
+            character.apply(message, now, 0);
+            let view = character.view(now, 0);
+            let (Message::FightTurnEvent(_), Some(fight), false) = (message, &view.fight, counted) else {
+                continue;
+            };
+            counted = true;
+            counts.fights += 1;
+            counts.fighters += u32::try_from(fight.fighters.len()).unwrap_or(u32::MAX);
+            counts.without_life +=
+                u32::try_from(fight.fighters.iter().filter(|one| one.points.is_none()).count()).unwrap_or(u32::MAX);
+            let me = view.who.as_ref().map(|who| who.id);
+            let mine = (fight.fighters.iter())
+                .find(|one| Some(one.id) == me)
+                .and_then(|one| one.points);
+            if let (Some(mine), Some(outside)) = (mine, view.characteristics) {
+                counts.movement_points_compared += 1;
+                counts.movement_points_unlike += u32::from(mine.movement_points != Some(outside.movement_points));
+            }
+        }
+    });
+    eprintln!("{counts:?}");
+    assert!(
+        counts.deaths > 0 && counts.movement_points_compared > 0,
+        "nothing read: {counts:?}"
+    );
+    assert_eq!(counts.without_life, 0, "fighters without life: {counts:?}");
+    // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 69 of 7,054 deaths of a fighter the reading had with life.
+    assert!(
+        counts.deaths_with_life * 50 <= counts.deaths,
+        "deaths with life: {counts:?}"
+    );
+    // The same day: 74 turns begun by a fighter the reading had at 0 life.
+    assert!(
+        counts.turns_at_no_life * 50 <= counts.deaths,
+        "turns at no life: {counts:?}"
+    );
+    // The same day: the character's MP in each fight are its MP out of it, a mount equipped or not.
+    assert_eq!(
+        counts.movement_points_unlike, 0,
+        "MP unlike out of the fight: {counts:?}"
+    );
+}

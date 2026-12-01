@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package d3b.game;
 
+import "game/character.proto";
+
 // A fight ended. Partial: its fields 1, 2, 3 and 5 to 8 are not read.
 message FightEndEvent {
   // One per fighter, the monsters' too: the character's is found by its id, exactly one in each of the 634 fight ends
@@ -127,12 +129,20 @@ message CompanionFighter {
   int64 master_id = 2;
 }
 
-// Whether a fighter is seen and summoned. Partial: its characteristics (4) are read with the fight's actions.
+// Whether a fighter is seen and summoned, and its characteristics: all of them as it is shown, those that changed in
+// a refresh (inferred, the C# version).
 message FightCharacteristics {
   // An enum read as its number: 2 seen, every fighter of the C# version's captures; 0 and 1 never captured.
   int32 visibility = 1;
   bool summoned = 2;
   int64 summoner_id = 3;
+  repeated Characteristic characteristics = 4;
+}
+
+// A fighter's characteristics changed: the AP or MP left after a cast or a step, those a turn starts with.
+message FightRefreshCharacterStatsEvent {
+  FightCharacteristics stats = 1;
+  int64 fighter_id = 2;
 }
 
 // Where and in which team a fighter came into the fight, and whether it lives. Partial: the fighter itself (3).

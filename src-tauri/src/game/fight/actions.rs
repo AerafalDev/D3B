@@ -36,13 +36,24 @@ impl Reading {
                     self.carried.push((source, carry.target_id));
                 }
             }
+            Some(Action::LifeLost(lost)) => {
+                if let Some(read) = self.read_mut(lost.target_id) {
+                    read.raw.damaged(lost.loss, lost.permanent_loss);
+                }
+            }
+            Some(Action::LifeGained(gained)) => {
+                if let Some(read) = self.read_mut(gained.target_id) {
+                    read.raw.healed(gained.amount);
+                }
+            }
+            // The refresh says the points left, before or after the action: the action's are left out.
+            Some(Action::Points(_)) | None => {}
             Some(Action::Summons(summons)) => {
                 let summoned = summons.fighters.as_ref().map(|fighters| fighters.summons.as_slice());
                 for summon in summoned.unwrap_or_default() {
                     self.summoned(summon, source);
                 }
             }
-            None => {}
         }
     }
 
@@ -84,7 +95,7 @@ impl Reading {
     /// it was read as when the same monster: a summons gives no level.
     fn summoned(&mut self, summon: &SummonedFighter, summoner: i64) {
         let monster = summon.entity.as_ref().and_then(|entity| entity.monster.as_ref());
-        let stats = summon.stats.unwrap_or_default();
+        let stats = summon.stats.clone().unwrap_or_default();
         let turn = self.fight.as_ref().map_or(0, |fight| fight.turn);
         for spawn in &summon.positions {
             let Some(actor) = &spawn.position else { continue };
@@ -118,8 +129,10 @@ impl Reading {
                     },
                     alive: spawn.alive,
                     summoner: Some(if stats.summoned { stats.summoner_id } else { summoner }),
+                    points: None,
                 },
                 team: spawn.team,
+                raw: super::points::Raw::shown(&stats.characteristics),
             };
             match self.read_mut(actor.id) {
                 Some(known) => *known = read,

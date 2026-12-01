@@ -1,10 +1,12 @@
 //! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
 //! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
 //! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
-//! them or take them out (`actions.rs`). Casts, life, points and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
+//! them or take them out (`actions.rs`), and each fighter's life, AP and MP (`points.rs`). Casts and marks come
+//! with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
 //! `main:src/D3B.Protocol/Game/fights.proto`), and replayed on the owner's (`replay.rs`).
 
 mod actions;
+mod points;
 
 use super::around::on_the_map;
 use crate::fight::{Fight, Fighter, Kind, Position, Team};
@@ -21,6 +23,7 @@ const SEEN: i32 = 2;
 struct Read {
     fighter: Fighter,
     team: i32,
+    raw: points::Raw,
 }
 
 /// The fight under way, read from each decoded message of the connection.
@@ -74,6 +77,11 @@ impl Reading {
                 }
             }
             Message::GameActionFightEvent(action) => self.act(action),
+            Message::FightRefreshCharacterStatsEvent(refresh) => {
+                if let (Some(read), Some(stats)) = (self.read_mut(refresh.fighter_id), &refresh.stats) {
+                    read.raw.refreshed(&stats.characteristics);
+                }
+            }
             Message::FightTurnListEvent(list) => {
                 for entry in list.entries.iter().filter_map(|entry| entry.fighter.as_ref()) {
                     if let Some(read) = self.read_mut(entry.fighter_id) {
@@ -110,6 +118,7 @@ impl Reading {
                 team: self
                     .my_team
                     .map(|mine| if read.team == mine { Team::Mine } else { Team::Theirs }),
+                points: read.raw.points(),
                 ..read.fighter.clone()
             })
             .collect();
@@ -135,7 +144,7 @@ impl Reading {
             return;
         };
         let turn = self.fight.as_ref().map_or(0, |fight| fight.turn);
-        let stats = fighter.stats.unwrap_or_default();
+        let stats = fighter.stats.clone().unwrap_or_default();
         let spawn = fighter.spawn.unwrap_or_default();
         let cell = actor
             .disposition
@@ -163,11 +172,17 @@ impl Reading {
                 position,
                 alive: spawn.alive,
                 summoner: stats.summoned.then_some(stats.summoner_id),
+                points: None,
             },
             team: spawn.team,
+            raw: points::Raw::shown(&stats.characteristics),
         };
         match self.read_mut(actor.id) {
-            Some(known) => *known = read,
+            Some(known) => {
+                let mut raw = known.raw;
+                raw.shown_again(&stats.characteristics);
+                *known = Read { raw, ..read };
+            }
             None => self.fighters.push(read),
         }
     }
