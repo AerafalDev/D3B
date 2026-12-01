@@ -22,11 +22,7 @@ struct Counts {
     /// Turns begun, and those of a fighter not read.
     turns: u32,
     turns_of_no_one: u32,
-    /// Of those, the turns of a character (a positive id), and of a fighter the turns' order lists.
-    characters_of_no_one: u32,
-    listed_of_no_one: u32,
-    /// Walks in fights by a fighter read, and those that did not start on its known cell: pushes and teleports are
-    /// read with the fight's actions, the next PR.
+    /// Walks in fights by a fighter read, and those that did not start on its known cell.
     walks: u32,
     walks_elsewhere: u32,
 }
@@ -38,9 +34,8 @@ fn the_owners_fights_read_through_the_fights_reading() {
     let mut counts = Counts::default();
     decoded(&folder(), |messages| {
         let mut character = Character::default();
-        // Whether the fight under way was counted, and the fighters its turns' order lists.
+        // Whether the fight under way was counted.
         let mut counted = false;
-        let mut listed: Vec<i64> = Vec::new();
         for (at, message) in messages {
             let Some(message) = message else { continue };
             let now = start + *at;
@@ -52,15 +47,8 @@ fn the_owners_fights_read_through_the_fights_reading() {
                 counts.walks += 1;
                 counts.walks_elsewhere += u32::from(walk.cells.first() != Some(&cell));
             }
-            match message {
-                Message::ContextCreationEvent(_) => (counted, listed) = (false, Vec::new()),
-                Message::FightTurnListEvent(list) => listed.extend(
-                    list.entries
-                        .iter()
-                        .filter_map(|entry| entry.fighter.as_ref())
-                        .map(|fighter| fighter.fighter_id),
-                ),
-                _ => {}
+            if matches!(message, Message::ContextCreationEvent(_)) {
+                counted = false;
             }
             character.apply(message, now, 0);
             let Message::FightTurnEvent(turn) = message else {
@@ -69,11 +57,7 @@ fn the_owners_fights_read_through_the_fights_reading() {
             let view = character.view(now, 0);
             let Some(fight) = view.fight else { continue };
             counts.turns += 1;
-            if !fight.fighters.iter().any(|fighter| fighter.id == turn.fighter_id) {
-                counts.turns_of_no_one += 1;
-                counts.characters_of_no_one += u32::from(turn.fighter_id > 0);
-                counts.listed_of_no_one += u32::from(listed.contains(&turn.fighter_id));
-            }
+            counts.turns_of_no_one += u32::from(!fight.fighters.iter().any(|fighter| fighter.id == turn.fighter_id));
             if !counted {
                 counted = true;
                 counts.fights += 1;
@@ -100,20 +84,12 @@ fn the_owners_fights_read_through_the_fights_reading() {
         counts.fights_not_mine, 0,
         "the character not on its own team: {counts:?}"
     );
-    // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 3,085 of 44,514 turns are of a fighter never shown, each a
-    // monster the turns' order lists, never a character: a summon, which comes with the fight's actions (the next PR).
-    assert_eq!(
-        counts.characters_of_no_one, 0,
-        "a character's turn not read: {counts:?}"
-    );
-    assert_eq!(
-        counts.turns_of_no_one, counts.listed_of_no_one,
-        "a turn of a fighter not even listed: {counts:?}"
-    );
-    // The same day: 11,546 of 46,391 walks start elsewhere than the known cell, pushes and teleports not read yet.
-    // The fight's actions bring this down; until then it may not grow.
+    // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: every turn is of a fighter read, the summons included (3,085
+    // turns were theirs before the actions were read).
+    assert_eq!(counts.turns_of_no_one, 0, "turns of a fighter not read: {counts:?}");
+    // The same day: 88 of 47,961 walks start elsewhere than the known cell (11,546 of 46,391 before the actions).
     assert!(
-        counts.walks_elsewhere * 100 <= counts.walks * 25,
+        counts.walks_elsewhere * 200 <= counts.walks,
         "walks elsewhere: {counts:?}"
     );
     // No fighter of the C# version's captures was invisible (its D407).

@@ -18,6 +18,7 @@
     "FightTurnEndEvent": "jup",
     "FightTurnEvent": "jvj",
     "FightTurnListEvent": "jvu",
+    "GameActionFightEvent": "jsq",
     "InteractiveElementUpdatedEvent": "itx",
     "InventoryWeightEvent": "iqq",
     "KamasUpdateEvent": "ith",
