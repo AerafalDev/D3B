@@ -40,15 +40,20 @@ decided with the owner. The owner's needs, with what the C# version kept:
 
 ## Before the switch
 
-`main`, the C# app at 1.2.1, is in minimal maintenance: a protocol change or a blocking bug only. `next` replaces it,
+`main`, the C# app at 1.4.0, its last planned release, is in minimal maintenance: a protocol change or a blocking bug only. `next` replaces it,
 and its releases stop being pre-releases, once all of these are measured in game (ADR 0025):
 
-- **Parity with `main` 1.2.1**, measured by the owner on Windows x64 and by testers on macOS and Linux, x64 and ARM64.
+- **Parity with `main` 1.4.0**, measured by the owner on Windows x64 and by testers on macOS and Linux, x64 and ARM64.
 - **Steps 4 to 7** above.
 - **The blueprints finished**: the editor complete, (14) to (21) in [docs/now/studio.md](docs/now/studio.md), and ergonomic.
 - **The owner's list** of quality-of-life improvements and new features, below; the owner adds and removes its items.
 
-The owner's list: none yet.
+The owner's list:
+
+- **A master played by hand still leads its followers** (a user's request, the owner, 2026-12-01; on `main` since
+  1.4.0, D601): the player's hand on the master pauses its bot, yet its followers keep following it, join its fights
+  and play them; a master paused from the app, or stopped, holds them where they stand. Behaviour by default, no
+  setting. Fights' groups (`bot/group/`, [docs/now/fight.md](docs/now/fight.md)).
 
 Set aside by the owner (2026-12-01): **characters drawn as in game**, still or moving on the map view with every part of
 their look, too large for what it brings; not proposed again unless the owner asks.
