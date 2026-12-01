@@ -23,4 +23,6 @@ blocks it after 10 minutes. Never paste a capture. Turn on Advanced tools first 
 7. Arrêter: "Arrêté · Lance pour démarrer « <blueprint> »"; Lancer starts it again from the start;
 8. Affichage > "Notifier quand un run finit ou se bloque" off, then items 2 and 6 again: the run blocks with no
    notification; on again, the next block notifies; the choice is still there after restarting D3B;
-9. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.
+9. while it runs, a second line under the first says the node at work by its sentence, "depuis <n> s" counting, and
+   "au plus jusqu'à <hh:mm>" when it waits on the clock; after a pause or a fight its time starts again;
+10. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.

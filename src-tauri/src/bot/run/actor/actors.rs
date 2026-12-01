@@ -9,15 +9,18 @@ use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
-use super::{Command, Status, spawn};
+use super::{Command, Doing, Status, spawn};
 use crate::bot::run::Knows;
 use crate::game::View;
 
-/// Where each change of a character's status goes: the character's id, its status.
-pub(crate) type Told = Arc<dyn Fn(i64, &Status) + Send + Sync>;
+/// Where each change of a character's status goes: the character's id, its status, what it does when it runs.
+pub(crate) type Told = Arc<dyn Fn(i64, &Status, Option<&Doing>) + Send + Sync>;
 
 /// Where each change of a character's run memory goes: the character's id, the blueprint's, the memory.
 pub(crate) type Remembered = Arc<dyn Fn(i64, &str, &BTreeMap<String, Value>) + Send + Sync>;
+
+/// A status told, and what the run did then.
+type Last = (Status, Option<Doing>);
 
 /// How many commands may wait for an actor: the player's clicks, never many.
 const WAITING: usize = 8;
@@ -44,8 +47,8 @@ pub(crate) struct Actors {
     by_character: HashMap<i64, Actor>,
     /// The character chosen on each game connection.
     chosen: HashMap<u32, i64>,
-    /// Each character's last status, for an interface opened after it was told.
-    statuses: Arc<Mutex<HashMap<i64, Status>>>,
+    /// Each character's last status and what it did, for an interface opened after it was told.
+    statuses: Arc<Mutex<HashMap<i64, Last>>>,
 }
 
 impl Actors {
@@ -100,15 +103,18 @@ impl Actors {
     /// Whether `character`'s run is under way or paused, as last told: Play then only resumes it.
     pub(crate) fn under_way(&self, character: i64) -> bool {
         let statuses = self.statuses.lock().unwrap_or_else(PoisonError::into_inner);
-        matches!(statuses.get(&character), Some(Status::Running { .. } | Status::Paused))
+        matches!(
+            statuses.get(&character),
+            Some((Status::Running { .. } | Status::Paused, _))
+        )
     }
 
-    /// Each character's last status told.
-    pub(crate) fn statuses(&self) -> Vec<(i64, Status)> {
+    /// Each character's last status told, and what it did.
+    pub(crate) fn statuses(&self) -> Vec<(i64, Status, Option<Doing>)> {
         let statuses = self.statuses.lock().unwrap_or_else(PoisonError::into_inner);
         statuses
             .iter()
-            .map(|(character, status)| (*character, status.clone()))
+            .map(|(character, (status, doing))| (*character, status.clone(), doing.clone()))
             .collect()
     }
 
@@ -119,12 +125,12 @@ impl Actors {
             let told = Arc::clone(&self.told);
             let statuses = Arc::clone(&self.statuses);
             let remembered = Arc::clone(&self.remembered);
-            let tell = move |status: &Status| {
+            let tell = move |status: &Status, doing: Option<&Doing>| {
                 statuses
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .insert(character, status.clone());
-                told(character, status);
+                    .insert(character, (status.clone(), doing.cloned()));
+                told(character, status, doing);
             };
             let remember = move |blueprint: &str, memory: &BTreeMap<String, Value>| {
                 remembered(character, blueprint, memory);
@@ -186,7 +192,7 @@ mod tests {
 
     fn actors() -> (Actors, mpsc::UnboundedReceiver<(i64, Status)>) {
         let (tell, told) = mpsc::unbounded_channel();
-        let telling: Told = Arc::new(move |character, status| {
+        let telling: Told = Arc::new(move |character, status, _| {
             let _ = tell.send((character, status.clone()));
         });
         let actors = Actors::new(
@@ -218,7 +224,14 @@ mod tests {
         assert_eq!(next(&mut told).await, (7, Status::Stopped));
         play(&mut actors, 7);
         assert_eq!(next(&mut told).await, (7, HERE));
-        assert_eq!(actors.statuses(), [(7, HERE)]);
+        assert_eq!(
+            actors
+                .statuses()
+                .into_iter()
+                .map(|(character, status, _)| (character, status))
+                .collect::<Vec<_>>(),
+            [(7, HERE)]
+        );
     }
 
     #[tokio::test(start_paused = true)]
@@ -306,7 +319,7 @@ mod tests {
         let mut actors = Actors::new(
             tokio::runtime::Handle::current(),
             Arc::new(Nothing),
-            Arc::new(|_, _| {}),
+            Arc::new(|_, _, _| {}),
             remembered,
         );
         actors.seen(1, Some(&of(7)));

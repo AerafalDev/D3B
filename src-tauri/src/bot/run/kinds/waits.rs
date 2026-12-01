@@ -26,7 +26,10 @@ impl Behaviour for Wait {
         Ok(if now >= until {
             Step::go("then")
         } else {
-            Step::Wait { until: Some(until) }
+            Step::Wait {
+                until: Some(until),
+                ends: Some(until),
+            }
         })
     }
 }
@@ -59,6 +62,7 @@ impl Behaviour for WaitUntil {
             Some(until) if now >= until => Step::go("too_long"),
             _ => Step::Wait {
                 until: Some(longest.map_or(now + AGAIN, |until| until.min(now + AGAIN))),
+                ends: longest,
             },
         })
     }
@@ -76,6 +80,7 @@ impl Behaviour for WaitForLife {
             Some(life) if life >= wanted => Step::go("then"),
             _ => Step::Wait {
                 until: Some(cx.now() + AGAIN),
+                ends: None,
             },
         })
     }

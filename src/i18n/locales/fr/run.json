@@ -37,5 +37,9 @@
     "unset": "{{name}} n'a pas été lancé : la variable {{variable}} n'a pas de valeur.",
     "busy": "Le run de {{name}} ne prend aucune commande pour l'instant. Réessaie.",
     "notRead": "{{name}} n'a pas été lancé : {{reason}}"
+  },
+  "detail": {
+    "since": "{{node}} · depuis {{since}}",
+    "until": "{{node}} · depuis {{since}} · au plus jusqu'à {{until}}"
   }
 }

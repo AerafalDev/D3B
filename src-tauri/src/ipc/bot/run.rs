@@ -3,6 +3,7 @@
 //! webview as [`RunChanged`]. The actors take each game connection's views from the game's `follow`.
 
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -10,7 +11,7 @@ use tauri::Manager;
 use tauri_specta::Event;
 
 use super::memory::{self, MemoryWriter};
-use crate::bot::run::actor::{Actors, Command, Remembered, Status, Told, Waiting};
+use crate::bot::run::actor::{Actors, Command, Doing, Remembered, Status, Told, Waiting};
 use crate::bot::run::{Blocked, Nothing, Reason, Refused, Run};
 use crate::bot::{self, Blueprint};
 use crate::game::View;
@@ -25,9 +26,9 @@ struct Running(Mutex<Actors>, MemoryWriter);
 fn running(app: &tauri::AppHandle) -> tauri::State<'_, Running> {
     if app.try_state::<Running>().is_none() {
         let handle = app.clone();
-        let told: Told = Arc::new(move |character, status| {
+        let told: Told = Arc::new(move |character, status, doing| {
             let key = key_of(character);
-            let status = RunStatus::from(status);
+            let status = RunStatus::of(status, doing, &Clock::now());
             let _ = RunChanged { key, status }.emit(&handle);
         });
         let handle = app.clone();
@@ -76,9 +77,10 @@ pub struct CharacterRun {
 pub enum RunStatus {
     /// Never played since D3B started, or stopped.
     Stopped,
-    /// Running; `waiting` says why it does nothing for now.
+    /// Running; `waiting` says why it does nothing for now, `doing` what it does when it does (B9).
     Running {
         waiting: Option<RunWaiting>,
+        doing: Option<RunDoing>,
     },
     Paused,
     Finished,
@@ -88,6 +90,47 @@ pub enum RunStatus {
         graph: String,
         node: String,
     },
+}
+
+/// What a running run does now, which the status line's second line says (B9, the owner, 2026-12-01).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RunDoing {
+    /// The blueprint the run keeps its copy of, which names the node.
+    pub blueprint: String,
+    pub graph: String,
+    pub node: String,
+    /// When the flow reached the node, in milliseconds since 1970.
+    pub since: f64,
+    /// The latest moment it waits until, in milliseconds since 1970, when it waits on the clock.
+    pub until: Option<f64>,
+}
+
+/// Now on both clocks, to say a run's moments as the wall clock reads them.
+struct Clock {
+    at: Instant,
+    /// Milliseconds since 1970.
+    wall: f64,
+}
+
+impl Clock {
+    fn now() -> Self {
+        let since = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default();
+        Self {
+            at: Instant::now(),
+            wall: since.as_secs_f64() * 1_000.0,
+        }
+    }
+
+    /// `moment` in milliseconds since 1970, before or after now.
+    fn wall(&self, moment: Instant) -> f64 {
+        match moment.checked_duration_since(self.at) {
+            Some(after) => self.wall + after.as_secs_f64() * 1_000.0,
+            None => self.wall - self.at.saturating_duration_since(moment).as_secs_f64() * 1_000.0,
+        }
+    }
 }
 
 /// Why a running run does nothing for now.
@@ -120,14 +163,22 @@ pub enum BlockReason {
     NothingSent,
 }
 
-impl From<&Status> for RunStatus {
-    fn from(status: &Status) -> Self {
+impl RunStatus {
+    /// `status` as the webview reads it, with what it does, its moments read on `clock`.
+    fn of(status: &Status, doing: Option<&Doing>, clock: &Clock) -> Self {
         match status {
             Status::Stopped => Self::Stopped,
             Status::Running { waiting } => Self::Running {
                 waiting: waiting.map(|waiting| match waiting {
                     Waiting::Away => RunWaiting::Away,
                     Waiting::Fight => RunWaiting::Fight,
+                }),
+                doing: doing.map(|doing| RunDoing {
+                    blueprint: doing.blueprint.clone(),
+                    graph: doing.graph.clone(),
+                    node: doing.node.clone(),
+                    since: clock.wall(doing.since),
+                    until: doing.until.map(|until| clock.wall(until)),
                 }),
             },
             Status::Paused => Self::Paused,
@@ -309,17 +360,20 @@ pub fn stop_character(app: tauri::AppHandle, key: String) -> Result<(), RunError
     reason = "Tauri hands commands their arguments by value"
 )]
 pub fn character_runs(app: tauri::AppHandle) -> Vec<CharacterRun> {
+    let clock = Clock::now();
     with(&app, |actors| actors.statuses())
         .iter()
-        .map(|(character, status)| CharacterRun {
+        .map(|(character, status, doing)| CharacterRun {
             key: key_of(*character),
-            status: RunStatus::from(status),
+            status: RunStatus::of(status, doing.as_ref(), &clock),
         })
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     #[test]
@@ -338,8 +392,9 @@ mod tests {
             graph: "events".to_owned(),
             node: "it".to_owned(),
         });
+        let clock = Clock::now();
         assert_eq!(
-            RunStatus::from(&status),
+            RunStatus::of(&status, None, &clock),
             RunStatus::Blocked {
                 reason: BlockReason::NothingSent,
                 graph: "events".to_owned(),
@@ -350,10 +405,33 @@ mod tests {
             waiting: Some(Waiting::Fight),
         };
         assert_eq!(
-            RunStatus::from(&waiting),
+            RunStatus::of(&waiting, None, &clock),
             RunStatus::Running {
-                waiting: Some(RunWaiting::Fight)
+                waiting: Some(RunWaiting::Fight),
+                doing: None,
             }
+        );
+    }
+
+    #[test]
+    fn what_a_run_does_reads_its_moments_on_the_wall_clock() {
+        let clock = Clock::now();
+        let doing = Doing {
+            blueprint: "harvest".to_owned(),
+            graph: "events".to_owned(),
+            node: "until".to_owned(),
+            since: clock.at.checked_sub(Duration::from_secs(60)).unwrap_or(clock.at),
+            until: Some(clock.at + Duration::from_secs(30)),
+        };
+        let running = Status::Running { waiting: None };
+        let RunStatus::Running { doing: Some(read), .. } = RunStatus::of(&running, Some(&doing), &clock) else {
+            panic!("a running status with what it does");
+        };
+        assert_eq!((read.blueprint.as_str(), read.node.as_str()), ("harvest", "until"));
+        assert!((read.since - (clock.wall - 60_000.0)).abs() < 1.0, "{}", read.since);
+        assert!(
+            read.until
+                .is_some_and(|until| (until - (clock.wall + 30_000.0)).abs() < 1.0)
         );
     }
 

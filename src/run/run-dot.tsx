@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils.ts";
-import { useRunBlueprint } from "./run-blueprint.ts";
+import { useRunBlueprint } from "./naming/run-blueprint.ts";
 import { useRuns } from "./run-store.ts";
 import { type RunTone, runLine } from "./run-text.ts";
 

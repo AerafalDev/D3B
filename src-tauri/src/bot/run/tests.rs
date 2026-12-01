@@ -370,7 +370,10 @@ impl Behaviour for Second {
         Ok(if now >= until {
             Step::go("then")
         } else {
-            Step::Wait { until: Some(until) }
+            Step::Wait {
+                until: Some(until),
+                ends: Some(until),
+            }
         })
     }
 }

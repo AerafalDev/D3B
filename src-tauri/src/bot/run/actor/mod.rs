@@ -49,6 +49,19 @@ pub(crate) enum Status {
     Blocked(Blocked),
 }
 
+/// What a running run does now (B9, the owner, 2026-12-01): the node at work, since when, and until when at the latest
+/// it waits, which the status line says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Doing {
+    pub(crate) blueprint: String,
+    pub(crate) graph: String,
+    pub(crate) node: String,
+    /// When the flow reached it.
+    pub(crate) since: Instant,
+    /// The latest moment it waits until, when it waits on the clock.
+    pub(crate) until: Option<Instant>,
+}
+
 /// Why a running run does nothing for now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Waiting {
@@ -65,6 +78,8 @@ pub(crate) struct Actor {
     view: Option<View>,
     /// Since when the run, running and here, sent nothing: the watchdog's start.
     quiet_since: Option<Instant>,
+    /// The graph and node last at work with the run's count of entries, and since when.
+    at_work: Option<((String, String, u64), Instant)>,
 }
 
 impl Actor {
@@ -82,6 +97,7 @@ impl Actor {
                     if let Some(fresh) = fresh {
                         self.run = Some(*fresh);
                         self.quiet_since = None;
+                        self.at_work = None;
                     }
                 }
             },
@@ -89,8 +105,13 @@ impl Actor {
                 if let Some(run) = &mut self.run {
                     run.pause();
                 }
+                // The node at work starts over at Play: its time too.
+                self.at_work = None;
             }
-            Command::Stop => self.run = None,
+            Command::Stop => {
+                self.run = None;
+                self.at_work = None;
+            }
         }
         self.advance(knows, now);
     }
@@ -133,6 +154,22 @@ impl Actor {
         run.into_iter().chain(watchdog).min()
     }
 
+    /// What the run does now, when it runs here: none stopped, paused, ended, away or fighting.
+    pub(crate) fn doing(&self) -> Option<Doing> {
+        let run = self.run.as_ref()?;
+        if self.status() != (Status::Running { waiting: None }) {
+            return None;
+        }
+        let ((graph, node, _), since) = self.at_work.clone()?;
+        Some(Doing {
+            blueprint: run.blueprint().to_owned(),
+            graph,
+            node,
+            since,
+            until: run.ends(),
+        })
+    }
+
     pub(crate) fn status(&self) -> Status {
         let Some(run) = &self.run else {
             return Status::Stopped;
@@ -166,10 +203,14 @@ impl Actor {
             None => {
                 run.advance(None, knows, now);
                 self.quiet_since = None;
+                self.at_work = None;
+                return;
             }
             Some(view) if fighting(view) => {
                 run.advance(None, knows, now);
                 self.quiet_since = None;
+                self.at_work = None;
+                return;
             }
             Some(view) => {
                 let since = *self.quiet_since.get_or_insert(now);
@@ -182,6 +223,11 @@ impl Actor {
                     self.quiet_since = None;
                 }
             }
+        }
+        // The node at work, and since when: the flow entering a node, another or the same again, starts its time again.
+        let at = run.at_work();
+        if self.at_work.as_ref().is_none_or(|(before, _)| *before != at) {
+            self.at_work = Some((at, now));
         }
     }
 }

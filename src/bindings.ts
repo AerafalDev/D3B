@@ -1474,6 +1474,33 @@ export type RunChanged_Serialize = {
 	status: RunStatus_Serialize,
 };
 
+/**  What a running run does now, which the status line's second line says (B9, the owner, 2026-12-01). */
+export type RunDoing = RunDoing_Serialize | RunDoing_Deserialize;
+
+/**  What a running run does now, which the status line's second line says (B9, the owner, 2026-12-01). */
+export type RunDoing_Deserialize = {
+	/**  The blueprint the run keeps its copy of, which names the node. */
+	blueprint: string,
+	graph: string,
+	node: string,
+	/**  When the flow reached the node, in milliseconds since 1970. */
+	since: number | null,
+	/**  The latest moment it waits until, in milliseconds since 1970, when it waits on the clock. */
+	until?: number | null,
+};
+
+/**  What a running run does now, which the status line's second line says (B9, the owner, 2026-12-01). */
+export type RunDoing_Serialize = {
+	/**  The blueprint the run keeps its copy of, which names the node. */
+	blueprint: string,
+	graph: string,
+	node: string,
+	/**  When the flow reached the node, in milliseconds since 1970. */
+	since: number | null,
+	/**  The latest moment it waits until, in milliseconds since 1970, when it waits on the clock. */
+	until: number | null,
+};
+
 /**  Why Pause or Stop was not told. */
 export type RunError = { kind: "noSuchCharacter" } | { kind: "busy" };
 
@@ -1484,8 +1511,8 @@ export type RunStatus = RunStatus_Serialize | RunStatus_Deserialize;
 export type RunStatus_Deserialize = 
 /**  Never played since D3B started, or stopped. */
 { state: "stopped" } | 
-/**  Running; `waiting` says why it does nothing for now. */
-{ state: "running"; waiting?: RunWaiting | null } | { state: "paused" } | { state: "finished" } | 
+/**  Running; `waiting` says why it does nothing for now, `doing` what it does when it does (B9). */
+{ state: "running"; waiting?: RunWaiting | null; doing?: RunDoing_Deserialize | null } | { state: "paused" } | { state: "finished" } | 
 /**  Blocked on `node` of `graph`, with its reason. */
 { state: "blocked"; reason: BlockReason; graph: string; node: string };
 
@@ -1493,8 +1520,8 @@ export type RunStatus_Deserialize =
 export type RunStatus_Serialize = 
 /**  Never played since D3B started, or stopped. */
 { state: "stopped" } | 
-/**  Running; `waiting` says why it does nothing for now. */
-{ state: "running"; waiting: RunWaiting | null } | { state: "paused" } | { state: "finished" } | 
+/**  Running; `waiting` says why it does nothing for now, `doing` what it does when it does (B9). */
+{ state: "running"; waiting: RunWaiting | null; doing: RunDoing_Serialize | null } | { state: "paused" } | { state: "finished" } | 
 /**  Blocked on `node` of `graph`, with its reason. */
 { state: "blocked"; reason: BlockReason; graph: string; node: string };
 

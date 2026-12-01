@@ -312,6 +312,127 @@ fn the_memory_is_told_once_per_change_with_its_blueprint() {
 }
 
 #[test]
+fn a_running_run_says_its_node_since_when_and_until_when() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    let doing = actor.doing();
+    assert_eq!(
+        doing
+            .as_ref()
+            .map(|it| (it.blueprint.as_str(), it.graph.as_str(), it.node.as_str())),
+        Some(("one", "events", "it"))
+    );
+    assert_eq!(
+        doing.as_ref().map(|it| (it.since, it.until)),
+        Some((at, Some(at + Duration::from_mins(40))))
+    );
+    actor.tick(&Nothing, at + Duration::from_mins(3));
+    assert_eq!(
+        actor.doing().map(|it| it.since),
+        Some(at),
+        "the same node keeps its time"
+    );
+}
+
+#[test]
+fn a_run_paused_away_or_fighting_says_no_node_and_counts_it_again_after() {
+    let at = Instant::now();
+    let mut actor = playing(waits(40), at);
+    actor.command(Command::Pause, &Nothing, at + Duration::from_mins(1));
+    assert_eq!(actor.doing(), None, "paused");
+    let resumed = at + Duration::from_mins(2);
+    actor.command(Command::Play(None), &Nothing, resumed);
+    assert_eq!(
+        actor.doing().map(|it| it.since),
+        Some(resumed),
+        "its node starts over at Play"
+    );
+    actor.seen(Some(fighting()), &Nothing, at + Duration::from_mins(3));
+    assert_eq!(actor.doing(), None, "fighting");
+    let after = at + Duration::from_mins(5);
+    actor.seen(Some(here()), &Nothing, after);
+    assert_eq!(actor.doing().map(|it| it.since), Some(after));
+    actor.command(Command::Stop, &Nothing, after);
+    assert_eq!(actor.doing(), None, "stopped");
+}
+
+/// A run of the blueprint `text`, written as its file.
+fn of(text: &str) -> Box<Run> {
+    let blueprint = read(text).unwrap_or_else(|error| panic!("{error}"));
+    let run = Run::new(&blueprint, &BTreeMap::new(), &BTreeMap::new()).unwrap_or_else(|error| panic!("{error:?}"));
+    Box::new(run)
+}
+
+#[test]
+fn the_flow_reaching_another_node_or_the_same_again_starts_its_time_again() {
+    let at = Instant::now();
+    // Repeat 2 → a wait of 1 minute, then a wait of 40.
+    let mut actor = playing(
+        of(
+            r#"{"schema": 2, "id": "two", "name": "Two", "version": 1, "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "rep", "kind": "repeat", "inputs": {"times": 2}},
+            {"id": "w", "kind": "wait", "inputs": {"duration": 60}}, {"id": "long", "kind": "wait", "inputs": {"duration": 2400}}],
+  "wires": [{"from": ["start", "then"], "to": ["rep", "run"]}, {"from": ["rep", "body"], "to": ["w", "run"]},
+            {"from": ["rep", "completed"], "to": ["long", "run"]}]}]}"#,
+        ),
+        at,
+    );
+    let once = at + Duration::from_mins(1);
+    actor.tick(&Nothing, once);
+    let again = actor.doing();
+    assert_eq!(
+        again.as_ref().map(|it| (it.node.as_str(), it.since)),
+        Some(("w", once)),
+        "the same node again"
+    );
+    assert_eq!(again.and_then(|it| it.until), Some(once + Duration::from_mins(1)));
+    let twice = once + Duration::from_mins(1);
+    actor.tick(&Nothing, twice);
+    assert_eq!(
+        actor.doing().map(|it| (it.node, it.since)),
+        Some(("long".to_owned(), twice)),
+        "another node"
+    );
+}
+
+#[test]
+fn a_node_in_a_function_says_its_function_graph() {
+    let at = Instant::now();
+    let actor = playing(
+        of(r#"{"schema": 2, "id": "fn", "name": "Fn", "version": 1, "graphs": [
+  {"id": "events", "name": "Events", "nodes": [{"id": "start", "kind": "on_start"}, {"id": "c", "call": "f"}],
+   "wires": [{"from": ["start", "then"], "to": ["c", "run"]}]},
+  {"id": "f", "name": "F", "function": {},
+   "nodes": [{"id": "in", "kind": "entry"}, {"id": "w", "kind": "wait", "inputs": {"duration": 2400}}],
+   "wires": [{"from": ["in", "then"], "to": ["w", "run"]}]}]}"#),
+        at,
+    );
+    assert_eq!(
+        actor.doing().map(|it| (it.graph, it.node)),
+        Some(("f".to_owned(), "w".to_owned()))
+    );
+}
+
+#[test]
+fn a_wait_until_with_no_longest_says_no_end_and_away_says_no_node() {
+    let at = Instant::now();
+    let mut actor = playing(
+        of(
+            r#"{"schema": 2, "id": "until", "name": "Until", "version": 1, "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "u", "kind": "wait_until", "inputs": {"longest": 0, "condition": false}}],
+  "wires": [{"from": ["start", "then"], "to": ["u", "run"]}]}]}"#,
+        ),
+        at,
+    );
+    let doing = actor.doing();
+    assert_eq!(doing.as_ref().map(|it| (it.node.as_str(), it.until)), Some(("u", None)));
+    actor.tick(&Nothing, at + Duration::from_secs(1));
+    assert_eq!(actor.doing(), doing, "its next poll changes nothing said");
+    actor.seen(None, &Nothing, at + Duration::from_secs(2));
+    assert_eq!(actor.doing(), None, "away");
+}
+
+#[test]
 fn pause_and_stop_without_a_run_do_nothing() {
     let mut actor = Actor::default();
     actor.command(Command::Pause, &Nothing, Instant::now());
@@ -344,7 +465,7 @@ async fn the_task_tells_each_change_and_blocks_after_10_quiet_minutes() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        move |status: &Status| {
+        move |status: &Status, _: Option<&Doing>| {
             let _ = tell.send(status.clone());
         },
         |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
@@ -383,7 +504,7 @@ async fn the_task_reads_the_character_away_once_its_views_end() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        move |status: &Status| {
+        move |status: &Status, _: Option<&Doing>| {
             let _ = tell.send(status.clone());
         },
         |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
@@ -410,7 +531,7 @@ async fn the_task_tells_each_memory_change_with_its_blueprint() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        |_: &Status| {},
+        |_: &Status, _: Option<&Doing>| {},
         move |blueprint: &str, memory: &BTreeMap<String, serde_json::Value>| {
             let _ = keep.send((blueprint.to_owned(), memory.clone()));
         },
@@ -422,4 +543,29 @@ async fn the_task_tells_each_memory_change_with_its_blueprint() {
     assert_eq!(told.ok().flatten(), Some(("count".to_owned(), memory)));
     let more = tokio::time::timeout(Duration::from_secs(1), kept.recv()).await;
     assert!(more.is_err(), "told once: {more:?}");
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_task_tells_what_the_run_does_with_its_status_and_only_when_it_changes() {
+    let (commands, receiver) = mpsc::channel(4);
+    let (_views, viewed) = watch::channel(Some(here()));
+    let (tell, mut told) = mpsc::unbounded_channel();
+    let _task = spawn(
+        &tokio::runtime::Handle::current(),
+        Arc::new(Nothing),
+        receiver,
+        viewed,
+        move |status: &Status, doing: Option<&Doing>| {
+            let _ = tell.send((status.clone(), doing.map(|it| it.node.clone())));
+        },
+        |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
+    );
+    let first = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
+    assert_eq!(first.ok().flatten(), Some((Status::Stopped, None)));
+    let sent = tokio::time::timeout(Duration::from_secs(1), commands.send(Command::Play(Some(waits(40))))).await;
+    assert!(matches!(sent, Ok(Ok(()))));
+    let running = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
+    assert_eq!(running.ok().flatten(), Some((RUNNING, Some("it".to_owned()))));
+    let more = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
+    assert!(more.is_err(), "nothing changed: {more:?}");
 }
