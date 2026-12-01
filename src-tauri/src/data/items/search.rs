@@ -10,8 +10,8 @@ pub const INVISIBLE: i32 = 203;
 pub const LIMIT: usize = 50;
 
 impl ItemTables {
-    /// Up to [`LIMIT`] items whose French or English name holds `query`, accents and case aside, the invisible ones
-    /// left out: those whose name starts with it first, then by level, then by id; none for a blank query.
+    /// Up to [`LIMIT`] items whose name in any of the five languages holds `query`, accents and case aside, the
+    /// invisible ones left out: those whose name starts with it first, then by level, then by id; none for a blank query.
     pub fn find(&self, query: &str) -> Vec<&Item> {
         let wanted = folded(query.trim());
         if wanted.is_empty() {
@@ -22,7 +22,8 @@ impl ItemTables {
             .iter()
             .filter(|item| item.type_id != INVISIBLE)
             .filter_map(|item| {
-                let names = [folded(&item.name.fr), folded(&item.name.en)];
+                let name = &item.name;
+                let names = [&name.fr, &name.en, &name.de, &name.es, &name.pt].map(|it| folded(it));
                 let starts = names.iter().any(|name| name.starts_with(&wanted));
                 (starts || names.iter().any(|name| name.contains(&wanted))).then_some((starts, item))
             })
@@ -110,6 +111,19 @@ mod tests {
         assert_eq!(ids(&tables.find("ble")), [289, 402, 400]);
         assert_eq!(ids(&tables.find("  WHEAT ")), [289], "the English name too");
         assert_eq!(ids(&tables.find("graine")), [400]);
+    }
+
+    #[test]
+    fn a_name_is_found_in_each_of_the_five_languages() {
+        let mut tables = fixtures();
+        let mut wheat = item(1, "Blé", 34, 1);
+        wheat.name.de = "Weizen".into();
+        wheat.name.es = "Trigo".into();
+        wheat.name.pt = "Grão".into();
+        tables.items = vec![wheat];
+        for query in ["weizen", "trigo", "grao"] {
+            assert_eq!(ids(&tables.find(query)), [1], "{query}");
+        }
     }
 
     #[test]

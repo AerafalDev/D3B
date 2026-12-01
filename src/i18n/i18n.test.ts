@@ -48,11 +48,11 @@ describe("localeFile", () => {
 
 describe("systemLanguage", () => {
   it("takes the first language the app speaks", () => {
-    expect(systemLanguage(["de-DE", "fr-FR", "en-US"])).toBe("fr");
+    expect(systemLanguage(["ja-JP", "de-DE", "fr-FR", "en-US"])).toBe("de");
   });
 
   it("falls back to English", () => {
-    expect(systemLanguage(["de-DE"])).toBe("en");
+    expect(systemLanguage(["ja-JP"])).toBe("en");
     expect(systemLanguage([])).toBe("en");
   });
 });

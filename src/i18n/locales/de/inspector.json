@@ -1,0 +1,51 @@
+{
+  "title": "Protokoll",
+  "none": "Öffne einen Charakter, um sein Protokoll zu verfolgen.",
+  "nothing": "Keine Frames gespeichert.",
+  "frames": "Frames",
+  "counts": {
+    "understood": "$t(common.understood)",
+    "read": "gelesen",
+    "unknown": "unbekannt",
+    "notTrusted": "nicht vertrauenswürdig",
+    "dropped": "verworfen"
+  },
+  "columns": {
+    "number": "Nr.",
+    "time": "Zeit",
+    "message": "Nachricht",
+    "outcome": "Ergebnis",
+    "size": "Größe"
+  },
+  "side": {
+    "client": "Client",
+    "server": "Server"
+  },
+  "outcome": {
+    "understood": "$t(common.understood)",
+    "read": "gelesen",
+    "unknown": "unbekannt",
+    "notTrusted": "nicht vertrauenswürdig",
+    "secret": "geheim"
+  },
+  "size": "{{size}} B",
+  "notListed_one": "{{count}} Frame nicht aufgeführt",
+  "notListed_other": "{{count}} Frames nicht aufgeführt",
+  "all": "Alle",
+  "sides": "Richtung",
+  "filter": "Nach Name filtern",
+  "held_one": "{{formatted}} seit der Pause eingetroffen",
+  "held_other": "{{formatted}} seit der Pause eingetroffen",
+  "noMatch": "Kein Frame passt.",
+  "detail": "Detail",
+  "secret": "Ein geheimer Frame: Weder Inhalt noch Bytes werden gespeichert.",
+  "gone": "Dieser Frame wird nicht mehr gespeichert: Nur die neuesten werden behalten.",
+  "line": {
+    "varint": "{{number}}: varint {{value}}",
+    "fixed64": "{{number}}: fixed64 {{value}}",
+    "fixed32": "{{number}}: fixed32 {{value}}",
+    "bytes_one": "{{number}}: {{count}} Byte",
+    "bytes_other": "{{number}}: {{count}} Bytes",
+    "unreadable": "…"
+  }
+}

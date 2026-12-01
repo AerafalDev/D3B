@@ -1,0 +1,23 @@
+{
+  "title": "Charaktere",
+  "empty": "Starte Dofus über den Launcher von Ankama: Jeder Charakter, den es spielt, erscheint hier.",
+  "connection": "Verbindung {{number}}",
+  "level": "Lvl. {{level}}",
+  "state": {
+    "waiting": "Betritt das Spiel…",
+    "exploring": "Erkundet",
+    "fighting": "Im Kampf",
+    "off": "Protokoll nicht gelesen",
+    "lost": "Protokoll verloren"
+  },
+  "offline": "Offline",
+  "seen": "Gesehen {{when}}",
+  "seenNow": "Gerade eben gesehen",
+  "open": "Öffnen",
+  "forget": "{{name}} vergessen",
+  "forgetFailed": {
+    "gone": "{{name}} wurde nicht vergessen: Die Datei existiert nicht mehr.",
+    "noFolder": "{{name}} wurde nicht vergessen: Das System nennt keinen Ordner für deine Dateien.",
+    "refused": "{{name}} wurde nicht vergessen: {{reason}}"
+  }
+}

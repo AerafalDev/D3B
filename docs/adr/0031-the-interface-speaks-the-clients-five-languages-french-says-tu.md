@@ -15,7 +15,8 @@ owes. Its French mixes « tu » and « vous » (five strings each), as `main`'s 
 - **The interface supports every language the client holds**: today `fr`, `en`, `de`, `es` and `pt`, the codes of
   ADR 0008. A language the client adds is added to the interface. English stays the reference the others are checked
   against, key for key.
-- **French addresses the player with « tu »**, everywhere.
+- **French addresses the player with « tu »**, everywhere; and every other language with its informal « you » (the
+  owner, 2026-12-01): « du » in German, « tú » in Spanish, « você » in Portuguese (Brazil's).
 
 ## Rejected
 

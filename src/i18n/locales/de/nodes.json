@@ -1,0 +1,349 @@
+{
+  "kinds": {
+    "on_start": {
+      "sentence": "Beim Start",
+      "description": "Der Hauptablauf: Er beginnt, wenn der Charakter gestartet wird."
+    },
+    "life_below": {
+      "sentence": "Leben unter {{threshold}}",
+      "description": "Wenn das Leben unter den Schwellenwert fällt; wird oberhalb seines Reaktivierungswerts wieder aktiv."
+    },
+    "pods_above": {
+      "sentence": "Pods über {{threshold}}",
+      "description": "Wenn die Pods über den Schwellenwert steigen; wird unterhalb seines Reaktivierungswerts wieder aktiv."
+    },
+    "fight_starts": {
+      "sentence": "Ein Kampf beginnt",
+      "description": "Der Server startet einen Kampf. Ohne dieses Ereignis kämpft die Kampf-KI ihn aus, dann geht der Ablauf weiter."
+    },
+    "died": {
+      "sentence": "Der Charakter ist gestorben",
+      "description": "Ein Kampf ist verloren. Ohne dieses Ereignis hält der Charakter an und ist blockiert."
+    },
+    "action_failed": {
+      "sentence": "Eine Aktion schlägt fehl",
+      "description": "Eine Aktion endet mit Fehlgeschlagen, und ihr Ausgang Fehlgeschlagen führt nirgendwohin. Ohne dieses Ereignis hält der Charakter an, blockiert mit dem Grund."
+    },
+    "go_to_zone": {
+      "sentence": "Zur Zone: {{zone}}",
+      "description": "Geht in die Zone."
+    },
+    "harvest_until": {
+      "sentence": "{{what}} in {{zone}} ernten, bis die Pods bei {{pods}} sind",
+      "description": "Erntet die gewählten Ressourcen in der Zone, bis die Pods den Schwellenwert erreichen."
+    },
+    "go_to_bank": {
+      "sentence": "Zur Bank: {{bank}}",
+      "description": "Geht zur Bank."
+    },
+    "deposit_all_but": {
+      "sentence": "In der Bank einlagern, {{keep}} behalten",
+      "description": "Öffnet die Bank und lagert alles ein außer dem, was behalten wird."
+    },
+    "hunt_until": {
+      "sentence": "In {{zone}} jagen, bis die Pods bei {{pods}} sind",
+      "description": "Bekämpft die Monster der Zone, bis die Pods den Schwellenwert erreichen."
+    },
+    "notify": {
+      "sentence": "Benachrichtigen: {{text}}",
+      "description": "Eine Meldung in der App, dann geht es weiter."
+    },
+    "if": {
+      "sentence": "Wenn {{condition}}",
+      "description": "Wählt die Fortsetzung nach der Bedingung."
+    },
+    "wait": {
+      "sentence": "{{duration}} warten",
+      "description": "Wartet, dann geht es weiter."
+    },
+    "wait_for_life": {
+      "sentence": "Auf {{life}} Leben warten",
+      "description": "Bleibt an Ort und Stelle, außerhalb eines Kampfes, bis das Leben, das von selbst zurückkommt, den Schwellenwert erreicht."
+    },
+    "finish": {
+      "sentence": "Beenden",
+      "description": "Stoppt den Blueprint: Der Charakter ist „Fertig“."
+    },
+    "sequence": {
+      "sentence": "Sequenz",
+      "description": "Führt seine Ausgänge nacheinander aus, jeden, sobald der vorige beendet ist; der letzte ist der Rest des Ablaufs."
+    },
+    "switch": {
+      "sentence": "Verzweigen nach {{value}}",
+      "description": "Folgt dem Ausgang des Falls, dem der Wert entspricht, oder Sonst."
+    },
+    "repeat": {
+      "sentence": "{{times}}-mal wiederholen",
+      "description": "Führt seinen Rumpf so oft aus, mit seinem Index von 1 bis N, dann Abgeschlossen: eine Schleife."
+    },
+    "while": {
+      "sentence": "Solange {{condition}}",
+      "description": "Führt seinen Rumpf aus, solange die Bedingung gilt, vor jedem Durchgang geprüft, dann Abgeschlossen: eine Schleife."
+    },
+    "for_each": {
+      "sentence": "Für jedes Element in {{list}}",
+      "description": "Führt seinen Rumpf für jedes Element der Liste aus, die beim Eintritt einmal gelesen wird, mit dem Element und seinem Index, dann Abgeschlossen: eine Schleife."
+    },
+    "leave_loop": {
+      "sentence": "Schleife verlassen",
+      "description": "Beendet den Rumpf der innersten Schleife, die über ihr Abgeschlossen weitergeht."
+    },
+    "do_n_times": {
+      "sentence": "Höchstens {{times}}-mal",
+      "description": "Geht die ersten N Male weiter, dann nicht mehr, bis Zurücksetzen ihn reaktiviert; er merkt sich das den ganzen Lauf über."
+    },
+    "alternate": {
+      "sentence": "Abwechseln",
+      "description": "Geht über Erster hinaus, dann Zweiter, dann wieder Erster, jedes Mal, wenn der Ablauf ankommt; er merkt sich das den ganzen Lauf über."
+    },
+    "pick": {
+      "sentence": "Nächstes aus {{list}} nehmen",
+      "description": "Gibt das Element der Liste, das am längsten nicht genommen wurde, reihum, solange sich die Liste nicht ändert; er merkt sich das den ganzen Lauf über."
+    },
+    "wait_until": {
+      "sentence": "Warten, bis {{condition}}",
+      "description": "Wartet, bis die Bedingung gilt, geprüft bei jeder Änderung und jede Sekunde, danach Dann; nach Höchstens: Zu lange (0: keine Grenze)."
+    },
+    "block": {
+      "sentence": "Blockieren: {{reason}}",
+      "description": "Blockiert den Charakter mit diesem Grund."
+    },
+    "pause_notify": {
+      "sentence": "Pausieren und benachrichtigen: {{text}}",
+      "description": "Zeigt dem Spieler diesen Text und pausiert den Lauf; er geht nach diesem Knoten weiter."
+    },
+    "retry": {
+      "sentence": "Bis zu {{times}}-mal versuchen",
+      "description": "Führt seinen Versuch aus; ein unverbundenes Fehlgeschlagen darin startet einen weiteren, bis zu N Versuche, den ersten eingeschlossen, dann Fehlgeschlagen mit dem Grund."
+    },
+    "life_percent": {
+      "sentence": "Leben %",
+      "description": "Das Leben in Prozent seines Maximums."
+    },
+    "pods_percent": {
+      "sentence": "Pods %",
+      "description": "Die Pods in Prozent ihres Maximums."
+    },
+    "job_resources": {
+      "sentence": "Ressourcen von {{job}}",
+      "description": "Die Ressourcen, die dieser Beruf erntet, aus den Spieldaten gelesen."
+    },
+    "level": {
+      "sentence": "Stufe",
+      "description": "Die Stufe des Charakters."
+    },
+    "greater_or_equal": {
+      "sentence": "{{a}} ≥ {{b}}",
+      "description": "Wahr, wenn der erste Wert den zweiten erreicht."
+    },
+    "minutes": {
+      "sentence": "{{minutes}} min",
+      "description": "Eine Dauer von so vielen Minuten."
+    },
+    "add": {
+      "sentence": "{{a}} + {{b}}",
+      "description": "Die Summe beider Werte."
+    },
+    "entry": {
+      "sentence": "Eingänge",
+      "description": "Was die Funktion erhält."
+    },
+    "return_done": {
+      "sentence": "Rückkehr: erledigt",
+      "description": "Die Funktion endet und gibt ihre Ausgänge zurück."
+    },
+    "return_failed": {
+      "sentence": "Rückkehr: fehlgeschlagen",
+      "description": "Die Funktion endet mit Fehlgeschlagen, mit dem Grund."
+    },
+    "my_event": {
+      "sentence": "Wenn mein Ereignis eintritt",
+      "description": "Startet, wenn Auslösen dieses eigene Ereignis auslöst, mit seinen Eingängen."
+    },
+    "return_exit": {
+      "sentence": "Rückkehr über einen Ausgang",
+      "description": "Die Funktion endet über einen ihrer benannten Ausgänge, mit ihren Ausgabewerten."
+    },
+    "result": {
+      "sentence": "Ergebnis",
+      "description": "Was eine reine Funktion zurückgibt: ihre Ausgänge."
+    },
+    "equal": {
+      "sentence": "{{a}} = {{b}}",
+      "description": "Wahr, wenn beide Werte gleich sind, egal welchen Typs."
+    },
+    "not_equal": {
+      "sentence": "{{a}} ≠ {{b}}",
+      "description": "Wahr, wenn sich die beiden Werte unterscheiden."
+    },
+    "less": {
+      "sentence": "{{a}} < {{b}}",
+      "description": "Wahr, wenn A kleiner als B ist: Zahlen, Prozentsätze, Dauern oder Uhrzeiten."
+    },
+    "less_or_equal": {
+      "sentence": "{{a}} ≤ {{b}}",
+      "description": "Wahr, wenn A kleiner als oder gleich B ist."
+    },
+    "greater": {
+      "sentence": "{{a}} > {{b}}",
+      "description": "Wahr, wenn A größer als B ist."
+    },
+    "between": {
+      "sentence": "{{value}} zwischen {{low}} und {{high}}",
+      "description": "Wahr, wenn der Wert zwischen beiden Grenzen liegt, einschließlich; 23:00 bis 08:00 geht über Mitternacht."
+    },
+    "and": {
+      "sentence": "{{in}}",
+      "word": "UND",
+      "between": " UND ",
+      "description": "Wahr, wenn alle Bedingungen gelten, der Reihe nach geprüft bis zur ersten falschen."
+    },
+    "or": {
+      "sentence": "{{in}}",
+      "word": "ODER",
+      "between": " ODER ",
+      "description": "Wahr, wenn eine der Bedingungen gilt, der Reihe nach geprüft bis zur ersten wahren."
+    },
+    "not": {
+      "sentence": "NICHT {{value}}",
+      "description": "Das Gegenteil der Bedingung."
+    },
+    "choose": {
+      "sentence": "Wenn {{condition}}: {{if_true}}, sonst {{if_false}}",
+      "description": "Gibt einen Wert, wenn die Bedingung gilt, sonst einen anderen; nur die gewählte Seite wird gelesen."
+    },
+    "subtract": {
+      "sentence": "{{a}} − {{b}}",
+      "description": "A minus B, in ganzen Zahlen."
+    },
+    "multiply": {
+      "sentence": "{{a}} × {{b}}",
+      "description": "A mal B, in ganzen Zahlen."
+    },
+    "divide": {
+      "sentence": "{{a}} ÷ {{b}}",
+      "description": "A geteilt durch B, abgerundet; bei 0 ist der Charakter blockiert."
+    },
+    "remainder": {
+      "sentence": "Rest von {{a}} ÷ {{b}}",
+      "description": "Was von A geteilt durch B übrig bleibt, nie negativ; bei 0 ist der Charakter blockiert."
+    },
+    "min": {
+      "sentence": "Min von {{a}} und {{b}}",
+      "description": "Der kleinere der beiden Werte."
+    },
+    "max": {
+      "sentence": "Max von {{a}} und {{b}}",
+      "description": "Der größere der beiden Werte."
+    },
+    "clamp": {
+      "sentence": "{{value}} begrenzt auf {{low}} bis {{high}}",
+      "description": "Der Wert, auf den Bereich zwischen beiden Grenzen beschränkt."
+    },
+    "percent_of": {
+      "sentence": "{{percent}} von {{of}}",
+      "description": "Dieser Prozentsatz des Werts, abgerundet."
+    },
+    "seconds": {
+      "sentence": "{{seconds}} s",
+      "description": "Eine Dauer von so vielen Sekunden."
+    },
+    "random_number": {
+      "sentence": "Zufällig von {{low}} bis {{high}}",
+      "description": "Eine ganze Zahl, bei jedem Lesen zufällig zwischen beiden Grenzen gezogen, einschließlich."
+    },
+    "chance": {
+      "sentence": "Wahr in {{percent}} der Fälle",
+      "description": "Wahr in diesem Prozentsatz der Fälle, bei jedem Lesen neu ausgelost: nie bei 0, immer bei 100."
+    },
+    "random_element": {
+      "sentence": "Zufälliges Element aus {{list}}",
+      "description": "Ein bei jedem Lesen zufällig gezogenes Element der Liste; eine leere Liste blockiert den Charakter."
+    },
+    "make_list": {
+      "sentence": "Liste aus {{in}}",
+      "word": "Liste",
+      "between": ", ",
+      "description": "Eine Liste aus ihren Eingängen, in ihrer Reihenfolge; „+“ fügt einen hinzu."
+    },
+    "length": {
+      "sentence": "Anzahl der Elemente von {{list}}",
+      "description": "Wie viele Elemente die Liste enthält."
+    },
+    "contains": {
+      "sentence": "{{list}} enthält {{element}}",
+      "description": "Wahr, wenn die Liste dieses Element enthält."
+    },
+    "element_at": {
+      "sentence": "Element {{index}} von {{list}}",
+      "description": "Das Element an dieser Stelle der Liste, ab 1 gezählt; eine Stelle außerhalb der Liste blockiert den Charakter."
+    },
+    "first": {
+      "sentence": "Erstes von {{list}}",
+      "description": "Das erste Element der Liste; eine leere Liste blockiert den Charakter."
+    },
+    "position_of": {
+      "sentence": "Stelle von {{element}} in {{list}}",
+      "description": "Die Stelle des Elements in der Liste, ab 1; 0, wenn es fehlt."
+    },
+    "equal_lists": {
+      "sentence": "Listen {{a}} = {{b}}",
+      "description": "Wahr, wenn beide Listen dieselben Elemente in derselben Reihenfolge enthalten."
+    },
+    "text": {
+      "sentence": "Text",
+      "description": "Ein Text, dessen {Lücken} jeweils das erhalten, was dort angeschlossen ist: etwas aus dem Spiel mit seinem Namen."
+    },
+    "join": {
+      "sentence": "{{list}} verbinden",
+      "description": "Die Elemente der Liste hintereinander, mit dem Trennzeichen dazwischen."
+    }
+  },
+  "pins": {
+    "run": "",
+    "then": "",
+    "done": "Erledigt",
+    "failed": "Fehlgeschlagen",
+    "reason": "Grund",
+    "value": "Wert",
+    "threshold": "Schwellenwert",
+    "rearm": "Reaktivierung",
+    "zone": "Zone",
+    "life": "Leben",
+    "what": "Ressourcen",
+    "pods": "Pods",
+    "count": "Ernten",
+    "bank": "Bank",
+    "keep": "Behalten",
+    "text": "Text",
+    "condition": "Bedingung",
+    "true": "Wahr",
+    "false": "Falsch",
+    "minutes": "Minuten",
+    "duration": "Dauer",
+    "a": "A",
+    "b": "B",
+    "otherwise": "Sonst",
+    "times": "Anzahl",
+    "body": "Rumpf",
+    "index": "Index",
+    "completed": "Abgeschlossen",
+    "list": "Liste",
+    "element": "Element",
+    "reset": "Zurücksetzen",
+    "first": "Erster",
+    "second": "Zweiter",
+    "longest": "Höchstens",
+    "too_long": "Zu lange",
+    "try": "Versuch",
+    "job": "Beruf",
+    "low": "Von",
+    "high": "Bis",
+    "if_true": "Wenn wahr",
+    "if_false": "Wenn falsch",
+    "percent": "Prozentsatz",
+    "of": "Von",
+    "seconds": "Sekunden",
+    "separator": "Trennzeichen"
+  }
+}
