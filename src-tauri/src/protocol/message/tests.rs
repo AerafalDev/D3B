@@ -800,3 +800,37 @@ fn reads_the_fighters_buffs_and_their_ends() {
         assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
     }
 }
+
+#[test]
+fn reads_the_marks_on_the_ground() {
+    let action = |member: u32, body: &[u8]| message(&[bytes(member, body), varint(22, 401), varint(36, -1)]);
+    let mark = message(&[
+        varint(1, 1),
+        varint(3, 320),
+        varint(4, 4),
+        varint(6, -1),
+        bytes(7, &message(&[varint(4, 321)])),
+        varint(11, 476),
+        varint(13, 3),
+        bytes(14, &message(&[varint(1, 1), varint(2, 4)])),
+        varint(15, 477),
+        varint(17, 9),
+    ]);
+    let set = action(9, &message(&[bytes(1, &mark)]));
+    let Message::GameActionFightEvent(read) = decoded("GameActionFightEvent", &set) else {
+        panic!("not an action")
+    };
+    let Some(game::game_action_fight_event::Action::MarkSet(read)) = read.action else {
+        panic!("not a mark")
+    };
+    let read = read.mark.unwrap_or_default();
+    assert_eq!((read.mark_id, read.r#type, read.cells[0].cell_id), (9, 4, 321));
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for body in [
+        set.clone(),
+        action(21, &message(&[varint(1, 320), varint(2, 9), varint(4, 7)])),
+        action(30, &message(&[varint(1, 9)])),
+    ] {
+        assert_eq!(decoded("GameActionFightEvent", &body).encode(), body);
+    }
+}

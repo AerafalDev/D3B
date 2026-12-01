@@ -948,7 +948,8 @@ mod cooldowns {
         let mut messages = placed();
         messages.extend([refreshed(ME, &[(161, 2), (3, 1)]), refreshed(ME, &[(161, 1)])]);
         assert_eq!(cooldowns(&messages, ME), [(3, 1), (161, 1)]);
-        // Two refreshes of one spell each, as a Zobal's mask sends them, keep both (D480); an empty one changes nothing.
+        // Two refreshes of one spell each, as a Zobal's mask sends them, keep both (D480); an empty one changes
+        // nothing.
         messages.extend([refreshed(ME, &[(7, 3)]), refreshed(ME, &[(9, 2)]), refreshed(ME, &[])]);
         assert_eq!(cooldowns(&messages, ME), [(3, 1), (7, 3), (9, 2), (161, 1)]);
     }
@@ -1132,5 +1133,123 @@ mod buffs {
         ]);
         assert_eq!(uids(&messages, -1), [1]);
         assert_eq!(uids(&messages, -5), [4]);
+    }
+}
+
+mod marks {
+    use super::*;
+    use crate::fight::{Mark, MarkKind, Moment, Team};
+    use crate::protocol::game::{
+        FightMark, FightMarkRemoved, FightMarkSet, FightMarkStruck, FightMarkedCell, FightMoment,
+    };
+
+    /// A mark `id` of `kind` set by `author` of `team` on cell 320 and its neighbour.
+    fn set(id: i32, kind: i32, author: i64, team: i32, impact: i32) -> Message {
+        action(
+            author,
+            Action::MarkSet(FightMarkSet {
+                mark: Some(FightMark {
+                    team,
+                    impact_cell: impact,
+                    r#type: kind,
+                    author_id: author,
+                    cells: [320, 321, -1].map(|cell_id| FightMarkedCell { cell_id }).to_vec(),
+                    spell_id: 476,
+                    grade: 3,
+                    cast_spell_id: if kind == 2 { 0 } else { 477 },
+                    end: Some(FightMoment { turn: 1, round: 4 }),
+                    mark_id: id,
+                }),
+            }),
+        )
+    }
+
+    fn marks(messages: &[Message]) -> Vec<Mark> {
+        read(messages).view().unwrap_or_else(|| panic!("no fight")).marks
+    }
+
+    #[test]
+    fn a_mark_is_read_with_its_kind_side_cells_spells_and_end() {
+        let mut messages = placed();
+        messages.extend([
+            set(1, 0, -1, 1, 320),
+            set(2, 4, ME, 0, 300),
+            set(3, 2, ME, 0, 300),
+            set(4, 9, -1, 1, 320),
+        ]);
+        let read = marks(&messages);
+        assert_eq!(
+            read[0],
+            Mark {
+                id: 1,
+                kind: MarkKind::Glyph,
+                author: -1,
+                team: Some(Team::Theirs),
+                centre: Some(320),
+                cells: vec![320, 321],
+                spell: 476,
+                casts: Some((477, 3)),
+                ends: Some(Moment { round: 4, place: 1 }),
+            }
+        );
+        assert_eq!((read[1].kind, read[1].team), (MarkKind::Rune, Some(Team::Mine)));
+        assert_eq!(
+            (read[2].kind, read[2].casts),
+            (MarkKind::Wall, None),
+            "a wall casts the wall's spell"
+        );
+        assert_eq!(read[3].kind, MarkKind::Other(9));
+    }
+
+    #[test]
+    fn a_trap_its_enemies_do_not_see_has_no_centre() {
+        let mut messages = placed();
+        messages.push(set(1, 1, -1, 1, -1));
+        assert_eq!(marks(&messages)[0].centre, None);
+    }
+
+    #[test]
+    fn a_mark_set_again_replaces_it_and_goes_as_the_server_takes_it_back() {
+        let mut messages = placed();
+        messages.extend([
+            set(1, 0, -1, 1, 320),
+            set(2, 0, -1, 1, 320),
+            set(1, 3, ME, 0, 300),
+            action(
+                -1,
+                Action::MarkStruck(FightMarkStruck {
+                    impact_cell: 320,
+                    mark_id: 2,
+                    fighter_id: ME,
+                }),
+            ),
+        ]);
+        let ids = |messages: &[Message]| {
+            marks(messages)
+                .iter()
+                .map(|mark| (mark.id, mark.kind))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            ids(&messages),
+            [(2, MarkKind::Glyph), (1, MarkKind::Portal)],
+            "a strike takes none back"
+        );
+        messages.push(action(-1, Action::MarkRemoved(FightMarkRemoved { mark_id: 2 })));
+        assert_eq!(ids(&messages), [(1, MarkKind::Portal)]);
+    }
+
+    #[test]
+    fn no_mark_goes_on_the_readings_own_as_its_time_passes() {
+        let mut messages = placed();
+        messages.extend([
+            set(1, 0, -1, 1, 320),
+            Message::FightTurnEvent(FightTurnEvent {
+                duration: 300,
+                fighter_id: -1,
+                round: 6,
+            }),
+        ]);
+        assert_eq!(marks(&messages).len(), 1);
     }
 }

@@ -50,8 +50,13 @@ character only hands it each message. The fight workstream pins the fight famili
   server's ends, `main`'s D486). The reading lets none go on its own: the server ends each buff itself, its time over
   as a turn begins and those of a thrown fighter (verified), where `main` let them go before its word (D191, D193); a
   dead fighter keeps its own.
-- **Not yet** (the next PRs): marks (glyphs, traps, portals), invisibility turning on and
-  off (never captured: no frame shows it).
+- **Marks on the ground** (`GameActionFightEvent`'s mark set, struck and removed, `game/fight/marks.rs`): each mark
+  with its kind (a glyph, a trap, a bombs' wall, a portal, a Huppermage's rune, `main`'s D493), its author and side,
+  its centre (none for a trap its enemies do not see), its cells a fighter may stand on, the spell that set it, the
+  spell it casts and its grade (none for a wall), and when it ends; one set again under its id replaces it. It goes as
+  the server takes it back: the reading lets none go on its own, the server taking each back itself (verified). A
+  portal's use (`main`'s D492) waits for the portals' moves, with the AI.
+- **Not yet**: invisibility turning on and off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
 character's own fighter on its team in each, none unseen, every one of 44,514 turns of a fighter read (3,085 were
@@ -71,7 +76,10 @@ kept too high; a count lost is the unit tests'), and no refresh of a fighter not
 23,391 it named again, a removal then its end), 8 the reading did not hold, never given; of 1,718,249 buffs held by
 the living as turns began, 18 past their round to end (107,894 with the server's ends left out). A local probe with
 `main`'s rules, letting buffs go at their time, at a death and at a throw, found 31,257 gone before the server's
-word, which then ended each of those let go at their time or at a throw.
+word, which then ended each of those let go at their time or at a throw. Marks, the same day: 6,246 set (1,698 glyphs,
+56 portals, 4,492 runes, no trap nor wall captured, none hidden); of 5,919 the server named as they struck or went,
+none the reading did not hold; of 23,446 held as turns began, none past their round to end (6,934 with the server's
+removals left out).
 
 ## The AI's settings
 

@@ -56,8 +56,8 @@ impl Reading {
     }
 }
 
-/// When a buff ends: `None` for one of the whole fight, its round -1.
-fn moment(end: FightMoment) -> Option<Moment> {
+/// When a buff or a mark ends: `None` for one of the whole fight, its round -1.
+pub(super) fn moment(end: FightMoment) -> Option<Moment> {
     Some(Moment {
         round: u32::try_from(end.round).ok()?,
         place: u32::try_from(end.turn).unwrap_or_default(),

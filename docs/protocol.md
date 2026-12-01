@@ -112,7 +112,7 @@ Each is `inferred` unless said `verified`.
   and dispositions, the fighters shown and synchronized, the turns' order, rounds and turns, pinned from the C#
   version's pairs, then the fight's actions (`fight_actions.proto`) and characteristics refreshed, the cast asked and
   the server's texts (`texts.proto`, the game workstream's family, for a cast's refusal), the spells' cooldowns
-  and the buffs (`fight_buffs.proto`), 41 pins each (the audit
+  and the buffs (`fight_buffs.proto`), with the marks among the actions, 41 pins each (the audit
   holding on 3.7.13.17's schema, the two builds sharing their digest).
 
 ## Requests
