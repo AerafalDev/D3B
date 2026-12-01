@@ -903,10 +903,10 @@ internal sealed partial class MainViewModel : ObservableObject
             if (canPlay)
                 yield return Command("CommandPlayCharacter", key, face, () => Drive(key, RunBlock.Play));
 
-            if (state is RunState.Playing)
+            if (state is RunState.Playing or RunState.PlayedByHand)
                 yield return Command("CommandPauseCharacter", key, face, () => Drive(key, RunBlock.Pause));
 
-            if (state is RunState.Playing or RunState.Paused)
+            if (state is RunState.Playing or RunState.Paused or RunState.PlayedByHand)
                 yield return Command("CommandStopCharacter", key, face, () => Drive(key, RunBlock.Stop));
         }
 

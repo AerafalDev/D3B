@@ -73,6 +73,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     private volatile bool _connected;
     private volatile string? _connectionId;
     private volatile bool _paused;
+    private volatile bool _playedByHand;
     private volatile bool _acting;
     private volatile bool _fightsAlone;
     private volatile ActivityRun? _activity;
@@ -103,6 +104,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets whether the player took the character over from a behavior: the bot starts nothing until <see cref="Resume"/>.</summary>
     public bool IsPaused => _paused;
+
+    /// <summary>Gets whether the pause is the player's hand on the character, not the app's: its followers still follow it (D601).</summary>
+    public bool IsPlayedByHand => _playedByHand;
 
     /// <summary>Gets whether a behavior runs.</summary>
     public bool IsActing => _acting;
@@ -575,8 +579,12 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         if (side is RelayDirection.FromClient && _behavior is { } behavior && PlayerActions.Starts(state, message))
         {
             // The player's first request pauses the bot; those that come with it, such as a walk after its cancelling, add nothing.
+            // A bot the app paused stays so: the player's hand on it says nothing more (D601).
             if (!_paused)
+            {
                 Write(BotEvent.PausedByPlayer);
+                _playedByHand = true;
+            }
 
             _paused = true;
             Interrupt(behavior, Interruption.Player);
@@ -714,12 +722,17 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             return;
 
         _paused = false;
+        _playedByHand = false;
         BotLog.Resumed(_log, Key.CharacterId);
         Write(BotEvent.Resumed);
     }
 
     private void OnPausing(bool fromApp)
     {
+        // The app's pause of a bot the player plays by hand holds its followers too, from now on (D601).
+        if (fromApp)
+            _playedByHand = false;
+
         if (_paused)
             return;
 

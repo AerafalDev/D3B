@@ -309,7 +309,7 @@ it grows. A client update before a session gets Q10's session first.
 - Many accounts in one host, each through its own official client (D23), a group with a master and followers.
 - Designed on 2026-11-18, every choice the owner's (D429 to D434): a follower plays a "Follow" profile naming its master
   (D430); the party is the bot's, the game's own following, joining and readiness off, a fight joined by request and
-  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432); a full member takes the
+  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432), but for a master the player plays by hand, which it follows (D601); a full member takes the
   group to the master's bank, the followers exchanging with the master (D433); the AI unchanged, then measured (D434).
 
 | Session | Content | Status |
@@ -479,6 +479,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
+  tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
+  fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
+  before (D432). Left: seen in game.
 - **The keepers' other wordings** (D600), a user's report of 2026-11-30 (the keeper of the Cache de Kankreblath "gives an
   error"), measured on its capture and the client's npcs table, made in the extraction: about fifteen keepers enter with a key
   or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,

@@ -162,10 +162,10 @@ internal sealed partial class CharacterPropertiesViewModel : ObservableObject
     public bool ShowsPlay => ShowsRun && RunState is not RunState.Playing;
 
     /// <summary>Gets whether pause shows.</summary>
-    public bool ShowsPause => ShowsRun && RunState is RunState.Playing;
+    public bool ShowsPause => ShowsRun && RunState is RunState.Playing or RunState.PlayedByHand;
 
     /// <summary>Gets whether stop shows.</summary>
-    public bool ShowsStop => ShowsRun && RunState is RunState.Playing or RunState.Paused;
+    public bool ShowsStop => ShowsRun && RunState is RunState.Playing or RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Gets whether the character has a profile, without which it never starts on connection.</summary>
     public bool HasProfile => Profile?.Id is not null;

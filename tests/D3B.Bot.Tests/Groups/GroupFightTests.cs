@@ -1,6 +1,7 @@
 using D3B.Bot.Activities;
 using D3B.Bot.Groups;
 using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Fights;
 using D3B.Bot.Tests.Runtime;
 using D3B.Engine.Maps;
@@ -176,6 +177,32 @@ public sealed class GroupFightTests
         connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = TestGroup.MasterId, CellId = near } } });
 
         return sent;
+    }
+
+    [Fact]
+    public async Task AFollowerJoinsTheFightOfAMasterThePlayerPlaysByHandWhichTheMasterLeavesToThePlayer()
+    {
+        // The owner's choice (D601): the player's hand on the master, its followers still join its fights, and their AI plays them.
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, Far);
+        var activity = new TestActivity();
+
+        master.StartActivity(activity);
+        await activity.SteppingAsync(master);
+        masterConnection.Client(new MapMovementRequest { MapId = TestPlay.MapId, KeyMovements = { Far, Far + 1 } });
+        await TestGroup.UntilAsync(play, () => master.IsPlayedByHand, "the player's hand on the master");
+
+        var (followerConnection, follower, run) = await FollowingAsync(play, 301);
+        var monster = Beside(Far, 8, 0);
+        var sent = masterConnection.Sent.Count;
+
+        Placement(masterConnection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, true, TestPlay.EastMapId);
+        followerConnection.Server(InFight(TestPlay.MapId));
+
+        Assert.Equal(new FightJoinRequest { FightId = FightId, FighterId = TestGroup.MasterId }, await TestGroup.SentAsync(play, followerConnection, 3));
+        await TestGroup.SettleAsync(master, follower);
+        Assert.Equal(sent, masterConnection.Sent.Count);
+        run.Stop();
     }
 
     [Fact]

@@ -178,3 +178,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The dungeon's boss room and its exit, again (D598)](d598-dungeon-boss-room.md): 1 decision, 3 KB.
 - [The harvest's current tier alone (D599)](d599-harvest-current-tier.md): 1 decision, 4 KB.
 - [The keepers' other wordings (D600)](d600-keeper-wordings.md): 1 decision, 3 KB.
+- [A master played by hand still leads (D601)](d601-follow-hand-played-master.md): 1 decision, 3 KB.

@@ -2,6 +2,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Groups;
 using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
 
@@ -74,6 +75,64 @@ public sealed class FollowActivityDungeonTests
         Assert.Equal(TestPlay.OtherInsideMapId, follower.State.MapId);
         run.Stop();
         leading.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerAtTheDoorTalksToTheKeeperBehindAMasterThePlayerTookIntoTheDungeonByHand()
+    {
+        // No activity of the master's knows the dungeon the player entered: the room it stands in names it (D601).
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.OtherInsideMapId);
+        var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.InsideMapId);
+        var activity = new TestActivity();
+
+        await CarryAsync(connection, follower, TestPlay.DungeonKeyId);
+        master.StartActivity(activity);
+        await activity.SteppingAsync(master);
+        masterConnection.Client(new MapMovementRequest { MapId = TestPlay.OtherInsideMapId, KeyMovements = { 300, 301 } });
+        await TestGroup.UntilAsync(play, () => master.IsPaused, "the player's hand on the master");
+
+        var run = Follow(play, follower);
+
+        Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId }, await TestGroup.SentAsync(play, connection, 1));
+        Assert.Equal("Enters the dungeon behind Master", Doing(run));
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerStaysInTheDungeonBehindAMasterThePlayerTookToTheMapTheBosssWinLeadsTo()
+    {
+        // The master played by hand, no activity of its knows the dungeon: the one its follower is in still names it there (D601).
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.EastMapId);
+        var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.EastMapId);
+        var activity = new TestActivity();
+
+        master.StartActivity(activity);
+        await activity.SteppingAsync(master);
+        masterConnection.Client(new MapMovementRequest { MapId = TestPlay.EastMapId, KeyMovements = { 300, 301 } });
+        await TestGroup.UntilAsync(play, () => master.IsPlayedByHand, "the player's hand on the master");
+
+        var run = Follow(play, follower);
+
+        await TestGroup.UntilAsync(play, () => Doing(run) == "Follows Master", "following its master in the dungeon");
+
+        var information = TestPlay.Information(301, TestPlay.EastMapId, TestGroup.FollowerId);
+
+        information.Actors.Add(new Actor
+        {
+            Id = ExitActorId,
+            Disposition = new ActorDisposition { CellId = 302 },
+            Information = new ActorInformation { Roleplay = new RoleplayActor { Npc = new NpcActor { NpcId = ExitNpcId } } },
+        });
+        connection.Server(information);
+        await follower.ProcessedAsync();
+
+        TestGroup.Arrive(masterConnection, TestGroup.MasterId, TestPlay.MapId, 300);
+
+        Assert.IsType<MapMovementRequest>(await TestGroup.SentAsync(play, connection, 1));
+        Assert.Equal("Goes to Master", Doing(run));
+        run.Stop();
     }
 
     [Fact]

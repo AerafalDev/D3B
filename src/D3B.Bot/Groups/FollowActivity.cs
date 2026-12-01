@@ -28,7 +28,8 @@ namespace D3B.Bot.Groups;
 /// refused, and once in the master's party, whoever leads it (D471), the game's two automatic options turned off, or on in a group the game follows (D476). Measured on 3.7.14.18 (D437): the client
 /// turns them on by itself 3 to 22 ms after each party it joins, as long as its own window has them on, so the follower
 /// lets the client's display time pass, then turns both off, at each party joined.</item>
-/// <item>The master missing, disconnected or paused, the follower waits where it stands: no follower leads (D432).</item>
+/// <item>The master missing, disconnected or paused from the app, the follower waits where it stands: no follower leads (D432).
+/// A master the player plays by hand still leads, followed as it walks, changes maps, fights and enters a dungeon (D601).</item>
 /// <item>With its master, its master taking its objects at the bank, it gives them by an exchange (D433, D442); its master
 /// giving it a dungeon's key it lacks at the door, it takes it by an exchange it asks the same way (D569).</item>
 /// <item>With its master, under the share of life its master's profile heals under, it heals: it eats until its life is
@@ -236,7 +237,8 @@ public sealed class FollowActivity : BotActivity, IDisposable
 
         var known = _bots.TryGet(master, out var leader) ? BotSeen.Of(leader) : null;
 
-        if (known is not { IsConnected: true, IsPaused: false } seen)
+        // A master the player plays by hand still leads; one the app paused holds its group where it stands (D601).
+        if (known is not { Leads: true } seen)
         {
             Publish(known is null ? GameText.Of(GroupTexts.Text("DoingNoMaster"))
                 : GameText.Of(GroupTexts.Text(known.IsConnected ? "DoingMasterPaused" : "DoingMasterDisconnected"), GameTextValue.Of(known.State.Name)));
@@ -366,11 +368,25 @@ public sealed class FollowActivity : BotActivity, IDisposable
         _membership = null;
     }
 
-    // The dungeon its master is in, by its activity's word, which a room's map alone would not say: a map is a room only of a
-    // dungeon entered (D520).
+    // The dungeon its master is in. A master its bot plays: by its activity's word (D528). One the player plays by hand (D601),
+    // which no activity follows: the dungeon whose room it stands in, a room's map being reached only through its keeper in the
+    // game (D520); else, as on the map the boss's win leads to, which is no room, the dungeon the follower or the activity knew,
+    // while the master is still inside it.
     private Dungeon? DungeonOf(BotSeen master)
     {
-        return master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && _tables.Dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : null;
+        var dungeons = _tables.Dungeons;
+        var known = master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : (Dungeon?)null;
+
+        if (!master.IsPlayedByHand)
+            return known;
+
+        if (master.State.MapId is { } map && dungeons.TryGetDungeonOfRoom(map, out var room))
+            return room;
+
+        if (known is null && _dungeon is { } mine && dungeons.TryGetDungeon(mine, out var followed))
+            known = followed;
+
+        return known is { } inside && DungeonDoors.IsInside(master.State, dungeons, inside) ? inside : null;
     }
 
     // Whether it acted for a dungeon this step (D528): inside one its master left, it talks to the exit's NPC of its map; its master

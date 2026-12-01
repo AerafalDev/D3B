@@ -5,6 +5,7 @@ using D3B.App.ViewModels.Studio;
 using D3B.Bot.Activities;
 using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Runtime;
+using D3B.Protocol.Game;
 
 namespace D3B.App.Tests.ViewModels.Characters;
 
@@ -138,6 +139,44 @@ public sealed class CharacterPlayTests : IAsyncDisposable
         Assert.Equal((false, true, true), (details.ShowsPlay, details.ShowsPause, details.ShowsStop));
 
         details.StopCommand.Execute(null);
+        Assert.Equal(ActivityOutcome.Stopped, await bot.Activity!.Completion);
+    }
+
+    [Fact]
+    public async Task ACharacterThePlayerPlaysByHandCanBePausedSoThatItsGroupWaits()
+    {
+        // D601: the player's hand lets its followers follow; the app's pause, still offered, holds them.
+        var activity = new TestActivity();
+
+        using var host = TestHosts.Of(_play, new ActivityDefinition("patrol", "Patrol", _ => activity));
+        var (connection, bot) = await _play.EnterAsync(300);
+        var main = new MainViewModel(await TestHosts.RunningAsync(host), _localizer);
+
+        main.Refresh();
+        main.OpenCharacter(bot.Key);
+        main.Refresh();
+
+        var tab = Assert.IsType<CharacterTabViewModel>(main.Editor.Selected?.Content);
+
+        tab.PlayCommand.Execute(null);
+        await activity.SteppingAsync(bot);
+        connection.Client(new MapMovementRequest { MapId = TestPlay.MapId, KeyMovements = { 300, 301 } });
+        await Waiting.UntilAsync(() => bot.IsPlayedByHand);
+        main.Refresh();
+
+        Assert.Equal(RunState.PlayedByHand, RunBlockViewModel.Read(main.Bots.Items[0], _localizer).State);
+        Assert.Equal((true, true, true, true), (tab.ShowsPlay, tab.CanPlay, tab.ShowsPause, tab.ShowsStop));
+        Assert.True(main.RunBlock.ShowsPause);
+
+        tab.PauseCommand.Execute(null);
+        await Waiting.UntilAsync(() => !bot.IsPlayedByHand);
+        main.Refresh();
+
+        Assert.True(bot.IsPaused);
+        Assert.Equal(RunState.Paused, RunBlockViewModel.Read(main.Bots.Items[0], _localizer).State);
+        Assert.Equal((true, false, true), (tab.ShowsPlay, tab.ShowsPause, tab.ShowsStop));
+
+        tab.StopCommand.Execute(null);
         Assert.Equal(ActivityOutcome.Stopped, await bot.Activity!.Completion);
     }
 
