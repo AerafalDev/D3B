@@ -6,18 +6,6 @@
       "zone": {
         "name": "Zona",
         "help": "Dónde recolectar."
-      },
-      "pods": {
-        "name": "Banco al",
-        "help": "La parte de los pods con la que el personaje va al banco."
-      },
-      "bank": {
-        "name": "Banco",
-        "help": "Dónde depositar."
-      },
-      "keep": {
-        "name": "Conservar",
-        "help": "Lo que se queda en la bolsa al ir al banco."
       }
     }
   },
@@ -32,18 +20,6 @@
       "zone": {
         "name": "Zona",
         "help": "Dónde recolectar."
-      },
-      "pods": {
-        "name": "Banco al",
-        "help": "La parte de los pods con la que el personaje va al banco."
-      },
-      "bank": {
-        "name": "Banco",
-        "help": "Dónde depositar."
-      },
-      "keep": {
-        "name": "Conservar",
-        "help": "Lo que se queda en la bolsa al ir al banco."
       }
     }
   },
@@ -54,18 +30,6 @@
       "zone": {
         "name": "Zona",
         "help": "Dónde cazar."
-      },
-      "pods": {
-        "name": "Banco al",
-        "help": "La parte de los pods con la que el personaje va al banco."
-      },
-      "bank": {
-        "name": "Banco",
-        "help": "Dónde depositar."
-      },
-      "keep": {
-        "name": "Conservar",
-        "help": "Lo que se queda en la bolsa al ir al banco."
       }
     }
   }

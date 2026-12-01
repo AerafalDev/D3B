@@ -77,6 +77,15 @@ pub struct VariableView {
     pub per_character: bool,
     pub memory: bool,
     pub help: String,
+    /// The block it is a setting of (ADR 0060), when it is that setting exactly; its words are then the block's,
+    /// `blocks.settings.<variable>`, rather than its blueprint's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub block: Option<String>,
+    /// Under « Avancé », folded while it holds its default; omitted for no.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[specta(optional)]
+    pub advanced: bool,
 }
 
 /// What a copy is based on.
@@ -213,23 +222,29 @@ fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
         variables: blueprint
             .variables
             .iter()
-            .map(|variable| VariableView {
-                id: variable.id.0.clone(),
-                name: variable.name.clone(),
-                value_type: serde_json::to_value(variable.value_type)
-                    .ok()
-                    .and_then(|value| value.as_str().map(str::to_owned))
-                    .unwrap_or_default(),
-                list: variable.list,
-                ranges: variable.ranges,
-                default: (!variable.default.is_null()).then(|| variable.default.to_string()),
-                // Bounds a file can hold beyond a 32-bit number read as its ends.
-                bounds: variable.bounds.map(|bounds| {
-                    bounds.map(|end| i32::try_from(end).unwrap_or(if end < 0 { i32::MIN } else { i32::MAX }))
-                }),
-                per_character: variable.per_character,
-                memory: variable.memory,
-                help: variable.help.clone(),
+            .map(|variable| {
+                // A copy that changed a block's setting holds a variable of its own under that id.
+                let setting = bot::setting_of(variable).filter(|(_, setting)| bot::conforms(variable, setting));
+                VariableView {
+                    id: variable.id.0.clone(),
+                    name: variable.name.clone(),
+                    value_type: serde_json::to_value(variable.value_type)
+                        .ok()
+                        .and_then(|value| value.as_str().map(str::to_owned))
+                        .unwrap_or_default(),
+                    list: variable.list,
+                    ranges: variable.ranges,
+                    default: (!variable.default.is_null()).then(|| variable.default.to_string()),
+                    // Bounds a file can hold beyond a 32-bit number read as its ends.
+                    bounds: variable.bounds.map(|bounds| {
+                        bounds.map(|end| i32::try_from(end).unwrap_or(if end < 0 { i32::MIN } else { i32::MAX }))
+                    }),
+                    per_character: variable.per_character,
+                    memory: variable.memory,
+                    help: variable.help.clone(),
+                    block: setting.map(|(block, _)| block.id.to_owned()),
+                    advanced: setting.is_some_and(|(_, setting)| setting.advanced),
+                }
             })
             .collect(),
     }

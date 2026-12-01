@@ -1,6 +1,7 @@
 //! D3B's own blueprints (`docs/bot.md`, "The concepts"): shipped inside the app, locked, duplicated to be changed. Ours,
 //! written by hand in `src-tauri/blueprints/`; their names, descriptions and settings' texts are the interface's
-//! translations under `given.<id>` (`src/i18n/locales/<language>/given.json`), as the nodes' are, the files' English being what a copy starts from.
+//! translations under `given.<id>` (`src/i18n/locales/<language>/given.json`), as the nodes' are, a block's settings
+//! under `blocks.settings` (ADR 0060), the files' English being what a copy starts from.
 
 use super::blueprint::Blueprint;
 use super::json::{self, ReadError};
@@ -122,7 +123,12 @@ mod tests {
                     "{}",
                     blueprint.id.0
                 );
-                for variable in &blueprint.variables {
+                // A block's settings read their words in `blocks.json` (`bot::blocks`' tests).
+                for variable in blueprint
+                    .variables
+                    .iter()
+                    .filter(|it| crate::bot::setting_of(it).is_none())
+                {
                     let texts = &texts["variables"][&variable.id.0];
                     assert!(
                         filled(&texts["name"]) && filled(&texts["help"]),
@@ -242,6 +248,7 @@ mod tests {
             panic!("no locale")
         };
         assert_eq!(english, "en");
+        let blocks = &super::locales("blocks")[0].1;
         for blueprint in all() {
             let texts = &locale[&blueprint.id.0];
             assert_eq!(
@@ -249,7 +256,10 @@ mod tests {
                 (Some(blueprint.name.as_str()), Some(blueprint.description.as_str()))
             );
             for variable in &blueprint.variables {
-                let texts = &texts["variables"][&variable.id.0];
+                let texts = match crate::bot::setting_of(variable) {
+                    Some(_) => &blocks["settings"][&variable.id.0],
+                    None => &texts["variables"][&variable.id.0],
+                };
                 assert_eq!(
                     (texts["name"].as_str(), texts["help"].as_str()),
                     (Some(variable.name.as_str()), Some(variable.help.as_str()))
