@@ -4,7 +4,7 @@
   "nothing": "Aucune trame gardée.",
   "frames": "Trames",
   "counts": {
-    "understood": "$t(common.understood)",
+    "understood": "compris",
     "read": "lus",
     "unknown": "inconnus",
     "notTrusted": "non fiables",
@@ -22,7 +22,7 @@
     "server": "Serveur"
   },
   "outcome": {
-    "understood": "$t(common.understood)",
+    "understood": "compris",
     "read": "lu",
     "unknown": "inconnu",
     "notTrusted": "non fiable",

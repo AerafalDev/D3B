@@ -1,0 +1,20 @@
+{
+  "title": "Blueprint y ajustes",
+  "blueprint": "Blueprint",
+  "none": "Ningún blueprint",
+  "open": "Abrir el blueprint",
+  "missing": "Blueprint {{id}} no encontrado",
+  "dropped_one": "{{blueprint}} v{{version}}: tu valor de {{settings}} ya no se aplica.",
+  "dropped_other": "{{blueprint}} v{{version}}: tus valores de {{settings}} ya no se aplican.",
+  "reset": "Volver al valor del blueprint ({{value}})",
+  "bounds": "De {{smallest}} a {{largest}}",
+  "job": "Oficio {{id}}",
+  "failed": {
+    "noSuchCharacter": "{{name}} aún no está guardado: no ha cambiado nada.",
+    "noFolder": "No ha cambiado nada para {{name}}: el sistema no indica ninguna carpeta para tus archivos.",
+    "noSuchBlueprint": "No ha cambiado nada para {{name}}: este blueprint ya no existe.",
+    "noSuchSetting": "No ha cambiado nada para {{name}}: su blueprint ya no tiene este ajuste.",
+    "refused": "No ha cambiado nada para {{name}}: este valor no está permitido.",
+    "notSaved": "No ha cambiado nada para {{name}}: {{reason}}"
+  }
+}

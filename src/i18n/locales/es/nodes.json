@@ -1,0 +1,349 @@
+{
+  "kinds": {
+    "on_start": {
+      "sentence": "Al iniciar",
+      "description": "El flujo principal: empieza cuando se inicia el personaje."
+    },
+    "life_below": {
+      "sentence": "Vida por debajo de {{threshold}}",
+      "description": "Cuando la vida baja del umbral; se rearma por encima de su valor de rearme."
+    },
+    "pods_above": {
+      "sentence": "Pods por encima de {{threshold}}",
+      "description": "Cuando los pods superan el umbral; se rearma por debajo de su valor de rearme."
+    },
+    "fight_starts": {
+      "sentence": "Empieza un combate",
+      "description": "El servidor inicia un combate. Sin este evento, la IA de combate lo libra y luego el flujo se reanuda."
+    },
+    "died": {
+      "sentence": "El personaje ha muerto",
+      "description": "Se pierde un combate. Sin este evento, el personaje se detiene, bloqueado."
+    },
+    "action_failed": {
+      "sentence": "Una acción falla",
+      "description": "Una acción termina en Fallo y su salida Fallo no lleva a ninguna parte. Sin este evento, el personaje se detiene, bloqueado con el motivo."
+    },
+    "go_to_zone": {
+      "sentence": "Ir a {{zone}}",
+      "description": "Va a la zona."
+    },
+    "harvest_until": {
+      "sentence": "Recolectar {{what}} en {{zone}} hasta {{pods}} de pods",
+      "description": "Recolecta los recursos elegidos en la zona hasta que los pods alcanzan el umbral."
+    },
+    "go_to_bank": {
+      "sentence": "Ir al banco: {{bank}}",
+      "description": "Va al banco."
+    },
+    "deposit_all_but": {
+      "sentence": "Depositar en el banco, conservar {{keep}}",
+      "description": "Abre el banco y deposita todo salvo lo que se conserva."
+    },
+    "hunt_until": {
+      "sentence": "Cazar en {{zone}} hasta {{pods}} de pods",
+      "description": "Combate a los monstruos de la zona hasta que los pods alcanzan el umbral."
+    },
+    "notify": {
+      "sentence": "Avisar: {{text}}",
+      "description": "Una alerta en la app y luego lo que sigue."
+    },
+    "if": {
+      "sentence": "Si {{condition}}",
+      "description": "Elige lo que sigue según la condición."
+    },
+    "wait": {
+      "sentence": "Esperar {{duration}}",
+      "description": "Espera y luego lo que sigue."
+    },
+    "wait_for_life": {
+      "sentence": "Esperar a tener {{life}} de vida",
+      "description": "Se queda donde está, fuera de combate, hasta que la vida, que se recupera sola, alcanza el umbral."
+    },
+    "finish": {
+      "sentence": "Terminar",
+      "description": "Detiene el blueprint: el personaje queda \"Terminado\"."
+    },
+    "sequence": {
+      "sentence": "Secuencia",
+      "description": "Ejecuta sus salidas una tras otra, cada una cuando la anterior ha terminado; la última es el resto del flujo."
+    },
+    "switch": {
+      "sentence": "Según {{value}}",
+      "description": "Sigue la salida del caso que corresponde al valor, o Si no."
+    },
+    "repeat": {
+      "sentence": "Repetir {{times}} veces",
+      "description": "Ejecuta su cuerpo ese número de veces, con su índice de 1 a N, y luego Completado: un bucle."
+    },
+    "while": {
+      "sentence": "Mientras {{condition}}",
+      "description": "Ejecuta su cuerpo mientras se cumpla la condición, leída antes de cada vuelta, y luego Completado: un bucle."
+    },
+    "for_each": {
+      "sentence": "Para cada {{list}}",
+      "description": "Ejecuta su cuerpo para cada elemento de la lista, leída una vez al entrar, con el elemento y su índice, y luego Completado: un bucle."
+    },
+    "leave_loop": {
+      "sentence": "Salir del bucle",
+      "description": "Termina el cuerpo del bucle más cercano, que sigue por su Completado."
+    },
+    "do_n_times": {
+      "sentence": "Como máximo {{times}} veces",
+      "description": "Sigue sus N primeras veces y luego ya no, hasta que Rearmar lo reinicie; su memoria dura toda la ejecución."
+    },
+    "alternate": {
+      "sentence": "Alternar",
+      "description": "Sale por Primero, luego por Segundo, luego por Primero, cada vez que entra el flujo; su memoria dura toda la ejecución."
+    },
+    "pick": {
+      "sentence": "Tomar el siguiente de {{list}}",
+      "description": "Da el elemento de la lista tomado hace más tiempo, por turnos mientras la lista no cambie; su memoria dura toda la ejecución."
+    },
+    "wait_until": {
+      "sentence": "Esperar hasta que {{condition}}",
+      "description": "Espera hasta que se cumpla la condición, leída en cada cambio y cada segundo, y sale por Luego; tras Como máximo, Demasiado tiempo (0: sin límite)."
+    },
+    "block": {
+      "sentence": "Bloquear: {{reason}}",
+      "description": "Bloquea al personaje con este motivo."
+    },
+    "pause_notify": {
+      "sentence": "Pausar y avisar: {{text}}",
+      "description": "Avisa al jugador con este texto y pausa la ejecución; se reanuda después de este nodo."
+    },
+    "retry": {
+      "sentence": "Intentar hasta {{times}} veces",
+      "description": "Ejecuta su intento; un Fallo sin conectar dentro lanza otro, hasta N intentos, el primero incluido, y luego Fallo con el motivo."
+    },
+    "life_percent": {
+      "sentence": "Vida %",
+      "description": "La vida, en porcentaje de su máximo."
+    },
+    "pods_percent": {
+      "sentence": "Pods %",
+      "description": "Los pods, en porcentaje de su máximo."
+    },
+    "job_resources": {
+      "sentence": "Recursos de {{job}}",
+      "description": "Los recursos que recolecta este oficio, leídos en los datos del juego."
+    },
+    "level": {
+      "sentence": "Nivel",
+      "description": "El nivel del personaje."
+    },
+    "greater_or_equal": {
+      "sentence": "{{a}} ≥ {{b}}",
+      "description": "Verdadero cuando el primer valor alcanza el segundo."
+    },
+    "minutes": {
+      "sentence": "{{minutes}} min",
+      "description": "Una duración de tantos minutos."
+    },
+    "add": {
+      "sentence": "{{a}} + {{b}}",
+      "description": "La suma de ambos valores."
+    },
+    "entry": {
+      "sentence": "Entradas",
+      "description": "Lo que recibe la función."
+    },
+    "return_done": {
+      "sentence": "Devolver: hecho",
+      "description": "La función termina y devuelve sus salidas."
+    },
+    "return_failed": {
+      "sentence": "Devolver: fallo",
+      "description": "La función termina en Fallo, con el motivo."
+    },
+    "my_event": {
+      "sentence": "Cuando ocurre mi evento",
+      "description": "Empieza cuando Disparar lanza este evento propio, con sus entradas."
+    },
+    "return_exit": {
+      "sentence": "Devolver por una salida",
+      "description": "La función termina por una de sus salidas con nombre, con sus salidas."
+    },
+    "result": {
+      "sentence": "Resultado",
+      "description": "Lo que devuelve una función pura: sus salidas."
+    },
+    "equal": {
+      "sentence": "{{a}} = {{b}}",
+      "description": "Verdadero cuando ambos valores son iguales, de cualquier tipo."
+    },
+    "not_equal": {
+      "sentence": "{{a}} ≠ {{b}}",
+      "description": "Verdadero cuando los dos valores difieren."
+    },
+    "less": {
+      "sentence": "{{a}} < {{b}}",
+      "description": "Verdadero cuando A es menor que B: números, porcentajes, duraciones u horas."
+    },
+    "less_or_equal": {
+      "sentence": "{{a}} ≤ {{b}}",
+      "description": "Verdadero cuando A es menor o igual que B."
+    },
+    "greater": {
+      "sentence": "{{a}} > {{b}}",
+      "description": "Verdadero cuando A es mayor que B."
+    },
+    "between": {
+      "sentence": "{{value}} entre {{low}} y {{high}}",
+      "description": "Verdadero cuando el valor está entre ambos límites, incluidos; de 23:00 a 08:00 pasa la medianoche."
+    },
+    "and": {
+      "sentence": "{{in}}",
+      "word": "Y",
+      "between": " Y ",
+      "description": "Verdadero cuando se cumplen todas sus condiciones, leídas en orden hasta la primera falsa."
+    },
+    "or": {
+      "sentence": "{{in}}",
+      "word": "O",
+      "between": " O ",
+      "description": "Verdadero cuando se cumple una de sus condiciones, leídas en orden hasta la primera verdadera."
+    },
+    "not": {
+      "sentence": "NO {{value}}",
+      "description": "Lo contrario de la condición."
+    },
+    "choose": {
+      "sentence": "Si {{condition}}: {{if_true}}, si no {{if_false}}",
+      "description": "Da un valor cuando se cumple la condición y otro si no; solo se lee el lado elegido."
+    },
+    "subtract": {
+      "sentence": "{{a}} − {{b}}",
+      "description": "A menos B, en números enteros."
+    },
+    "multiply": {
+      "sentence": "{{a}} × {{b}}",
+      "description": "A por B, en números enteros."
+    },
+    "divide": {
+      "sentence": "{{a}} ÷ {{b}}",
+      "description": "A dividido entre B, redondeado hacia abajo; entre 0, el personaje queda bloqueado."
+    },
+    "remainder": {
+      "sentence": "Resto de {{a}} ÷ {{b}}",
+      "description": "Lo que queda de A dividido entre B, nunca negativo; entre 0, el personaje queda bloqueado."
+    },
+    "min": {
+      "sentence": "Mín. de {{a}} y {{b}}",
+      "description": "El menor de los dos valores."
+    },
+    "max": {
+      "sentence": "Máx. de {{a}} y {{b}}",
+      "description": "El mayor de los dos valores."
+    },
+    "clamp": {
+      "sentence": "{{value}} limitado de {{low}} a {{high}}",
+      "description": "El valor, llevado dentro de ambos límites."
+    },
+    "percent_of": {
+      "sentence": "{{percent}} de {{of}}",
+      "description": "Ese porcentaje del valor, redondeado hacia abajo."
+    },
+    "seconds": {
+      "sentence": "{{seconds}} s",
+      "description": "Una duración de tantos segundos."
+    },
+    "random_number": {
+      "sentence": "Al azar de {{low}} a {{high}}",
+      "description": "Un número entero sacado al azar entre ambos límites, incluidos, en cada lectura."
+    },
+    "chance": {
+      "sentence": "Verdadero el {{percent}} de las veces",
+      "description": "Verdadero ese porcentaje de las veces, sorteado en cada lectura: nunca con 0, siempre con 100."
+    },
+    "random_element": {
+      "sentence": "Un elemento al azar de {{list}}",
+      "description": "Un elemento de la lista sacado al azar en cada lectura; una lista vacía bloquea al personaje."
+    },
+    "make_list": {
+      "sentence": "Lista de {{in}}",
+      "word": "Lista",
+      "between": ", ",
+      "description": "Una lista hecha con sus entradas, en su orden; \"+\" añade una."
+    },
+    "length": {
+      "sentence": "Número de elementos de {{list}}",
+      "description": "Cuántos elementos contiene la lista."
+    },
+    "contains": {
+      "sentence": "{{list}} contiene {{element}}",
+      "description": "Verdadero cuando la lista contiene este elemento."
+    },
+    "element_at": {
+      "sentence": "Elemento {{index}} de {{list}}",
+      "description": "El elemento en esa posición de la lista, contando desde 1; una posición fuera de la lista bloquea al personaje."
+    },
+    "first": {
+      "sentence": "Primero de {{list}}",
+      "description": "El primer elemento de la lista; una lista vacía bloquea al personaje."
+    },
+    "position_of": {
+      "sentence": "Posición de {{element}} en {{list}}",
+      "description": "La posición del elemento en la lista, desde 1; 0 si no está."
+    },
+    "equal_lists": {
+      "sentence": "Listas {{a}} = {{b}}",
+      "description": "Verdadero cuando ambas listas tienen los mismos elementos en el mismo orden."
+    },
+    "text": {
+      "sentence": "Texto",
+      "description": "Un texto en el que cada {hueco} toma lo que se le conecta: algo del juego, por su nombre."
+    },
+    "join": {
+      "sentence": "Unir {{list}}",
+      "description": "Los elementos de la lista uno tras otro, con el separador entre cada dos."
+    }
+  },
+  "pins": {
+    "run": "",
+    "then": "",
+    "done": "Hecho",
+    "failed": "Fallo",
+    "reason": "Motivo",
+    "value": "Valor",
+    "threshold": "Umbral",
+    "rearm": "Rearme",
+    "zone": "Zona",
+    "life": "Vida",
+    "what": "Recursos",
+    "pods": "Pods",
+    "count": "Recolecciones",
+    "bank": "Banco",
+    "keep": "Conservar",
+    "text": "Texto",
+    "condition": "Condición",
+    "true": "Verdadero",
+    "false": "Falso",
+    "minutes": "Minutos",
+    "duration": "Duración",
+    "a": "A",
+    "b": "B",
+    "otherwise": "Si no",
+    "times": "Veces",
+    "body": "Cuerpo",
+    "index": "Índice",
+    "completed": "Completado",
+    "list": "Lista",
+    "element": "Elemento",
+    "reset": "Rearmar",
+    "first": "Primero",
+    "second": "Segundo",
+    "longest": "Como máximo",
+    "too_long": "Demasiado tiempo",
+    "try": "Intento",
+    "job": "Oficio",
+    "low": "Desde",
+    "high": "Hasta",
+    "if_true": "Si verdadero",
+    "if_false": "Si falso",
+    "percent": "Porcentaje",
+    "of": "De",
+    "seconds": "Segundos",
+    "separator": "Separador"
+  }
+}

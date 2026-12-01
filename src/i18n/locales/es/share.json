@@ -1,0 +1,33 @@
+{
+  "export": "Exportar…",
+  "import": "Importar…",
+  "exported": "{{name}} exportado a {{file}}.",
+  "exportFailed": "{{name}} no se ha exportado: {{reason}}",
+  "importFailed": "El archivo no se ha importado: {{reason}}",
+  "noDescription": "Sin descripción.",
+  "settings": "Ajustes por personaje",
+  "otherVariables": "Otras variables",
+  "holds": "Contiene: {{what}}",
+  "graphs_one": "{{count}} grafo",
+  "graphs_other": "{{count}} grafos",
+  "nodes_one": "{{count}} nodo",
+  "nodes_other": "{{count}} nodos",
+  "zones_one": "{{count}} zona",
+  "zones_other": "{{count}} zonas",
+  "routes_one": "{{count}} ruta",
+  "routes_other": "{{count}} rutas",
+  "confirm": "Importar",
+  "failure": {
+    "noFolder": "el sistema no indica ninguna carpeta para tus archivos.",
+    "noSuchBlueprint": "ya no existe.",
+    "notD3b": "no es un archivo .d3b.",
+    "unreadable": "no se pudo leer ({{reason}}).",
+    "notText": "no es texto.",
+    "newer": "escrito por un D3B más reciente (formato {{found}}): actualiza D3B.",
+    "newerSchema": "su blueprint lo escribió un D3B más reciente (esquema {{found}}): actualiza D3B.",
+    "newerZone": "una de sus zonas la escribió un D3B más reciente (esquema {{found}}): actualiza D3B.",
+    "notOfItsShape": "está mal formado ({{detail}}).",
+    "holdsRoutes": "contiene rutas, que esta versión aún no importa: actualiza D3B.",
+    "notSaved": "{{reason}}"
+  }
+}

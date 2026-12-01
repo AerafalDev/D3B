@@ -1,0 +1,35 @@
+{
+  "toChoose": "Por elegir",
+  "missing": "Subzona {{id}} ausente de los datos",
+  "search": "Buscar una zona",
+  "mine": "Mis zonas",
+  "onMap": "Elegir en el mapa",
+  "subArea": "Subzona {{id}}",
+  "mineOne": "Zona propia",
+  "none": "Ninguna zona: \"+\" pinta una.",
+  "name": "Nombre de la zona",
+  "unread": "No se pudieron leer tus zonas: {{reason}}",
+  "tools": {
+    "label": "Herramientas de zona",
+    "select": "Seleccionar ({{key}})",
+    "brush": "Pincel ({{key}})",
+    "eraser": "Goma ({{key}})",
+    "subArea": "Subzona entera ({{key}})"
+  },
+  "failed": {
+    "noSuchZone": "Esta zona ya no existe: no ha cambiado nada.",
+    "noFolder": "No ha cambiado nada: el sistema no indica ninguna carpeta para tus archivos.",
+    "emptyName": "Una zona necesita un nombre.",
+    "notSaved": "No ha cambiado nada: {{reason}}"
+  },
+  "mineMissing": "Zona {{id}} no encontrada",
+  "noneField": "Ninguna zona: pinta una con \"+\" en la vista Mundo.",
+  "details": {
+    "of": "Zona propia · {{world}}",
+    "subAreas": "Subzonas",
+    "empty": "Ninguna: pinta sus mapas.",
+    "share": "{{inZone}}/{{all}}"
+  },
+  "create": "Crear una zona",
+  "newName": "Nueva zona"
+}

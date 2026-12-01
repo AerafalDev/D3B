@@ -1,0 +1,72 @@
+{
+  "automatic-harvest": {
+    "name": "Recolección automática",
+    "description": "Recolecta lo que crece en una zona, vacía sus pods en el banco y vuelve a empezar.",
+    "variables": {
+      "zone": {
+        "name": "Zona",
+        "help": "Dónde recolectar."
+      },
+      "pods": {
+        "name": "Banco al",
+        "help": "La parte de los pods con la que el personaje va al banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Dónde depositar."
+      },
+      "keep": {
+        "name": "Conservar",
+        "help": "Lo que se queda en la bolsa al ir al banco."
+      }
+    }
+  },
+  "job-harvest": {
+    "name": "Recolección de un oficio",
+    "description": "Recolecta los recursos de un oficio en una zona, vacía sus pods en el banco y vuelve a empezar.",
+    "variables": {
+      "job": {
+        "name": "Oficio",
+        "help": "Lo que recolecta."
+      },
+      "zone": {
+        "name": "Zona",
+        "help": "Dónde recolectar."
+      },
+      "pods": {
+        "name": "Banco al",
+        "help": "La parte de los pods con la que el personaje va al banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Dónde depositar."
+      },
+      "keep": {
+        "name": "Conservar",
+        "help": "Lo que se queda en la bolsa al ir al banco."
+      }
+    }
+  },
+  "hunt": {
+    "name": "Caza",
+    "description": "Combate a los monstruos de una zona, vacía sus pods en el banco y vuelve a empezar.",
+    "variables": {
+      "zone": {
+        "name": "Zona",
+        "help": "Dónde cazar."
+      },
+      "pods": {
+        "name": "Banco al",
+        "help": "La parte de los pods con la que el personaje va al banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Dónde depositar."
+      },
+      "keep": {
+        "name": "Conservar",
+        "help": "Lo que se queda en la bolsa al ir al banco."
+      }
+    }
+  }
+}
