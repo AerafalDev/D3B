@@ -116,7 +116,7 @@ pub(crate) fn problems(blueprint: &Blueprint) -> Vec<Problem> {
             });
         }
         found.extend(of_variable(variable));
-        if super::blocks::setting_of(variable).is_some_and(|(_, setting)| !super::blocks::conforms(variable, setting)) {
+        if super::blocks::reserved(variable) {
             found.push(Problem::NotTheBlocks {
                 variable: variable.id.clone(),
             });

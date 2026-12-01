@@ -1809,6 +1809,11 @@ export type VariableView_Deserialize = {
 	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
 	 */
 	block?: string | null,
+	/**
+	 *  Its id names a block's setting it is not (a problem): the character's value under that id is the block's,
+	 *  dormant, which its tab does not show as this variable's; omitted for no.
+	 */
+	reserved?: boolean,
 	/**  Under « Avancé », folded while it holds its default; omitted for no. */
 	advanced?: boolean,
 };
@@ -1836,6 +1841,11 @@ export type VariableView_Serialize = {
 	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
 	 */
 	block?: string,
+	/**
+	 *  Its id names a block's setting it is not (a problem): the character's value under that id is the block's,
+	 *  dormant, which its tab does not show as this variable's; omitted for no.
+	 */
+	reserved?: boolean,
 	/**  Under « Avancé », folded while it holds its default; omitted for no. */
 	advanced?: boolean,
 };

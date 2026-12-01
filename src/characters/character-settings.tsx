@@ -195,7 +195,8 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
     blueprint.given ? givenText(blueprint.id, path, fallback) : fallback;
   const name = read(`variables.${variable.id}.name`, variable.name);
   const help = read(`variables.${variable.id}.help`, variable.help);
-  const own = character.settings[variable.id];
+  // A variable that only borrows a block's id leaves the block's value, dormant, where it is (ADR 0060).
+  const own = variable.reserved === true ? undefined : character.settings[variable.id];
   const reset = t("settings.reset", { value: shapedText(variable, variable.default, i18n.language) });
 
   return (

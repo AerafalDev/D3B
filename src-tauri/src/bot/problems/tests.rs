@@ -225,6 +225,16 @@ fn a_block_s_setting_changed_is_a_problem_and_held_as_declared_is_none() {
         |pods: &mut crate::bot::Variable| pods.default = json!(70),
         |pods: &mut crate::bot::Variable| pods.bounds = Some([30, 100]),
         |pods: &mut crate::bot::Variable| pods.per_character = false,
+        |pods: &mut crate::bot::Variable| pods.memory = true,
+        |pods: &mut crate::bot::Variable| {
+            pods.value_type = crate::bot::ValueType::Number;
+            pods.bounds = None;
+        },
+        |pods: &mut crate::bot::Variable| {
+            pods.list = true;
+            pods.bounds = None;
+            pods.default = json!([90]);
+        },
     ] {
         let mut blueprint = harvest();
         change(&mut blueprint.variables[1]);

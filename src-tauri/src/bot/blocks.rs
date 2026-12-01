@@ -67,6 +67,12 @@ pub(crate) fn setting_of(variable: &Variable) -> Option<(&'static Block, &'stati
     })
 }
 
+/// Whether `variable` names a block's setting without being it: a problem (`NotTheBlocks`), and the character's value
+/// under its id is the block's, dormant, not this variable's.
+pub(crate) fn reserved(variable: &Variable) -> bool {
+    setting_of(variable).is_some_and(|(_, setting)| !conforms(variable, setting))
+}
+
 /// Whether `variable` is its block's setting exactly: its type, default and bounds, set per character, one value.
 pub(crate) fn conforms(variable: &Variable, setting: &Setting) -> bool {
     variable.value_type == setting.value_type
@@ -79,8 +85,8 @@ pub(crate) fn conforms(variable: &Variable, setting: &Setting) -> bool {
 }
 
 /// The block and setting `variable` stands for in `variables`, a blueprint's: only when the blueprint holds that block
-/// whole, each of its settings exactly as the catalogue declares it, so that a blueprint of mine using one setting's id,
-/// or a copy that changed one, holds settings of its own.
+/// whole, each of its settings exactly as the catalogue declares it; a block's setting changed is a problem
+/// (`NotTheBlocks`), and a blueprint holding part of a block shows it as its own settings.
 pub(crate) fn held_in(variables: &[Variable], variable: &Variable) -> Option<(&'static Block, &'static Setting)> {
     let (block, setting) = setting_of(variable)?;
     let whole = block.settings.iter().all(|setting| {

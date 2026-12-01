@@ -219,6 +219,17 @@ describe("a character's blueprint and settings", () => {
     expect(screen.getByRole("button", { name: "Avancé (1)" }).getAttribute("aria-disabled")).toBe("false");
   });
 
+  it("leaves the block's value, dormant, unshown where a variable only borrows its id", async () => {
+    const borrowing: BlueprintSummary_Serialize = {
+      ...MINE,
+      variables: [{ ...variable("pods", "percentage", "50", [30, 60]), reserved: true }],
+    };
+    useLibrary.setState({ blueprints: [HARVEST, borrowing, JOBS] });
+    await shown("mine", { pods: "80" });
+    expect((screen.getByRole("textbox", { name: "pods" }) as HTMLInputElement).value).toBe("50");
+    expect(screen.queryByRole("button", { name: /Revenir/ })).toBeNull();
+  });
+
   it("marks the character's own value, and its reset sends none", async () => {
     await shown("automatic-harvest", { pods: "80" });
     expect((screen.getByRole("textbox", { name: "Banque à" }) as HTMLInputElement).value).toBe("80");
