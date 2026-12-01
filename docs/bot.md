@@ -229,7 +229,15 @@ flowchart LR
   `journal/<server>-<id>/<YYYY-MM-DD>.jsonl`, one JSON line each; the journals keep 7 days and 250 MB in all, pruned at
   start and each hour on a deadline of their own, the oldest days first.
   `character_history` reads the last 24 hours back; a line cut by a crash, or of a kind this version does not know, is
-  left out. The acts' outcomes join them from R3; the History view in the panel is B9b's second PR.
+  left out. The acts' outcomes join them from R3.
+- **The History view** (B9b; the owner, 2026-12-01), a view of the panel offered without Advanced tools
+  (`src/run/history/`): the History of the active tab's character, or of the one picked in its header while that tab
+  stays active, as a log, the oldest first, following its end until the player scrolls up; each entry its time, then
+  the run's line in its colour and the node it went to, or a Notify's text. Read from the journal the first time a
+  character is shown, then what the back end tells is added (what both hold once), the last 2,000 kept; a journal not
+  read says why, with Try again. A click on a run's status line shows its character's History; a palette command waits
+  for areas to contribute commands (ADR 0029 has the shell name none). The status line names the blueprint the run keeps its copy of from `RunChanged`, while
+  paused or waiting too, and the character's choice only after Stop.
 - **A finished or blocked run notifies** (R2b; B6): the front end, hearing a run turn finished or blocked from
   another state, shows a system notification naming the character, its body the run's line, whether D3B is in front
   or not; never for a pause, nor for a state read at start. View's "Notify when a run finishes or blocks", saved in

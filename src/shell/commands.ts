@@ -10,7 +10,7 @@ export interface ShellCommand {
   id: CommandId;
   /** Its shortcut in react-hotkeys-hook's notation; `mod` is Cmd on macOS and Ctrl elsewhere. VS Code's keys. */
   keys?: string;
-  /** Offered only with Advanced tools on: the panel's only view is the Protocol view until step 4's History. */
+  /** Offered only with Advanced tools on. */
   advanced?: true;
   run: () => void;
 }
@@ -18,7 +18,8 @@ export interface ShellCommand {
 export const shellCommands: readonly ShellCommand[] = [
   { id: "palette", keys: "mod+shift+p", run: () => useLayout.getState().setPaletteOpen(true) },
   { id: "primarySideBar", keys: "mod+b", run: () => useLayout.getState().toggle("primarySideBar") },
-  { id: "panel", keys: "mod+j", advanced: true, run: () => useLayout.getState().toggle("panel") },
+  // The panel has the History without Advanced tools (B9b).
+  { id: "panel", keys: "mod+j", run: () => useLayout.getState().toggle("panel") },
   { id: "secondarySideBar", keys: "mod+alt+b", run: () => useLayout.getState().toggle("secondarySideBar") },
   {
     id: "advancedTools",

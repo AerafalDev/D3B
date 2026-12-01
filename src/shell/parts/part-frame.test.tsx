@@ -39,4 +39,40 @@ describe("a part's frame", () => {
     expect(screen.getByText("la liste")).toBeTruthy();
     expect(screen.queryByText(/arrivent avec les fonctionnalités/)).toBeNull();
   });
+
+  it("names its views as tabs when it offers several, the one shown selected, and shows the one clicked", () => {
+    const shown: string[] = [];
+    render(
+      <TooltipProvider>
+        <PartFrame
+          part="panel"
+          title="Historique"
+          tabs={[
+            { id: "protocol", title: "Protocole" },
+            { id: "history", title: "Historique" },
+          ]}
+          selected="history"
+          onSelect={(id) => shown.push(id)}
+        />
+      </TooltipProvider>,
+    );
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => [tab.textContent, tab.getAttribute("aria-selected")])).toEqual([
+      ["Protocole", "false"],
+      ["Historique", "true"],
+    ]);
+    expect(screen.queryByRole("heading")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Protocole" }));
+    expect(shown).toEqual(["protocol"]);
+  });
+
+  it("names a single view by its title, with no tab", () => {
+    render(
+      <TooltipProvider>
+        <PartFrame part="panel" title="Historique" tabs={[{ id: "history", title: "Historique" }]} selected="history" />
+      </TooltipProvider>,
+    );
+    expect(screen.queryAllByRole("tab")).toEqual([]);
+    expect(screen.getByRole("heading", { name: "Historique" })).toBeTruthy();
+  });
 });

@@ -31,8 +31,11 @@ export function Shell() {
   const ActiveView = active?.component;
   const ActiveHeader = active?.header;
   const advancedTools = useAppSettings((store) => store.advancedTools);
-  // The panel shows its first view, the Protocol view until step 4's History; an advanced one only with Advanced tools.
-  const panel = CONTRIBUTED.panelViews.find((view) => advancedTools || !view.advanced);
+  // The panel's views offered now, an advanced one only with Advanced tools; it shows the one chosen, else the first.
+  const panelViews = CONTRIBUTED.panelViews.filter((view) => advancedTools || !view.advanced);
+  const panelView = useLayout((store) => store.panelView);
+  const showPanelView = useLayout((store) => store.showPanelView);
+  const panel = panelViews.find((view) => view.id === panelView) ?? panelViews[0];
   const PanelView = panel?.component;
   const PanelHeader = panel?.header;
 
@@ -60,7 +63,14 @@ export function Shell() {
               <ResizableHandle className={cn(SASH, !visible.panel && "hidden")} />
               <ResizablePart part="panel" defaultSize={260} minSize={100}>
                 {panel !== undefined && PanelView !== undefined && (
-                  <PartFrame part="panel" title={t(panel.title)} header={PanelHeader && <PanelHeader />}>
+                  <PartFrame
+                    part="panel"
+                    title={t(panel.title)}
+                    header={PanelHeader && <PanelHeader />}
+                    tabs={panelViews.map((view) => ({ id: view.id, title: t(view.title) }))}
+                    selected={panel.id}
+                    onSelect={showPanelView}
+                  >
                     <PanelView />
                   </PartFrame>
                 )}

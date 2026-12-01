@@ -16,7 +16,7 @@ describe("the editor area's watermark", () => {
   });
   afterEach(cleanup);
 
-  it("lists the main shortcuts, the panel's with Advanced tools", () => {
+  it("lists the main shortcuts", () => {
     useAppSettings.setState({ advancedTools: true });
     render(<EditorWatermark />);
     expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual([
@@ -27,10 +27,10 @@ describe("the editor area's watermark", () => {
     ]);
   });
 
-  it("leaves the panel's out without Advanced tools", () => {
+  it("keeps the panel's without Advanced tools, its History needing none (B9b)", () => {
     useAppSettings.setState({ advancedTools: false });
     render(<EditorWatermark />);
-    expect(screen.queryByText("Toggle the panel")).toBeNull();
-    expect(screen.getAllByRole("term")).toHaveLength(3);
+    expect(screen.getByText("Toggle the panel")).toBeTruthy();
+    expect(screen.getAllByRole("term")).toHaveLength(4);
   });
 });

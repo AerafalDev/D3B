@@ -27,8 +27,7 @@ function blocked(reason: BlockReason, t: TFunction): string {
 /**
  * The line under a character's name (the owner's mock-up of 2026-12-01, variant A): what its run does, `status` as
  * last told or none before it was played, `blueprint` the name of the blueprint the character runs, `null` when it
- * runs none. The name is the character's choice now: a run under way keeps its copy, so a choice changed meanwhile
- * shows until Stop (R2b may carry the run's own).
+ * runs none: the run's own copy while there is a run, the character's choice after Stop.
  */
 export function runLine(status: RunStatus | undefined, blueprint: string | null, t: TFunction): RunLine {
   if (status === undefined || status.state === "stopped") {

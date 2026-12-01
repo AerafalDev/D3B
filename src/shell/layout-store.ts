@@ -14,6 +14,8 @@ interface LayoutStore {
   visible: Record<Part, boolean>;
   /** The view the primary side bar shows. */
   view: ViewId;
+  /** The view the panel shows, by its id; `null` for its first one offered. */
+  panelView: ViewId | null;
   /** Whether the command palette is open. */
   paletteOpen: boolean;
   toggle: (part: Part) => void;
@@ -21,11 +23,14 @@ interface LayoutStore {
   setPaletteOpen: (open: boolean) => void;
   /** VS Code's activity bar: shows a view in the primary side bar, or hides the side bar when that view is showing. */
   showView: (view: ViewId) => void;
+  /** Shows the panel on its view `view`, as a click on its tab or an area asking for it (the History, B9b). */
+  showPanelView: (view: ViewId) => void;
 }
 
 export const useLayout = create<LayoutStore>((set) => ({
   visible: { primarySideBar: true, panel: false, secondarySideBar: false },
   view: "characters",
+  panelView: null,
   paletteOpen: false,
   toggle: (part) => set((store) => ({ visible: { ...store.visible, [part]: !store.visible[part] } })),
   setVisible: (part, visible) =>
@@ -36,4 +41,5 @@ export const useLayout = create<LayoutStore>((set) => ({
       const showing = store.visible.primarySideBar && store.view === view;
       return { view, visible: { ...store.visible, primarySideBar: !showing } };
     }),
+  showPanelView: (panelView) => set((store) => ({ panelView, visible: { ...store.visible, panel: true } })),
 }));

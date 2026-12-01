@@ -4,7 +4,6 @@ import { create } from "zustand";
 
 import { commands, type Settings, type SettingsError } from "@/bindings.ts";
 import { isTauri } from "@/lib/tauri.ts";
-import { useLayout } from "@/shell/layout-store.ts";
 
 interface AppSettingsStore extends Settings {
   /** Whether the player changed a setting this session. */
@@ -87,10 +86,8 @@ export const useAppSettings = create<AppSettingsStore>((set, get) => ({
 
   setAdvancedTools: (advancedTools) => {
     set((store) => ({ advancedTools, changed: true, touched: [...store.touched, "advancedTools"] }));
-    // On, the panel opens only with a connected character's tab active (`src/inspector/use-panel-opening.ts`).
-    if (!advancedTools) {
-      useLayout.getState().setVisible("panel", false);
-    }
+    // On, the panel opens only with a connected character's tab active (`src/inspector/use-panel-opening.ts`); off, it
+    // stays as it is, showing the History (B9b).
     save();
   },
 

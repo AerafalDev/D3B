@@ -40,5 +40,18 @@
   "detail": {
     "since": "{{node}} · depuis {{since}}",
     "until": "{{node}} · depuis {{since}} · au plus jusqu'à {{until}}"
+  },
+  "history": {
+    "title": "Historique",
+    "show": "Afficher l'historique de ce run",
+    "character": "Personnage affiché",
+    "pick": "Choisir un personnage",
+    "noCharacter": "Ouvre l'onglet d'un personnage, ou choisis-en un en haut, pour voir son historique.",
+    "reading": "Lecture de l'historique…",
+    "empty": "Rien depuis 24 heures : les états de son run et les textes de Notifier arrivent ici.",
+    "noSuchCharacter": "Le fichier de ce personnage n'existe plus.",
+    "noFolder": "Le système ne donne aucun dossier pour tes fichiers.",
+    "notRead": "L'historique n'a pas pu être lu : {{reason}}",
+    "again": "Réessayer"
   }
 }

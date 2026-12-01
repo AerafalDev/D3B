@@ -12,8 +12,10 @@ export type RunCommand = "play" | "pause" | "stop";
 interface RunStore {
   /** Each character's run as last told, by its key; a character never played since D3B started has none. */
   runs: Record<string, RunStatus>;
+  /** The blueprint each character's run keeps its copy of, by its key; none without a run (B9b). */
+  blueprints: Record<string, string | null>;
   /** A change the back end told. */
-  told: (key: string, status: RunStatus) => void;
+  told: (key: string, status: RunStatus, blueprint?: string | null) => void;
   /** Tells the character's run `command`; a refusal is said in a notification, by the character's `name`. */
   ask: (key: string, name: string, command: RunCommand) => Promise<void>;
   /** Hears each change, then reads every run once; returns what stops hearing. */
@@ -54,8 +56,13 @@ async function asked(command: RunCommand, key: string): Promise<null> {
 
 export const useRuns = create<RunStore>((set) => ({
   runs: {},
+  blueprints: {},
 
-  told: (key, status) => set((store) => ({ runs: { ...store.runs, [key]: status } })),
+  told: (key, status, blueprint = null) =>
+    set((store) => ({
+      runs: { ...store.runs, [key]: status },
+      blueprints: { ...store.blueprints, [key]: blueprint },
+    })),
 
   ask: async (key, name, command) => {
     try {
@@ -83,7 +90,7 @@ export const useRuns = create<RunStore>((set) => ({
     const unlisten = events.runChanged.listen((event) => {
       if (live) {
         const before = useRuns.getState().runs[event.payload.key];
-        useRuns.getState().told(event.payload.key, event.payload.status);
+        useRuns.getState().told(event.payload.key, event.payload.status, event.payload.blueprint);
         void notify(event.payload.key, before, event.payload.status);
       }
     });
@@ -93,6 +100,10 @@ export const useRuns = create<RunStore>((set) => ({
           if (live) {
             set((store) => ({
               runs: { ...Object.fromEntries(list.map((run) => [run.key, run.status])), ...store.runs },
+              blueprints: {
+                ...Object.fromEntries(list.map((run) => [run.key, run.blueprint ?? null])),
+                ...store.blueprints,
+              },
             }));
           }
         },
