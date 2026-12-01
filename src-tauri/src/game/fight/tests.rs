@@ -754,3 +754,138 @@ mod points {
         assert_eq!((synchronized.life, synchronized.max_life), (70, 100));
     }
 }
+
+mod casts {
+    use super::*;
+    use crate::fight::{Cast, Refusal};
+    use crate::protocol::game::{
+        FightCast, FightCastSpell, GameActionFightCastRequest, TextInformationEvent, fight_cast,
+    };
+
+    /// The fight placed, at round 2, `playing`'s turn begun.
+    fn playing(playing: i64) -> Vec<Message> {
+        let mut messages = placed();
+        messages.push(Message::FightTurnEvent(FightTurnEvent {
+            duration: 300,
+            fighter_id: playing,
+            round: 2,
+        }));
+        messages
+    }
+
+    fn ask(spell: i32, cell: i32) -> Message {
+        Message::GameActionFightCastRequest(GameActionFightCastRequest {
+            spell_id: spell,
+            cell_id: cell,
+        })
+    }
+
+    fn cast(caster: i64, spell: Option<i32>, cell: i32, target: i64) -> Message {
+        action(
+            caster,
+            Action::Cast(FightCast {
+                kind: spell.map(|spell_id| {
+                    fight_cast::Kind::Spell(FightCastSpell {
+                        level_id: 900,
+                        spell_id,
+                    })
+                }),
+                cell_id: cell,
+                target_id: target,
+                critical: 1,
+            }),
+        )
+    }
+
+    fn text(kind: i32, id: i32) -> Message {
+        Message::TextInformationEvent(TextInformationEvent {
+            text_id: id,
+            r#type: kind,
+            parameters: Vec::new(),
+        })
+    }
+
+    fn view(messages: &[Message]) -> Fight {
+        read(messages).view().unwrap_or_else(|| panic!("no fight"))
+    }
+
+    #[test]
+    fn every_cast_is_read_with_its_spell_cell_target_and_round() {
+        let mut messages = playing(ME);
+        messages.extend([cast(ME, Some(161), 320, -1), cast(-1, None, 300, 0)]);
+        let fight = view(&messages);
+        assert_eq!(
+            fight.casts,
+            [
+                Cast {
+                    caster: ME,
+                    spell: Some((161, 900)),
+                    cell: 320,
+                    target: Some(-1),
+                    critical: true,
+                    turn: 2,
+                },
+                Cast {
+                    caster: -1,
+                    spell: None,
+                    cell: 300,
+                    target: None,
+                    critical: true,
+                    turn: 2,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn an_error_text_answering_a_cast_asked_refuses_it() {
+        let mut messages = playing(ME);
+        messages.extend([ask(0, 320), text(1, 372)]);
+        let refusal = Refusal {
+            caster: ME,
+            spell: 0,
+            cell: 320,
+            text: 372,
+            turn: 2,
+        };
+        assert_eq!(view(&messages).refusals, [refusal]);
+        // A summon the character controls asks and is refused under its own id.
+        let mut summon = playing(-5);
+        summon.extend([ask(161, 300), text(1, 182)]);
+        assert_eq!(view(&summon).refusals[0].caster, -5);
+    }
+
+    #[test]
+    fn a_text_refuses_nothing_once_the_cast_is_answered_or_unasked() {
+        let mut messages = playing(ME);
+        messages.extend([
+            text(1, 15),
+            ask(161, 320),
+            cast(ME, Some(161), 320, -1),
+            text(1, 276),
+            ask(161, 320),
+            text(0, 95),
+        ]);
+        assert_eq!(view(&messages).refusals, [], "an information is no refusal");
+        // Another fighter's cast answers nothing the playing fighter asked.
+        let mut other = playing(ME);
+        other.extend([ask(161, 320), cast(-1, Some(3), 300, ME), text(1, 170)]);
+        assert_eq!(view(&other).refusals.len(), 1);
+    }
+
+    #[test]
+    fn a_cast_asked_is_not_refused_after_its_turn_ended() {
+        for end in [
+            Message::FightTurnEndEvent(FightTurnEndEvent { fighter_id: ME }),
+            Message::FightTurnEvent(FightTurnEvent {
+                duration: 300,
+                fighter_id: -1,
+                round: 2,
+            }),
+        ] {
+            let mut messages = playing(ME);
+            messages.extend([ask(161, 320), end, text(1, 170)]);
+            assert_eq!(view(&messages).refusals, []);
+        }
+    }
+}

@@ -1,11 +1,12 @@
 //! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
 //! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
 //! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
-//! them or take them out (`actions.rs`), and each fighter's life, AP and MP (`points.rs`). Casts and marks come
-//! with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
+//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), and the casts and their
+//! refusals (`casts.rs`). Buffs and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
 //! `main:src/D3B.Protocol/Game/fights.proto`), and replayed on the owner's (`replay.rs`).
 
 mod actions;
+mod casts;
 mod points;
 
 use super::around::on_the_map;
@@ -35,6 +36,8 @@ pub(crate) struct Reading {
     my_team: Option<i32>,
     /// Each carrier and the fighter it carries, which stands on its cell.
     carried: Vec<(i64, i64)>,
+    /// The spell and cell of a cast asked, until the server answers it.
+    asked: Option<(i32, i32)>,
 }
 
 impl Reading {
@@ -77,6 +80,8 @@ impl Reading {
                 }
             }
             Message::GameActionFightEvent(action) => self.act(action),
+            Message::GameActionFightCastRequest(request) => self.asked(*request),
+            Message::TextInformationEvent(text) => self.told(text),
             Message::FightRefreshCharacterStatsEvent(refresh) => {
                 if let (Some(read), Some(stats)) = (self.read_mut(refresh.fighter_id), &refresh.stats) {
                     read.raw.refreshed(&stats.characteristics);
@@ -92,12 +97,14 @@ impl Reading {
             Message::FightStartEvent(_) => self.fight().started = true,
             Message::FightNewRoundEvent(round) => self.fight().turn = turn(round.round),
             Message::FightTurnEvent(started) => {
+                self.asked = None;
                 let fight = self.fight();
                 fight.started = true;
                 fight.turn = turn(started.round);
                 fight.playing = Some(started.fighter_id);
             }
             Message::FightTurnEndEvent(ended) => {
+                self.asked = None;
                 let fight = self.fight();
                 if fight.playing == Some(ended.fighter_id) {
                     fight.playing = None;

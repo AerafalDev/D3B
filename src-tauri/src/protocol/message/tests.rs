@@ -703,3 +703,39 @@ fn reads_the_fights_life_and_points() {
         assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
     }
 }
+
+#[test]
+fn reads_the_fights_casts_and_the_servers_texts() {
+    let spell = message(&[varint(1, 5_123), varint(2, 161)]);
+    let cast = message(&[bytes(2, &spell), varint(5, 300), varint(6, -2), varint(8, 1)]);
+    let event = message(&[bytes(2, &cast), varint(22, 300), varint(36, 7)]);
+    let Message::GameActionFightEvent(read) = decoded("GameActionFightEvent", &event) else {
+        panic!("not an action")
+    };
+    let Some(game::game_action_fight_event::Action::Cast(read)) = read.action else {
+        panic!("not a cast")
+    };
+    let expected = game::FightCastSpell {
+        level_id: 5_123,
+        spell_id: 161,
+    };
+    assert_eq!(read.kind, Some(game::fight_cast::Kind::Spell(expected)));
+    assert_eq!((read.cell_id, read.target_id, read.critical), (300, -2, 1));
+    let text = message(&[varint(2, 372), varint(3, 1), bytes(4, b"Arc")]);
+    assert_eq!(
+        decoded("TextInformationEvent", &text),
+        Message::TextInformationEvent(game::TextInformationEvent {
+            text_id: 372,
+            r#type: 1,
+            parameters: vec!["Arc".to_owned()],
+        })
+    );
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for (readable, body) in [
+        ("GameActionFightEvent", event),
+        ("GameActionFightCastRequest", message(&[varint(1, 161), varint(2, 300)])),
+        ("TextInformationEvent", text),
+    ] {
+        assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
+    }
+}

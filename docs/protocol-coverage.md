@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 36 of 141 | 36 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 36 of 141 | 36 | 2 | 243 connections, 12,152,831 frames | 0 |
+| 3.7.13.17 | 38 of 141 | 38 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 38 of 141 | 38 | 2 | 243 connections, 12,152,831 frames | 0 |
 
 ## Movement
 
@@ -114,7 +114,7 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| TextInformationEvent | server | — | — | — |
+| TextInformationEvent | server | `lof`, decoded | `lof`, decoded | — |
 | AlterationsSnapshotEvent | server | — | — | — |
 | AlterationAddedEvent | server | — | — | — |
 
@@ -175,7 +175,7 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| GameActionFightCastRequest | client | — | — | `fight.castSpell` |
+| GameActionFightCastRequest | client | `jsr`, decoded | `jsr`, decoded | `fight.castSpell` |
 | SequenceStartEvent | server | — | — | — |
 | SequenceEndEvent | server | — | — | — |
 | GameActionAcknowledgementRequest | client | — | — | — |

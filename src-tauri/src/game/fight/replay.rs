@@ -190,3 +190,82 @@ fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
         "MP unlike out of the fight: {counts:?}"
     );
 }
+
+/// What the replay of casts counted, over every connection.
+#[derive(Debug, Default)]
+struct CastsAnswered {
+    /// Casts asked in a fight, and how the reading saw each answered: by the playing fighter's cast, on the cell asked
+    /// or not, by a refusal, or by nothing before the next ask, the turn's end or the fight's.
+    asked: u32,
+    cast: u32,
+    cast_elsewhere: u32,
+    refused: u32,
+    unanswered: u32,
+    /// Casts read, and those whose weapon or spell disagrees with the action's id (303 a weapon's blow, 300 a spell).
+    read: u32,
+    unlike_their_action: u32,
+}
+
+#[test]
+#[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
+fn the_owners_fights_casts_read_through_the_fights_reading() {
+    let start = Instant::now();
+    let mut counts = CastsAnswered::default();
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        let mut asked: Option<i32> = None;
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            let before = character.view(now, 0).fight;
+            let ends = matches!(
+                message,
+                Message::GameActionFightCastRequest(_)
+                    | Message::FightTurnEvent(_)
+                    | Message::FightTurnEndEvent(_)
+                    | Message::ContextCreationEvent(_)
+            );
+            if ends && asked.take().is_some() {
+                counts.unanswered += 1;
+            }
+            character.apply(message, now, 0);
+            let Some(after) = character.view(now, 0).fight else {
+                continue;
+            };
+            let (casts, refusals) = before.map_or((0, 0), |fight| (fight.casts.len(), fight.refusals.len()));
+            if let Message::GameActionFightCastRequest(request) = message {
+                counts.asked += 1;
+                asked = Some(request.cell_id);
+            }
+            if let (Message::GameActionFightEvent(event), Some(cast)) = (message, after.casts.get(casts)) {
+                counts.read += 1;
+                let weapon = event.action_id == 303;
+                counts.unlike_their_action += u32::from(weapon != cast.spell.is_none());
+                if after.playing == Some(cast.caster)
+                    && let Some(cell) = asked.take()
+                {
+                    counts.cast += 1;
+                    counts.cast_elsewhere += u32::from(cell != cast.cell);
+                }
+            }
+            if after.refusals.len() > refusals {
+                counts.refused += 1;
+                asked = None;
+            }
+        }
+    });
+    eprintln!("{counts:?}");
+    assert!(counts.asked > 0 && counts.read > 0, "nothing read: {counts:?}");
+    assert_eq!(
+        counts.unlike_their_action, 0,
+        "a weapon's blow read as a spell, or back: {counts:?}"
+    );
+    assert!(
+        counts.cast_elsewhere * 100 <= counts.cast,
+        "casts elsewhere than asked: {counts:?}"
+    );
+    assert!(
+        counts.unanswered * 20 <= counts.asked,
+        "casts asked unanswered: {counts:?}"
+    );
+}
