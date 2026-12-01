@@ -11,6 +11,7 @@ import type given from "./locales/en/given.json";
 import type host from "./locales/en/host.json";
 import type inspector from "./locales/en/inspector.json";
 import type library from "./locales/en/library.json";
+import type onboarding from "./locales/en/onboarding.json";
 import type relay from "./locales/en/relay.json";
 import type run from "./locales/en/run.json";
 import type settings from "./locales/en/settings.json";
@@ -39,6 +40,7 @@ declare module "i18next" {
         host: typeof host;
         inspector: typeof inspector;
         library: typeof library;
+        onboarding: typeof onboarding;
         relay: typeof relay;
         run: typeof run;
         settings: typeof settings;

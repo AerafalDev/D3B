@@ -1,0 +1,23 @@
+{
+  "title": "First steps",
+  "done": " (done)",
+  "toDo": " (to do)",
+  "steps": {
+    "relay": {
+      "title": "The relay is ready",
+      "how": "D3B sets it up at start; if it failed, the status bar says why."
+    },
+    "client": {
+      "title": "Dofus found",
+      "how": "Install Dofus with Ankama's launcher, then restart D3B: it reads the client's version as it starts."
+    },
+    "character": {
+      "title": "A first character seen",
+      "how": "Start Dofus after D3B and log in: each character it plays shows in Characters."
+    },
+    "blueprint": {
+      "title": "A blueprint chosen",
+      "how": "Open a character and choose a blueprint, or « Play on… » from a blueprint."
+    }
+  }
+}

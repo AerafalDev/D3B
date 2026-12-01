@@ -53,6 +53,15 @@ says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
   « veuillez » and the imperatives in « -ez »; German its capitalised « Sie », « Ihr » and « Ihnen »; Spanish « usted »;
   Portuguese (Brazil's) « o senhor », « a senhora » and « vós ».
 
+## First steps
+
+While a first step is still to do, the editor area's watermark shows them in its shortcuts' place (E8, the owner,
+2026-12-01; `src/onboarding/`, through the shell's `welcome` contribution): the relay ready, Dofus found (its build),
+a first character seen, a blueprint chosen for one, each ticked live from what the app knows and nothing saved, the
+next one to do saying how. Gone once all are done, back if one falls back (the relay stopped). Where the relay is
+unsupported (macOS and Linux for now) its two steps are left out. The client's build is read as the relay starts: a
+client installed after D3B shows at the next start, which its step says.
+
 ## The fake host
 
 In a browser, `bun run dev` runs on a fake host (U7, the owner, 2026-12-01; `src/host/`): Tauri's `mockIPC` answers
@@ -89,7 +98,8 @@ VS Code's, part for part (`src/shell/`):
   own `src/<area>/contributes.ts`, found by `import.meta.glob` (`src/shell/contributions.ts`): its editors by the name
   `openEditor` gives them, with their actions; its side bar's views, placed by their order; its panel's views, placed by their order, an
   advanced one shown only with Advanced tools; its status bar's items, left or right; and what stays mounted beside
-  the shell (a dialog, an effect). A test keeps every name given once.
+  the shell (a dialog, an effect); and its welcome, shown in the editor area's watermark in the shortcuts' place while
+  its hook says so (the first steps). A test keeps every name given once.
 - **Primary side bar** (300 px, left), **panel** (260 px, under the editor area), **secondary side bar** (300 px,
   right): each resizable, and hidden by its header's button or VS Code's keys (Ctrl+B, Ctrl+J, Ctrl+Alt+B); the
   title bar's toggles or the View menu. Hidden by a command, a part keeps its size for its return; dragged

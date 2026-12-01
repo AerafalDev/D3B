@@ -126,3 +126,18 @@ goes and its reset comes; (5) choose « Aucun blueprint », then Chasse: 70 is s
 « Jouer sur… » lists them first, with what they run, a closed client greyed; (2) choose one running Récolte
 automatique: it stops, switches to Chasse, its bank settings kept, and starts; a notification says « … arrête Récolte
 automatique et lance Chasse »; (3) in a copy of mine with a problem, the button is greyed, its hover saying how many.
+
+## First steps (E8)
+
+**The first steps** ([shell.md](../shell.md#first-steps)), on Windows x64, with a new player folder: (1) D3B started
+before Dofus: « Premiers pas » under the logo, the relay and Dofus ticked, « Un premier personnage vu » saying how;
+(2) start Dofus and log in: the step ticks at once; (3) choose a blueprint for the character: the list goes and the
+shortcuts come back.
+
+## U2's tokens (2026-12-01)
+
+**The look after U2** ([shell.md](../shell.md#colours-type-and-sizes)), on Windows x64, beside a build of before
+2026-12-01 if at hand: (1) the states keep their colours: a selected row, a hovered button, a run's dot (running,
+paused, blocked), a problem's amber, an error's red; (2) the World's map colours (my zones, the sub-areas, the hints)
+and the graph's families and pin types as before; (3) the type sizes read the same: the status bar, a node, a tab's
+title; (4) nothing too tight or clipped where a size became a step of Tailwind's scale (a node's pins, the tabs).
