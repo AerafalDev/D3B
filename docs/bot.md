@@ -798,9 +798,9 @@ comes from an audit of 2026-11-23 comparing `next` with `main`'s C# bot, the pro
 - **A choice** is a type whose named options live on its variable ("after a lost fight": resume once healed, pause,
   stop), listed in the variable's editor; a setting of it is a list of its options, a Switch on it takes them as
   cases, and `=` compares two. D3B's fixed choices (the resources' order, the challenges' bonus) are the same type.
-- **Banking** stays per character: D3B's blueprints hold the bank block (ADR 0060), whose settings keep their ids
-  (`pods`, `bank`, `keep`, and `use_zaaps` with travel), so a character switching blueprint keeps them, set once (the
-  C# version made them general, its D405; no setting outside a blueprint here).
+- **Banking** stays per character: D3B's blueprints name their bank settings alike (`pods`, `bank`, `keep`), the bank
+  block of ADR 0060, so a character switching blueprint keeps them, set once (the C# version made them general, its
+  D405; no setting outside a blueprint here).
 - **Other players**: a whisper received is a notification in the app and a line in the History, never an event of
   the graph; a player arriving on the map stays out. Nothing answers or flees.
 - **Forced defaults outside fights**: an invitation (party, exchange, duel, guild) is an event, "Invitation
