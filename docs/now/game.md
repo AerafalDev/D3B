@@ -1,40 +1,95 @@
 # Now: the game (read and act)
 
-_Updated 2026-11-30._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
-Under 150 lines (`bun run rules`). Its checklists are named `game-…`; at most two open before a new feature PR.
+_Updated 2026-12-01, the game session's hand-over._ Only this workstream's sessions edit this page (ADR 0027);
+[docs/now.md](../now.md) is the index. Under 150 lines (`bun run rules`). Its checklists are named `game-…`; at most
+two open before a new feature PR.
 
 Owns `src-tauri/src/relay`, `protocol`, `game` (but `game/fight/`) with the acts' contract and the fake game
 (`game/act/`, ADR 0028), `ipc/game/`, `src/inspector` and `src/relay`. Fields join `game::View` as new fields, never
 renamed, since the bot and fights read it.
 
-## The state
+## Merged on `next`
 
-Step 4's first slice ([play.md](../play.md), ADRs 0021 and 0022): F1 ([protocol-coverage.md](../protocol-coverage.md)),
-F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the replays on the owner's 243 connections of
-3.7.14.18; nothing acts in game yet.
+Step 4's F1 ([protocol-coverage.md](../protocol-coverage.md)), F2 (the bot's frames), F3 (the requests), F8 and F9
+(the paths); docs only since (#498, #505, #513). Nothing acts in game yet.
 
-## Next
+## Pushed, unopened: the stack (the cap)
 
-- The owner's session of measures: every item left in the six open checklists below is measurable now, on `next`
-  (the breed's 1 and 2, the Protocol panel, the walks named, the bot's frames, the characters played) and with v0.14.0
-  on client 3.7.14.18 (the protocol's 7, the breed's 5). Until then the feature PRs wait as a stack of branches.
-- The real walk and map change first, so that the bot leaves the fake game early (the owner, 2026-11-30), with the
-  client's reflexes and their gate, a walk's outcome on the server's last word ([lessons.md](../lessons.md#game)), and
-  the fake game scripting the client's echoes; then F4 to F7, each family with its acts (use, dialog, storage, exchange, zaap,
-  haven bag, party), and F10's fake game over the relay ([play.md](../play.md#the-stack), ADRs 0021 and 0028).
-- Paths and journeys quicker and never blocked, better than `main`'s (the owner, 2026-12-01), before the paths (F8,
-  F9) and the walk and map change acts are called done:
-  1. a study of every path blockage `main`'s decisions record (a walk's outcome: D85, D456, D517; action cells and
-     floors; doors refused and the miner stuck; maps with no way out left out of tours, D571; the world graph, D424,
-     D425; the Eliotrope's portals, D468, D492; the recovery ladder, D518; map exits, zaaps and NPCs on the way), each
-     with its cause and the test that replays it on the captures;
-  2. invariants, not a fix per case (lessons, rule 1): a walk's outcome on the server's last position; every walk with
-     a deadline and an outcome; a transition that fails marked for the scope it declares and gone round; a path that
-     cannot be said so, never looped;
-  3. optimality measured on the corpus: the paths' length against the shortest, the map changes and the walks refused
-     counted, with thresholds in CI so that a regression shows;
-  4. `main`'s blockages replayed as tests. The owner decides whether a case needs a capture of theirs.
+The game has six open checklists for a cap of two, so its feature PRs wait as a stack of branches, each on the one
+before, rebased on `next` at `66f1d1d3` (2026-12-01), one commit each, each compiling with clippy
+and the Rust tests green, the top passing `bun run check` and the capture replays. Open them in this order, one PR at
+a time, each rebased on `next` after the one before merged (a conflict is an append: pins, `protocol::Message`, the
+coverage catalogue, `game::View`; `cargo test` rewrites `docs/protocol-coverage.md` and `src/bindings.ts`):
+
+1. `feat/game-walk-latches`: the view latches walks and arrivals with a rank per connection (`game::latch::moves`);
+   a refusal sets the cell.
+2. `feat/game-calm-gate`: the client's reflexes as data and the calm gate in `act::Running` (lesson B1).
+3. `feat/game-fake-echoes`: `FakeGame::playing`, the fake game on a real `Character`, its client echoing.
+4. `feat/game-walk`: the walk act (lesson B2, `main` D89, D260, D464, D488, D517).
+5. `feat/game-change-map`: the exit cells (`game::path::exits`) and the map change act (`main` D73).
+6. `feat/game-inventory`: F4, the inventory (`View.inventory`).
+7. `feat/game-paths-measured`: the cell paths against the client's 16,088 walks, never slower (replay test).
+8. `feat/game-jobs`: F4, the professions, the level-up message ours (`View.jobs`).
+9. `feat/game-walk-timing`: a walk's deadline and confirmation window from its path's duration (`game::path::timing`,
+   the owner's choice of 2026-12-01).
+10. `feat/game-criteria`: the world graph answering the criteria D3B knows (`game::path::criterion`, `main` D71).
+11. `feat/game-interactives`: F5, the uses of elements (`View.uses`).
+12. `feat/game-npcs`: F5, the dialogs and the exchanges opened (`View.dialogs`); the latches moved to `game/latch/`.
+13. `feat/game-storages`: F5, the open storage (`View.storage`).
+14. `feat/game-texts`: F5, the server's last text and the alterations (`View.text`, `View.alterations`).
+
+Each branch's commit message says what it measured; `docs/game.md` on the top branch describes every part. A PR's
+body follows `.github/pull_request_template.md`; each carries the `game` label and was reviewed once already (the
+fixes are in the commit).
+
+## Next, for a fresh session
+
+- **F7, party and teleportation**: the C# version's pairs in `main:src/D3B.Protocol/Pins/3.7.14.18.json` and its
+  `parties.proto`, `teleportation.proto`, `havenbags.proto`; the same recipe as F4 and F5 (below). A zaap's list
+  opens a window D3B does not see yet: 181 requests to leave of type 0 come in it (`docs/game.md`, "Dialogs").
+- **The acts that send, each with its family**: use an element (step 4's R5), NPC dialog and storage (R8), zaap,
+  haven bag, party (invite, accept, follow), on the contract (`game::act`, ADR 0028), tested on `FakeGame::playing`
+  (`fake::client`), their deadlines citing their measures; the walk and the map change are the model.
+- **The bot's frames in the replays** (promised to the fight workstream): `protocol::replay::decoded` skips
+  `Record::FromBot`; an option handing them to the callback marked as the bot's (never as the client's requests,
+  which latch the player's hand) gives the fights 37,872 casts of the C# bot.
+- **R3**: decouple `relay` and `protocol`.
+- **Open findings**: 59 of the client's 16,088 walks go onto cells the data marks unwalkable (flags 32, 34), cause
+  not found; the sub-area and area are unknown to the world graph's criteria (`PB`, `Po` stay closed); the
+  `AlterationAddedEvent` and two other alteration messages wait for a capture holding them.
 - Step 2: Q17, a build that changes the schema, at a later patch ([protocol.md](../protocol.md#on-the-wire)).
+
+### The recipe of a family (F4, F5)
+
+The C# version's readable `.proto` and pins (`git show origin/main:src/D3B.Protocol/...`), its decisions
+(`main:docs/decisions-index.md`); our `.proto` in `src-tauri/protocol/game/` checked against the schema; the pins on
+both builds (one schema digest); the variants in `protocol::Message`; the catalogue's row; then the protocol replay
+(no frame not trusted, every pinned message decoded), the pins' audit, a probe of what the captures hold, the state
+in `game::Character` with its tests, counts in `game::replay`, `docs/game.md`.
+
+### Working notes
+
+- **Captures**: the 1.x app keeps only the last days in `%LOCALAPPDATA%\D3B\captures\game`; a Windows task, "D3B
+  captures archive", copies them every evening into `%LOCALAPPDATA%\D3B\captures-archive\game` (the owner's go,
+  2026-12-01). Replays: `D3B_CAPTURES` there. Never print a capture's content: its first message holds the ticket.
+- **Data**: `next` reads format 7, not published yet, so `bun run data:fetch` fails; the replays needing
+  `D3B_DATA` ran on 3.7.14.18's format 6 asset with its manifest's format number set to 7 in a scratch copy.
+- **Schemas**: the pins' audit needs `artifacts/protocol/3.7.14.18.json`; its digest is 3.7.13.17's, so a copy of
+  that file with the build renamed serves (`D3B_SCHEMAS`).
+- **Git**: the main checkout's `.git/info/exclude` lists `/src-tauri/`: add new files there with `git add -f <path>`
+  (never the folder: it would add `target/`), and check `git show --stat`.
+- **A hook**: the main checkout's `guard-writes.cs`, the 1.x rule, refuses a `.proto` outside `src/D3B.Protocol/`;
+  `next`'s readable `.proto` files live in `src-tauri/protocol/game/` and were written through the shell with the
+  owner's go. The hook should follow `next`'s rule.
+
+## Waiting on the owner
+
+- The session of measures, which unblocks the stack: every item left in the six open checklists is measurable now,
+  on `next` (the breed's 1 and 2, the Protocol panel, the walks named, the bot's frames, the characters played) and
+  with v0.14.0 on client 3.7.14.18 (the protocol's 7, the breed's 5). The breed's items 1 and 2 name format 6, which
+  `next` no longer reads since format 7: they need format 7's asset published, then the item's format renamed.
+- The real walk and map change are measured in game at R3 (the owner's choice): a zone three maps away, one through a
+  map action, reached.
 
 ## From `main`
 
