@@ -5,7 +5,7 @@ import { initReactI18next } from "react-i18next";
  * The languages of the interface; English is the reference every other locale is checked against. Each has its folder
  * `locales/<language>/`, with the same files as English's: adding a language is adding its folder and its tag here.
  */
-export const languages = ["en", "fr"] as const;
+export const languages = ["en", "fr", "de"] as const;
 export type Language = (typeof languages)[number];
 
 type Words = Record<string, unknown>;

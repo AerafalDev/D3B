@@ -1,0 +1,35 @@
+{
+  "toChoose": "Auszuwählen",
+  "missing": "Unterzone {{id}} fehlt in den Daten",
+  "search": "Zone suchen",
+  "mine": "Meine Zonen",
+  "onMap": "Auf der Karte wählen",
+  "subArea": "Unterzone {{id}}",
+  "mineOne": "Eigene Zone",
+  "none": "Keine Zone: „+“ malt eine.",
+  "name": "Name der Zone",
+  "unread": "Deine Zonen konnten nicht gelesen werden: {{reason}}",
+  "tools": {
+    "label": "Zonenwerkzeuge",
+    "select": "Auswählen ({{key}})",
+    "brush": "Pinsel ({{key}})",
+    "eraser": "Radierer ({{key}})",
+    "subArea": "Ganze Unterzone ({{key}})"
+  },
+  "failed": {
+    "noSuchZone": "Diese Zone existiert nicht mehr: Nichts wurde geändert.",
+    "noFolder": "Nichts geändert: Das System nennt keinen Ordner für deine Dateien.",
+    "emptyName": "Eine Zone braucht einen Namen.",
+    "notSaved": "Nichts geändert: {{reason}}"
+  },
+  "mineMissing": "Zone {{id}} nicht gefunden",
+  "noneField": "Keine Zone: Male eine mit „+“ in der Ansicht Welt.",
+  "details": {
+    "of": "Eigene Zone · {{world}}",
+    "subAreas": "Unterzonen",
+    "empty": "Keine: Male ihre Karten.",
+    "share": "{{inZone}}/{{all}}"
+  },
+  "create": "Zone erstellen",
+  "newName": "Neue Zone"
+}

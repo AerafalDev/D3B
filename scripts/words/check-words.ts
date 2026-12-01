@@ -9,7 +9,7 @@ import {
   isNotion,
   type Notion,
   type Refused,
-  vousSlips,
+  registerSlips,
   type Words,
 } from "./words-text.ts";
 
@@ -40,7 +40,7 @@ try {
 
 const refused: Refused[] = [
   ...Object.entries(byLanguage).flatMap(([language, words]) => forbiddenSynonyms(glossary, language, words)),
-  ...vousSlips(byLanguage["fr"] ?? []),
+  ...Object.entries(byLanguage).flatMap(([language, words]) => registerSlips(language, words)),
 ];
 for (const one of refused) {
   console.error(`${LOCALES}/${one.language}: ${one.key} = "${one.text}": ${one.reason}`);

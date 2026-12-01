@@ -38,6 +38,18 @@ const NESTED = /^\$t\([\w.-]+\)$/;
 // The words French says to « vous » the player, and the « -ez » of its imperatives (« Lancez », « mettez »); the words
 // ending so that are not a verb are listed.
 const VOUS = /(?<![\p{L}\p{N}_])(?:vous|votre|vos|veuillez)(?![\p{L}\p{N}_])/iu;
+// The other languages' formal address, which the interface never uses (the owner, 2026-12-01: « du », « tú » and
+// « você », as the French « tu »): German's capitalised « Sie » and its forms, Spanish's « usted », Portuguese's « o
+// senhor ». German's are told by their capital, a « sie » for « they » being lower case inside a sentence; one that
+// opens a sentence (« Sie wurde gelöscht. ») is capitalised too and refused alike, so the German says it otherwise.
+const FORMAL: Record<string, { pattern: RegExp; informal: string }> = {
+  de: { pattern: /(?<![\p{L}\p{N}_])(?:Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)(?![\p{L}\p{N}_])/u, informal: "du" },
+  es: { pattern: /(?<![\p{L}\p{N}_])(?:usted|ustedes)(?![\p{L}\p{N}_])/iu, informal: "tú" },
+  pt: {
+    pattern: /(?<![\p{L}\p{N}_])(?:o senhor|a senhora|os senhores|as senhoras|vós)(?![\p{L}\p{N}_])/iu,
+    informal: "você",
+  },
+};
 const EZ = /(?<![\p{L}\p{N}_])\p{L}+ez(?![\p{L}\p{N}_])/giu;
 const NOT_A_VERB = new Set(["chez", "assez", "nez", "rez"]);
 
@@ -89,15 +101,26 @@ export function forbiddenSynonyms(glossary: Notion[], language: string, words: [
   return refused;
 }
 
-/** The French words that say « vous » to the player rather than « tu » (ADR 0031). */
-export function vousSlips(words: [string, string][]): Refused[] {
+/**
+ * The words of `language` that address the player formally: French's « vous » and its imperatives in « -ez » (ADR
+ * 0031), German's « Sie », Spanish's « usted », Portuguese's « o senhor »; English has no register to check.
+ */
+export function registerSlips(language: string, words: [string, string][]): Refused[] {
+  const formal = FORMAL[language];
+  if (language !== "fr" && formal === undefined) {
+    return [];
+  }
   return words.flatMap(([key, text]) => {
     const shown = read(text);
-    const verb = [...shown.matchAll(EZ)].map((match) => match[0]).find((word) => !NOT_A_VERB.has(word.toLowerCase()));
-    const slip = VOUS.exec(shown)?.[0] ?? verb;
+    const slip =
+      language === "fr"
+        ? (VOUS.exec(shown)?.[0] ??
+          [...shown.matchAll(EZ)].map((match) => match[0]).find((word) => !NOT_A_VERB.has(word.toLowerCase())))
+        : formal?.pattern.exec(shown)?.[0];
+    const informal = language === "fr" ? "tu" : (formal?.informal ?? "");
     return slip === undefined
       ? []
-      : [{ language: "fr", key, text, reason: `« ${slip} » says « vous »: the interface says « tu » (ADR 0031)` }];
+      : [{ language, key, text, reason: `« ${slip} » is formal: the interface says « ${informal} » (ADR 0031)` }];
   });
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duplicatedLabels, flatWords, forbiddenSynonyms, isNotion, type Notion, vousSlips } from "./words-text.ts";
+import { duplicatedLabels, flatWords, forbiddenSynonyms, isNotion, type Notion, registerSlips } from "./words-text.ts";
 
 const ROUTE: Notion = {
   notion: "route",
@@ -51,18 +51,31 @@ describe("U5's rule", () => {
   });
 
   it("refuses the French that says « vous », its pronouns and its imperatives in « -ez »", () => {
-    const refused = vousSlips([
+    const refused = registerSlips("fr", [
       ["relay.startAfter", "Lancez Dofus après D3B."],
       ["share.noFolder", "pas de dossier pour vos fichiers."],
       ["character.legend.me", "Vous"],
       ["shell.palette", "Tape le nom d'une commande"],
       ["world.near", "Assez près, chez un PNJ"],
     ]);
-    expect(refused.map((one) => [one.key, one.reason.split(" says")[0]])).toEqual([
+    expect(refused.map((one) => [one.key, one.reason.split(" is formal")[0]])).toEqual([
       ["relay.startAfter", "« Lancez »"],
       ["share.noFolder", "« vos »"],
       ["character.legend.me", "« Vous »"],
     ]);
+  });
+
+  it("refuses the other languages' formal address, German's by its capital, and checks no register in English", () => {
+    const slips = (language: string, text: string) => registerSlips(language, [["a", text]]).map((one) => one.reason);
+    expect(slips("de", "Starten Sie Dofus")).toEqual(["« Sie » is formal: the interface says « du » (ADR 0031)"]);
+    expect(slips("de", "Wenn sie kämpfen, starte Dofus")).toEqual([]);
+    // A « Sie » for « she » that opens a sentence is refused too: the German words it otherwise.
+    expect(slips("de", "Die Zone fehlt: Sie wurde gelöscht.")).toHaveLength(1);
+    expect(slips("es", "Inicie usted Dofus")).toHaveLength(1);
+    expect(slips("es", "Inicia Dofus")).toEqual([]);
+    expect(slips("pt", "O senhor inicia o Dofus")).toHaveLength(1);
+    expect(slips("pt", "Você inicia o Dofus")).toEqual([]);
+    expect(slips("en", "You start Dofus, vous")).toEqual([]);
   });
 
   it("finds a short label written under two keys with the same text in every language", () => {

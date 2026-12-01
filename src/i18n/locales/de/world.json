@@ -1,0 +1,49 @@
+{
+  "title": "Welt",
+  "level": "Lvl. {{level}}",
+  "notOnMap": "Nicht auf der Karte",
+  "onWorld": "Auf {{world}}",
+  "maps_one": "{{count}} Karte",
+  "maps_other": "{{count}} Karten",
+  "loading": "Spieldaten werden gelesen…",
+  "noData": "Keine Spieldaten: {{reason}}",
+  "worlds": "Angezeigte Welt",
+  "map": "Karte",
+  "mapLabel": "Karte von {{world}}: Pfeiltasten zum Bewegen, + und − zum Zoomen, 0 zum Einpassen",
+  "fit": "Einpassen",
+  "noWorld": "Die Spieldaten enthalten keine Weltkarte.",
+  "search": "Unterzone suchen",
+  "subAreas": "Unterzonen des Spiels",
+  "nothingFound": "Keine Unterzone passt.",
+  "hints": "Hinweise",
+  "hintsShown": "Hinweise auf der Karte",
+  "hintsAll": "Alle zeigen",
+  "hintsNone": "Alle ausblenden",
+  "kind": {
+    "zaap": "Zaaps",
+    "bank": "Banken",
+    "dungeon": "Dungeons",
+    "workshop": "Werkstätten",
+    "auctionHouse": "Auktionshäuser",
+    "classPlace": "Klassenorte",
+    "transport": "Andere Transportmittel",
+    "place": "Andere Orte",
+    "passage": "Durchgänge"
+  },
+  "details": {
+    "none": "Wähle eine Unterzone in der Ansicht oder auf der Karte.",
+    "subArea": "Unterzone des Spiels · {{area}}",
+    "level": "Stufe",
+    "maps": "Karten",
+    "noMonster": "Keine",
+    "kinds_one": "{{count}} Art",
+    "kinds_other": "{{count}} Arten",
+    "noResource": "Keine Ressource.",
+    "zoneOf": "Zone von"
+  },
+  "choosing": {
+    "banner": "{{who}}: Klicke auf eine Unterzone, um sie als Zone festzulegen.",
+    "bannerMap": "{{who}}: Klicke auf eine Karte, um sie zu wählen.",
+    "escape": "Esc"
+  }
+}

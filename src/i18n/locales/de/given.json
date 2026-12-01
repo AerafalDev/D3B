@@ -1,0 +1,72 @@
+{
+  "automatic-harvest": {
+    "name": "Automatisches Ernten",
+    "description": "Erntet, was in einer Zone wächst, leert die Pods bei der Bank und beginnt von vorn.",
+    "variables": {
+      "zone": {
+        "name": "Zone",
+        "help": "Wo geerntet wird."
+      },
+      "pods": {
+        "name": "Zur Bank bei",
+        "help": "Der Anteil der Pods, bei dem der Charakter zur Bank geht."
+      },
+      "bank": {
+        "name": "Bank",
+        "help": "Wo eingelagert wird."
+      },
+      "keep": {
+        "name": "Behalten",
+        "help": "Was bei der Bank in der Tasche bleibt."
+      }
+    }
+  },
+  "job-harvest": {
+    "name": "Berufsernte",
+    "description": "Erntet die Ressourcen eines Berufs in einer Zone, leert die Pods bei der Bank und beginnt von vorn.",
+    "variables": {
+      "job": {
+        "name": "Beruf",
+        "help": "Was geerntet wird."
+      },
+      "zone": {
+        "name": "Zone",
+        "help": "Wo geerntet wird."
+      },
+      "pods": {
+        "name": "Zur Bank bei",
+        "help": "Der Anteil der Pods, bei dem der Charakter zur Bank geht."
+      },
+      "bank": {
+        "name": "Bank",
+        "help": "Wo eingelagert wird."
+      },
+      "keep": {
+        "name": "Behalten",
+        "help": "Was bei der Bank in der Tasche bleibt."
+      }
+    }
+  },
+  "hunt": {
+    "name": "Jagd",
+    "description": "Bekämpft die Monster einer Zone, leert die Pods bei der Bank und beginnt von vorn.",
+    "variables": {
+      "zone": {
+        "name": "Zone",
+        "help": "Wo gejagt wird."
+      },
+      "pods": {
+        "name": "Zur Bank bei",
+        "help": "Der Anteil der Pods, bei dem der Charakter zur Bank geht."
+      },
+      "bank": {
+        "name": "Bank",
+        "help": "Wo eingelagert wird."
+      },
+      "keep": {
+        "name": "Behalten",
+        "help": "Was bei der Bank in der Tasche bleibt."
+      }
+    }
+  }
+}

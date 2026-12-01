@@ -1,0 +1,45 @@
+{
+  "withShortcut": "{{label}} ({{shortcut}})",
+  "hide": {
+    "primarySideBar": "Primäre Seitenleiste ausblenden",
+    "panel": "Panel ausblenden",
+    "secondarySideBar": "Sekundäre Seitenleiste ausblenden"
+  },
+  "empty": "Hier ist noch nichts: Die Ansichten kommen mit den Funktionen.",
+  "parts": {
+    "activityBar": "Aktivitätsleiste",
+    "primarySideBar": "Primäre Seitenleiste",
+    "panel": "Panel",
+    "secondarySideBar": "Sekundäre Seitenleiste"
+  },
+  "commands": {
+    "palette": "Alle Befehle anzeigen",
+    "primarySideBar": "Primäre Seitenleiste ein- oder ausblenden",
+    "panel": "Panel ein- oder ausblenden",
+    "secondarySideBar": "Sekundäre Seitenleiste ein- oder ausblenden",
+    "advancedTools": "Erweiterte Werkzeuge ein- oder ausblenden",
+    "notifyRuns": "Benachrichtigung der Läufe ein- oder ausschalten"
+  },
+  "keys": {
+    "ctrl": "Strg",
+    "shift": "Umschalt",
+    "alt": "Alt"
+  },
+  "menu": {
+    "file": "Datei",
+    "exit": "Beenden",
+    "view": "Ansicht",
+    "commandPalette": "Befehlspalette…",
+    "advancedTools": "Erweiterte Werkzeuge"
+  },
+  "palette": {
+    "placeholder": "Gib den Namen eines Befehls ein",
+    "empty": "Kein passender Befehl"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "restore": "Wiederherstellen"
+  },
+  "closeTab": "{{title}} schließen"
+}

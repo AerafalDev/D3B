@@ -1,0 +1,33 @@
+{
+  "export": "Exportieren…",
+  "import": "Importieren…",
+  "exported": "{{name}} nach {{file}} exportiert.",
+  "exportFailed": "{{name}} wurde nicht exportiert: {{reason}}",
+  "importFailed": "Die Datei wurde nicht importiert: {{reason}}",
+  "noDescription": "Keine Beschreibung.",
+  "settings": "Einstellungen pro Charakter",
+  "otherVariables": "Weitere Variablen",
+  "holds": "Enthält: {{what}}",
+  "graphs_one": "{{count}} Graph",
+  "graphs_other": "{{count}} Graphen",
+  "nodes_one": "{{count}} Knoten",
+  "nodes_other": "{{count}} Knoten",
+  "zones_one": "{{count}} Zone",
+  "zones_other": "{{count}} Zonen",
+  "routes_one": "{{count}} Route",
+  "routes_other": "{{count}} Routen",
+  "confirm": "Importieren",
+  "failure": {
+    "noFolder": "Das System nennt keinen Ordner für deine Dateien.",
+    "noSuchBlueprint": "nicht mehr vorhanden.",
+    "notD3b": "keine .d3b-Datei.",
+    "unreadable": "nicht lesbar ({{reason}}).",
+    "notText": "kein Text.",
+    "newer": "von einem neueren D3B geschrieben (Format {{found}}): Aktualisiere D3B.",
+    "newerSchema": "der Blueprint stammt von einem neueren D3B (Schema {{found}}): Aktualisiere D3B.",
+    "newerZone": "eine der Zonen stammt von einem neueren D3B (Schema {{found}}): Aktualisiere D3B.",
+    "notOfItsShape": "fehlerhaft aufgebaut ({{detail}}).",
+    "holdsRoutes": "enthält Routen, die diese Version noch nicht importiert: Aktualisiere D3B.",
+    "notSaved": "{{reason}}"
+  }
+}

@@ -42,9 +42,7 @@ export async function fromWords(valueType: string, list: boolean, words: string)
     case "job": {
       const read = useWorld.getState().read;
       const jobs = read?.state === "read" ? read.atlas.jobs : [];
-      const found = jobs.find(
-        (job) => job.id === whole || [job.name.fr, job.name.en].some((n) => folded(n) === sought),
-      );
+      const found = jobs.find((job) => job.id === whole || Object.values(job.name).some((n) => folded(n) === sought));
       return found?.id ?? null;
     }
     case "zone": {
@@ -55,7 +53,7 @@ export async function fromWords(valueType: string, list: boolean, words: string)
       const read = useWorld.getState().read;
       const subAreas = read?.state === "read" ? read.atlas.areas.flatMap((area) => area.subAreas) : [];
       const found = subAreas.find(
-        (one) => one.id === whole || [one.name.fr, one.name.en].some((n) => folded(n) === sought),
+        (one) => one.id === whole || Object.values(one.name).some((n) => folded(n) === sought),
       );
       return found === undefined ? null : { sub_area: found.id };
     }
@@ -73,7 +71,7 @@ export async function fromWords(valueType: string, list: boolean, words: string)
         return whole;
       }
       const found = await commands.findItems(text, []).catch(() => []);
-      const exact = found.find((item) => [item.name.fr, item.name.en].some((n) => folded(n) === sought));
+      const exact = found.find((item) => Object.values(item.name).some((n) => folded(n) === sought));
       // A name not found whole names nothing: a paste never takes another item silently.
       return exact?.id ?? null;
     }
