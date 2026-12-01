@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><title>Trial Isle</title>
+  <rect width="1000" height="700" fill="#1d3b4f"/>
+  <path d="M40 60 Q300 0 520 80 T980 120 L960 660 Q600 700 300 640 T30 600 Z" fill="#3d6b3a"/>
+  <path d="M40 360 Q260 330 520 380 T960 360 L960 660 Q600 700 300 640 T30 600 Z" fill="#2c4f2b"/>
+  <circle cx="550" cy="70" r="60" fill="#8a7a55"/>
+</svg>
