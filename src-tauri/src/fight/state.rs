@@ -72,7 +72,8 @@ impl Fighter {
     }
 }
 
-/// A buff on a fighter, as the server gave it. Meanings are the C# version's (inferred, `main`'s `fight_actions.proto`).
+/// A buff on a fighter, as the server gave it. Meanings are the C# version's (inferred, `main`'s
+/// `fight_actions.proto`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Buff {
     /// Its id on its fighter, which a removal names.
@@ -180,6 +181,44 @@ pub(crate) struct Fight {
     pub(crate) casts: Vec<Cast>,
     /// Every cast refused, in order.
     pub(crate) refusals: Vec<Refusal>,
+    /// The marks on the ground, in the order set.
+    pub(crate) marks: Vec<Mark>,
+}
+
+/// A mark on the ground, which casts its spell on a fighter in it as its turn begins or ends, or as it comes into it.
+/// Meanings are the C# version's (inferred, `main`'s `fight_actions.proto`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Mark {
+    /// Its id in the fight, which the server names it by as it strikes and goes.
+    pub(crate) id: i32,
+    pub(crate) kind: MarkKind,
+    pub(crate) author: i64,
+    /// Its author's side; `None` while the character's own team is not known yet.
+    pub(crate) team: Option<Team>,
+    /// The cell it was cast on, its zone's middle; `None` for a trap its enemies do not see.
+    pub(crate) centre: Option<i32>,
+    /// Its cells a fighter may stand on: none told for a trap its enemies do not see.
+    pub(crate) cells: Vec<i32>,
+    /// The spell that set it.
+    pub(crate) spell: i32,
+    /// The spell it casts and that spell's grade; `None` for a bombs' wall, which casts the wall's.
+    pub(crate) casts: Option<(i32, i32)>,
+    /// When it goes, as the server said it as it set it; `None` for one with no end. The server takes it back itself.
+    pub(crate) ends: Option<Moment>,
+}
+
+/// What a mark is, by the schema's number (inferred, the C# version: the monsters' glyphs and traps, a Roublard's
+/// walls, an Eliotrope's portals, a Huppermage's runes, D493).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MarkKind {
+    Glyph,
+    Trap,
+    Wall,
+    Portal,
+    /// Set by a Huppermage's elemental spell; it strikes when its author triggers it.
+    Rune,
+    /// A number never measured.
+    Other(i32),
 }
 
 impl Fight {

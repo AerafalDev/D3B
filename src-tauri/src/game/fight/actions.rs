@@ -25,6 +25,12 @@ impl Reading {
             Some(Action::Teleport(teleport)) => self.moved(teleport.target_id, teleport.cell_id),
             Some(Action::Throw(thrown)) => self.moved(thrown.target_id, thrown.cell_id),
             Some(Action::BuffsRemoval(removal)) => self.dispelled(removal),
+            Some(Action::MarkSet(set)) => {
+                if let Some(mark) = &set.mark {
+                    self.marked(mark);
+                }
+            }
+            Some(Action::MarkRemoved(removed)) => self.unmarked(removed.mark_id),
             Some(Action::BuffRemoval(removal)) => {
                 if let Some(fight_buff_removal::Kind::Uid(uid)) = removal.kind {
                     self.unbuffed(removal.target_id, uid);
@@ -54,9 +60,10 @@ impl Reading {
                     read.raw.healed(gained.amount);
                 }
             }
-            // The refresh says the points left, before or after the action: the action's are left out.
             Some(Action::Cast(cast)) => self.cast(cast, source),
-            Some(Action::Points(_)) | None => {}
+            // The refresh says the points left, before or after the action: the action's are left out. A mark's
+            // strike: its spell's effects follow as their own actions.
+            Some(Action::Points(_) | Action::MarkStruck(_)) | None => {}
             Some(Action::Summons(summons)) => {
                 let summoned = summons.fighters.as_ref().map(|fighters| fighters.summons.as_slice());
                 for summon in summoned.unwrap_or_default() {

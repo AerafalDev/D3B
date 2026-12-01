@@ -5,4 +5,6 @@
 
 mod state;
 
-pub(crate) use state::{Buff, BuffKind, Cast, Cooldown, Fight, Fighter, Kind, Moment, Points, Position, Refusal, Team};
+pub(crate) use state::{
+    Buff, BuffKind, Cast, Cooldown, Fight, Fighter, Kind, Mark, MarkKind, Moment, Points, Position, Refusal, Team,
+};

@@ -9,12 +9,12 @@ Owns `src-tauri/src/fight` (the state, rules and AI, ADR 0030), `game/fight/`, t
 ## The state
 
 Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's frame and the actions that move, add
-or take out fighters, with their life, AP and MP, the casts, their refusals, the cooldowns, the buffs and states, read
-into `fight::Fight` (`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on the owner's captured
-fights; marks next. Data format 7 (spells, effects, states, monsters) is published (#525). The AI's settings are
-designed ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup, 2026-12-01). Below, the inventory
-of `main`'s fight and group mistakes, each with how `next` prevents it by design and the test that proves it; a test is
-_owed_ until its PR names it here.
+or take out fighters, with their life, AP and MP, the casts, their refusals, the cooldowns, the buffs and states, the
+marks on the ground, read into `fight::Fight` (`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on
+the owner's captured fights; the bench next. Data format 7 (spells, effects, states, monsters) is published (#525). The
+AI's settings are designed ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup, 2026-12-01).
+Below, the inventory of `main`'s fight and group mistakes, each with how `next` prevents it by design and the test that
+proves it; a test is _owed_ until its PR names it here.
 
 ## The inventory of `main`'s mistakes
 
@@ -91,8 +91,8 @@ Bubble, and does better:
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
 2. The capture plan on the owner's characters ([fight-captures](../checklists/fight-captures.md)), with what stays
    without a capture.
-3. The fight's state read from the captures (`game/fight/`): the frame, moves, life, casts, cooldowns and buffs
-   done, marks next; then the
+3. The fight's state read from the captures (`game/fight/`): the frame, moves, life, casts, cooldowns, buffs
+   and marks done; then the
    bench of replayed fights and built situations, with its thresholds in CI: empty turns, refusals, outcomes.
 4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.
