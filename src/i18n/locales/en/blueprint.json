@@ -72,6 +72,7 @@
     "defaultRangesOverlap": "Two rows of {{subject}}'s default ranges share a level.",
     "wrongBounds": "{{subject}}'s bounds do not hold.",
     "defaultOutOfBounds": "{{subject}}'s default is out of its bounds.",
+    "notTheBlocks": "{{subject}} is a shared setting: its type, default and bounds are set by D3B, per character.",
     "noSuchVariable": "This node reads or writes {{subject}}, which this blueprint does not have.",
     "noSuchFunction": "This node calls {{subject}}, which this blueprint does not have.",
     "wireToNoNode": "A wire goes to a node that does not exist.",

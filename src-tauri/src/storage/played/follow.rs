@@ -98,20 +98,23 @@ mod tests {
             "the same variables carry nothing"
         );
         let mut after = before.clone();
-        after[1].value_type = ValueType::Number;
+        after[0].value_type = ValueType::Number;
         assert!(follow(&store, "my-harvest", &before, &after).0);
-        assert_eq!(settings(&store, 1), ["zone"], "pods retyped goes");
+        assert_eq!(
+            settings(&store, 1),
+            ["pods"],
+            "the zone retyped goes; the bank's pods stays (ADR 0060)"
+        );
         assert_eq!(
             settings(&store, 2),
             ["pods", "zone"],
             "another blueprint's character keeps its own"
         );
-        after.remove(0);
-        assert!(follow(&store, "my-harvest", &before, &after).0);
-        assert_eq!(settings(&store, 1), Vec::<String>::new(), "zone deleted goes");
+        let without_pods: Vec<_> = after.iter().filter(|it| it.id.0 != "pods").cloned().collect();
         assert!(
-            !follow(&store, "my-harvest", &after, &after[..1]).0,
-            "nothing left to drop"
+            !follow(&store, "my-harvest", &after, &without_pods).0,
+            "the bank's pods stays, dormant, its variable gone"
         );
+        assert_eq!(settings(&store, 1), ["pods"]);
     }
 }

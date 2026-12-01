@@ -7,7 +7,7 @@
 
 use serde_json::{Value, json};
 
-use super::variable::{ValueType, Variable};
+use super::variable::{Shape, Type, ValueType, Variable};
 
 /// One setting of a block: what a blueprint's variable of the same id must be.
 #[derive(Debug, Clone, Copy)]
@@ -67,6 +67,12 @@ pub(crate) fn setting_of(variable: &Variable) -> Option<(&'static Block, &'stati
     })
 }
 
+/// Whether `variable` names a block's setting without being it: a problem (`NotTheBlocks`), and the character's value
+/// under its id is the block's, dormant, not this variable's.
+pub(crate) fn reserved(variable: &Variable) -> bool {
+    setting_of(variable).is_some_and(|(_, setting)| !conforms(variable, setting))
+}
+
 /// Whether `variable` is its block's setting exactly: its type, default and bounds, set per character, one value.
 pub(crate) fn conforms(variable: &Variable, setting: &Setting) -> bool {
     variable.value_type == setting.value_type
@@ -79,8 +85,8 @@ pub(crate) fn conforms(variable: &Variable, setting: &Setting) -> bool {
 }
 
 /// The block and setting `variable` stands for in `variables`, a blueprint's: only when the blueprint holds that block
-/// whole, each of its settings exactly as the catalogue declares it, so that a blueprint of mine using one setting's id,
-/// or a copy that changed one, holds settings of its own.
+/// whole, each of its settings exactly as the catalogue declares it; a block's setting changed is a problem
+/// (`NotTheBlocks`), and a blueprint holding part of a block shows it as its own settings.
 pub(crate) fn held_in(variables: &[Variable], variable: &Variable) -> Option<(&'static Block, &'static Setting)> {
     let (block, setting) = setting_of(variable)?;
     let whole = block.settings.iter().all(|setting| {
@@ -89,6 +95,24 @@ pub(crate) fn held_in(variables: &[Variable], variable: &Variable) -> Option<(&'
             .any(|variable| variable.id.0 == setting.id && conforms(variable, setting))
     });
     whole.then_some((block, setting))
+}
+
+/// Whether a character keeps `value` under `id` as a block's setting (ADR 0060): the block's keys are the character's,
+/// kept, dormant, while its blueprint holds no variable taking them, to come back with one that does. A value the block
+/// would refuse, or its default, is no value of the character's own.
+pub(crate) fn keeps(id: &str, value: &Value) -> bool {
+    let Some(setting) = BLOCKS
+        .iter()
+        .flat_map(|block| block.settings)
+        .find(|setting| setting.id == id)
+    else {
+        return false;
+    };
+    let within = setting
+        .bounds
+        .is_none_or(|[smallest, largest]| value.as_i64().is_none_or(|whole| (smallest..=largest).contains(&whole)));
+    let holds = Type::new(setting.value_type, Shape::new(false, false)).holds(value);
+    !value.is_null() && holds && within && *value != (setting.default)()
 }
 
 #[cfg(test)]
@@ -167,6 +191,16 @@ mod tests {
                 .count();
             assert!(visible <= VISIBLE_PER_BLUEPRINT, "{}: {visible} shown", blueprint.id.0);
         }
+    }
+
+    #[test]
+    fn a_block_keeps_a_value_it_accepts_other_than_its_default_and_nothing_else() {
+        assert!(keeps("pods", &json!(70)));
+        assert!(keeps("keep", &json!([289])));
+        assert!(!keeps("pods", &json!(90)), "its default");
+        assert!(!keeps("pods", &json!(5)), "out of its bounds");
+        assert!(!keeps("bank", &json!(12)), "not a bank");
+        assert!(!keeps("zone", &json!({"sub_area": 445})), "a blueprint's own");
     }
 
     #[test]

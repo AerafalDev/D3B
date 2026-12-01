@@ -25,10 +25,12 @@ fn newer<'a>(character: &Played, given: &'a [Blueprint]) -> Option<&'a Blueprint
 fn carry(character: &mut Played, blueprint: &Blueprint) {
     let kept = bot::carried(&character.settings, None, &blueprint.variables);
     for (id, value) in &character.settings {
-        let still = blueprint
-            .variables
-            .iter()
-            .any(|variable| variable.id.0 == *id && variable.per_character && variable.accepts(value));
+        // A block's setting stays the character's, dormant, and is no value lost (ADR 0060).
+        let still = bot::keeps(id, value)
+            || blueprint
+                .variables
+                .iter()
+                .any(|variable| variable.id.0 == *id && variable.per_character && variable.accepts(value));
         if !still && !character.dropped.contains(id) {
             character.dropped.push(id.clone());
         }
@@ -78,7 +80,6 @@ pub(crate) fn dismiss(store: &Store, key: &str) -> Result<(), SettingError> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
     use std::num::NonZeroU32;
 
     use serde_json::{Value, json};
@@ -106,12 +107,9 @@ mod tests {
         for node in graph.nodes.iter_mut().filter(|node| node.id.0 == "deposit") {
             node.inputs.insert(bot::Id("keep".to_owned()), json!("none"));
         }
-        for variable in &mut second.variables {
-            match variable.id.0.as_str() {
-                "pods" => variable.bounds = Some([30, 100]),
-                "bank" => variable.default = json!({"map": 1}),
-                _ => {}
-            }
+        // A block's settings stay the block's (ADR 0060): the new version changes the zone's help only.
+        for variable in second.variables.iter_mut().filter(|variable| variable.id.0 == "zone") {
+            variable.help = "Where it harvests.".into();
         }
         assert_eq!(bot::problems(&second), [], "the fixture is a blueprint that runs");
         (first, second)
@@ -157,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn a_character_running_a_given_blueprint_goes_on_with_its_new_version_and_says_what_it_dropped() {
+    fn a_character_running_a_given_blueprint_goes_on_with_its_new_version_and_its_bank_settings() {
         let folder = Folder::new("update-carried");
         let store = Store::new(folder.path().to_path_buf());
         store.remember(&harvester()).unwrap_or_else(|error| panic!("{error}"));
@@ -168,13 +166,13 @@ mod tests {
         assert_eq!(after.blueprint_version, Some(2));
         assert_eq!(
             after.settings,
-            BTreeMap::from([("zone".to_owned(), json!({"sub_area": 445}))]),
-            "the zone kept; the bank now the default, so no longer its own"
+            harvester().settings,
+            "the zone kept, and the bank's settings, `keep` dormant now that the new version lacks it"
         );
         assert_eq!(
             after.dropped,
-            ["keep", "pods"],
-            "Keep gone and 20 % out of its new bounds; the bank equal to the new default is no loss"
+            Vec::<String>::new(),
+            "a block's setting is no value lost (ADR 0060)"
         );
     }
 
@@ -222,20 +220,20 @@ mod tests {
     #[test]
     fn a_setting_no_longer_set_per_character_is_lost_and_a_notice_left_open_is_not_doubled() {
         let (_, mut second) = versions();
-        for variable in second.variables.iter_mut().filter(|variable| variable.id.0 == "bank") {
+        for variable in second.variables.iter_mut().filter(|variable| variable.id.0 == "zone") {
             variable.per_character = false;
         }
         let mut character = Played {
-            dropped: vec!["keep".into()],
+            dropped: vec!["zone".into()],
             ..harvester()
         };
         carry(&mut character, &second);
         assert_eq!(
             character.dropped,
-            ["bank", "keep", "pods"],
-            "the bank, its own no longer; keep once"
+            ["zone"],
+            "the zone, its own no longer, said once; the bank's settings kept, dormant (ADR 0060)"
         );
-        assert_eq!(character.settings.keys().collect::<Vec<_>>(), ["zone"]);
+        assert_eq!(character.settings.keys().collect::<Vec<_>>(), ["bank", "keep", "pods"]);
     }
 
     #[test]

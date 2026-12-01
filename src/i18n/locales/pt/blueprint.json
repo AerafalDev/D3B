@@ -72,6 +72,7 @@
     "defaultRangesOverlap": "Duas linhas das faixas padrão de {{subject}} compartilham um nível.",
     "wrongBounds": "Os limites de {{subject}} não se sustentam.",
     "defaultOutOfBounds": "O padrão de {{subject}} está fora dos limites dele.",
+    "notTheBlocks": "{{subject}} é uma configuração compartilhada: tipo, padrão e limites são definidos pelo D3B, por personagem.",
     "noSuchVariable": "Este nó lê ou escreve {{subject}}, que este blueprint não tem.",
     "noSuchFunction": "Este nó chama {{subject}}, que este blueprint não tem.",
     "wireToNoNode": "Um fio vai para um nó que não existe.",

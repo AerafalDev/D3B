@@ -33,7 +33,7 @@ pub(crate) mod run;
 mod schema;
 mod variable;
 
-pub(crate) use blocks::held_in;
+pub(crate) use blocks::{held_in, keeps, reserved};
 pub(crate) use blueprint::{Blueprint, Does, End, Graph, Id, Mode, Node, Options, Parameter, Wire};
 pub(crate) use catalogue::{Carries, Family, Side, Takes, kind};
 pub(crate) use copy::{Texts, copy, id_for};

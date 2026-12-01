@@ -82,6 +82,11 @@ pub struct VariableView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
     pub block: Option<String>,
+    /// Its id names a block's setting it is not (a problem): the character's value under that id is the block's,
+    /// dormant, which its tab does not show as this variable's; omitted for no.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[specta(optional)]
+    pub reserved: bool,
     /// Under « Avancé », folded while it holds its default; omitted for no.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[specta(optional)]
@@ -242,6 +247,7 @@ fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
                     memory: variable.memory,
                     help: variable.help.clone(),
                     block: setting.map(|(block, _)| block.id.to_owned()),
+                    reserved: bot::reserved(variable),
                     advanced: setting.is_some_and(|(_, setting)| setting.advanced),
                 }
             })
