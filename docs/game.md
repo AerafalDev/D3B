@@ -52,7 +52,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Interactives | interactive and stated elements | `MapInformationEvent`, `InteractiveElementUpdatedEvent`, `StatedElementUpdatedEvent` | verified |
 | Interactives | the character's use started, refused, ended; the client's own use | `InteractiveUsedEvent`, `InteractiveUseErrorEvent`, `InteractiveUseEndedEvent`, `InteractiveUseRequest` | verified (F5) |
 | NPCs | a dialog's question and replies, an action refused; the client's talk, reply and leave | `NpcDialogQuestionEvent`, `NpcActionErrorEvent`, `NpcActionRequest`, `NpcDialogReplyRequest`, `DialogLeaveRequest` | verified (F5) |
-| Exchanges | the bank's objects and kamas | `StorageContentEvent`, `Storage*Event` | not decoded yet (F5) |
+| Exchanges | the open storage's stacks and kamas; the client's own moves in it | `StorageContentEvent`, `Storage*Event`, `ExchangeTransfer*Request`, `ExchangeObjectMoveRequest`, `ExchangeKamasRequest` | verified (F5) |
 | Texts | states (alterations), the server's texts | `AlterationsSnapshotEvent`, `AlterationAddedEvent`, `TextInformationEvent` | not decoded yet (F5) |
 | Fights | fights won and lost | `FightEndEvent` | verified |
 | Fights | the fight: placement, fighters, turns, challenges | `Fight*Event`, `Challenge*Event`, `EntitiesDispositionEvent` | not decoded yet (F6) |
@@ -109,6 +109,13 @@ tick, sends its view when it changed.
   follows every gain (lesson B4), and a new selection forgets them. The description comes first (134 of 134) and alone
   starts the professions and refreshes their stale mark; a gain or a level-up before it changes nothing. After a
   level-up, the experience and floors stay the last level's until the gain that follows it.
+- **Storages** (`game::inventory::Storage`, verified on the owner's captures of 3.7.14.18): the storage open, the
+  bank's or the guild chest's, from its `StorageContentEvent` (its stacks, as the inventory's, its kamas, 0 for the
+  chest, and the kind of the exchange it opened with: 15 the bank's, 21 the chest's; a second content, the chest's
+  next tab, replaces it whole), then each change: stacks updated, one updated, one removed, several removed, its kamas; the exchange's
+  end, a fight or a new map closes it. Of 1,579 storages opened, every one of 1,836 stacks removed was held, and no
+  stack changed with none open; the storage's kamas also come with no exchange open (129), which changes nothing. The
+  client's own moves in it (stacks in and out, a quantity, kamas) are the player's hand.
 - **Pods** (verified): `InventoryWeightEvent`, sent on entering the game and after every inventory change.
 - **Kamas** (verified, 480 of 480): `CharacterStatsEvent` field 6, then `KamasUpdateEvent` (`ith`) field 2.
 - **Also shown**, the owner's choice (2026-11-12): action points (characteristic 1), movement points (23), energy (29
@@ -353,7 +360,8 @@ profession, a new selection, a gain or a level-up before the list, the stale mar
 another element's, an end before its use or after its first, refused, the client's own, a fight's, an end in a fight;
 the dialogs: opened, asked, over, a question without replies, an action refused, the client's talk and reply, a leave
 in a dialog, in the bank and after them, a new dialog, a new selection, the guild's chest and a trade; the replay's
-dialog steps and leaves; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
+dialog steps and leaves; the storages: the content, each change, one before the content, closed by the exchange's
+end, a fight or a new map, the client's moves; the replay's stacks removed held; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it

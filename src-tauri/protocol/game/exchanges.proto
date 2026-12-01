@@ -7,6 +7,8 @@ syntax = "proto3";
 
 package d3b.game;
 
+import "game/inventory.proto";
+
 // An exchange with a storage opened: 15 the bank's, in the C# version's captures. Partial.
 message ExchangeStartedWithStorageEvent {
   int32 type = 1;
@@ -26,4 +28,62 @@ message ExchangeStartedWithPlayerEvent {
 // (11 the bank's). Partial.
 message ExchangeLeaveEvent {
   int32 type = 1;
+}
+
+// What the storage holds, sent as it opens: the bank's, and the guild chest's, which sets no kamas. Partial.
+message StorageContentEvent {
+  int64 kamas = 1;
+  repeated InventoryObject objects = 2;
+}
+
+// Stacks of the storage changed, as when objects are put in it: each stack as it now is. Partial.
+message StorageObjectsUpdateEvent {
+  repeated InventoryObject objects = 1;
+}
+
+// A stack of the storage changed, alone, as when a quantity is moved into or out of the guild's chest.
+message StorageObjectUpdateEvent {
+  InventoryObject object = 1;
+}
+
+// A stack gone from the storage, as when the guild chest's stack is taken back whole. Partial.
+message StorageObjectRemovedEvent {
+  int32 uid = 1;
+}
+
+// Stacks gone from the storage, whole, as a list taken out of the bank removes them. Partial.
+message StorageObjectsRemovedEvent {
+  repeated int32 uids = 2;
+}
+
+// The kamas the storage holds now.
+message StorageKamasUpdateEvent {
+  int64 kamas = 1;
+}
+
+// Moves stacks of the inventory into the storage, whole (`main` D482). The client's own, the player's hand.
+message ExchangeTransferFromInventoryRequest {
+  repeated int32 uids = 1;
+}
+
+// Moves stacks of the storage into the inventory, whole: the bank's list take (`main` D580). The client's own.
+message ExchangeTransferToInventoryRequest {
+  repeated int32 uids = 1;
+}
+
+// Moves every stack of the storage into the inventory: the bank's take of everything. The client's own.
+message ExchangeTransferAllToInventoryRequest {
+  int32 kind = 1;
+}
+
+// Moves a quantity of a stack between the inventory and the storage: positive into the storage, negative out. The
+// client's own. Partial.
+message ExchangeObjectMoveRequest {
+  int32 uid = 1;
+  int32 quantity = 3;
+}
+
+// Moves kamas between the inventory and the storage: positive into the storage, negative out. The client's own. Partial.
+message ExchangeKamasRequest {
+  int64 quantity = 1;
 }

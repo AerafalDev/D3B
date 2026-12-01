@@ -1,190 +1,215 @@
 {
   "build": "3.7.14.18",
-  "connections": 146,
-  "frames": 9184706,
+  "connections": 136,
+  "frames": 6754069,
   "messages": {
     "CharacterLevelUpEvent": {
-      "understood": 275,
+      "understood": 249,
       "read": 0,
       "notTrusted": 0
     },
     "CharacterSelectionEvent": {
       "understood": 0,
-      "read": 134,
+      "read": 125,
       "notTrusted": 0
     },
     "CharacterStatsEvent": {
       "understood": 0,
-      "read": 11149,
+      "read": 8652,
       "notTrusted": 0
     },
     "ContextCreationEvent": {
-      "understood": 6731,
+      "understood": 5218,
       "read": 0,
       "notTrusted": 0
     },
     "ContextDestroyEvent": {
-      "understood": 6731,
+      "understood": 5218,
       "read": 0,
       "notTrusted": 0
     },
     "DialogLeaveEvent": {
-      "understood": 5171,
+      "understood": 4908,
       "read": 0,
       "notTrusted": 0
     },
     "DialogLeaveRequest": {
-      "understood": 3038,
+      "understood": 2756,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ExchangeKamasRequest": {
+      "understood": 69,
       "read": 0,
       "notTrusted": 0
     },
     "ExchangeLeaveEvent": {
-      "understood": 1785,
-      "read": 58,
+      "understood": 1663,
+      "read": 52,
+      "notTrusted": 0
+    },
+    "ExchangeObjectMoveRequest": {
+      "understood": 982,
+      "read": 0,
       "notTrusted": 0
     },
     "ExchangeStartedWithPlayerEvent": {
       "understood": 0,
-      "read": 58,
+      "read": 52,
       "notTrusted": 0
     },
     "ExchangeStartedWithStorageEvent": {
       "understood": 0,
-      "read": 1104,
+      "read": 990,
       "notTrusted": 0
     },
     "ExchangeStartedWithTabbedStorageEvent": {
       "understood": 0,
-      "read": 593,
+      "read": 589,
+      "notTrusted": 0
+    },
+    "ExchangeTransferAllToInventoryRequest": {
+      "understood": 2,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ExchangeTransferFromInventoryRequest": {
+      "understood": 266,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ExchangeTransferToInventoryRequest": {
+      "understood": 116,
+      "read": 0,
       "notTrusted": 0
     },
     "FightEndEvent": {
       "understood": 0,
-      "read": 3295,
+      "read": 2543,
       "notTrusted": 0
     },
     "InteractiveElementUpdatedEvent": {
-      "understood": 100596,
-      "read": 105120,
+      "understood": 81310,
+      "read": 84746,
       "notTrusted": 0
     },
     "InteractiveUseEndedEvent": {
-      "understood": 95527,
+      "understood": 77202,
       "read": 0,
       "notTrusted": 0
     },
     "InteractiveUseErrorEvent": {
-      "understood": 909,
+      "understood": 883,
       "read": 0,
       "notTrusted": 0
     },
     "InteractiveUseRequest": {
-      "understood": 1703,
+      "understood": 1055,
       "read": 0,
       "notTrusted": 0
     },
     "InteractiveUsedEvent": {
-      "understood": 98416,
-      "read": 21743,
+      "understood": 79477,
+      "read": 17435,
       "notTrusted": 0
     },
     "InventoryContentEvent": {
       "understood": 6,
-      "read": 361,
+      "read": 339,
       "notTrusted": 0
     },
     "InventoryWeightEvent": {
-      "understood": 116040,
+      "understood": 93287,
       "read": 0,
       "notTrusted": 0
     },
     "JobDescriptionEvent": {
       "understood": 0,
-      "read": 134,
+      "read": 125,
       "notTrusted": 0
     },
     "JobExperiencesEvent": {
-      "understood": 95673,
+      "understood": 77340,
       "read": 0,
       "notTrusted": 0
     },
     "JobLevelUpEvent": {
       "understood": 0,
-      "read": 844,
+      "read": 717,
       "notTrusted": 0
     },
     "KamasUpdateEvent": {
-      "understood": 6153,
+      "understood": 5944,
       "read": 0,
       "notTrusted": 0
     },
     "LifeRegenEndEvent": {
-      "understood": 3323,
+      "understood": 2555,
       "read": 0,
       "notTrusted": 0
     },
     "LifeRegenStartEvent": {
-      "understood": 3449,
+      "understood": 2672,
       "read": 0,
       "notTrusted": 0
     },
     "MapActorRemovedEvent": {
-      "understood": 39909,
+      "understood": 32666,
       "read": 0,
       "notTrusted": 0
     },
     "MapActorShownEvent": {
       "understood": 0,
-      "read": 43893,
+      "read": 36299,
       "notTrusted": 0
     },
     "MapChangeRequest": {
-      "understood": 5896,
+      "understood": 4295,
       "read": 0,
       "notTrusted": 0
     },
     "MapCurrentEvent": {
-      "understood": 187393,
+      "understood": 152938,
       "read": 0,
       "notTrusted": 0
     },
     "MapInformationEvent": {
       "understood": 0,
-      "read": 184929,
+      "read": 151101,
       "notTrusted": 0
     },
     "MapInformationRequest": {
-      "understood": 187389,
+      "understood": 152936,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementCancelRequest": {
-      "understood": 123,
+      "understood": 85,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementConfirmRequest": {
-      "understood": 274155,
+      "understood": 222016,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementConfirmResponse": {
-      "understood": 274155,
+      "understood": 222016,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementEvent": {
       "understood": 0,
-      "read": 465256,
+      "read": 365337,
       "notTrusted": 0
     },
     "MapMovementRefusedEvent": {
-      "understood": 1447,
+      "understood": 1151,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementRequest": {
-      "understood": 17927,
+      "understood": 11909,
       "read": 0,
       "notTrusted": 0
     },
@@ -194,32 +219,32 @@
       "notTrusted": 0
     },
     "NpcActionRequest": {
-      "understood": 750,
+      "understood": 648,
       "read": 0,
       "notTrusted": 0
     },
     "NpcDialogCreationEvent": {
-      "understood": 1770,
+      "understood": 1555,
       "read": 0,
       "notTrusted": 0
     },
     "NpcDialogQuestionEvent": {
-      "understood": 997,
-      "read": 1918,
+      "understood": 840,
+      "read": 1684,
       "notTrusted": 0
     },
     "NpcDialogReplyRequest": {
-      "understood": 1799,
+      "understood": 1559,
       "read": 0,
       "notTrusted": 0
     },
     "ObjectAddedEvent": {
-      "understood": 6128,
-      "read": 3676,
+      "understood": 5129,
+      "read": 3207,
       "notTrusted": 0
     },
     "ObjectDeletedEvent": {
-      "understood": 5722,
+      "understood": 5174,
       "read": 0,
       "notTrusted": 0
     },
@@ -229,28 +254,58 @@
       "notTrusted": 0
     },
     "ObjectObtainedEvent": {
-      "understood": 85055,
+      "understood": 68865,
       "read": 0,
       "notTrusted": 0
     },
     "ObjectQuantityEvent": {
-      "understood": 101646,
-      "read": 1085,
+      "understood": 80794,
+      "read": 1037,
       "notTrusted": 0
     },
     "ObjectsAddedEvent": {
-      "understood": 160,
+      "understood": 155,
       "read": 97,
       "notTrusted": 0
     },
     "ObjectsDeletedEvent": {
-      "understood": 766,
+      "understood": 646,
       "read": 0,
       "notTrusted": 0
     },
     "StatedElementUpdatedEvent": {
-      "understood": 205533,
+      "understood": 165884,
       "read": 0,
+      "notTrusted": 0
+    },
+    "StorageContentEvent": {
+      "understood": 319,
+      "read": 1260,
+      "notTrusted": 0
+    },
+    "StorageKamasUpdateEvent": {
+      "understood": 154,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "StorageObjectRemovedEvent": {
+      "understood": 1093,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "StorageObjectUpdateEvent": {
+      "understood": 2639,
+      "read": 195,
+      "notTrusted": 0
+    },
+    "StorageObjectsRemovedEvent": {
+      "understood": 185,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "StorageObjectsUpdateEvent": {
+      "understood": 625,
+      "read": 173,
       "notTrusted": 0
     }
   }

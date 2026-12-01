@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use super::around::{Around, on_the_map};
 use super::fight::Reading;
-use super::inventory::Inventory;
+use super::inventory::{Inventory, Storage};
 use super::jobs::Jobs;
 use super::latch::dialogs::{self, Dialogs, Exchange, Left, Opened};
 use super::latch::moves::{self, Arrival, Heard, Moves, Named};
@@ -112,6 +112,8 @@ pub(crate) struct View {
     pub inventory: Option<Inventory>,
     /// Its professions, once entering the game listed them.
     pub jobs: Option<Jobs>,
+    /// The storage open, once its content came.
+    pub storage: Option<Storage>,
 }
 
 /// The protocol's dropped count when each part was last refreshed.
@@ -150,6 +152,7 @@ pub(crate) struct Character {
     heard: u64,
     inventory: Option<Inventory>,
     jobs: Option<Jobs>,
+    storage: Option<Storage>,
 }
 
 impl Character {
@@ -203,9 +206,7 @@ impl Character {
             },
             Message::MapCurrentEvent(current) => {
                 if self.map_id != Some(current.map_id) {
-                    self.cell = None;
-                    self.around = Around::default();
-                    self.dialogs.close();
+                    self.left_the_map();
                 }
                 self.map_id = Some(current.map_id);
                 self.refreshed.map = dropped;
@@ -250,7 +251,10 @@ impl Character {
             }
             Message::MapActorRemovedEvent(removed) => self.around.removed(removed.actor_id),
             Message::FightEndEvent(end) => self.ended(end),
-            message if self.inventory_message(message, dropped) || self.jobs_message(message, dropped) => {}
+            message
+                if self.inventory_message(message, dropped)
+                    || self.jobs_message(message, dropped)
+                    || self.storage_message(message) => {}
             Message::InteractiveElementUpdatedEvent(updated) if self.context != Some(Context::Fight) => {
                 if let Some(element) = &updated.element {
                     self.around.interactive(element);
@@ -296,6 +300,49 @@ impl Character {
             Message::ObjectMovementEvent(moved) => {
                 self.change_inventory(|inventory| inventory.moved(moved.uid, moved.position));
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Reads `message` if it is one of an open storage's: its content as it opens, then each change of its stacks and
+    /// kamas; a change with no storage open changes nothing, and the exchange's end closes it.
+    fn storage_message(&mut self, message: &Message) -> bool {
+        let storage = &mut self.storage;
+        match message {
+            Message::StorageContentEvent(content) => {
+                *storage = Some(Storage {
+                    stacks: Inventory::of(&content.objects),
+                    kamas: content.kamas,
+                    kind: self.dialogs.exchange.map(|exchange| exchange.kind),
+                });
+            }
+            Message::StorageObjectsUpdateEvent(updated) => {
+                if let Some(storage) = storage {
+                    storage.stacks.add(&updated.objects);
+                }
+            }
+            Message::StorageObjectUpdateEvent(updated) => {
+                if let Some(storage) = storage {
+                    storage.stacks.add(updated.object.as_slice());
+                }
+            }
+            Message::StorageObjectRemovedEvent(removed) => {
+                if let Some(storage) = storage {
+                    storage.stacks.remove(&[removed.uid]);
+                }
+            }
+            Message::StorageObjectsRemovedEvent(removed) => {
+                if let Some(storage) = storage {
+                    storage.stacks.remove(&removed.uids);
+                }
+            }
+            Message::StorageKamasUpdateEvent(kamas) => {
+                if let Some(storage) = storage {
+                    storage.kamas = kamas.kamas;
+                }
+            }
+            Message::ExchangeLeaveEvent(_) => *storage = None,
             _ => return false,
         }
         true
@@ -358,6 +405,11 @@ impl Character {
             | Message::InteractiveUseRequest(_)
             | Message::NpcActionRequest(_)
             | Message::NpcDialogReplyRequest(_)
+            | Message::ExchangeTransferFromInventoryRequest(_)
+            | Message::ExchangeTransferToInventoryRequest(_)
+            | Message::ExchangeTransferAllToInventoryRequest(_)
+            | Message::ExchangeObjectMoveRequest(_)
+            | Message::ExchangeKamasRequest(_)
                 if !fight =>
             {
                 self.moves.client_moved = Some(heard);
@@ -426,11 +478,21 @@ impl Character {
         self.heard = heard.n;
     }
 
+    /// A new map named: the cell and what was around are no longer known, and no dialog, exchange or storage
+    /// outlives it.
+    fn left_the_map(&mut self) {
+        self.cell = None;
+        self.around = Around::default();
+        self.dialogs.close();
+        self.storage = None;
+    }
+
     /// A fight started at `at`: its positions are `fight`'s, so what was around and the cell are no longer known, the
     /// regeneration ends, and no dialog or exchange outlives it.
     fn fight_started(&mut self, at: Instant) {
         self.context = Some(Context::Fight);
         self.dialogs.close();
+        self.storage = None;
         self.cell = None;
         self.around = Around::default();
         self.life.stop(at);
@@ -511,6 +573,7 @@ impl Character {
             dialogs: self.dialogs.clone(),
             inventory: self.inventory.clone(),
             jobs: self.jobs.clone(),
+            storage: self.storage.clone(),
         }
     }
 }

@@ -16,73 +16,76 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 65 of 143 | 65 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 65 of 143 | 65 | 2 | 146 connections, 9,184,706 frames | 0 |
+| 3.7.13.17 | 76 of 146 | 76 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 76 of 146 | 76 | 2 | 136 connections, 6,754,069 frames | 0 |
 
 ## Movement
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| MapMovementRequest | client | `jok`, decoded, encoded, 5 frames | `jok`, decoded, encoded, 17,927 frames | `map.moveToCell` |
-| MapMovementEvent | server | `jnz`, decoded, 13 frames, [measured](checklists/protocol.md) | `jnz`, decoded, 465,256 frames | `map.cellId` |
-| MapMovementConfirmRequest | client | `jny`, decoded, 5 frames | `jny`, decoded, 274,155 frames | `map.moveToCell` |
-| MapMovementConfirmResponse | server | `jpk`, decoded, 5 frames | `jpk`, decoded, 274,155 frames | — |
-| MapMovementRefusedEvent | server | `jpc`, decoded | `jpc`, decoded, 1,447 frames | `map.moveToCell` |
-| MapMovementCancelRequest | client | `jpj`, decoded | `jpj`, decoded, 123 frames | — |
-| MapChangeRequest | client | `joc`, decoded, encoded | `joc`, decoded, encoded, 5,896 frames | `map.changeMap`, `map.moveToward` |
+| MapMovementRequest | client | `jok`, decoded, encoded, 5 frames | `jok`, decoded, encoded, 11,909 frames | `map.moveToCell` |
+| MapMovementEvent | server | `jnz`, decoded, 13 frames, [measured](checklists/protocol.md) | `jnz`, decoded, 365,337 frames | `map.cellId` |
+| MapMovementConfirmRequest | client | `jny`, decoded, 5 frames | `jny`, decoded, 222,016 frames | `map.moveToCell` |
+| MapMovementConfirmResponse | server | `jpk`, decoded, 5 frames | `jpk`, decoded, 222,016 frames | — |
+| MapMovementRefusedEvent | server | `jpc`, decoded | `jpc`, decoded, 1,151 frames | `map.moveToCell` |
+| MapMovementCancelRequest | client | `jpj`, decoded | `jpj`, decoded, 85 frames | — |
+| MapChangeRequest | client | `joc`, decoded, encoded | `joc`, decoded, encoded, 4,295 frames | `map.changeMap`, `map.moveToward` |
 
 ## Maps
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| MapCurrentEvent | server | `jow`, decoded, 5 frames, [measured](checklists/protocol.md) | `jow`, decoded, 187,393 frames | `map.currentMapId`, `map.currentMap` |
-| MapInformationRequest | client | `kjt`, decoded, 5 frames, [measured](checklists/protocol.md) | `kjt`, decoded, 187,389 frames | — |
-| MapInformationEvent | server | `jnj`, decoded, 5 frames, [measured](checklists/protocol.md) | `jnj`, decoded, 184,929 frames | `map.cellId`, `map.npcs`, `map.monsterGroups`, `map.getInteractives` |
-| MapActorShownEvent | server | `jns`, decoded, 10 frames, [measured](checklists/protocol.md) | `jns`, decoded, 43,893 frames | `map.monsterGroups`, `map.npcs` |
-| MapActorRemovedEvent | server | `kjz`, decoded, 5 frames, [measured](checklists/protocol.md) | `kjz`, decoded, 39,909 frames | `map.monsterGroups`, `map.npcs` |
+| MapCurrentEvent | server | `jow`, decoded, 5 frames, [measured](checklists/protocol.md) | `jow`, decoded, 152,938 frames | `map.currentMapId`, `map.currentMap` |
+| MapInformationRequest | client | `kjt`, decoded, 5 frames, [measured](checklists/protocol.md) | `kjt`, decoded, 152,936 frames | — |
+| MapInformationEvent | server | `jnj`, decoded, 5 frames, [measured](checklists/protocol.md) | `jnj`, decoded, 151,101 frames | `map.cellId`, `map.npcs`, `map.monsterGroups`, `map.getInteractives` |
+| MapActorShownEvent | server | `jns`, decoded, 10 frames, [measured](checklists/protocol.md) | `jns`, decoded, 36,299 frames | `map.monsterGroups`, `map.npcs` |
+| MapActorRemovedEvent | server | `kjz`, decoded, 5 frames, [measured](checklists/protocol.md) | `kjz`, decoded, 32,666 frames | `map.monsterGroups`, `map.npcs` |
 
 ## Interactives
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| InteractiveUseRequest | client | `itz`, decoded | `itz`, decoded, 1,703 frames | `map.useInteractive`, `map.gather`, `map.door` |
-| InteractiveUsedEvent | server | `itv`, decoded | `itv`, decoded, 120,159 frames | `map.gather`, `map.door` |
-| InteractiveUseErrorEvent | server | `ity`, decoded | `ity`, decoded, 909 frames | `map.gather`, `map.useInteractive` |
-| InteractiveUseEndedEvent | server | `itt`, decoded | `itt`, decoded, 95,527 frames | `map.gather` |
-| InteractiveElementUpdatedEvent | server | `itx`, decoded, [measured](checklists/protocol.md) | `itx`, decoded, 205,716 frames | `map.getInteractives`, `map.getResources` |
-| StatedElementUpdatedEvent | server | `itw`, decoded, [measured](checklists/protocol.md) | `itw`, decoded, 205,533 frames | `map.getResources`, `map.waitInteractiveState` |
+| InteractiveUseRequest | client | `itz`, decoded | `itz`, decoded, 1,055 frames | `map.useInteractive`, `map.gather`, `map.door` |
+| InteractiveUsedEvent | server | `itv`, decoded | `itv`, decoded, 96,912 frames | `map.gather`, `map.door` |
+| InteractiveUseErrorEvent | server | `ity`, decoded | `ity`, decoded, 883 frames | `map.gather`, `map.useInteractive` |
+| InteractiveUseEndedEvent | server | `itt`, decoded | `itt`, decoded, 77,202 frames | `map.gather` |
+| InteractiveElementUpdatedEvent | server | `itx`, decoded, [measured](checklists/protocol.md) | `itx`, decoded, 166,056 frames | `map.getInteractives`, `map.getResources` |
+| StatedElementUpdatedEvent | server | `itw`, decoded, [measured](checklists/protocol.md) | `itw`, decoded, 165,884 frames | `map.getResources`, `map.waitInteractiveState` |
 
 ## NPCs
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| NpcActionRequest | client | `ilt`, decoded | `ilt`, decoded, 750 frames | `npc.npc`, `npc.npcBank` |
+| NpcActionRequest | client | `ilt`, decoded | `ilt`, decoded, 648 frames | `npc.npc`, `npc.npcBank` |
 | NpcActionErrorEvent | server | `ilm`, decoded | `ilm`, decoded, 6 frames | `npc.npc` |
-| NpcDialogCreationEvent | server | `ilx`, decoded | `ilx`, decoded, 1,770 frames | `npc.isInDialog` |
-| NpcDialogQuestionEvent | server | `ilf`, decoded | `ilf`, decoded, 2,915 frames | `npc.getQuestionId`, `npc.getResponses` |
-| NpcDialogReplyRequest | client | `iky`, decoded | `iky`, decoded, 1,799 frames | `npc.reply` |
-| DialogLeaveEvent | server | `kis`, decoded | `kis`, decoded, 5,171 frames | `npc.isInDialog`, `npc.leaveDialog` |
+| NpcDialogCreationEvent | server | `ilx`, decoded | `ilx`, decoded, 1,555 frames | `npc.isInDialog` |
+| NpcDialogQuestionEvent | server | `ilf`, decoded | `ilf`, decoded, 2,524 frames | `npc.getQuestionId`, `npc.getResponses` |
+| NpcDialogReplyRequest | client | `iky`, decoded | `iky`, decoded, 1,559 frames | `npc.reply` |
+| DialogLeaveEvent | server | `kis`, decoded | `kis`, decoded, 4,908 frames | `npc.isInDialog`, `npc.leaveDialog` |
 
 ## Exchanges
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| ExchangeStartedWithStorageEvent | server | `jyf`, decoded | `jyf`, decoded, 1,104 frames | `npc.npcBank` |
-| ExchangeStartedWithTabbedStorageEvent | server | `kah`, decoded | `kah`, decoded, 593 frames | `npc.npcBank` |
-| StorageContentEvent | server | — | — | `exchange.storageItems`, `exchange.storageKamas` |
-| StorageObjectsUpdateEvent | server | — | — | `exchange.storageItems` |
-| StorageObjectUpdateEvent | server | — | — | `exchange.storageItemQuantity` |
-| StorageObjectRemovedEvent | server | — | — | `exchange.storageItems` |
-| StorageKamasUpdateEvent | server | — | — | `exchange.storageKamas` |
-| ExchangeTransferFromInventoryRequest | client | — | — | `exchange.putAllItems`, `exchange.putAllItemsExcept` |
-| ExchangeObjectMoveRequest | client | — | — | `exchange.putItem`, `exchange.getItem` |
-| ExchangeKamasRequest | client | — | — | `exchange.putKamas`, `exchange.getKamas` |
-| DialogLeaveRequest | client | `kiq`, decoded | `kiq`, decoded, 3,038 frames | `exchange.leave`, `npc.leaveDialog` |
-| ExchangeLeaveEvent | server | `kbr`, decoded | `kbr`, decoded, 1,843 frames | `exchange.leave` |
+| ExchangeStartedWithStorageEvent | server | `jyf`, decoded | `jyf`, decoded, 990 frames | `npc.npcBank` |
+| ExchangeStartedWithTabbedStorageEvent | server | `kah`, decoded | `kah`, decoded, 589 frames | `npc.npcBank` |
+| StorageContentEvent | server | `irp`, decoded | `irp`, decoded, 1,579 frames | `exchange.storageItems`, `exchange.storageKamas` |
+| StorageObjectsUpdateEvent | server | `itn`, decoded | `itn`, decoded, 798 frames | `exchange.storageItems` |
+| StorageObjectUpdateEvent | server | `iqz`, decoded | `iqz`, decoded, 2,834 frames | `exchange.storageItemQuantity` |
+| StorageObjectRemovedEvent | server | `itf`, decoded | `itf`, decoded, 1,093 frames | `exchange.storageItems` |
+| StorageObjectsRemovedEvent | server | `isl`, decoded | `isl`, decoded, 185 frames | `exchange.storageItems` |
+| StorageKamasUpdateEvent | server | `ita`, decoded | `ita`, decoded, 154 frames | `exchange.storageKamas` |
+| ExchangeTransferFromInventoryRequest | client | `jyk`, decoded | `jyk`, decoded, 266 frames | `exchange.putAllItems`, `exchange.putAllItemsExcept` |
+| ExchangeTransferToInventoryRequest | client | `kbp`, decoded | `kbp`, decoded, 116 frames | — |
+| ExchangeTransferAllToInventoryRequest | client | `kaw`, decoded | `kaw`, decoded, 2 frames | — |
+| ExchangeObjectMoveRequest | client | `jys`, decoded | `jys`, decoded, 982 frames | `exchange.putItem`, `exchange.getItem` |
+| ExchangeKamasRequest | client | `jyj`, decoded | `jyj`, decoded, 69 frames | `exchange.putKamas`, `exchange.getKamas` |
+| DialogLeaveRequest | client | `kiq`, decoded | `kiq`, decoded, 2,756 frames | `exchange.leave`, `npc.leaveDialog` |
+| ExchangeLeaveEvent | server | `kbr`, decoded | `kbr`, decoded, 1,715 frames | `exchange.leave` |
 | ExchangePlayerRequest | client | — | — | `exchange.requestById` |
 | ExchangeRequestedEvent | server | — | — | `exchange.waitForRequest` |
 | ExchangeAcceptRequest | client | — | — | `exchange.accept` |
-| ExchangeStartedWithPlayerEvent | server | `kbc`, decoded | `kbc`, decoded, 58 frames | `exchange.waitForRequest` |
+| ExchangeStartedWithPlayerEvent | server | `kbc`, decoded | `kbc`, decoded, 52 frames | `exchange.waitForRequest` |
 | ExchangeObjectsAddedEvent | server | — | — | `exchange.theirItems` |
 | ExchangeReadyRequest | client | — | — | `exchange.ready` |
 | ExchangeReadyEvent | server | — | — | `exchange.waitForValidation` |
@@ -91,26 +94,26 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| InventoryContentEvent | server | `irl`, decoded | `irl`, decoded, 367 frames | `inventory.list`, `inventory.count` |
-| ObjectAddedEvent | server | `iqx`, decoded | `iqx`, decoded, 9,804 frames | `inventory.list`, `inventory.countItem` |
-| ObjectsAddedEvent | server | `isg`, decoded | `isg`, decoded, 257 frames | `inventory.list` |
-| ObjectQuantityEvent | server | `irx`, decoded | `irx`, decoded, 102,731 frames | `inventory.countItem` |
-| ObjectDeletedEvent | server | `iqm`, decoded | `iqm`, decoded, 5,722 frames | `inventory.list` |
-| ObjectsDeletedEvent | server | `iru`, decoded | `iru`, decoded, 766 frames | `inventory.list` |
+| InventoryContentEvent | server | `irl`, decoded | `irl`, decoded, 345 frames | `inventory.list`, `inventory.count` |
+| ObjectAddedEvent | server | `iqx`, decoded | `iqx`, decoded, 8,336 frames | `inventory.list`, `inventory.countItem` |
+| ObjectsAddedEvent | server | `isg`, decoded | `isg`, decoded, 252 frames | `inventory.list` |
+| ObjectQuantityEvent | server | `irx`, decoded | `irx`, decoded, 81,831 frames | `inventory.countItem` |
+| ObjectDeletedEvent | server | `iqm`, decoded | `iqm`, decoded, 5,174 frames | `inventory.list` |
+| ObjectsDeletedEvent | server | `iru`, decoded | `iru`, decoded, 646 frames | `inventory.list` |
 | ObjectMovementEvent | server | `iqn`, decoded | `iqn`, decoded, 216 frames | `inventory.isEquipped` |
-| ObjectObtainedEvent | server | `isz`, decoded | `isz`, decoded, 85,055 frames | `inventory.countItem` |
+| ObjectObtainedEvent | server | `isz`, decoded | `isz`, decoded, 68,865 frames | `inventory.countItem` |
 | ObjectUseRequest | client | — | — | `inventory.useItem`, `inventory.useItemByGID` |
 | ObjectUseMultipleRequest | client | — | — | `inventory.useMultipleItem` |
-| InventoryWeightEvent | server | `iqq`, decoded, 2 frames, [measured](checklists/protocol.md) | `iqq`, decoded, 116,040 frames | `inventory.pods`, `inventory.podsMax` |
-| KamasUpdateEvent | server | `ith`, decoded, 2 frames, [measured](checklists/protocol.md) | `ith`, decoded, 6,153 frames | `character.kamas` |
+| InventoryWeightEvent | server | `iqq`, decoded, 2 frames, [measured](checklists/protocol.md) | `iqq`, decoded, 93,287 frames | `inventory.pods`, `inventory.podsMax` |
+| KamasUpdateEvent | server | `ith`, decoded, 2 frames, [measured](checklists/protocol.md) | `ith`, decoded, 5,944 frames | `character.kamas` |
 
 ## Jobs
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| JobDescriptionEvent | server | `ipg`, decoded | `ipg`, decoded, 134 frames | `job.list` |
-| JobExperiencesEvent | server | `ipz`, decoded | `ipz`, decoded, 95,673 frames | `job.level`, `job.xp` |
-| JobLevelUpEvent | server | `ipa`, decoded | `ipa`, decoded, 844 frames | `job.level` |
+| JobDescriptionEvent | server | `ipg`, decoded | `ipg`, decoded, 125 frames | `job.list` |
+| JobExperiencesEvent | server | `ipz`, decoded | `ipz`, decoded, 77,340 frames | `job.level`, `job.xp` |
+| JobLevelUpEvent | server | `ipa`, decoded | `ipa`, decoded, 717 frames | `job.level` |
 
 ## Texts
 
@@ -171,7 +174,7 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | FightTurnFinishRequest | client | — | — | `fight.passTurn` |
 | FightRefreshCharacterStatsEvent | server | `jtk`, decoded | `jtk`, decoded | `fight.myAP`, `fight.myMP`, `fight.myHP` |
 | RefreshCooldownEvent | server | `jti`, decoded | `jti`, decoded | `fight.spellCooldown` |
-| FightEndEvent | server | `jwp`, decoded | `jwp`, decoded, 3,295 frames | `fight.waitForFightEnd` |
+| FightEndEvent | server | `jwp`, decoded | `jwp`, decoded, 2,543 frames | `fight.waitForFightEnd` |
 
 ## Fight actions
 
@@ -199,24 +202,24 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | CharacterListRequest | client | — | — | `character.list` |
 | CharacterListEvent | server | — | — | `character.list`, `character.count` |
 | CharacterSelectionRequest | client | — | — | `character.switch` |
-| CharacterSelectionEvent | server | `ksb`, decoded, 2 frames, [measured](checklists/protocol.md) | `ksb`, decoded, 134 frames | `character.name`, `character.breed`, `character.sex` |
+| CharacterSelectionEvent | server | `ksb`, decoded, 2 frames, [measured](checklists/protocol.md) | `ksb`, decoded, 125 frames | `character.name`, `character.breed`, `character.sex` |
 
 ## Characteristics
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| CharacterStatsEvent | server | `krg`, decoded, 4 frames, [measured](checklists/protocol.md) | `krg`, decoded, 11,149 frames | `character.hp`, `character.ap`, `character.mp`, `character.energy`, `character.xp` |
-| LifeRegenStartEvent | server | `kqw`, decoded, 2 frames, [measured](checklists/live-view-life.md) | `kqw`, decoded, 3,449 frames | `character.hp` |
-| LifeRegenEndEvent | server | `kqo`, decoded | `kqo`, decoded, 3,323 frames | `character.hp`, `character.hpMax` |
-| CharacterLevelUpEvent | server | `kqp`, decoded | `kqp`, decoded, 275 frames | `character.level` |
+| CharacterStatsEvent | server | `krg`, decoded, 4 frames, [measured](checklists/protocol.md) | `krg`, decoded, 8,652 frames | `character.hp`, `character.ap`, `character.mp`, `character.energy`, `character.xp` |
+| LifeRegenStartEvent | server | `kqw`, decoded, 2 frames, [measured](checklists/live-view-life.md) | `kqw`, decoded, 2,672 frames | `character.hp` |
+| LifeRegenEndEvent | server | `kqo`, decoded | `kqo`, decoded, 2,555 frames | `character.hp`, `character.hpMax` |
+| CharacterLevelUpEvent | server | `kqp`, decoded | `kqp`, decoded, 249 frames | `character.level` |
 
 ## Context
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
 | ContextCreationRequest | client | — | — | — |
-| ContextCreationEvent | server | `kjp`, decoded, 2 frames, [measured](checklists/protocol.md) | `kjp`, decoded, 6,731 frames | `fight.isInFight` |
-| ContextDestroyEvent | server | `kjy`, decoded, 2 frames, [measured](checklists/protocol.md) | `kjy`, decoded, 6,731 frames | `fight.isInFight` |
+| ContextCreationEvent | server | `kjp`, decoded, 2 frames, [measured](checklists/protocol.md) | `kjp`, decoded, 5,218 frames | `fight.isInFight` |
+| ContextDestroyEvent | server | `kjy`, decoded, 2 frames, [measured](checklists/protocol.md) | `kjy`, decoded, 5,218 frames | `fight.isInFight` |
 
 ## Party
 

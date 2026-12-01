@@ -35,6 +35,16 @@ impl Stack {
     }
 }
 
+/// A storage open, the bank's or the guild chest's (`docs/game.md`, "Storages"): its stacks, as the inventory's, its
+/// kamas, 0 for the guild's chest, which sets none (inferred, the C# version's `exchanges.proto`, `main` D580), and the
+/// kind of the exchange it opened with, which tells them apart: 15 the bank's, 21 the guild chest's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Storage {
+    pub stacks: Inventory,
+    pub kamas: i64,
+    pub kind: Option<i32>,
+}
+
 /// The character's stacks by uid, the requests' own ids.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Inventory {

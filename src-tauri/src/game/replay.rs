@@ -138,6 +138,33 @@ fn count_dialogs(counts: &mut Counts, view: &crate::game::View, message: &Messag
     }
 }
 
+/// Counts what `message` does to the storage open on `view`.
+fn count_storages(counts: &mut Counts, view: &crate::game::View, message: &Message) {
+    let removed: &[i32] = match message {
+        Message::StorageContentEvent(_) => {
+            counts.storages += 1;
+            return;
+        }
+        Message::StorageObjectRemovedEvent(removed) => std::slice::from_ref(&removed.uid),
+        Message::StorageObjectsRemovedEvent(removed) => &removed.uids,
+        Message::StorageObjectsUpdateEvent(_) | Message::StorageObjectUpdateEvent(_) => {
+            counts.storage_changes_closed += u32::from(view.storage.is_none());
+            return;
+        }
+        _ => return,
+    };
+    let Some(storage) = &view.storage else {
+        counts.storage_changes_closed += 1;
+        return;
+    };
+    counts.storage_removed += u32::try_from(removed.len()).unwrap_or(u32::MAX);
+    let unknown = removed
+        .iter()
+        .filter(|uid| !storage.stacks.stacks.contains_key(uid))
+        .count();
+    counts.storage_removed_unknown += u32::try_from(unknown).unwrap_or(u32::MAX);
+}
+
 /// What the replay counted, over every connection.
 #[derive(Debug, Default)]
 struct Counts {
@@ -197,6 +224,12 @@ struct Counts {
     leaves_after_late: u32,
     /// The client's requests to leave in an open dialog: the player's.
     leaves_inside: u32,
+    /// Storages opened, their stacks removed while open, and those naming a stack the storage lacks; changes of stacks
+    /// with no storage open (the storage's kamas also come with none open, 129 on 2026-12-01: not counted).
+    storages: u32,
+    storage_removed: u32,
+    storage_removed_unknown: u32,
+    storage_changes_closed: u32,
 }
 
 #[test]
@@ -282,6 +315,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
             count_jobs(&mut counts, &view, message, &mut levelled);
             count_uses(&mut counts, &view, message, now);
             count_dialogs(&mut counts, &view, message, now);
+            count_storages(&mut counts, &view, message);
             counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
@@ -391,6 +425,14 @@ fn assert_measured(counts: &Counts) {
     assert!(
         counts.leaves_inside > 0 && counts.leaves_inside * 5 <= counts.leaves_after,
         "the player's leaves: {counts:?}"
+    );
+    // The storages (2026-12-01): 1,579 opened, every one of 1,836 stacks removed held, no stack changed with none open.
+    assert!(
+        counts.storages > 0
+            && counts.storage_removed > 0
+            && counts.storage_removed_unknown == 0
+            && counts.storage_changes_closed == 0,
+        "storages: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

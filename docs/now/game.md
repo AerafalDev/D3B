@@ -25,7 +25,8 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
 - F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`) and the jobs
   (`game::jobs`, `feat/game-jobs`), ready.
 - F5, reading the map's uses, NPCs, exchanges and texts: the uses (`game::latch::uses`, `feat/game-interactives`) and the
-  dialogs and exchanges opened (`game::latch::dialogs`, `feat/game-npcs`), ready; next the storages' contents, then the texts.
+  dialogs and exchanges opened (`game::latch::dialogs`, `feat/game-npcs`), and the
+  storages' contents (`feat/game-storages`), ready; next the texts.
 - Paths never blocked (the owner, 2026-12-01): `main`'s blockages studied (22 cases); B3, a refusal leaving the walk
   held (`main` D464), fixed in G4; the cell paths measured against the client's 16,088 walks, never slower; a walk's deadline and the
   confirmation's window from its path's predicted duration (`game::path::timing`, `feat/game-walk-timing`, the owner's

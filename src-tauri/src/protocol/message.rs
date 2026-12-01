@@ -130,6 +130,17 @@ messages! {
     ExchangeStartedWithTabbedStorageEvent,
     ExchangeStartedWithPlayerEvent,
     ExchangeLeaveEvent,
+    StorageContentEvent,
+    StorageObjectsUpdateEvent,
+    StorageObjectUpdateEvent,
+    StorageObjectRemovedEvent,
+    StorageObjectsRemovedEvent,
+    StorageKamasUpdateEvent,
+    ExchangeTransferFromInventoryRequest,
+    ExchangeTransferToInventoryRequest,
+    ExchangeTransferAllToInventoryRequest,
+    ExchangeObjectMoveRequest,
+    ExchangeKamasRequest,
 }
 
 #[cfg(test)]

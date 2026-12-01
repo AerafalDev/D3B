@@ -159,3 +159,105 @@ mod read_by_the_character {
         assert_eq!(fed(&[chosen(), listed(0), chosen()]).inventory, None);
     }
 }
+
+/// The storages, through the character as the app reads them.
+mod storages {
+    use std::time::Instant;
+
+    use super::object;
+    use crate::game::{Character, View};
+    use crate::protocol::Message;
+    use crate::protocol::game;
+
+    fn content() -> Message {
+        Message::StorageContentEvent(game::StorageContentEvent {
+            kamas: 9_000,
+            objects: vec![object(40, 289, 100, 63), object(41, 421, 7, 63)],
+        })
+    }
+
+    fn after(messages: &[Message]) -> View {
+        let now = Instant::now();
+        let mut character = Character::default();
+        for message in messages {
+            character.apply(message, now, 0);
+        }
+        character.view(now, 0)
+    }
+
+    fn uids(view: &View) -> Option<Vec<i32>> {
+        view.storage
+            .as_ref()
+            .map(|storage| storage.stacks.stacks.keys().copied().collect())
+    }
+
+    #[test]
+    fn the_content_gives_the_storages_stacks_and_kamas() {
+        let view = after(&[content()]);
+        assert_eq!(uids(&view), Some(vec![40, 41]));
+        assert_eq!(view.storage.as_ref().map(|storage| storage.kamas), Some(9_000));
+        assert_eq!(view.storage.map(|storage| storage.stacks.count(289)), Some(100));
+    }
+
+    #[test]
+    fn each_change_reaches_its_stack_and_the_kamas() {
+        let view = after(&[
+            content(),
+            Message::StorageObjectsUpdateEvent(game::StorageObjectsUpdateEvent {
+                objects: vec![object(40, 289, 130, 63), object(42, 8_000, 1, 63)],
+            }),
+            Message::StorageObjectUpdateEvent(game::StorageObjectUpdateEvent {
+                object: Some(object(41, 421, 2, 63)),
+            }),
+            Message::StorageObjectRemovedEvent(game::StorageObjectRemovedEvent { uid: 42 }),
+            Message::StorageKamasUpdateEvent(game::StorageKamasUpdateEvent { kamas: 8_500 }),
+        ]);
+        let storage = view.storage.unwrap_or_else(|| panic!("open"));
+        assert_eq!(storage.stacks.count(289), 130);
+        assert_eq!(storage.stacks.count(421), 2);
+        assert_eq!(storage.stacks.stacks.len(), 2);
+        assert_eq!(storage.kamas, 8_500);
+
+        let view = after(&[
+            content(),
+            Message::StorageObjectsRemovedEvent(game::StorageObjectsRemovedEvent { uids: vec![40, 41] }),
+        ]);
+        assert_eq!(uids(&view), Some(Vec::new()));
+    }
+
+    #[test]
+    fn a_change_before_the_content_changes_nothing() {
+        let view = after(&[Message::StorageKamasUpdateEvent(game::StorageKamasUpdateEvent {
+            kamas: 1,
+        })]);
+        assert_eq!(view.storage, None);
+    }
+
+    #[test]
+    fn the_exchanges_end_a_fight_or_a_new_map_closes_the_storage() {
+        let left = Message::ExchangeLeaveEvent(game::ExchangeLeaveEvent { r#type: 11 });
+        assert_eq!(after(&[content(), left]).storage, None);
+        let fight = Message::ContextCreationEvent(game::ContextCreationEvent { context: 1 });
+        assert_eq!(after(&[content(), fight]).storage, None);
+        let elsewhere = Message::MapCurrentEvent(game::MapCurrentEvent { map_id: 99 });
+        assert_eq!(after(&[content(), elsewhere]).storage, None);
+    }
+
+    #[test]
+    fn the_clients_own_moves_in_the_storage_are_the_players_hand() {
+        for request in [
+            Message::ExchangeTransferFromInventoryRequest(game::ExchangeTransferFromInventoryRequest {
+                uids: vec![10],
+            }),
+            Message::ExchangeTransferToInventoryRequest(game::ExchangeTransferToInventoryRequest { uids: vec![40] }),
+            Message::ExchangeTransferAllToInventoryRequest(game::ExchangeTransferAllToInventoryRequest { kind: 0 }),
+            Message::ExchangeObjectMoveRequest(game::ExchangeObjectMoveRequest { uid: 10, quantity: 3 }),
+            Message::ExchangeKamasRequest(game::ExchangeKamasRequest { quantity: -100 }),
+        ] {
+            assert!(
+                after(&[content(), request.clone()]).moves.client_moved.is_some(),
+                "{request:?}"
+            );
+        }
+    }
+}
