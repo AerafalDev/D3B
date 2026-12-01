@@ -48,13 +48,7 @@ and its releases stop being pre-releases, once all of these are measured in game
 - **The blueprints finished**: the editor complete, (14) to (21) in [docs/now/studio.md](docs/now/studio.md), and ergonomic.
 - **The owner's list** of quality-of-life improvements and new features, below; the owner adds and removes its items.
 
-The owner's list:
+The owner's list: none yet.
 
-- **Characters drawn as in game**, in the studio's views (portraits, the characters' cards, the live view), the studio
-  workstream's once format 7 is out. Its reference is [PyDofus/d3-ts-renderer](https://github.com/PyDofus/d3-ts-renderer),
-  a TypeScript renderer of Dofus 3's sprites. It has no licence, so it is read for ideas only, never copied or taken
-  as a dependency unless its author grants one; the sprites are read from the installed client at run time and never
-  committed. Designed by its own study (ADR 0080 to 0089).
-- **Characters moving on the map view**: in a character's live map, the character drawn as it walks, facing its
-  direction cell by cell, with the right animation (standing, walking, running, and harvesting or fighting where the
-  client has them), after the still portrait and character.
+Set aside by the owner (2026-12-01): **characters drawn as in game**, still or moving on the map view with every part of
+their look, too large for what it brings; not proposed again unless the owner asks.
