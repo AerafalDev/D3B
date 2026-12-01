@@ -1208,3 +1208,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## A master played by hand still leads (D601)
 
 - [D601](decisions/d601-follow-hand-played-master.md#d601-a-master-the-player-plays-by-hand-still-leads-its-followers-one-the-app-paused-holds-them-where-they-stand) A master the player plays by hand still leads its followers; one the app paused holds them where they stand (2026-12-01)
+
+## The app's 1.4.0 (D602)
+
+- [D602](decisions/d602-release-1-4-0.md#d602-the-apps-release-after-130-is-140-mains-last-holding-the-dungeons-rooms-attacked-again-the-harvests-safe-journeys-and-current-tier-the-keepers-other-wordings-and-a-master-played-by-hand-still-leading-its-pack-of-format-16-published-first) The app's release after 1.3.0 is 1.4.0, main's last, holding the dungeon's rooms attacked again, the harvest's safe journeys and current tier, the keepers' other wordings and a master played by hand still leading, its pack of format 16 published first (2026-12-01)
