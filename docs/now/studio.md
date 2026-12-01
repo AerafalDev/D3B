@@ -14,7 +14,7 @@ Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the
 
 ## Next
 
-- The `pt` locale (ADR 0031; `de` and `es` done), E1 to E3, E6 and E8 (U2, U4, U5 and U7
+- E1 to E3, E6 and E8 (U2, U4, U5, U7 and the five languages of ADR 0031
   done, the fake host in `src/host/`: the one picker and the words in [shell.md](../shell.md)); the editor's features as stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.
 - (15) functions opened in place, with their exits and the pure ones.

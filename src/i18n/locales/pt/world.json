@@ -1,0 +1,49 @@
+{
+  "title": "Mundo",
+  "level": "nv. {{level}}",
+  "notOnMap": "Fora do mapa",
+  "onWorld": "Em {{world}}",
+  "maps_one": "{{count}} mapa",
+  "maps_other": "{{count}} mapas",
+  "loading": "Lendo os dados do jogo…",
+  "noData": "Sem dados do jogo: {{reason}}",
+  "worlds": "Mundo exibido",
+  "map": "mapa",
+  "mapLabel": "Mapa de {{world}}: setas para mover, + e − para zoom, 0 para ajustar",
+  "fit": "Ajustar",
+  "noWorld": "Os dados do jogo não têm nenhum mapa do mundo.",
+  "search": "Buscar uma subárea",
+  "subAreas": "Subáreas do jogo",
+  "nothingFound": "Nenhuma subárea corresponde.",
+  "hints": "Indicações",
+  "hintsShown": "Indicações no mapa",
+  "hintsAll": "Mostrar tudo",
+  "hintsNone": "Ocultar tudo",
+  "kind": {
+    "zaap": "Zaaps",
+    "bank": "Bancos",
+    "dungeon": "Masmorras",
+    "workshop": "Oficinas",
+    "auctionHouse": "Casas de leilão",
+    "classPlace": "Templos de classe",
+    "transport": "Outros transportes",
+    "place": "Outros lugares",
+    "passage": "Passagens"
+  },
+  "details": {
+    "none": "Escolha uma subárea na visão ou no mapa.",
+    "subArea": "Subárea do jogo · {{area}}",
+    "level": "Nível",
+    "maps": "Mapas",
+    "noMonster": "Nenhum",
+    "kinds_one": "{{count}} tipo",
+    "kinds_other": "{{count}} tipos",
+    "noResource": "Nenhum recurso.",
+    "zoneOf": "Zona de"
+  },
+  "choosing": {
+    "banner": "{{who}}: clique em uma subárea para torná-la a Zona dele.",
+    "bannerMap": "{{who}}: clique em um mapa para escolhê-lo.",
+    "escape": "Esc"
+  }
+}

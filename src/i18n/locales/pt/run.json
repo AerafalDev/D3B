@@ -1,0 +1,65 @@
+{
+  "play": "Iniciar",
+  "stop": "Parar",
+  "chooseBlueprint": "Escolha um blueprint para iniciar",
+  "notifyMenu": "Notificar quando uma execução termina ou trava",
+  "notice": {
+    "finished": "{{name}} terminou",
+    "blocked": "{{name}} está bloqueado"
+  },
+  "line": {
+    "noBlueprint": "Escolha um blueprint para iniciar",
+    "stopped": "Parado · Inicie para rodar “{{blueprint}}”",
+    "running": "{{blueprint}} · em execução",
+    "runningUnnamed": "Em execução",
+    "away": "Aguardando · personagem desconectado",
+    "fight": "Aguardando · combate em andamento, jogue-o manualmente",
+    "paused": "Pausado · Inicie para retomar",
+    "finished": "Finalizado · o personagem continua conectado",
+    "blocked": "Bloqueado · {{reason}}"
+  },
+  "reason": {
+    "nothingSent": "nada enviado ao jogo há 10 min",
+    "died": "o personagem morreu",
+    "withoutPause": "nós demais seguidos sem esperar",
+    "tooDeep": "chamadas profundas demais",
+    "noProgress": "nenhum progresso há 15 min"
+  },
+  "failed": {
+    "noSuchCharacter": "{{name}} não foi iniciado: o arquivo dele sumiu.",
+    "noFolder": "{{name}} não foi iniciado: o sistema não indica nenhuma pasta para seus arquivos.",
+    "noBlueprint": "{{name}} não foi iniciado: escolha um blueprint primeiro.",
+    "noSuchBlueprint": "{{name}} não foi iniciado: o blueprint dele sumiu.",
+    "problems": "{{name}} não foi iniciado: o blueprint dele tem {{count}} problemas, listados no editor.",
+    "noStart": "{{name}} não foi iniciado: o blueprint dele não tem Ao iniciar.",
+    "notRunnable": "{{name}} não foi iniciado: esta versão ainda não executa o nó {{kind}}.",
+    "unset": "{{name}} não foi iniciado: a variável {{variable}} não tem valor.",
+    "busy": "A execução de {{name}} não aceita comandos agora. Tente de novo.",
+    "notRead": "{{name}} não foi iniciado: {{reason}}"
+  },
+  "detail": {
+    "since": "{{node}} · há {{since}}",
+    "until": "{{node}} · há {{since}} · no máximo até {{until}}"
+  },
+  "history": {
+    "title": "Histórico",
+    "show": "Mostrar o Histórico desta execução",
+    "character": "Personagem exibido",
+    "pick": "Escolha um personagem",
+    "noCharacter": "Abra a aba de um personagem, ou escolha um acima, para ver o Histórico dele.",
+    "reading": "Lendo o Histórico…",
+    "empty": "Nada nas últimas 24 horas: os estados da execução e os textos de Notificar aparecem aqui.",
+    "noSuchCharacter": "O arquivo deste personagem sumiu.",
+    "noFolder": "O sistema não indica nenhuma pasta para seus arquivos.",
+    "notRead": "O Histórico não pôde ser lido: {{reason}}",
+    "again": "Tentar de novo"
+  },
+  "report": {
+    "save": "Salvar um relatório de bug",
+    "saved": "Relatório de bug salvo: {{file}}. Anexe-o à sua mensagem no Discord.",
+    "noSuchCharacter": "O relatório de bug não foi salvo: o arquivo deste personagem não existe mais.",
+    "noFolder": "O relatório de bug não foi salvo: o sistema não indica nenhuma pasta para seus arquivos.",
+    "notSaved": "O relatório de bug não foi salvo: {{reason}}",
+    "exists": "O relatório de bug não foi salvo: {{file}} já existe. Escolha outro nome."
+  }
+}
