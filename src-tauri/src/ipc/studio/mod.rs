@@ -5,6 +5,7 @@ pub(super) mod app;
 pub(super) mod atlas;
 pub(super) mod blueprints;
 pub(super) mod edit;
+mod fake_host;
 pub(super) mod graph;
 pub(super) mod lookup;
 pub(super) mod played;

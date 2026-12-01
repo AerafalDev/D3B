@@ -14,8 +14,8 @@ Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the
 
 ## Next
 
-- U7's blueprints on the fake host (`src/host/`, [shell.md](../shell.md)), then the `de`, `es` and `pt` locales (ADR 0031, one PR each), E1 to E3, E6 and E8 (U2, U4 and U5
-  done: the one picker and the words in [shell.md](../shell.md)); the editor's features as stacked branches, ready to merge.
+- The `de`, `es` and `pt` locales (ADR 0031, one PR each), E1 to E3, E6 and E8 (U2, U4, U5 and U7
+  done, the fake host in `src/host/`: the one picker and the words in [shell.md](../shell.md)); the editor's features as stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.
 - (15) functions opened in place, with their exits and the pure ones.
 - (16) events: priority, re-arming, modes, the defaults, and the events of mine declared.

@@ -237,7 +237,7 @@ fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
 
 /// D3B's blueprints, then mine in the order of their files, and the files kept; an error only for a bug of this
 /// version, D3B's own not reading.
-fn list(store: Option<&Store>) -> Result<BlueprintList, ListError> {
+pub(super) fn list(store: Option<&Store>) -> Result<BlueprintList, ListError> {
     let given = bot::given().map_err(|error| ListError::GivenUnread {
         reason: error.to_string(),
     })?;

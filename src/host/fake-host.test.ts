@@ -20,7 +20,7 @@ describe("the fake host", () => {
 
   it("refuses a command it does not answer yet, as the back end rejects one, and answers the window's with nothing", () => {
     const state = freshState();
-    expect(() => answer(state, "blueprint_graphs", { id: "x" })).toThrow("does not answer blueprint_graphs yet");
+    expect(() => answer(state, "preview_shared", { path: "x" })).toThrow("does not answer preview_shared yet");
     expect(answer(state, "plugin:window|close", {})).toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe("the fake host", () => {
     const stop = await events.runChanged.listen((event) => {
       told.push(event.payload);
     });
-    const key = keyOf(70_001);
+    const key = keyOf(70_002);
     await expect(commands.playCharacter(key)).rejects.toEqual({ kind: "noBlueprint" });
     await commands.setCharacterBlueprint(key, "harvest");
     await commands.playCharacter(key);
@@ -124,7 +124,7 @@ describe("the fake host", () => {
     expect(told.map((one) => one.status.state)).toEqual(["running", "paused"]);
     expect(await commands.characterRuns()).toEqual([{ key, status: { state: "paused" }, blueprint: "harvest" }]);
     expect((await commands.characterHistory(key)).map((entry) => entry.kind)).toEqual(["run", "run"]);
-    expect(state.characters[0]?.blueprint).toBe("harvest");
+    expect(state.characters[1]?.blueprint).toBe("harvest");
   });
 
   it("does nothing at Pause or Stop without a run, resumes a paused run with its blueprint, and stops it without one", () => {

@@ -13,6 +13,7 @@
       "!**/target",
       "!src-tauri/gen",
       "!src/bindings.ts",
+      "!src/host/given-blueprints.json",
       "!data",
       "!tools/extractor/tests/fixtures",
       "!src-tauri/blueprints"
