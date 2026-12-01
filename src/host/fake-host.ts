@@ -1,5 +1,6 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { AppInfo_Serialize, RelayStatus_Serialize, Settings } from "@/bindings.ts";
+import { blueprintCommands } from "./fake-blueprints.ts";
 import { markFakeHost } from "./fake-flag.ts";
 import { runCommands } from "./fake-runs.ts";
 import { type FakeState, freshState } from "./fake-state.ts";
@@ -35,7 +36,7 @@ export const FAKE_COMMANDS: Record<string, Handler> = {
   // The Protocol view watches no frame: the fake host relays no game.
   inspector_watch: () => [],
   inspector_frame: () => ({ kind: "gone" }),
-  blueprints: () => ({ blueprints: [], kept: [] }),
+  ...blueprintCommands,
   ...zoneCommands,
   ...runCommands,
 };

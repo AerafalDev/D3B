@@ -8,6 +8,7 @@ const IGNORED = [
   /^bun\.lock$/,
   /Cargo\.lock$/,
   /^src\/bindings\.ts$/,
+  /^src\/host\/given-blueprints\.json$/,
   /^docs\/protocol-coverage\.md$/,
   /^src-tauri\/protocol\/replay\//,
   /^src\/components\/(ui|flow)\//,

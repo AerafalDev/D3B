@@ -375,7 +375,7 @@ pub struct AddsView {
 }
 
 /// The pins `does`'s kind numbers, if any.
-fn adds(does: &Does) -> Option<AddsView> {
+pub(super) fn adds(does: &Does) -> Option<AddsView> {
     let Does::Kind(kind) = does else {
         return None;
     };
