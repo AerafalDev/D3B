@@ -141,6 +141,7 @@ messages! {
     ExchangeTransferAllToInventoryRequest,
     ExchangeObjectMoveRequest,
     ExchangeKamasRequest,
+    AlterationsSnapshotEvent,
 }
 
 #[cfg(test)]

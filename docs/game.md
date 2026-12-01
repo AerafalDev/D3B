@@ -53,7 +53,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Interactives | the character's use started, refused, ended; the client's own use | `InteractiveUsedEvent`, `InteractiveUseErrorEvent`, `InteractiveUseEndedEvent`, `InteractiveUseRequest` | verified (F5) |
 | NPCs | a dialog's question and replies, an action refused; the client's talk, reply and leave | `NpcDialogQuestionEvent`, `NpcActionErrorEvent`, `NpcActionRequest`, `NpcDialogReplyRequest`, `DialogLeaveRequest` | verified (F5) |
 | Exchanges | the open storage's stacks and kamas; the client's own moves in it | `StorageContentEvent`, `Storage*Event`, `ExchangeTransfer*Request`, `ExchangeObjectMoveRequest`, `ExchangeKamasRequest` | verified (F5) |
-| Texts | states (alterations), the server's texts | `AlterationsSnapshotEvent`, `AlterationAddedEvent`, `TextInformationEvent` | not decoded yet (F5) |
+| Texts | the server's last text; the alterations (states) | `TextInformationEvent`, `AlterationsSnapshotEvent` | verified (F5) |
 | Fights | fights won and lost | `FightEndEvent` | verified |
 | Fights | the fight: placement, fighters, turns, challenges | `Fight*Event`, `Challenge*Event`, `EntitiesDispositionEvent` | not decoded yet (F6) |
 | Fight actions | what each action did: life, points, buffs | `GameActionFightEvent`, `FightEffectsEvent`, `FightBuffEndEvent` | not decoded yet (F6) |
@@ -116,6 +116,13 @@ tick, sends its view when it changed.
   end, a fight or a new map closes it. Of 1,579 storages opened, every one of 1,836 stacks removed was held, and no
   stack changed with none open; the storage's kamas also come with no exchange open (129), which changes nothing. The
   client's own moves in it (stacks in and out, a quantity, kamas) are the player's hand.
+- **Texts and alterations** (`game::latch::texts`, verified on the owner's captures of 3.7.14.18): the view latches
+  the server's last text (`TextInformationEvent`: its id, its kind, 0 an information and 1 an error, and its
+  parameters), with the walks' ranks, so that an act reads the server's word on its own request: a teleport refused,
+  a zaap's cost (`main` D84); fights read their own (`game/fight/`). The alterations, each one's id and what is left of
+  it, come whole in `AlterationsSnapshotEvent`, always after the selection (2,668 of 2,668); the C# version's
+  `AlterationAddedEvent` and the two other messages holding an alteration are in no capture of the owner's, so they
+  are not pinned yet.
 - **Pods** (verified): `InventoryWeightEvent`, sent on entering the game and after every inventory change.
 - **Kamas** (verified, 480 of 480): `CharacterStatsEvent` field 6, then `KamasUpdateEvent` (`ith`) field 2.
 - **Also shown**, the owner's choice (2026-11-12): action points (characteristic 1), movement points (23), energy (29
@@ -361,7 +368,8 @@ another element's, an end before its use or after its first, refused, the client
 the dialogs: opened, asked, over, a question without replies, an action refused, the client's talk and reply, a leave
 in a dialog, in the bank and after them, a new dialog, a new selection, the guild's chest and a trade; the replay's
 dialog steps and leaves; the storages: the content, each change, one before the content, closed by the exchange's
-end, a fight or a new map, the client's moves; the replay's stacks removed held; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
+end, a fight or a new map, the client's moves; the replay's stacks removed held; the texts: the last latched, an error, its rank after a request; the
+alterations whole at each snapshot; a new selection; the replay's snapshots after the selection; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it

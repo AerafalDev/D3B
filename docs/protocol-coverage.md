@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 76 of 146 | 76 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 76 of 146 | 76 | 2 | 136 connections, 6,754,069 frames | 0 |
+| 3.7.13.17 | 77 of 146 | 77 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 77 of 146 | 77 | 2 | 136 connections, 6,754,069 frames | 0 |
 
 ## Movement
 
@@ -119,8 +119,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| TextInformationEvent | server | `lof`, decoded | `lof`, decoded | — |
-| AlterationsSnapshotEvent | server | — | — | — |
+| TextInformationEvent | server | `lof`, decoded | `lof`, decoded, 13,352 frames | — |
+| AlterationsSnapshotEvent | server | `lxg`, decoded | `lxg`, decoded, 2,668 frames | — |
 | AlterationAddedEvent | server | — | — | — |
 
 ## Teleportation
@@ -142,12 +142,12 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
 | AttackMonsterRequest | client | — | — | `map.fightGroup`, `map.fight` |
-| FightStartingEvent | server | `jxi`, decoded | `jxi`, decoded | `fight.isInFight` |
+| FightStartingEvent | server | `jxi`, decoded | `jxi`, decoded, 2,551 frames | `fight.isInFight` |
 | FightJoinRequest | client | — | — | — |
 | FightJoinEvent | server | — | — | `fight.isInFight` |
-| FightPlacementPossiblePositionsEvent | server | `jxk`, decoded | `jxk`, decoded | `fight.getPlacementCells` |
+| FightPlacementPossiblePositionsEvent | server | `jxk`, decoded | `jxk`, decoded, 2,549 frames | `fight.getPlacementCells` |
 | FightPlacementPositionRequest | client | — | — | `fight.placeOnCell` |
-| EntitiesDispositionEvent | server | `kjl`, decoded | `kjl`, decoded | `fight.getFighterOnCell` |
+| EntitiesDispositionEvent | server | `kjl`, decoded | `kjl`, decoded, 18,288 frames | `fight.getFighterOnCell` |
 | FightOptionToggleRequest | client | — | — | — |
 | FightOptionUpdateEvent | server | — | — | — |
 | ChallengeListEvent | server | — | — | `fight.getChallenges` |
@@ -161,30 +161,30 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | ChallengeBonusChoiceSelectedEvent | server | — | — | `fight.challengeBonus` |
 | FightReadyRequest | client | — | — | `fight.ready` |
 | FightHumanReadyStateEvent | server | — | — | — |
-| FightStartEvent | server | `jxr`, decoded | `jxr`, decoded | `fight.isInFight` |
-| FightFighterShowEvent | server | `jwj`, decoded | `jwj`, decoded | `fight.getAllFighters` |
-| FightSynchronizeEvent | server | `juo`, decoded | `juo`, decoded | `fight.getAllFighters` |
-| FightTurnListEvent | server | `jvu`, decoded | `jvu`, decoded | `fight.getTurnOrder` |
-| FightNewRoundEvent | server | `jvi`, decoded | `jvi`, decoded | `fight.getTurnNumber` |
-| FightTurnEvent | server | `jvj`, decoded | `jvj`, decoded | `fight.getCurrentFighterId` |
+| FightStartEvent | server | `jxr`, decoded | `jxr`, decoded, 2,549 frames | `fight.isInFight` |
+| FightFighterShowEvent | server | `jwj`, decoded | `jwj`, decoded, 13,452 frames | `fight.getAllFighters` |
+| FightSynchronizeEvent | server | `juo`, decoded | `juo`, decoded, 2,551 frames | `fight.getAllFighters` |
+| FightTurnListEvent | server | `jvu`, decoded | `jvu`, decoded, 10,123 frames | `fight.getTurnOrder` |
+| FightNewRoundEvent | server | `jvi`, decoded | `jvi`, decoded, 9,741 frames | `fight.getTurnNumber` |
+| FightTurnEvent | server | `jvj`, decoded | `jvj`, decoded, 30,341 frames | `fight.getCurrentFighterId` |
 | FightTurnStartPlayingEvent | server | — | — | `fight.isMyTurn` |
 | FightIsTurnReadyEvent | server | — | — | — |
 | FightTurnReadyRequest | client | — | — | — |
-| FightTurnEndEvent | server | `jup`, decoded | `jup`, decoded | `fight.waitForTurn` |
+| FightTurnEndEvent | server | `jup`, decoded | `jup`, decoded, 27,799 frames | `fight.waitForTurn` |
 | FightTurnFinishRequest | client | — | — | `fight.passTurn` |
-| FightRefreshCharacterStatsEvent | server | `jtk`, decoded | `jtk`, decoded | `fight.myAP`, `fight.myMP`, `fight.myHP` |
-| RefreshCooldownEvent | server | `jti`, decoded | `jti`, decoded | `fight.spellCooldown` |
+| FightRefreshCharacterStatsEvent | server | `jtk`, decoded | `jtk`, decoded, 272,418 frames | `fight.myAP`, `fight.myMP`, `fight.myHP` |
+| RefreshCooldownEvent | server | `jti`, decoded | `jti`, decoded, 41,404 frames | `fight.spellCooldown` |
 | FightEndEvent | server | `jwp`, decoded | `jwp`, decoded, 2,543 frames | `fight.waitForFightEnd` |
 
 ## Fight actions
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| GameActionFightCastRequest | client | `jsr`, decoded | `jsr`, decoded | `fight.castSpell` |
+| GameActionFightCastRequest | client | `jsr`, decoded | `jsr`, decoded, 2,919 frames | `fight.castSpell` |
 | SequenceStartEvent | server | — | — | — |
 | SequenceEndEvent | server | — | — | — |
 | GameActionAcknowledgementRequest | client | — | — | — |
-| GameActionFightEvent | server | `jsq`, decoded | `jsq`, decoded | `fight.getActionLog`, `fight.myHP` |
+| GameActionFightEvent | server | `jsq`, decoded | `jsq`, decoded, 602,871 frames | `fight.getActionLog`, `fight.myHP` |
 | FightEffectsEvent | server | — | — | `fight.getBuffs` |
 | FightBuffEndEvent | server | — | — | `fight.getBuffs` |
 

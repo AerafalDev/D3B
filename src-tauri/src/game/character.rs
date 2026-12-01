@@ -9,6 +9,7 @@ use super::inventory::{Inventory, Storage};
 use super::jobs::Jobs;
 use super::latch::dialogs::{self, Dialogs, Exchange, Left, Opened};
 use super::latch::moves::{self, Arrival, Heard, Moves, Named};
+use super::latch::texts::{self, Text};
 use super::latch::uses::{self, Uses};
 use super::life::{Characteristics, Life, LifeNow};
 use crate::protocol::Message;
@@ -108,6 +109,10 @@ pub(crate) struct View {
     pub uses: Uses,
     /// What the game said last of the character's dialogs with NPCs.
     pub dialogs: Dialogs,
+    /// The last text the server sent.
+    pub text: Option<Text>,
+    /// The character's alterations, once a snapshot listed them: each one's id and what is left of it.
+    pub alterations: Option<Vec<(i64, i64)>>,
     /// Its stacks, once entering the game listed them.
     pub inventory: Option<Inventory>,
     /// Its professions, once entering the game listed them.
@@ -148,7 +153,9 @@ pub(crate) struct Character {
     arrival: Arrival,
     uses: Uses,
     dialogs: Dialogs,
-    /// How many latches of [`Moves`], [`Arrival`], [`Uses`] and [`Dialogs`] were written on this connection, the rank of the next.
+    text: Option<Text>,
+    alterations: Option<Vec<(i64, i64)>>,
+    /// How many latches of [`Moves`], [`Arrival`], [`Uses`], [`Dialogs`] and the texts were written on this connection, the rank of the next.
     heard: u64,
     inventory: Option<Inventory>,
     jobs: Option<Jobs>,
@@ -342,6 +349,16 @@ impl Character {
                     storage.kamas = kamas.kamas;
                 }
             }
+            // The alterations, whole at each snapshot.
+            Message::AlterationsSnapshotEvent(snapshot) => {
+                self.alterations = Some(
+                    snapshot
+                        .alterations
+                        .iter()
+                        .map(|alteration| (alteration.alteration_id, alteration.remaining))
+                        .collect(),
+                );
+            }
             Message::ExchangeLeaveEvent(_) => *storage = None,
             _ => return false,
         }
@@ -443,6 +460,7 @@ impl Character {
                     kind: left.r#type,
                 });
             }
+            Message::TextInformationEvent(text) => self.text = Some(texts::text(text, heard)),
             Message::InteractiveUsedEvent(used) if !fight && me == Some(used.actor_id) => {
                 self.uses.used = Some(uses::used(used, heard));
             }
@@ -571,6 +589,8 @@ impl Character {
             arrival: self.arrival,
             uses: self.uses,
             dialogs: self.dialogs.clone(),
+            text: self.text.clone(),
+            alterations: self.alterations.clone(),
             inventory: self.inventory.clone(),
             jobs: self.jobs.clone(),
             storage: self.storage.clone(),

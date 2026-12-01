@@ -4,4 +4,5 @@
 
 pub(crate) mod dialogs;
 pub(crate) mod moves;
+pub(crate) mod texts;
 pub(crate) mod uses;

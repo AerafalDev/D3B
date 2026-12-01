@@ -3,6 +3,11 @@
   "connections": 136,
   "frames": 6754069,
   "messages": {
+    "AlterationsSnapshotEvent": {
+      "understood": 2360,
+      "read": 308,
+      "notTrusted": 0
+    },
     "CharacterLevelUpEvent": {
       "understood": 249,
       "read": 0,
@@ -36,6 +41,11 @@
     "DialogLeaveRequest": {
       "understood": 2756,
       "read": 0,
+      "notTrusted": 0
+    },
+    "EntitiesDispositionEvent": {
+      "understood": 0,
+      "read": 18288,
       "notTrusted": 0
     },
     "ExchangeKamasRequest": {
@@ -86,6 +96,66 @@
     "FightEndEvent": {
       "understood": 0,
       "read": 2543,
+      "notTrusted": 0
+    },
+    "FightFighterShowEvent": {
+      "understood": 0,
+      "read": 13452,
+      "notTrusted": 0
+    },
+    "FightNewRoundEvent": {
+      "understood": 9740,
+      "read": 1,
+      "notTrusted": 0
+    },
+    "FightPlacementPossiblePositionsEvent": {
+      "understood": 2549,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "FightRefreshCharacterStatsEvent": {
+      "understood": 272418,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "FightStartEvent": {
+      "understood": 2549,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "FightStartingEvent": {
+      "understood": 0,
+      "read": 2551,
+      "notTrusted": 0
+    },
+    "FightSynchronizeEvent": {
+      "understood": 0,
+      "read": 2551,
+      "notTrusted": 0
+    },
+    "FightTurnEndEvent": {
+      "understood": 15781,
+      "read": 12018,
+      "notTrusted": 0
+    },
+    "FightTurnEvent": {
+      "understood": 9066,
+      "read": 21275,
+      "notTrusted": 0
+    },
+    "FightTurnListEvent": {
+      "understood": 10123,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "GameActionFightCastRequest": {
+      "understood": 2919,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "GameActionFightEvent": {
+      "understood": 154353,
+      "read": 448518,
       "notTrusted": 0
     },
     "InteractiveElementUpdatedEvent": {
@@ -273,6 +343,11 @@
       "read": 0,
       "notTrusted": 0
     },
+    "RefreshCooldownEvent": {
+      "understood": 37961,
+      "read": 3443,
+      "notTrusted": 0
+    },
     "StatedElementUpdatedEvent": {
       "understood": 165884,
       "read": 0,
@@ -306,6 +381,11 @@
     "StorageObjectsUpdateEvent": {
       "understood": 625,
       "read": 173,
+      "notTrusted": 0
+    },
+    "TextInformationEvent": {
+      "understood": 13352,
+      "read": 0,
       "notTrusted": 0
     }
   }

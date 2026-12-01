@@ -157,6 +157,7 @@ pub(crate) fn last_rank(view: &View) -> u64 {
         view.dialogs.left.map(|left| left.heard),
         view.dialogs.exchange.map(|exchange| exchange.heard),
         view.dialogs.exchange_left.map(|left| left.heard),
+        view.text.as_ref().map(|text| text.heard),
     ]
     .into_iter()
     .flatten()

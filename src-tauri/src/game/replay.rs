@@ -230,6 +230,9 @@ struct Counts {
     storage_removed: u32,
     storage_removed_unknown: u32,
     storage_changes_closed: u32,
+    /// The alterations' snapshots, and those before the character's selection, which it would forget.
+    snapshots: u32,
+    snapshots_before_selection: u32,
 }
 
 #[test]
@@ -316,6 +319,10 @@ fn the_owners_game_captures_read_through_the_games_state() {
             count_uses(&mut counts, &view, message, now);
             count_dialogs(&mut counts, &view, message, now);
             count_storages(&mut counts, &view, message);
+            if matches!(message, Message::AlterationsSnapshotEvent(_)) {
+                counts.snapshots += 1;
+                counts.snapshots_before_selection += u32::from(view.who.is_none());
+            }
             counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
@@ -433,6 +440,11 @@ fn assert_measured(counts: &Counts) {
             && counts.storage_removed_unknown == 0
             && counts.storage_changes_closed == 0,
         "storages: {counts:?}"
+    );
+    // The alterations: every snapshot after the selection.
+    assert!(
+        counts.snapshots > 0 && counts.snapshots_before_selection == 0,
+        "alterations: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

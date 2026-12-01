@@ -14,3 +14,16 @@ message TextInformationEvent {
   // What the text's numbered placeholders become.
   repeated string parameters = 4;
 }
+
+// The character's alterations (its states, such as a quest's or a bonus's), every one: on entering the game and
+// refreshed between fights (2,668 on the owner's captures of 3.7.14.18, which hold none of the C# version's
+// `AlterationAddedEvent`). Partial.
+message AlterationsSnapshotEvent {
+  repeated RoleplayAlteration alterations = 1;
+}
+
+// An alteration of the character: its id in the game data, and what is left of it. Partial.
+message RoleplayAlteration {
+  int64 alteration_id = 2;
+  int64 remaining = 3;
+}
