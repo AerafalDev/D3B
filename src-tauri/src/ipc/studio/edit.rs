@@ -500,23 +500,23 @@ mod tests {
             last_seen: 1,
             map_id: None,
             blueprint: Some("my-harvest".into()),
-            settings: std::collections::BTreeMap::from([("pods".to_owned(), serde_json::json!(80))]),
+            settings: std::collections::BTreeMap::from([("zone".to_owned(), serde_json::json!({"sub_area": 445}))]),
             blueprint_version: None,
             dropped: Vec::new(),
         };
         store.remember(&character).unwrap_or_else(|error| panic!("{error}"));
         let own = || store.played().read[0].settings.clone();
         let text = parsed(
-            r#"{"edit": "variable", "variable": {"id": "pods", "name": "Empty pods at", "valueType": "text",
+            r#"{"edit": "variable", "variable": {"id": "zone", "name": "Where", "valueType": "text",
                 "default": null, "bounds": null, "perCharacter": true, "memory": false, "help": ""}}"#,
         );
         let followed = change(&store, "my-harvest", "events", text).map(|(_, carried)| carried);
         assert_eq!(followed, Ok(true));
-        assert!(own().is_empty(), "80 is no text");
+        assert!(own().is_empty(), "a sub-area is no text");
         assert_eq!(step(&store, "my-harvest", true).map(|(_, carried)| carried), Ok(false));
         assert_eq!(
-            store.blueprints().read[0].variables[1].bounds,
-            Some([10, 100]),
+            store.blueprints().read[0].variables[0].value_type,
+            crate::bot::ValueType::Zone,
             "the variable back"
         );
         assert!(own().is_empty(), "the value stays lost");

@@ -91,6 +91,32 @@ pub(crate) fn held_in(variables: &[Variable], variable: &Variable) -> Option<(&'
     whole.then_some((block, setting))
 }
 
+/// Whether a character keeps `value` under `id` as a block's setting (ADR 0060): the block's keys are the character's,
+/// kept, dormant, while its blueprint holds no variable taking them, to come back with one that does. A value the block
+/// would refuse, or its default, is no value of the character's own.
+pub(crate) fn keeps(id: &str, value: &Value) -> bool {
+    let Some(setting) = BLOCKS
+        .iter()
+        .flat_map(|block| block.settings)
+        .find(|setting| setting.id == id)
+    else {
+        return false;
+    };
+    let declared = Variable {
+        id: super::Id(setting.id.to_owned()),
+        name: String::new(),
+        value_type: setting.value_type,
+        list: false,
+        ranges: false,
+        default: (setting.default)(),
+        bounds: setting.bounds,
+        per_character: true,
+        memory: false,
+        help: String::new(),
+    };
+    declared.accepts(value) && *value != declared.default
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
@@ -118,6 +144,16 @@ mod tests {
                 .count();
             assert!(visible <= VISIBLE_PER_BLUEPRINT, "{}: {visible} shown", blueprint.id.0);
         }
+    }
+
+    #[test]
+    fn a_block_keeps_a_value_it_accepts_other_than_its_default_and_nothing_else() {
+        assert!(keeps("pods", &json!(70)));
+        assert!(keeps("keep", &json!([289])));
+        assert!(!keeps("pods", &json!(90)), "its default");
+        assert!(!keeps("pods", &json!(5)), "out of its bounds");
+        assert!(!keeps("bank", &json!(12)), "not a bank");
+        assert!(!keeps("zone", &json!({"sub_area": 445})), "a blueprint's own");
     }
 
     #[test]

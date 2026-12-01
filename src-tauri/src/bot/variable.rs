@@ -61,7 +61,8 @@ impl Variable {
 /// A character's settings once it runs a blueprint of the variables `to` instead of one of `from` (the owner,
 /// 2026-11-16): a value is kept when `to` sets per character a variable of the same id and type that accepts it
 /// (within its bounds) and of another default, so a Zone goes from one harvest to another, and the others are dropped. `from` is none when that blueprint is gone:
-/// the type the value had is then unknown, and a value `to`'s variable accepts is kept.
+/// the type the value had is then unknown, and a value `to`'s variable accepts is kept. A block's setting (ADR 0060)
+/// is the character's: it is kept whatever `to` holds, dormant until a blueprint takes it.
 pub(crate) fn carried(
     settings: &BTreeMap<String, Value>,
     from: Option<&[Variable]>,
@@ -71,14 +72,15 @@ pub(crate) fn carried(
     settings
         .iter()
         .filter(|(id, value)| {
-            to.iter().any(|variable| {
-                variable.id.0 == **id
+            super::blocks::keeps(id, value)
+                || to.iter().any(|variable| {
+                    variable.id.0 == **id
                     && variable.per_character
                     && variable.accepts(value)
                     // A value that is the new default is no longer the character's own, as when set back to it.
                     && **value != variable.default
                     && had(id).is_none_or(|had| had == Some(variable.of_type()))
-            })
+                })
         })
         .map(|(id, value)| (id.clone(), value.clone()))
         .collect()
@@ -428,18 +430,23 @@ mod tests {
             keep,
         ];
         let kept = carried(&settings, Some(&from), &to);
-        assert_eq!(kept.keys().collect::<Vec<_>>(), ["zone"]);
+        // The bank's `pods` and `keep` are the character's (ADR 0060): kept, dormant, whatever `to` holds.
+        assert_eq!(kept.keys().collect::<Vec<_>>(), ["keep", "pods", "zone"]);
         // A list of items now, which holds `[289]` as Items did: another type.
         let picked = BTreeMap::from([("keep".to_owned(), json!([289]))]);
         let mut items = variable("keep", ValueType::Item, None);
         items.list = true;
         assert!(items.accepts(&json!([289])));
-        assert!(carried(&picked, Some(&from), &[items]).is_empty());
+        assert_eq!(
+            carried(&picked, Some(&from), &[items]).keys().collect::<Vec<_>>(),
+            ["keep"],
+            "the bank's, dormant"
+        );
         let gone = carried(&settings, None, &to);
         assert_eq!(
             gone.keys().collect::<Vec<_>>(),
-            ["pods", "zone"],
-            "its type unknown, what holds is kept"
+            ["keep", "pods", "zone"],
+            "its type unknown, what holds is kept, and the bank's"
         );
     }
 
