@@ -70,6 +70,34 @@ pub(crate) struct Points {
     pub(crate) movement_points: Option<i64>,
 }
 
+/// A spell cast or a weapon's blow, as the server announced it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Cast {
+    pub(crate) caster: i64,
+    /// The spell and its level by its id in the client's table; `None` for a weapon's blow.
+    pub(crate) spell: Option<(i32, i32)>,
+    pub(crate) cell: i32,
+    /// The fighter on the cell, when one stood there.
+    pub(crate) target: Option<i64>,
+    pub(crate) critical: bool,
+    /// The round it was cast in.
+    pub(crate) turn: u32,
+}
+
+/// A cast the server refused with an error text, instead of casting it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Refusal {
+    /// The fighter whose turn it was: the character, or a summon it controls.
+    pub(crate) caster: i64,
+    /// The spell and cell asked; spell 0 for the weapon (inferred).
+    pub(crate) spell: i32,
+    pub(crate) cell: i32,
+    /// The error text's id in the client's tables: 372 a weapon's blow in a state that prevents fighting (the C#
+    /// version's D511, verified on the owner's captures: 51 of 58 refusals).
+    pub(crate) text: i32,
+    pub(crate) turn: u32,
+}
+
 /// A fight, as the protocol has told it so far.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Fight {
@@ -82,6 +110,10 @@ pub(crate) struct Fight {
     /// The fighter whose turn it is, between its turn's start and end.
     pub(crate) playing: Option<i64>,
     pub(crate) fighters: Vec<Fighter>,
+    /// Every cast of the fight, in order: what a spell's limits per turn and per target count.
+    pub(crate) casts: Vec<Cast>,
+    /// Every cast refused, in order.
+    pub(crate) refusals: Vec<Refusal>,
 }
 
 impl Fight {

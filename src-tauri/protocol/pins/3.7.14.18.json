@@ -19,6 +19,7 @@
     "FightTurnEndEvent": "jup",
     "FightTurnEvent": "jvj",
     "FightTurnListEvent": "jvu",
+    "GameActionFightCastRequest": "jsr",
     "GameActionFightEvent": "jsq",
     "InteractiveElementUpdatedEvent": "itx",
     "InventoryWeightEvent": "iqq",
@@ -37,7 +38,8 @@
     "MapMovementEvent": "jnz",
     "MapMovementRefusedEvent": "jpc",
     "MapMovementRequest": "jok",
-    "StatedElementUpdatedEvent": "itw"
+    "StatedElementUpdatedEvent": "itw",
+    "TextInformationEvent": "lof"
   },
   "secrets": [
     "knc",

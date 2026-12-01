@@ -47,6 +47,7 @@ impl Reading {
                 }
             }
             // The refresh says the points left, before or after the action: the action's are left out.
+            Some(Action::Cast(cast)) => self.cast(cast, source),
             Some(Action::Points(_)) | None => {}
             Some(Action::Summons(summons)) => {
                 let summoned = summons.fighters.as_ref().map(|fighters| fighters.summons.as_slice());

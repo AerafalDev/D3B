@@ -110,8 +110,9 @@ Each is `inferred` unless said `verified`.
   pinned for 3.7.13.17 and 3.7.14.18 (24 pins each, the audit holding on both schemas). The fight workstream adds the
   fight's frame (`fights.proto`, [fight.md](fight.md#the-fights-reading)): the fight starting, the placement's cells
   and dispositions, the fighters shown and synchronized, the turns' order, rounds and turns, pinned from the C#
-  version's pairs, then the fight's actions (`fight_actions.proto`) and characteristics refreshed, 36 pins each
-  (the audit holding on 3.7.13.17's schema, the two builds sharing their digest).
+  version's pairs, then the fight's actions (`fight_actions.proto`) and characteristics refreshed, the cast asked and
+  the server's texts (`texts.proto`, the game workstream's family, for a cast's refusal), 38 pins each (the audit
+  holding on 3.7.13.17's schema, the two builds sharing their digest).
 
 ## Requests
 

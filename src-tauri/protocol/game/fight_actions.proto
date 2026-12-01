@@ -1,15 +1,16 @@
 // The fight's actions that move fighters, add them or take them out (`docs/fight.md`): names and meanings the C#
 // version's (inferred, `main`'s `fight_actions.proto`, measured on its captures), numbers audited on 3.7.13.17's
-// schema, and the life and points they change. Casts and marks come with the next PRs.
+// schema, the life and points they change, and the casts. Marks come with a next PR.
 syntax = "proto3";
 
 package d3b.game;
 
 import "game/fights.proto";
 
-// One action of a fight. Partial: its other members (a cast, buffs, marks) are read later.
+// One action of a fight. Partial: its other members (buffs, marks) are read later.
 message GameActionFightEvent {
   oneof action {
+    FightCast cast = 2;
     FightDeath death = 3;
     FightSwap swap = 4;
     FightSlide slide = 5;
@@ -21,7 +22,7 @@ message GameActionFightEvent {
     FightLifeLost life_lost = 37;
     FightLifeGained life_gained = 39;
   }
-  // The action, by its effect's id in the client's table: 103 a death, 5 a slide, 4 a teleport, 8 a swap, 50 a carry,
+  // The action, by its effect's id in the client's table: 300 a spell cast, 303 a weapon's blow, 103 a death, 5 a slide, 4 a teleport, 8 a swap, 50 a carry,
   // 51 a throw, 181, 1008 and 1011 a summon, 102 AP spent, 129 MP spent, 101 AP and 127 MP lost, 120 AP won
   // (inferred, the C# version).
   int32 action_id = 22;
@@ -128,4 +129,30 @@ message FightLifeLost {
 message FightLifeGained {
   int64 target_id = 2;
   int32 amount = 4;
+}
+
+// Casts a spell on a cell, during the character's turn.
+message GameActionFightCastRequest {
+  int32 spell_id = 1;
+  int32 cell_id = 2;
+}
+
+// A spell cast, the first action of its sequence. Partial.
+message FightCast {
+  oneof kind {
+    FightCastSpell spell = 2;
+  }
+  int32 cell_id = 5;
+  // The fighter on the cell, when one stands there.
+  int64 target_id = 6;
+  // Whether it is a critical hit, an enum of the schema read as its number: 1 a critical hit, 0 not (inferred, the C#
+  // version); 2 never measured.
+  int32 critical = 8;
+}
+
+// The spell cast. Partial.
+message FightCastSpell {
+  // The spell's level, by its id in the client's table.
+  int32 level_id = 1;
+  int32 spell_id = 2;
 }
