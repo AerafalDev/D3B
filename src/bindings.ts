@@ -1520,7 +1520,9 @@ export type RelayStatus_Serialize = {
 /**  Why a bug report was not saved. */
 export type ReportError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | 
 /**  The system could not read the History or write the file: its own words. */
-{ kind: "notSaved"; reason: string };
+{ kind: "notSaved"; reason: string } | 
+/**  The name typed without its extension, which D3B adds, names a file already there: the dialog asked nothing. */
+{ kind: "exists"; file: string };
 
 /**  Why the client's configuration was not put back. */
 export type RestoreError = 
