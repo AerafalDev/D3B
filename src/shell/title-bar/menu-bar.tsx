@@ -35,8 +35,6 @@ export function MenuBar() {
   const setAdvancedTools = useAppSettings((store) => store.setAdvancedTools);
   const notifyRuns = useAppSettings((store) => store.notifyRuns);
   const setNotifyRuns = useAppSettings((store) => store.setNotifyRuns);
-  // The panel's one view is the Protocol view until step 4's History: without Advanced tools, it is not offered.
-  const parts = advancedTools ? PARTS : PARTS.filter((part) => part !== "panel");
 
   return (
     <Menubar className="h-auto gap-0 border-none bg-transparent p-0 shadow-none">
@@ -56,7 +54,7 @@ export function MenuBar() {
             <MenubarShortcut className={SHORTCUT}>{shortcut("palette")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator className="bg-overlay-edge mx-0 my-1" />
-          {parts.map((part) => (
+          {PARTS.map((part) => (
             <MenubarCheckboxItem
               key={part}
               className={ITEM}

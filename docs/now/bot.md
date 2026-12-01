@@ -27,7 +27,8 @@ R2 gives the tab Play, Pause and Stop as its actions, the run's line under the n
 each run turning finished or blocked, and its setting in View, on by default (the owner, 2026-12-01).
 
 B9 is three PRs (the owner, 2026-12-01): B9a, the status line's second line (merged); B9b, the History, its journal
-on disk (7 days, 250 MB; states, nodes and Notify texts) then its view in the panel; B9c, a bug report saved to a file.
+on disk (7 days, 250 MB; states, nodes and Notify texts; merged) then its view in the panel, tabs added to the panel
+(B9b2); B9c, a bug report saved to a file.
 
 ## Next
 

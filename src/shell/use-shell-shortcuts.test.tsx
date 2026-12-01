@@ -52,11 +52,11 @@ describe("the shell's shortcuts", () => {
     expect(useLayout.getState().visible).toEqual(start);
   });
 
-  it("leave the panel alone without Advanced tools, still taking Ctrl+J from the webview", () => {
+  it("toggle the panel without Advanced tools too, its History needing none (B9b)", () => {
     useAppSettings.setState({ advancedTools: false });
     render(<Shortcuts />);
     const delivered = fireEvent.keyDown(document, { key: "j", code: "KeyJ", ctrlKey: true });
     expect(delivered).toBe(false);
-    expect(useLayout.getState().visible).toEqual(start);
+    expect(useLayout.getState().visible).toEqual({ ...start, panel: false });
   });
 });

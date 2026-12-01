@@ -46,7 +46,7 @@ VS Code's, part for part (`src/shell/`):
   which rounds its corners on Windows 11, and the window-state plugin restores everything but its frame, which former
   versions saved. Everything in the bar but its controls drags the window, and double-clicked maximises it. On macOS
   and Linux the system keeps its frame and buttons; on macOS its menu bar holds the menus, so none is drawn. The menus
-  hold only what works: File, Exit; View, the palette, the three parts (the panel only with Advanced tools),
+  hold only what works: File, Exit; View, the palette, the three parts,
   Advanced tools and the runs' notification, each checked while on. Measured by the owner on Windows 11
   (2026-11-12): our frame only, rounded corners, drag, double-click, the window's buttons.
 - **Activity bar** (48 px, left): one entry per view of the primary side bar, a 20 px
@@ -54,7 +54,7 @@ VS Code's, part for part (`src/shell/`):
   Characters, then the Library (Lucide's `library-big`, the owner's mock-up 9 of 2026-11-14).
 - **What the areas contribute** (the owner, 2026-11-30): the shell names no area. Each area that adds to it has its
   own `src/<area>/contributes.ts`, found by `import.meta.glob` (`src/shell/contributions.ts`): its editors by the name
-  `openEditor` gives them, with their actions; its side bar's views, placed by their order; its panel's views, an
+  `openEditor` gives them, with their actions; its side bar's views, placed by their order; its panel's views, placed by their order, an
   advanced one shown only with Advanced tools; its status bar's items, left or right; and what stays mounted beside
   the shell (a dialog, an effect). A test keeps every name given once.
 - **Primary side bar** (300 px, left), **panel** (260 px, under the editor area), **secondary side bar** (300 px,
@@ -64,11 +64,11 @@ VS Code's, part for part (`src/shell/`):
   hidden by a command, it slides open or closed in 200 ms (none when the system asks for less motion); a drag follows
   the pointer. Parts keep their pixel size when the window is resized; the editor area takes the rest. As in VS Code,
   the secondary side bar starts hidden. The primary side bar's header names its view, and the view may add to it after
-  its name; a part without a view says its views come with the features. The panel's view is the protocol inspector,
-  "Protocol" ([protocol.md](protocol.md#the-inspector)): its counts and tools share the header's one line. It shows
-  only with **Advanced tools** on (below); off, the panel has no view until step 4's History, so the panel itself, its
-  toggle in the title bar, View's Panel, Ctrl+J and its command in the palette are gone (Ctrl+J is still taken from
-  the webview, whose own opens its downloads), and the panel starts hidden. On, the panel still starts closed and
+  its name; a part without a view says its views come with the features. The panel's views are the protocol inspector,
+  "Protocol" ([protocol.md](protocol.md#the-inspector)), its counts and tools sharing the header's one line, shown only
+  with **Advanced tools** on (below); and the characters' **History** ([bot.md](bot.md#the-runtime), B9b), always.
+  With more than one view, their names are tabs in the panel's header, as VS Code's, the view the player or an area
+  chose shown, else the first (the owner, 2026-12-01). The panel starts hidden; with Advanced tools on, it
   opens as a connected character's tab becomes active (a click on its row in the Characters view, or on its tab):
   closed by hand, it stays closed while tabs change, until a click on a character online in the Characters view; a
   character whose client is closed never opens it (the owner, 2026-11-17).
@@ -108,8 +108,8 @@ A setting changed before that read lands keeps the player's value, the read brin
 for it, so no default is written over the file. Two settings so far: Advanced tools, off by default, and the runs'
 notification (B6, [bot.md](bot.md#the-runtime)), on by default.
 
-- **Advanced tools** ("Outils avancés"), off by default: the Protocol view and its panel (above). Turned on, the panel
-  slides open only if a connected character's tab is active (the owner, 2026-11-17); off, it closes, which is no close
+- **Advanced tools** ("Outils avancés"), off by default: the Protocol view (above). Turned on, the panel
+  slides open only if a connected character's tab is active (the owner, 2026-11-17); off, it stays as it is, showing the History, which is no close
   by hand. The inspector follows the frames even while off, so turning them on shows the
   session's frames (the owner, 2026-11-16).
 
@@ -147,14 +147,15 @@ are followed again by the first feature that shows them.
 Vitest and Testing Library: the shortcuts (each part, a field focused, the palette, the key taken from the webview),
 their labels per platform and language, a part's hide button, the title bar (the window's buttons on Windows only,
 restore once maximised, no menus on macOS, each toggle pressed while its part shows, the command centre, File > Exit
-through the close request, View's checked parts, no panel toggle nor View's Panel without Advanced tools, View's
+through the close request, View's checked parts, the panel's toggle and View's Panel without Advanced tools, View's
 Advanced tools turning them on and off and saved), the app's settings (off and the panel hidden at start, read at
-start leaving the panel closed, on leaving it closed and off closing it, the browser preview asking nothing, a save failed holding for the session and saying why,
+start leaving the panel closed, on leaving it closed and off leaving it as it is, the browser preview asking nothing, a save failed holding for the session and saying why,
 no folder, saves sent one after another, a file kept said at start, a read ending after a change dropped, a read
 failed), `settings.json` (no file, read back with its schema,
 a missing setting's default, a newer or malformed file kept and never written over), the Windows window's config against the main one, the palette (its
-commands, filtering, running one, the panel's left out without Advanced tools), the shortcuts (Ctrl+J doing nothing
-without Advanced tools but still taken from the webview), the Protocol panel's opening (closed at start, opened by
+commands, filtering, running one, the panel's offered without Advanced tools, an advanced command only with them), the shortcuts (Ctrl+J toggling
+the panel without Advanced tools), the panel's views as tabs (the one shown selected, a click showing another, a
+single view named with no tab), the Protocol panel's opening (closed at start, opened by
 a connected character's tab and not without Advanced tools, nor by a closed client's, another editor or none, a close
 by hand holding while tabs change, a click on a character online reopening it and an offline one not, Advanced tools
 turned on opening it only with such a tab, turning them off forgetting a close by hand, a client connecting under its

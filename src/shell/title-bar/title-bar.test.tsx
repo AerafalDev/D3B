@@ -149,16 +149,16 @@ describe("the title bar", () => {
     expect(useLayout.getState().visible).toEqual({ ...shown, panel: false });
   });
 
-  it("offers neither the panel's toggle nor View's Panel without Advanced tools", () => {
+  it("offers the panel's toggle and View's Panel without Advanced tools, for the History (B9b)", () => {
     useAppSettings.setState({ advancedTools: false });
     renderBar();
-    expect(screen.queryByRole("button", { name: "Toggle the panel" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Toggle the panel" })).toBeTruthy();
     openMenu("View");
-    expect(screen.queryByRole("menuitemcheckbox", { name: /^Panel/ })).toBeNull();
+    expect(screen.getByRole("menuitemcheckbox", { name: /^Panel/ })).toBeTruthy();
     expect(screen.getByRole("menuitemcheckbox", { name: "Advanced tools" }).getAttribute("aria-checked")).toBe("false");
   });
 
-  it("turns Advanced tools on from View, which saves them and brings the panel's toggle back", async () => {
+  it("turns Advanced tools on from View, which saves them", async () => {
     useAppSettings.setState({ advancedTools: false });
     useLayout.setState({ visible: { ...shown, panel: false } });
     renderBar();
@@ -171,13 +171,13 @@ describe("the title bar", () => {
     expect(screen.getByRole("button", { name: "Toggle the panel" })).toBeTruthy();
   });
 
-  it("turns Advanced tools off from View, which hides the panel", async () => {
+  it("turns Advanced tools off from View, the panel staying for the History", async () => {
     renderBar();
     openMenu("View");
     const advanced = screen.getByRole("menuitemcheckbox", { name: "Advanced tools" });
     expect(advanced.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(advanced);
-    expect(useLayout.getState().visible.panel).toBe(false);
+    expect(useLayout.getState().visible.panel).toBe(true);
     await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: false, notifyRuns: true }]));
   });
 

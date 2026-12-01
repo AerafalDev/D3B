@@ -28,7 +28,7 @@ describe("the shell's contributions", () => {
     expect(CONTRIBUTED.duplicates).toEqual([]);
     expect(Object.keys(CONTRIBUTED.editors).sort()).toEqual(["blueprint", "character", "played", "world"]);
     expect(CONTRIBUTED.sideViews.map((view) => view.id)).toEqual(["characters", "library", "world"]);
-    expect(CONTRIBUTED.panelViews.map((view) => view.id)).toEqual(["protocol"]);
+    expect(CONTRIBUTED.panelViews.map((view) => view.id)).toEqual(["protocol", "history"]);
     expect(CONTRIBUTED.statusItems.map((item) => `${item.side}:${item.id}`)).toEqual(["left:relay", "right:update"]);
     expect(CONTRIBUTED.mounted.map((one) => one.id).sort()).toEqual(["import-preview", "panel-opening", "run-follow"]);
   });

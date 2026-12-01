@@ -35,10 +35,10 @@ describe("the command palette", () => {
     ]);
   });
 
-  it("leaves the panel's command out without Advanced tools, and turns them on", () => {
+  it("offers the panel's command without Advanced tools, and turns them on", () => {
     useAppSettings.setState({ advancedTools: false });
     render(<CommandPalette />);
-    expect(screen.queryByRole("option", { name: /Toggle the panel/ })).toBeNull();
+    expect(screen.getByRole("option", { name: /Toggle the panel/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("option", { name: "Toggle advanced tools" }));
     expect(useAppSettings.getState().advancedTools).toBe(true);
     expect(useLayout.getState().paletteOpen).toBe(false);

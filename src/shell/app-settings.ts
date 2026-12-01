@@ -87,10 +87,8 @@ export const useAppSettings = create<AppSettingsStore>((set, get) => ({
 
   setAdvancedTools: (advancedTools) => {
     set((store) => ({ advancedTools, changed: true, touched: [...store.touched, "advancedTools"] }));
-    // On, the panel opens only with a connected character's tab active (`src/inspector/use-panel-opening.ts`).
-    if (!advancedTools) {
-      useLayout.getState().setVisible("panel", false);
-    }
+    // On, the panel opens only with a connected character's tab active (`src/inspector/use-panel-opening.ts`); off, it
+    // stays as it is, showing the History (B9b).
     save();
   },
 

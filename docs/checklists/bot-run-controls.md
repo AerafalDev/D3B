@@ -25,4 +25,7 @@ blocks it after 10 minutes. Never paste a capture. Turn on Advanced tools first 
    notification; on again, the next block notifies; the choice is still there after restarting D3B;
 9. while it runs, a second line under the first says the node at work by its sentence, "depuis <n> s" counting, and
    "au plus jusqu'à <hh:mm>" when it waits on the clock; after a pause or a fight its time starts again;
-10. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.
+10. click the line under the name: the panel opens on "Historique", beside "Protocole", listing the run's states of
+    items 2 to 9 with their time, the newest at the bottom; Advanced tools off, the panel and its History stay; the
+    list is still there after restarting D3B; another character picked in its header shows its own;
+11. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.

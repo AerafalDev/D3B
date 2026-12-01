@@ -56,13 +56,13 @@ describe("the app's settings", () => {
     expect(useAppSettings.getState().advancedTools).toBe(true);
   });
 
-  it("save Advanced tools turned on or off, leaving the panel closed when on and closing it when off", async () => {
+  it("save Advanced tools turned on or off, leaving the panel as it is, the History needing none", async () => {
     backEnd.save.mockResolvedValue(null);
     useAppSettings.getState().setAdvancedTools(true);
     expect(useLayout.getState().visible.panel).toBe(false);
     useLayout.getState().setVisible("panel", true);
     useAppSettings.getState().setAdvancedTools(false);
-    expect(useLayout.getState().visible.panel).toBe(false);
+    expect(useLayout.getState().visible.panel).toBe(true);
     await vi.waitFor(() =>
       // Each save sends the settings as they are when it leaves: the file ends with the last change.
       expect(backEnd.save.mock.calls.at(-1)).toEqual([{ advancedTools: false, notifyRuns: true }]),

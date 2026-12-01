@@ -20,11 +20,15 @@ describe("keyLabel", () => {
 });
 
 describe("offered", () => {
-  it("offers the panel's command only with Advanced tools, and every other always", () => {
-    const off = shellCommands.filter((command) => offered(command, false)).map((command) => command.id);
-    const on = shellCommands.filter((command) => offered(command, true)).map((command) => command.id);
-    expect(off).toEqual(["palette", "primarySideBar", "secondarySideBar", "advancedTools", "notifyRuns"]);
-    expect(on).toEqual(["palette", "primarySideBar", "panel", "secondarySideBar", "advancedTools", "notifyRuns"]);
+  it("offers every command with or without Advanced tools, the panel holding the History (B9b)", () => {
+    const all = ["palette", "primarySideBar", "panel", "secondarySideBar", "advancedTools", "notifyRuns"];
+    expect(shellCommands.filter((command) => offered(command, false)).map((command) => command.id)).toEqual(all);
+    expect(shellCommands.filter((command) => offered(command, true)).map((command) => command.id)).toEqual(all);
+  });
+
+  it("offers an advanced command only with Advanced tools", () => {
+    const advanced = { id: "panel", advanced: true, run: () => {} } as const;
+    expect([offered(advanced, false), offered(advanced, true)]).toEqual([false, true]);
   });
 
   it("writes no shortcut for a command without one", () => {

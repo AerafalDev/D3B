@@ -41,5 +41,18 @@
   "detail": {
     "since": "{{node}} · for {{since}}",
     "until": "{{node}} · for {{since}} · at most until {{until}}"
+  },
+  "history": {
+    "title": "History",
+    "show": "Show this run's History",
+    "character": "Character shown",
+    "pick": "Choose a character",
+    "noCharacter": "Open a character's tab, or choose one above, to see its History.",
+    "reading": "Reading the History…",
+    "empty": "Nothing in the last 24 hours: its run's states and Notify texts come here.",
+    "noSuchCharacter": "This character's file is gone.",
+    "noFolder": "The system names no folder for your files.",
+    "notRead": "The History could not be read: {{reason}}",
+    "again": "Try again"
   }
 }
