@@ -65,8 +65,9 @@ Each is `inferred` unless said `verified`.
 
 ## Decoding
 
-- **Our readable `.proto` files** in `src-tauri/protocol/game/` (`character.proto`, `maps.proto`, package `d3b.game`),
-  written by us with the field numbers checked by hand against 3.7.13.17's schema, then by the audit test, compiled with
+- **Our readable `.proto` files** in `src-tauri/protocol/game/` (`character.proto`, `maps.proto`, `movement.proto`,
+  `fights.proto`, package `d3b.game`), written by us with the field numbers checked by hand against 3.7.13.17's
+  schema, then by the audit test, compiled with
   `prost` by `prost-build` and `protox` in `build.rs` (no `protoc` to install) into `protocol::game`;
   `protocol::message::Message` holds the live view's messages by their readable names. Names are the C# version's
   (inferred); a message declares only the fields D3B reads (partial, so its frames are "read"), an enum it does not need
@@ -106,7 +107,10 @@ Each is `inferred` unless said `verified`.
   request), the context created and destroyed, actors shown, removed and moving, interactive and stated elements
   updated, the characteristics, life regeneration, the weight, a level gained and the kamas. Step 4's F3 adds the
   movement family (`movement.proto`): the walk and its refusal, confirmation, answer and stop, and the map change,
-  pinned for 3.7.13.17 and 3.7.14.18 (24 pins each, the audit holding on both schemas).
+  pinned for 3.7.13.17 and 3.7.14.18 (24 pins each, the audit holding on both schemas). The fight workstream adds the
+  fight's frame (`fights.proto`, [fight.md](fight.md#the-fights-reading)): the fight starting, the placement's cells
+  and dispositions, the fighters shown and synchronized, the turns' order, rounds and turns, pinned from the C#
+  version's pairs (34 pins each; the audit holding on 3.7.13.17's schema, the two builds sharing their digest).
 
 ## Requests
 

@@ -88,6 +88,17 @@ messages! {
     MapMovementRefusedEvent,
     MapMovementCancelRequest,
     MapChangeRequest,
+    // The fight's frame (the fight workstream, `docs/fight.md`).
+    FightStartingEvent,
+    FightPlacementPossiblePositionsEvent,
+    EntitiesDispositionEvent,
+    FightStartEvent,
+    FightFighterShowEvent,
+    FightSynchronizeEvent,
+    FightTurnListEvent,
+    FightNewRoundEvent,
+    FightTurnEvent,
+    FightTurnEndEvent,
 }
 
 #[cfg(test)]
