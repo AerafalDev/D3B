@@ -22,10 +22,8 @@ character only hands it each message. The fight workstream pins the fight famili
   invisibility turning on and off, summons, characteristics.
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
-character's fighter in each, no fighter unseen, no frame of the ten new messages not trusted. 3,085 of 44,514 turns
-are of a fighter never shown, each a monster the turns' order lists: likely a summon, which only the fight's actions
-can confirm. 11,546 of 46,391 walks start off the known cell, pushes and teleports not read yet: the replay holds
-both at their level until the actions bring them down.
+character's own fighter on its team in each, none unseen, no frame not trusted. 3,085 of 44,514 turns are of a monster
+never shown (a summon, likely), and 11,546 of 46,391 walks start off the known cell: the fight's actions are owed both.
 
 ## The AI's settings
 

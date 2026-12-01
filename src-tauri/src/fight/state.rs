@@ -45,7 +45,8 @@ pub(crate) struct Fighter {
     /// The game's id of the fighter: a character's own, negative for a monster or a summon.
     pub(crate) id: i64,
     pub(crate) kind: Kind,
-    pub(crate) team: Team,
+    /// `None` while the character's own team is not known yet.
+    pub(crate) team: Option<Team>,
     pub(crate) position: Position,
     pub(crate) alive: bool,
     /// Who summoned it, for a summon.
@@ -71,7 +72,7 @@ impl Fight {
     #[cfg_attr(not(test), expect(dead_code, reason = "the AI reads it from step 6"))]
     pub(crate) fn seen(&self, team: Team) -> impl Iterator<Item = (&Fighter, i32)> {
         self.fighters.iter().filter_map(move |fighter| match fighter.position {
-            Position::Known(cell) if fighter.team == team && fighter.alive => Some((fighter, cell)),
+            Position::Known(cell) if fighter.team == Some(team) && fighter.alive => Some((fighter, cell)),
             _ => None,
         })
     }
@@ -85,7 +86,7 @@ mod tests {
         Fighter {
             id,
             kind: Kind::Other,
-            team,
+            team: Some(team),
             position,
             alive,
             summoner: None,

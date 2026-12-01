@@ -49,11 +49,13 @@ impl Reading {
                     self.show(actor, me);
                 }
             }
+            // Every fighter: those it leaves out are no longer in the fight.
             Message::FightSynchronizeEvent(synchronized) => {
-                self.fighters.clear();
                 for actor in &synchronized.fighters {
                     self.show(actor, me);
                 }
+                self.fighters
+                    .retain(|read| synchronized.fighters.iter().any(|actor| actor.id == read.fighter.id));
             }
             Message::EntitiesDispositionEvent(disposition) => {
                 for each in &disposition.dispositions {
@@ -93,18 +95,17 @@ impl Reading {
         }
     }
 
-    /// The fight under way, its fighters' teams from the character's; `None` out of a fight.
+    /// The fight under way, its fighters' teams from the character's (`None` until it is known); `None` out of a
+    /// fight.
     pub(crate) fn view(&self) -> Option<Fight> {
         let mut fight = self.fight.clone()?;
         fight.fighters = self
             .fighters
             .iter()
             .map(|read| Fighter {
-                team: if Some(read.team) == self.my_team {
-                    Team::Mine
-                } else {
-                    Team::Theirs
-                },
+                team: self
+                    .my_team
+                    .map(|mine| if read.team == mine { Team::Mine } else { Team::Theirs }),
                 ..read.fighter.clone()
             })
             .collect();
@@ -137,9 +138,14 @@ impl Reading {
             .as_ref()
             .and_then(|disposition| disposition.cell_id)
             .and_then(on_the_map);
+        // A fighter still unseen keeps the round it turned so (ADR 0030).
+        let unseen_since = match self.read_mut(actor.id).map(|known| known.fighter.position) {
+            Some(Position::UnknownSince { turn: since }) => since,
+            _ => turn,
+        };
         let position = match cell {
             Some(cell) if stats.visibility == SEEN => Position::Known(cell),
-            _ => Position::UnknownSince { turn },
+            _ => Position::UnknownSince { turn: unseen_since },
         };
         if Some(actor.id) == me {
             self.my_team = Some(spawn.team);
@@ -149,7 +155,7 @@ impl Reading {
                 id: actor.id,
                 kind: kind(fighter.kind.as_ref()),
                 // Set by `view`, from the character's team.
-                team: Team::Theirs,
+                team: None,
                 position,
                 alive: spawn.alive,
                 summoner: stats.summoned.then_some(stats.summoner_id),

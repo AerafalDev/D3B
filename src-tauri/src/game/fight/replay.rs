@@ -3,7 +3,7 @@
 
 use std::time::Instant;
 
-use crate::fight::Position;
+use crate::fight::{Position, Team};
 use crate::game::Character;
 use crate::protocol::Message;
 use crate::protocol::replay::{decoded, folder};
@@ -14,6 +14,8 @@ struct Counts {
     /// Fights begun (a fight's turns started), and those where the character's own fighter was not read.
     fights: u32,
     fights_without_me: u32,
+    /// Fights where the character's own fighter was not read as of its own team.
+    fights_not_mine: u32,
     /// Fighters read as the fights' turns began, and those not seen.
     fighters: u32,
     not_seen: u32,
@@ -76,7 +78,9 @@ fn the_owners_fights_read_through_the_fights_reading() {
                 counted = true;
                 counts.fights += 1;
                 let me = view.who.as_ref().map(|who| who.id);
-                counts.fights_without_me += u32::from(!fight.fighters.iter().any(|fighter| Some(fighter.id) == me));
+                let mine = fight.fighters.iter().find(|fighter| Some(fighter.id) == me);
+                counts.fights_without_me += u32::from(mine.is_none());
+                counts.fights_not_mine += u32::from(mine.is_some_and(|mine| mine.team != Some(Team::Mine)));
                 counts.fighters += u32::try_from(fight.fighters.len()).unwrap_or(u32::MAX);
                 counts.not_seen += u32::try_from(
                     fight
@@ -92,6 +96,10 @@ fn the_owners_fights_read_through_the_fights_reading() {
     eprintln!("{counts:?}");
     assert!(counts.fights > 0 && counts.turns > 0, "no fight read: {counts:?}");
     assert_eq!(counts.fights_without_me, 0, "fights without the character: {counts:?}");
+    assert_eq!(
+        counts.fights_not_mine, 0,
+        "the character not on its own team: {counts:?}"
+    );
     // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 3,085 of 44,514 turns are of a fighter never shown, each a
     // monster the turns' order lists, never a character: a summon, which comes with the fight's actions (the next PR).
     assert_eq!(

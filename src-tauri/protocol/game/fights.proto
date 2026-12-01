@@ -31,11 +31,8 @@ message FightResultFighter {
   int64 id = 5;
 }
 
-// The fight's frame (step 6, the fight workstream; `docs/fight.md`): who fights, where, in which team, and whose turn
-// it is. Readable names, meanings and field numbers are the C# version's, measured on its captures of 3.7.12.12 to
-// 3.7.14.18 (inferred, `main:src/D3B.Protocol/Game/fights.proto` and `actors.proto`); the pins' audit checks the
-// numbers and kinds against 3.7.13.17's schema. A fighter's shapes are declared apart from a map's actor (`maps.proto`),
-// so that the fight's reading never changes the map's: the bytes are the same messages of the schema.
+// The fight's frame (`docs/fight.md`): names and meanings the C# version's (inferred, `main`'s `fights.proto` and
+// `actors.proto`), numbers audited on 3.7.13.17's schema. A fighter's shapes are apart from a map's actor (`maps.proto`).
 
 // A fight begins: who attacked whom, and the fight's number, which a join names (`main`'s D594). Partial.
 message FightStartingEvent {
@@ -51,7 +48,7 @@ message FightPlacementPossiblePositionsEvent {
   int32 team = 2;
 }
 
-// The placement cells: the attacking character's are the second list (inferred, the C# version's D178).
+// The placement cells: the attacking character's are the second list (inferred, D178).
 message FightPlacementCells {
   repeated int32 defender_cells = 1;
   repeated int32 challenger_cells = 2;
@@ -69,21 +66,18 @@ message FighterDisposition {
   optional int32 cell_id = 3;
 }
 
-// The placement ends and the fight starts. Empty.
-message FightStartEvent {
-}
+// The placement ends and the fight starts.
+message FightStartEvent {}
 
 // A fighter comes into the fight, as the placement starts or a fighter joins. Partial.
 message FightFighterShowEvent {
   FightActor fighter = 1;
 }
 
-// Every fighter, as the fight starts.
 message FightSynchronizeEvent {
   repeated FightActor fighters = 1;
 }
 
-// A fighter, as a map's actor is one.
 message FightActor {
   int64 id = 1;
   FighterDisposition disposition = 2;
@@ -106,12 +100,11 @@ message FightFighter {
   FighterSpawn spawn = 8;
 }
 
-// A player's character. Partial.
+// Partial, as the next.
 message NamedFighter {
   FighterCharacter character = 1;
 }
 
-// Partial.
 message FighterCharacter {
   int32 breed_id = 2;
   int32 level = 6;
@@ -129,15 +122,14 @@ message MonsterFighter {
   int32 monster_id = 3;
 }
 
-// A companion its master's client plays. Partial.
+// Partial.
 message CompanionFighter {
   int64 master_id = 2;
 }
 
 // Whether a fighter is seen and summoned. Partial: its characteristics (4) are read with the fight's actions.
 message FightCharacteristics {
-  // An enum of the schema, read as its number: 2 seen, for every fighter of the C# version's captures; 0 and 1 never
-  // captured, so their meaning is not measured.
+  // An enum read as its number: 2 seen, every fighter of the C# version's captures; 0 and 1 never captured.
   int32 visibility = 1;
   bool summoned = 2;
   int64 summoner_id = 3;
@@ -155,7 +147,7 @@ message FightTurnListEvent {
   repeated FightTurnEntry entries = 1;
 }
 
-// A fighter in the turns' order. Partial: in a oneof of the schema.
+// Partial: in a oneof of the schema.
 message FightTurnEntry {
   FightTurnFighter fighter = 2;
 }

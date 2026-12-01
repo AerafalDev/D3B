@@ -540,3 +540,77 @@ fn a_refusal_s_text_and_fourth_field_are_left_out() {
     );
     assert_ne!(decoded.encode(), refused, "fields 1 and 4 came back");
 }
+
+#[test]
+fn reads_the_fights_frame() {
+    // A monster and a character fighting, as a synchronization holds them.
+    let monster = message(&[varint(1, 3), varint(2, 12), varint(3, 98)]);
+    let stats = message(&[varint(1, 2), varint(2, 1), varint(3, 7)]);
+    let spawn = message(&[varint(1, 1), varint(2, 1)]);
+    let fighter = message(&[
+        bytes(6, &message(&[bytes(3, &monster)])),
+        bytes(7, &stats),
+        bytes(8, &spawn),
+    ]);
+    let disposition = message(&[varint(3, 320)]);
+    let summon = message(&[
+        varint(1, -1),
+        bytes(2, &disposition),
+        bytes(3, &message(&[bytes(4, &fighter)])),
+    ]);
+    let character = message(&[bytes(1, &message(&[varint(2, 9), varint(6, 42)]))]);
+    let named = message(&[bytes(5, &character), bytes(8, &message(&[varint(1, 1)]))]);
+    let me = message(&[varint(1, 7), bytes(3, &message(&[bytes(4, &named)]))]);
+    let synchronized = message(&[bytes(1, &summon), bytes(1, &me)]);
+    let Message::FightSynchronizeEvent(read) = decoded("FightSynchronizeEvent", &synchronized) else {
+        panic!("not a synchronization")
+    };
+    // The round trip below checks every number; this checks a member of the fighter's oneof lands where it should.
+    let summoned = read.fighters[0].information.and_then(|information| information.fighter);
+    assert_eq!(
+        summoned
+            .and_then(|fighter| fighter.stats)
+            .map(|stats| stats.summoner_id),
+        Some(7)
+    );
+    assert!(matches!(
+        summoned.and_then(|fighter| fighter.kind),
+        Some(game::fight_fighter::Kind::Ai(game::AiFighter {
+            monster: Some(game::MonsterFighter { monster_id: 98, .. })
+        }))
+    ));
+
+    let companion = message(&[
+        varint(1, -3),
+        bytes(
+            3,
+            &message(&[bytes(4, &message(&[bytes(11, &message(&[varint(2, 7)]))]))]),
+        ),
+    ]);
+    let cells = message(&[bytes(1, &packed(&[300, 314])), bytes(2, &packed(&[320]))]);
+    let entry = message(&[bytes(2, &message(&[varint(1, -1), varint(2, 1)]))]);
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for (readable, body) in [
+        ("FightSynchronizeEvent", synchronized.clone()),
+        ("FightFighterShowEvent", message(&[bytes(1, &companion)])),
+        (
+            "FightStartingEvent",
+            message(&[varint(1, 7), varint(4, -20), varint(7, 41)]),
+        ),
+        (
+            "FightPlacementPossiblePositionsEvent",
+            message(&[bytes(1, &cells), varint(2, 1)]),
+        ),
+        (
+            "EntitiesDispositionEvent",
+            message(&[bytes(2, &message(&[varint(2, -1), varint(3, 334)]))]),
+        ),
+        ("FightStartEvent", Vec::new()),
+        ("FightTurnListEvent", message(&[bytes(1, &entry)])),
+        ("FightNewRoundEvent", message(&[varint(1, 3)])),
+        ("FightTurnEvent", message(&[varint(2, 300), varint(3, 7), varint(7, 3)])),
+        ("FightTurnEndEvent", message(&[varint(2, 7)])),
+    ] {
+        assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
+    }
+}

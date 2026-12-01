@@ -112,31 +112,23 @@ fn the_fighters_are_read_with_what_they_are_their_team_and_cell() {
     let fight = reading.view().unwrap_or_else(|| panic!("no fight"));
     assert_eq!(fight.id, Some(41));
     assert!(!fight.started);
-    assert_eq!(
-        fight.fighters,
-        [
-            Fighter {
-                id: ME,
-                kind: Kind::Character { breed: 9, level: 42 },
-                team: Team::Mine,
-                position: Position::Known(300),
-                alive: true,
-                summoner: None,
-            },
-            Fighter {
-                id: -1,
-                kind: Kind::Monster {
-                    monster: 98,
-                    grade: 3,
-                    level: 12,
-                },
-                team: Team::Theirs,
-                position: Position::Known(320),
-                alive: true,
-                summoner: None,
-            },
-        ]
+    // Alive and the summoner are the turns' and the summon's tests.
+    let read: Vec<_> = (fight.fighters.iter())
+        .map(|one| (one.id, one.kind, one.team, one.position))
+        .collect();
+    let mine = (
+        ME,
+        Kind::Character { breed: 9, level: 42 },
+        Some(Team::Mine),
+        Position::Known(300),
     );
+    assert_eq!(read[0], mine);
+    let theirs = Kind::Monster {
+        monster: 98,
+        grade: 3,
+        level: 12,
+    };
+    assert_eq!(read[1..], [(-1, theirs, Some(Team::Theirs), Position::Known(320))]);
 }
 
 #[test]
@@ -147,8 +139,8 @@ fn the_characters_team_comes_from_its_fighter_without_the_placement() {
         shown(actor(-1, 0, 320, monster(98), SEEN)),
         shown(actor(ME, 1, 300, character(9, 42), SEEN)),
     ]);
-    assert_eq!(fighter(&reading, -1).team, Team::Theirs);
-    assert_eq!(fighter(&reading, ME).team, Team::Mine);
+    assert_eq!(fighter(&reading, -1).team, Some(Team::Theirs));
+    assert_eq!(fighter(&reading, ME).team, Some(Team::Mine));
 }
 
 #[test]
@@ -168,7 +160,7 @@ fn a_summon_and_a_companion_are_read_as_such() {
     messages.extend([shown(summon), shown(actor(-3, 0, 302, companion, SEEN))]);
     let reading = read(&messages);
     assert_eq!(fighter(&reading, -2).summoner, Some(ME));
-    assert_eq!(fighter(&reading, -2).team, Team::Mine);
+    assert_eq!(fighter(&reading, -2).team, Some(Team::Mine));
     assert_eq!(fighter(&reading, -3).kind, Kind::Companion { master: ME });
 }
 
@@ -262,4 +254,48 @@ fn the_synchronization_replaces_every_fighter() {
     let fight = read(&messages).view().unwrap_or_else(|| panic!("no fight"));
     assert_eq!(fight.fighters.len(), 1);
     assert_eq!(fight.fighters[0].position, Position::Known(305));
+}
+
+#[test]
+fn no_team_is_claimed_before_the_characters_is_known() {
+    let reading = read(&[context(GameContext::Fight), shown(actor(-1, 1, 320, monster(98), SEEN))]);
+    assert_eq!(fighter(&reading, -1).team, None);
+}
+
+#[test]
+fn the_fights_start_ends_the_placement() {
+    let mut messages = placed();
+    messages.push(Message::FightStartEvent(FightStartEvent {}));
+    let fight = read(&messages).view().unwrap_or_else(|| panic!("no fight"));
+    assert!(fight.started);
+    assert_eq!(fight.turn, 0);
+}
+
+#[test]
+fn a_fighter_shown_again_replaces_what_was_read_of_it() {
+    let mut messages = placed();
+    messages.push(shown(actor(-1, 1, 334, monster(98), SEEN)));
+    let fight = read(&messages).view().unwrap_or_else(|| panic!("no fight"));
+    assert_eq!(fight.fighters.len(), 2);
+    assert_eq!(fighter(&read(&messages), -1).position, Position::Known(334));
+}
+
+#[test]
+fn a_fighter_still_unseen_keeps_the_round_it_turned_so() {
+    let mut messages = placed();
+    messages.extend([
+        Message::FightNewRoundEvent(FightNewRoundEvent { round: 2 }),
+        shown(actor(-1, 1, 320, monster(98), 1)),
+        Message::FightNewRoundEvent(FightNewRoundEvent { round: 5 }),
+        Message::FightSynchronizeEvent(FightSynchronizeEvent {
+            fighters: vec![
+                actor(ME, 0, 300, character(9, 42), SEEN),
+                actor(-1, 1, 320, monster(98), 1),
+            ],
+        }),
+    ]);
+    assert_eq!(
+        fighter(&read(&messages), -1).position,
+        Position::UnknownSince { turn: 2 }
+    );
 }

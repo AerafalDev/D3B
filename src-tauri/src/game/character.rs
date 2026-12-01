@@ -169,7 +169,7 @@ impl Character {
                 Ok(GameContext::Fight) => {
                     self.context = Some(Context::Fight);
                     self.cell = None;
-                    // A fight's positions are not read yet: what was around is no longer there.
+                    // The fight's positions are `fight`'s: what was around is no longer there.
                     self.around = Around::default();
                     self.life.stop(at);
                 }
