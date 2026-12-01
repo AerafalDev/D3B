@@ -41,6 +41,21 @@ const VOUS = /(?<![\p{L}\p{N}_])(?:vous|votre|vos|veuillez)(?![\p{L}\p{N}_])/iu;
 const EZ = /(?<![\p{L}\p{N}_])\p{L}+ez(?![\p{L}\p{N}_])/giu;
 const NOT_A_VERB = new Set(["chez", "assez", "nez", "rez"]);
 
+/** Whether a glossary's entry has the shape of a notion: its name, and words and forbidden words by language. */
+export function isNotion(value: unknown): value is Notion {
+  const byLanguage = (field: unknown, each: (one: unknown) => boolean) =>
+    typeof field === "object" && field !== null && Object.values(field).every(each);
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const notion = value as Record<string, unknown>;
+  return (
+    typeof notion["notion"] === "string" &&
+    byLanguage(notion["words"], (word) => typeof word === "string") &&
+    byLanguage(notion["forbidden"], (words) => Array.isArray(words) && words.every((word) => typeof word === "string"))
+  );
+}
+
 /** Every string of `words`, by its dotted key under `prefix`. */
 export function flatWords(words: Words, prefix: string): [string, string][] {
   return Object.entries(words).flatMap(([key, value]): [string, string][] =>

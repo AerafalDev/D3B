@@ -46,7 +46,8 @@ says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
   blueprint is never a « plan », a route never an « itinéraire », a « trajet » or a « parcours ».
 - A short label (three words at most, no interpolation) alike in every language is written once, in
   `locales/<language>/common.json`, and read as `t("common.…")`; a key read at run time (`blueprint.type.${type}`)
-  points at it with i18next's nesting, `"$t(common.zone)"`. Sentences stay their context's, and the nodes' and the
+  points at it with i18next's nesting, `"$t(common.zone)"`. Two keys alike today leave `common` the day a language
+  tells them apart (Spanish's « entendidos » and « entendido »). Sentences stay their context's, and the nodes' and the
   bundled blueprints' words are data.
 - French refuses « vous », « votre », « vos », « veuillez » and the imperatives in « -ez ».
 

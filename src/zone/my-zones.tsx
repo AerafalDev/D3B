@@ -68,8 +68,8 @@ export function MyZones({ query }: MyZonesProps) {
         <span className="flex-1">{t("zone.mine")}</span>
         <button
           type="button"
-          aria-label={t("common.newZone")}
-          title={t("common.newZone")}
+          aria-label={t("zone.create")}
+          title={t("zone.create")}
           onClick={() => void create()}
           className="hover:bg-hover focus-visible:outline-focus flex size-5 items-center justify-center rounded hover:text-white focus-visible:outline-1"
         >

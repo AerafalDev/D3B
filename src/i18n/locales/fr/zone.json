@@ -29,5 +29,7 @@
     "subAreas": "Sous-zones",
     "empty": "Aucune : peins ses cartes.",
     "share": "{{inZone}}/{{all}}"
-  }
+  },
+  "create": "Créer une zone",
+  "newName": "Nouvelle zone"
 }

@@ -29,5 +29,7 @@
     "subAreas": "Sub-areas",
     "empty": "None: paint its maps.",
     "share": "{{inZone}}/{{all}}"
-  }
+  },
+  "create": "Create a zone",
+  "newName": "New zone"
 }

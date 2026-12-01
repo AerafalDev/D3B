@@ -6,6 +6,7 @@ import {
   duplicatedLabels,
   flatWords,
   forbiddenSynonyms,
+  isNotion,
   type Notion,
   type Refused,
   vousSlips,
@@ -19,6 +20,12 @@ let glossary: Notion[];
 const byLanguage: Record<string, [string, string][]> = {};
 try {
   glossary = JSON.parse(readFileSync(GLOSSARY, "utf8")) as Notion[];
+  const malformed = glossary.find((notion) => !isNotion(notion));
+  if (malformed !== undefined) {
+    throw new Error(
+      `${GLOSSARY}: a notion needs a name, its words and its forbidden ones: ${JSON.stringify(malformed)}`,
+    );
+  }
   for (const language of readdirSync(LOCALES)) {
     byLanguage[language] = readdirSync(join(LOCALES, language))
       .filter((file) => file.endsWith(".json"))

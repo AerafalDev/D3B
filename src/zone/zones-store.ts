@@ -114,7 +114,7 @@ export const useZones = create<ZonesStore>((set, get) => {
 
     create: async (world) => {
       try {
-        const zone = await inTurn(() => commands.createZone(i18next.t("common.newZone"), world));
+        const zone = await inTurn(() => commands.createZone(i18next.t("zone.newName"), world));
         changed([...get().zones, zone].sort((a, b) => a.id.localeCompare(b.id)));
         // The zones a read dropped by it lists come back.
         void get().refresh();

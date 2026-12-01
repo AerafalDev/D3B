@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duplicatedLabels, flatWords, forbiddenSynonyms, type Notion, vousSlips } from "./words-text.ts";
+import { duplicatedLabels, flatWords, forbiddenSynonyms, isNotion, type Notion, vousSlips } from "./words-text.ts";
 
 const ROUTE: Notion = {
   notion: "route",
@@ -33,8 +33,21 @@ describe("U5's rule", () => {
       ["a", "Les trajectoires"],
       ["b", "{{trajet}} est loin"],
       ["c", "$t(common.trajet)"],
+      ["d", "à l'arrière-trajet"],
     ];
     expect(forbiddenSynonyms([ROUTE], "fr", words)).toEqual([]);
+  });
+
+  it("counts a plural in « x » as the word", () => {
+    const bureau: Notion = { notion: "office", words: { fr: "local" }, forbidden: { fr: ["bureau"] } };
+    expect(forbiddenSynonyms([bureau], "fr", [["a", "Deux bureaux"]]).map((one) => one.key)).toEqual(["a"]);
+  });
+
+  it("knows a notion's shape, so that a malformed glossary cannot run rather than pass", () => {
+    expect(isNotion(ROUTE)).toBe(true);
+    expect(isNotion({ notion: "route", words: { fr: "route" } })).toBe(false);
+    expect(isNotion({ notion: "route", words: { fr: "route" }, forbidden: { fr: "trajet" } })).toBe(false);
+    expect(isNotion(null)).toBe(false);
   });
 
   it("refuses the French that says « vous », its pronouns and its imperatives in « -ez »", () => {
