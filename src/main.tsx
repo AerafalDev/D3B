@@ -6,6 +6,13 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
 import { App } from "./app/app.tsx";
 import { initI18n } from "./i18n/i18n.ts";
+import { isTauri } from "./lib/tauri.ts";
+
+// U7: in a browser, the fake host answers what the back end would; the shipped app, built without `DEV`, leaves it out.
+if (import.meta.env.DEV && !isTauri()) {
+  const { installFakeHost } = await import("./host/fake-host.ts");
+  installFakeHost();
+}
 
 initI18n();
 

@@ -7,6 +7,7 @@ import type character from "./locales/en/character.json";
 import type characters from "./locales/en/characters.json";
 import type common from "./locales/en/common.json";
 import type given from "./locales/en/given.json";
+import type host from "./locales/en/host.json";
 import type inspector from "./locales/en/inspector.json";
 import type library from "./locales/en/library.json";
 import type relay from "./locales/en/relay.json";
@@ -33,6 +34,7 @@ declare module "i18next" {
         characters: typeof characters;
         common: typeof common;
         given: typeof given;
+        host: typeof host;
         inspector: typeof inspector;
         library: typeof library;
         relay: typeof relay;

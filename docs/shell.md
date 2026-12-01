@@ -51,6 +51,16 @@ says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
   bundled blueprints' words are data.
 - French refuses « vous », « votre », « vos », « veuillez » and the imperatives in « -ez ».
 
+## The fake host
+
+In a browser, `bun run dev` runs on a fake host (U7, the owner, 2026-12-01; `src/host/`): Tauri's `mockIPC` answers
+the back end's commands and events from a small world invented by hand (one isle, two areas, four sub-areas, two
+professions, a few items, three characters, one zone), so that every screen can be used without Rust or the client.
+Nothing in it comes from the client, so it is committed. What is done there (a zone painted, a character played) stays
+in memory and starts again at each reload; a run says it runs and does nothing, there being no game. The status bar
+says « Faux hôte » on the left. The shipped app never loads it: `main.tsx` imports it only in a `DEV` build outside
+Tauri. A command it does not answer yet rejects, as the back end does, saying so; the blueprints come next.
+
 ## Layout
 
 VS Code's, part for part (`src/shell/`):
