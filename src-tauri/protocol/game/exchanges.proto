@@ -1,0 +1,29 @@
+// The exchanges a character opens and leaves (step 4's F5): the bank's and the guild's chest's storage, and an
+// exchange with another character. Readable names and meanings are the C# version's (inferred,
+// `main:src/D3B.Protocol/Game/exchanges.proto`, its decisions D79, D81, D435); field numbers and kinds were checked by
+// hand against 3.7.13.17's schema, which the pins' audit test checks. A message marked partial declares only the
+// fields D3B reads; an enum is read as its number. What a storage holds comes with the storage acts.
+syntax = "proto3";
+
+package d3b.game;
+
+// An exchange with a storage opened: 15 the bank's, in the C# version's captures. Partial.
+message ExchangeStartedWithStorageEvent {
+  int32 type = 1;
+}
+
+// An exchange with a storage of tabs opened: the guild's chest's (21), when its element is used. Partial.
+message ExchangeStartedWithTabbedStorageEvent {
+  int32 type = 1;
+}
+
+// An exchange with another character opened: 1, in the C# version's captures. Partial.
+message ExchangeStartedWithPlayerEvent {
+  int32 type = 3;
+}
+
+// The exchange is over, as the bank's or the guild's chest's once the character left it: its kind, as a dialog's
+// (11 the bank's). Partial.
+message ExchangeLeaveEvent {
+  int32 type = 1;
+}

@@ -28,6 +28,36 @@
       "read": 0,
       "notTrusted": 0
     },
+    "DialogLeaveEvent": {
+      "understood": 5171,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "DialogLeaveRequest": {
+      "understood": 3038,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ExchangeLeaveEvent": {
+      "understood": 1785,
+      "read": 58,
+      "notTrusted": 0
+    },
+    "ExchangeStartedWithPlayerEvent": {
+      "understood": 0,
+      "read": 58,
+      "notTrusted": 0
+    },
+    "ExchangeStartedWithStorageEvent": {
+      "understood": 0,
+      "read": 1104,
+      "notTrusted": 0
+    },
+    "ExchangeStartedWithTabbedStorageEvent": {
+      "understood": 0,
+      "read": 593,
+      "notTrusted": 0
+    },
     "FightEndEvent": {
       "understood": 0,
       "read": 3295,
@@ -155,6 +185,31 @@
     },
     "MapMovementRequest": {
       "understood": 17927,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "NpcActionErrorEvent": {
+      "understood": 6,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "NpcActionRequest": {
+      "understood": 750,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "NpcDialogCreationEvent": {
+      "understood": 1770,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "NpcDialogQuestionEvent": {
+      "understood": 997,
+      "read": 1918,
+      "notTrusted": 0
+    },
+    "NpcDialogReplyRequest": {
+      "understood": 1799,
       "read": 0,
       "notTrusted": 0
     },

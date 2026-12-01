@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use crate::game::path::timing::wait_for;
 use crate::game::{Context, Heard, View};
 
-/// A latch of the view a reflex starts from, ends on, or is cancelled by (`game::moves`).
+/// A latch of the view a reflex starts from, ends on, or is cancelled by (`game::latch::moves`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Latch {
     /// The character's walk the server showed.
@@ -151,6 +151,12 @@ pub(crate) fn last_rank(view: &View) -> u64 {
         view.uses.used.map(|used| used.heard),
         view.uses.refused.map(|refused| refused.heard),
         view.uses.ended,
+        view.dialogs.opened.map(|opened| opened.heard),
+        view.dialogs.question.as_ref().map(|question| question.heard),
+        view.dialogs.refused,
+        view.dialogs.left.map(|left| left.heard),
+        view.dialogs.exchange.map(|exchange| exchange.heard),
+        view.dialogs.exchange_left.map(|left| left.heard),
     ]
     .into_iter()
     .flatten()

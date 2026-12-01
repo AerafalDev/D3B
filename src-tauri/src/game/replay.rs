@@ -114,6 +114,30 @@ fn count_uses(counts: &mut Counts, view: &crate::game::View, message: &Message, 
     }
 }
 
+/// Counts the dialogs' steps and the client's requests to leave on `view` at `now`.
+fn count_dialogs(counts: &mut Counts, view: &crate::game::View, message: &Message, now: Instant) {
+    let dialogs = &view.dialogs;
+    match message {
+        Message::NpcDialogQuestionEvent(_) | Message::NpcDialogReplyRequest(_) => {
+            counts.dialog_steps += 1;
+            counts.dialog_steps_outside += u32::from(!dialogs.open());
+        }
+        Message::DialogLeaveRequest(_) if dialogs.open() || dialogs.exchanging() => counts.leaves_inside += 1,
+        Message::DialogLeaveRequest(_) => {
+            let last = [dialogs.left, dialogs.exchange_left]
+                .into_iter()
+                .flatten()
+                .max_by_key(|left| left.heard.n);
+            if let Some(left) = last {
+                counts.leaves_after += 1;
+                counts.leaves_after_late +=
+                    u32::from(now.saturating_duration_since(left.heard.at) > Duration::from_secs(1));
+            }
+        }
+        _ => {}
+    }
+}
+
 /// What the replay counted, over every connection.
 #[derive(Debug, Default)]
 struct Counts {
@@ -165,6 +189,14 @@ struct Counts {
     uses: u32,
     uses_ended: u32,
     uses_off_time: u32,
+    /// Questions and replies, and those out of an open dialog.
+    dialog_steps: u32,
+    dialog_steps_outside: u32,
+    /// The client's requests to leave once the server ended a dialog (its own), and those more than a second after.
+    leaves_after: u32,
+    leaves_after_late: u32,
+    /// The client's requests to leave in an open dialog: the player's.
+    leaves_inside: u32,
 }
 
 #[test]
@@ -249,6 +281,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
             }
             count_jobs(&mut counts, &view, message, &mut levelled);
             count_uses(&mut counts, &view, message, now);
+            count_dialogs(&mut counts, &view, message, now);
             counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
@@ -342,6 +375,22 @@ fn assert_measured(counts: &Counts) {
     assert!(
         counts.uses_off_time * 100 <= counts.uses_ended,
         "uses off time: {counts:?}"
+    );
+    // The dialogs (2026-12-01): every one of 4,714 questions and replies in an open dialog; the client's requests to
+    // leave, 195 in an open dialog or exchange (the player's) and 2,558 after one ended, of which 181, all of type 0,
+    // more than a second after: a window D3B does not see open yet, such as a zaap's list (inferred).
+    assert_eq!(
+        counts.dialog_steps_outside, 0,
+        "dialog steps outside a dialog: {counts:?}"
+    );
+    assert!(
+        counts.leaves_after > 0 && counts.leaves_after_late * 10 <= counts.leaves_after,
+        "leaves long after a dialog: {counts:?}"
+    );
+    // The player's leaves are about one in thirteen: the client's own echoes counted as the player's would show here.
+    assert!(
+        counts.leaves_inside > 0 && counts.leaves_inside * 5 <= counts.leaves_after,
+        "the player's leaves: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

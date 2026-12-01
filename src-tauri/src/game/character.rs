@@ -7,9 +7,10 @@ use super::around::{Around, on_the_map};
 use super::fight::Reading;
 use super::inventory::Inventory;
 use super::jobs::Jobs;
+use super::latch::dialogs::{self, Dialogs, Exchange, Left, Opened};
+use super::latch::moves::{self, Arrival, Heard, Moves, Named};
+use super::latch::uses::{self, Uses};
 use super::life::{Characteristics, Life, LifeNow};
-use super::moves::{self, Arrival, Heard, Moves, Named};
-use super::uses::{self, Uses};
 use crate::protocol::Message;
 use crate::protocol::game::{
     CharacterLook, CharacterSelectionEvent, FightEndEvent, character_appearance::Sex as WireSex,
@@ -105,6 +106,8 @@ pub(crate) struct View {
     pub arrival: Arrival,
     /// What the game said last of the character's uses of an element.
     pub uses: Uses,
+    /// What the game said last of the character's dialogs with NPCs.
+    pub dialogs: Dialogs,
     /// Its stacks, once entering the game listed them.
     pub inventory: Option<Inventory>,
     /// Its professions, once entering the game listed them.
@@ -142,7 +145,8 @@ pub(crate) struct Character {
     moves: Moves,
     arrival: Arrival,
     uses: Uses,
-    /// How many latches of [`Moves`], [`Arrival`] and [`Uses`] were written on this connection, the rank of the next.
+    dialogs: Dialogs,
+    /// How many latches of [`Moves`], [`Arrival`], [`Uses`] and [`Dialogs`] were written on this connection, the rank of the next.
     heard: u64,
     inventory: Option<Inventory>,
     jobs: Option<Jobs>,
@@ -201,6 +205,7 @@ impl Character {
                 if self.map_id != Some(current.map_id) {
                     self.cell = None;
                     self.around = Around::default();
+                    self.dialogs.close();
                 }
                 self.map_id = Some(current.map_id);
                 self.refreshed.map = dropped;
@@ -334,6 +339,7 @@ impl Character {
         let heard = Heard { n: self.heard + 1, at };
         let fight = self.context == Some(Context::Fight);
         let me = self.who.as_ref().map(|who| who.id);
+        let exchange = |kind| Exchange { heard, kind };
         match message {
             Message::MapMovementEvent(movement) if !fight && me == Some(movement.actor_id) => {
                 let Some(shown) = moves::shown(movement, heard, self.map_id) else {
@@ -350,9 +356,40 @@ impl Character {
             | Message::MapMovementCancelRequest(_)
             | Message::MapChangeRequest(_)
             | Message::InteractiveUseRequest(_)
+            | Message::NpcActionRequest(_)
+            | Message::NpcDialogReplyRequest(_)
                 if !fight =>
             {
                 self.moves.client_moved = Some(heard);
+            }
+            // The player's while a dialog is open; once the server ended it, the client's own (`main` D81).
+            Message::DialogLeaveRequest(_) if !fight && (self.dialogs.open() || self.dialogs.exchanging()) => {
+                self.moves.client_moved = Some(heard);
+            }
+            Message::NpcDialogCreationEvent(opened) => {
+                self.dialogs.opened = Some(Opened {
+                    heard,
+                    npc: opened.npc_actor_id,
+                });
+            }
+            Message::NpcDialogQuestionEvent(asked) => self.dialogs.question = Some(dialogs::question(asked, heard)),
+            Message::NpcActionErrorEvent(_) => self.dialogs.refused = Some(heard),
+            Message::DialogLeaveEvent(left) => {
+                self.dialogs.left = Some(Left {
+                    heard,
+                    kind: left.r#type,
+                });
+            }
+            Message::ExchangeStartedWithStorageEvent(started) => self.dialogs.exchange = Some(exchange(started.r#type)),
+            Message::ExchangeStartedWithTabbedStorageEvent(started) => {
+                self.dialogs.exchange = Some(exchange(started.r#type));
+            }
+            Message::ExchangeStartedWithPlayerEvent(started) => self.dialogs.exchange = Some(exchange(started.r#type)),
+            Message::ExchangeLeaveEvent(left) => {
+                self.dialogs.exchange_left = Some(Left {
+                    heard,
+                    kind: left.r#type,
+                });
             }
             Message::InteractiveUsedEvent(used) if !fight && me == Some(used.actor_id) => {
                 self.uses.used = Some(uses::used(used, heard));
@@ -389,10 +426,11 @@ impl Character {
         self.heard = heard.n;
     }
 
-    /// A fight started at `at`: its positions are `fight`'s, so what was around and the cell are no longer known, and
-    /// the regeneration ends.
+    /// A fight started at `at`: its positions are `fight`'s, so what was around and the cell are no longer known, the
+    /// regeneration ends, and no dialog or exchange outlives it.
     fn fight_started(&mut self, at: Instant) {
         self.context = Some(Context::Fight);
+        self.dialogs.close();
         self.cell = None;
         self.around = Around::default();
         self.life.stop(at);
@@ -470,6 +508,7 @@ impl Character {
             moves: self.moves,
             arrival: self.arrival,
             uses: self.uses,
+            dialogs: self.dialogs.clone(),
             inventory: self.inventory.clone(),
             jobs: self.jobs.clone(),
         }

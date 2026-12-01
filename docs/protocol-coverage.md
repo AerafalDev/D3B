@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 54 of 143 | 54 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 54 of 143 | 54 | 2 | 146 connections, 9,184,706 frames | 0 |
+| 3.7.13.17 | 65 of 143 | 65 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 65 of 143 | 65 | 2 | 146 connections, 9,184,706 frames | 0 |
 
 ## Movement
 
@@ -56,19 +56,19 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| NpcActionRequest | client | — | — | `npc.npc`, `npc.npcBank` |
-| NpcActionErrorEvent | server | — | — | `npc.npc` |
-| NpcDialogCreationEvent | server | — | — | `npc.isInDialog` |
-| NpcDialogQuestionEvent | server | — | — | `npc.getQuestionId`, `npc.getResponses` |
-| NpcDialogReplyRequest | client | — | — | `npc.reply` |
-| DialogLeaveEvent | server | — | — | `npc.isInDialog`, `npc.leaveDialog` |
+| NpcActionRequest | client | `ilt`, decoded | `ilt`, decoded, 750 frames | `npc.npc`, `npc.npcBank` |
+| NpcActionErrorEvent | server | `ilm`, decoded | `ilm`, decoded, 6 frames | `npc.npc` |
+| NpcDialogCreationEvent | server | `ilx`, decoded | `ilx`, decoded, 1,770 frames | `npc.isInDialog` |
+| NpcDialogQuestionEvent | server | `ilf`, decoded | `ilf`, decoded, 2,915 frames | `npc.getQuestionId`, `npc.getResponses` |
+| NpcDialogReplyRequest | client | `iky`, decoded | `iky`, decoded, 1,799 frames | `npc.reply` |
+| DialogLeaveEvent | server | `kis`, decoded | `kis`, decoded, 5,171 frames | `npc.isInDialog`, `npc.leaveDialog` |
 
 ## Exchanges
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| ExchangeStartedWithStorageEvent | server | — | — | `npc.npcBank` |
-| ExchangeStartedWithTabbedStorageEvent | server | — | — | `npc.npcBank` |
+| ExchangeStartedWithStorageEvent | server | `jyf`, decoded | `jyf`, decoded, 1,104 frames | `npc.npcBank` |
+| ExchangeStartedWithTabbedStorageEvent | server | `kah`, decoded | `kah`, decoded, 593 frames | `npc.npcBank` |
 | StorageContentEvent | server | — | — | `exchange.storageItems`, `exchange.storageKamas` |
 | StorageObjectsUpdateEvent | server | — | — | `exchange.storageItems` |
 | StorageObjectUpdateEvent | server | — | — | `exchange.storageItemQuantity` |
@@ -77,12 +77,12 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | ExchangeTransferFromInventoryRequest | client | — | — | `exchange.putAllItems`, `exchange.putAllItemsExcept` |
 | ExchangeObjectMoveRequest | client | — | — | `exchange.putItem`, `exchange.getItem` |
 | ExchangeKamasRequest | client | — | — | `exchange.putKamas`, `exchange.getKamas` |
-| DialogLeaveRequest | client | — | — | `exchange.leave`, `npc.leaveDialog` |
-| ExchangeLeaveEvent | server | — | — | `exchange.leave` |
+| DialogLeaveRequest | client | `kiq`, decoded | `kiq`, decoded, 3,038 frames | `exchange.leave`, `npc.leaveDialog` |
+| ExchangeLeaveEvent | server | `kbr`, decoded | `kbr`, decoded, 1,843 frames | `exchange.leave` |
 | ExchangePlayerRequest | client | — | — | `exchange.requestById` |
 | ExchangeRequestedEvent | server | — | — | `exchange.waitForRequest` |
 | ExchangeAcceptRequest | client | — | — | `exchange.accept` |
-| ExchangeStartedWithPlayerEvent | server | — | — | `exchange.waitForRequest` |
+| ExchangeStartedWithPlayerEvent | server | `kbc`, decoded | `kbc`, decoded, 58 frames | `exchange.waitForRequest` |
 | ExchangeObjectsAddedEvent | server | — | — | `exchange.theirItems` |
 | ExchangeReadyRequest | client | — | — | `exchange.ready` |
 | ExchangeReadyEvent | server | — | — | `exchange.waitForValidation` |

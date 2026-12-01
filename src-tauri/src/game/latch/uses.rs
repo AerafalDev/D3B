@@ -1,5 +1,5 @@
 //! What the game said last of the character's uses of an element (`docs/game.md`, "Uses"; step 4's F5): each a latch
-//! of the same ranks as the walks' (`game::moves`), so that the use act (step 4's R5) reads the outcome of its own
+//! of the same ranks as the walks' (`game::latch::moves`), so that the use act (step 4's R5) reads the outcome of its own
 //! request on any later view. The server tells every actor of the map when one starts using an element and when its
 //! use ends; it refuses the character's own use to it alone (`main` D75, measured on 3.7.12.12 and the owner's captures
 //! of 3.7.14.18). The client's own use request is the player's hand, latched with its walks (`Moves::client_moved`).
@@ -37,7 +37,7 @@ pub(crate) struct Uses {
 }
 
 /// The use `used` starts, heard at `heard`: its duration in tenths of a second.
-pub(super) fn used(used: &InteractiveUsedEvent, heard: Heard) -> Used {
+pub(in crate::game) fn used(used: &InteractiveUsedEvent, heard: Heard) -> Used {
     Used {
         heard,
         element: used.element_id,
@@ -47,7 +47,7 @@ pub(super) fn used(used: &InteractiveUsedEvent, heard: Heard) -> Used {
 }
 
 /// The refusal of the use of `element` (`InteractiveUseErrorEvent`), heard at `heard`.
-pub(super) fn refusal(element: i32, heard: Heard) -> UseRefusal {
+pub(in crate::game) fn refusal(element: i32, heard: Heard) -> UseRefusal {
     UseRefusal { heard, element }
 }
 

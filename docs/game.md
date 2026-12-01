@@ -41,7 +41,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Inventory | the stacks by uid: item, quantity, position (worn or not) | `InventoryContentEvent`, `ObjectAddedEvent`, `ObjectsAddedEvent`, `ObjectQuantityEvent`, `ObjectDeletedEvent`, `ObjectsDeletedEvent`, `ObjectMovementEvent` | verified (F4) |
 | Jobs | each profession's level, experience, floors and skills | `JobDescriptionEvent`, `JobExperiencesEvent`, `JobLevelUpEvent` | verified (F4) |
 | Context | roleplay or fight | `ContextCreationEvent`, `ContextDestroyEvent` | verified |
-| Context | in a dialog, at a bank | `NpcDialogCreationEvent`, `DialogLeaveEvent`, `ExchangeStarted*Event`, `ExchangeLeaveEvent` | not decoded yet (F5) |
+| Context | in a dialog, at a bank | `NpcDialogCreationEvent`, `DialogLeaveEvent`, `ExchangeStarted*Event`, `ExchangeLeaveEvent` | verified (F5) |
 | Maps | the map | `MapCurrentEvent`, `MapInformationEvent` | verified |
 | Maps | the character's cell | `MapInformationEvent`, `MapMovementEvent` | verified |
 | Maps | actors: players, NPCs, monster groups | `MapInformationEvent`, `MapActorShownEvent`, `MapActorRemovedEvent`, `MapMovementEvent` | verified |
@@ -51,7 +51,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Maps | an arrival: the map named, the client's information request, the character placed | `MapCurrentEvent`, `MapInformationRequest`, `MapInformationEvent` | verified |
 | Interactives | interactive and stated elements | `MapInformationEvent`, `InteractiveElementUpdatedEvent`, `StatedElementUpdatedEvent` | verified |
 | Interactives | the character's use started, refused, ended; the client's own use | `InteractiveUsedEvent`, `InteractiveUseErrorEvent`, `InteractiveUseEndedEvent`, `InteractiveUseRequest` | verified (F5) |
-| NPCs | a dialog's question and replies | `NpcDialogQuestionEvent`, `NpcActionErrorEvent` | not decoded yet (F5) |
+| NPCs | a dialog's question and replies, an action refused; the client's talk, reply and leave | `NpcDialogQuestionEvent`, `NpcActionErrorEvent`, `NpcActionRequest`, `NpcDialogReplyRequest`, `DialogLeaveRequest` | verified (F5) |
 | Exchanges | the bank's objects and kamas | `StorageContentEvent`, `Storage*Event` | not decoded yet (F5) |
 | Texts | states (alterations), the server's texts | `AlterationsSnapshotEvent`, `AlterationAddedEvent`, `TextInformationEvent` | not decoded yet (F5) |
 | Fights | fights won and lost | `FightEndEvent` | verified |
@@ -126,7 +126,7 @@ tick, sends its view when it changed.
   Life changes in a fight are not read (they need messages not pinned yet: step 6): it shows the last
   characteristics', those of the fight's start, then those sent at its end; a roleplay context and its map
   information bring the rest back. Meanwhile, actors shown, others' walks and element updates are not followed.
-- **Walks and arrivals** (`game::moves`, the lessons' "A walk's outcome is the server's last word"): the view
+- **Walks and arrivals** (`game::latch::moves`, the lessons' "A walk's outcome is the server's last word"): the view
   latches the last of each message the walk and map change acts read, each with its rank on the connection and its
   frame's time, so that an act reads the outcome of its own request on any later view and a batch read in one
   millisecond keeps its order. A walk the server showed for the character (its first and last cells, its steps, its
@@ -139,7 +139,7 @@ tick, sends its view when it changed.
   cell is always the server's last word: a walk's last cell, a refusal's, a map's information. The last walk's end
   lives as long as the selection, whatever the map (`main` D260); the latches' rank goes on across a selection. A
   fight's walks and refusals are not the map's and are not latched.
-- **Uses** (`game::uses`, verified on the owner's captures of 3.7.14.18): the view latches the character's last use
+- **Uses** (`game::latch::uses`, verified on the owner's captures of 3.7.14.18): the view latches the character's last use
   the server started (`InteractiveUsedEvent` naming it: its element, skill and duration, in tenths of a second), a use
   refused it (`InteractiveUseErrorEvent`, sent to it alone), and the end of the use it started
   (`InteractiveUseEndedEvent` naming that element after it), with the walks' ranks; the client's own
@@ -149,6 +149,16 @@ tick, sends its view when it changed.
   later than the server said (an end comes up to half a
   second before: durations rounded); a use of no duration, a door's, has no end (15,264). A fight's uses are not
   latched.
+- **Dialogs and exchanges** (`game::latch::dialogs`, verified on the owner's captures of 3.7.14.18): the view latches, with
+  the walks' ranks, a dialog with an NPC opened (its actor), the NPC's last question (its id and the replies offered,
+  none at times), an action on an NPC refused, a dialog over (its kind: 1 an NPC's, 10 a zaap's, 11 the bank's), an
+  exchange opened (the bank's storage, 15, as the banker's dialog ends; the guild's chest's, 21; another
+  character's, 1) and one over. The client's own talk and reply are the player's hand; its request to leave is the
+  player's while a dialog or an exchange is open, the client's own once the server ended it (`main` D81). Of 4,714
+  questions and replies, every one came in an open dialog; of the client's requests to leave, 195 came in an open
+  dialog or exchange and 2,558 after one ended, 181 of them, all of type 0, more than a second after: a window D3B does
+  not see open yet, such as a zaap's list (inferred), so a player's leave there is not seen. A fight starting or a new
+  map named ends what was open (inferred: a dialog or an exchange does not outlive them).
 - **The client's reflexes and the calm gate** (`game::act::reflexes`, the lessons' "The client's reflexes"): the
   client answers what the server says within a window, each a line of data citing its measure: a walk shown is
   confirmed within the walk's predicted duration, one and a half times it and a second (`game::path::timing`, below),
@@ -340,7 +350,10 @@ in two legs where the last ended, shown, refused and confirmed in one batch, ref
 a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the inventory: the list and its kamas, each change through the character, a change before the
 list, a new selection, a stack without its item, a stack not held, a uid added again; the stale mark; the jobs: the lists, a gain of one, a level-up and its skills, one naming no
 profession, a new selection, a gain or a level-up before the list, the stale mark; the replay's professions after the selection, each gain's, each level-up's; the uses: started, ended, another's,
-another element's, an end before its use or after its first, refused, the client's own, a fight's, an end in a fight; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
+another element's, an end before its use or after its first, refused, the client's own, a fight's, an end in a fight;
+the dialogs: opened, asked, over, a question without replies, an action refused, the client's talk and reply, a leave
+in a dialog, in the bank and after them, a new dialog, a new selection, the guild's chest and a trade; the replay's
+dialog steps and leaves; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it

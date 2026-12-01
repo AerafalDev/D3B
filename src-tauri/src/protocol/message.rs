@@ -119,6 +119,17 @@ messages! {
     InteractiveUsedEvent,
     InteractiveUseErrorEvent,
     InteractiveUseEndedEvent,
+    NpcActionRequest,
+    NpcActionErrorEvent,
+    NpcDialogCreationEvent,
+    NpcDialogQuestionEvent,
+    NpcDialogReplyRequest,
+    DialogLeaveEvent,
+    DialogLeaveRequest,
+    ExchangeStartedWithStorageEvent,
+    ExchangeStartedWithTabbedStorageEvent,
+    ExchangeStartedWithPlayerEvent,
+    ExchangeLeaveEvent,
 }
 
 #[cfg(test)]

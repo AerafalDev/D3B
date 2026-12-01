@@ -19,12 +19,13 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
   (the breed's 1 and 2, the Protocol panel, the walks named, the bot's frames, the characters played) and with v0.14.0
   on client 3.7.14.18 (the protocol's 7, the breed's 5). Until then the feature PRs wait as a stack of branches.
 - The real walk and map change, a stack of branches waiting on the cap (the owner, 2026-11-30), pushed: G1 the walks
-  and arrivals latched (`game::moves`), G2 the client's reflexes and the calm gate in `Running`, G3 the fake game on a
+  and arrivals latched (`game::latch::moves`), G2 the client's reflexes and the calm gate in `Running`, G3 the fake game on a
   real `Character` with the client's echoes, G4 the walk (`game::act::walk`), G5 the exits and the map change
   (`game::act::change_map`), all ready.
 - F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`) and the jobs
   (`game::jobs`, `feat/game-jobs`), ready.
-- F5, reading the map's uses, NPCs, exchanges and texts: the uses (`game::uses`, `feat/game-interactives`, ready).
+- F5, reading the map's uses, NPCs, exchanges and texts: the uses (`game::latch::uses`, `feat/game-interactives`) and the
+  dialogs and exchanges opened (`game::latch::dialogs`, `feat/game-npcs`), ready; next the storages' contents, then the texts.
 - Paths never blocked (the owner, 2026-12-01): `main`'s blockages studied (22 cases); B3, a refusal leaving the walk
   held (`main` D464), fixed in G4; the cell paths measured against the client's 16,088 walks, never slower; a walk's deadline and the
   confirmation's window from its path's predicted duration (`game::path::timing`, `feat/game-walk-timing`, the owner's

@@ -8,8 +8,8 @@
 
 use std::time::{Duration, Instant};
 
-use super::around::on_the_map;
-use super::path::timing::duration;
+use crate::game::around::on_the_map;
+use crate::game::path::timing::duration;
 use crate::protocol::game::MapMovementEvent;
 
 /// When a message was heard: its rank among the latches of its connection, which keeps a batch's order, and the time
@@ -84,7 +84,7 @@ pub(crate) struct Arrival {
 }
 
 /// The walk `movement` shows, heard at `heard` on `map`, if it holds a cell of the map.
-pub(super) fn shown(movement: &MapMovementEvent, heard: Heard, map: Option<i64>) -> Option<Shown> {
+pub(in crate::game) fn shown(movement: &MapMovementEvent, heard: Heard, map: Option<i64>) -> Option<Shown> {
     let cells: Vec<u16> = movement
         .cells
         .iter()
@@ -103,7 +103,7 @@ pub(super) fn shown(movement: &MapMovementEvent, heard: Heard, map: Option<i64>)
 }
 
 /// The refusal naming the coordinates `x` and `y` (`MapMovementRefusedEvent`), heard at `heard`.
-pub(super) fn refusal(x: i32, y: i32, heard: Heard) -> Refusal {
+pub(in crate::game) fn refusal(x: i32, y: i32, heard: Heard) -> Refusal {
     Refusal {
         heard,
         cell: cell_at(x, y),

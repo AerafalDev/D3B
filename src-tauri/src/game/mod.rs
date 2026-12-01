@@ -16,9 +16,7 @@ mod life;
 
 mod live;
 
-mod moves;
-
-mod uses;
+mod latch;
 
 #[cfg_attr(not(test), expect(dead_code, reason = "the acts of step 4's PR F10 walk the paths"))]
 mod path;
@@ -28,14 +26,14 @@ pub(crate) use character::Who;
 #[cfg(test)]
 pub(crate) use character::{Character, Fights, Pods};
 pub(crate) use character::{Context, Sex, View};
+pub(crate) use latch::moves::Heard;
+#[cfg(test)]
+pub(crate) use latch::moves::{Named, Refusal, Shown};
 #[cfg(test)]
 pub(crate) use life::Characteristics;
 #[cfg(test)]
 pub(crate) use life::LifeNow;
 pub(crate) use live::Live;
-pub(crate) use moves::Heard;
-#[cfg(test)]
-pub(crate) use moves::{Named, Refusal, Shown};
 
 #[cfg(test)]
 mod replay;

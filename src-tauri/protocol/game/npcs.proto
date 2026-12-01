@@ -1,0 +1,54 @@
+// How a character talks to a non-player character, a banker or a portal's keeper (step 4's F5): it acts on the NPC,
+// the dialog opens on a question, the character answers with one of its replies, and a dialog ends. Readable names and
+// meanings are the C# version's (inferred, `main:src/D3B.Protocol/Game/npcs.proto`, its decisions D29, D79, D81);
+// field numbers and kinds were checked by hand against 3.7.13.17's schema, which the pins' audit test checks. A message
+// marked partial declares only the fields D3B reads; an enum is read as its number.
+syntax = "proto3";
+
+package d3b.game;
+
+// Acts on an NPC of the map: 3 talks (`main` D29). The client's own, the player's hand.
+message NpcActionRequest {
+  int32 action = 1;
+  int64 map_id = 2;
+  // The NPC's actor id on the map, negative, as the map's information gives it.
+  int32 npc_actor_id = 3;
+}
+
+// The server refuses an action on an NPC, 28 ms after the request (`main` D29): an NPC the map does not hold, or the
+// character already in a dialog or an exchange.
+message NpcActionErrorEvent {}
+
+// A dialog with an NPC opened. Partial.
+message NpcDialogCreationEvent {
+  int64 map_id = 3;
+  int32 npc_actor_id = 5;
+}
+
+// What the NPC says, and the replies the character may give; a question may offer none. Partial.
+message NpcDialogQuestionEvent {
+  repeated NpcReply replies = 1;
+  // The question's id in the game data.
+  int32 message_id = 3;
+}
+
+// A reply the character may give. Partial.
+message NpcReply {
+  // The reply's id in the game data: the bankers' replies name them (`main` D29).
+  int32 reply_id = 1;
+}
+
+// Answers the NPC with one of the replies it offered. The client's own, the player's hand.
+message NpcDialogReplyRequest {
+  int32 reply_id = 1;
+}
+
+// A dialog is over: an NPC's (1), a zaap's (10), the bank's exchange (11), in the C# version's captures. Partial.
+message DialogLeaveEvent {
+  int32 type = 1;
+}
+
+// Asks to leave the dialog: the player's while one is open, the client's own once the server ended it (`main` D81).
+message DialogLeaveRequest {
+  int32 type = 1;
+}
