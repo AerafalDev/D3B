@@ -9,18 +9,19 @@ use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
-use super::{Command, Doing, Status, spawn};
+use super::{Command, Report, Status, spawn};
 use crate::bot::run::Knows;
+use crate::bot::run::Notice;
 use crate::game::View;
 
 /// Where each change of a character's status goes: the character's id, its status, what it does when it runs.
-pub(crate) type Told = Arc<dyn Fn(i64, &Status, Option<&Doing>) + Send + Sync>;
+pub(crate) type Told = Arc<dyn Fn(i64, &Report) + Send + Sync>;
+
+/// Where the texts a character's Notify nodes told go, those of one tick together: the character's id, the notices.
+pub(crate) type Noticed = Arc<dyn Fn(i64, &[Notice]) + Send + Sync>;
 
 /// Where each change of a character's run memory goes: the character's id, the blueprint's, the memory.
 pub(crate) type Remembered = Arc<dyn Fn(i64, &str, &BTreeMap<String, Value>) + Send + Sync>;
-
-/// A status told, and what the run did then.
-type Last = (Status, Option<Doing>);
 
 /// How many commands may wait for an actor: the player's clicks, never many.
 const WAITING: usize = 8;
@@ -44,27 +45,30 @@ pub(crate) struct Actors {
     knows: Arc<dyn Knows + Send + Sync>,
     told: Told,
     remembered: Remembered,
+    noticed: Noticed,
     by_character: HashMap<i64, Actor>,
     /// The character chosen on each game connection.
     chosen: HashMap<u32, i64>,
     /// Each character's last status and what it did, for an interface opened after it was told.
-    statuses: Arc<Mutex<HashMap<i64, Last>>>,
+    statuses: Arc<Mutex<HashMap<i64, Report>>>,
 }
 
 impl Actors {
-    /// No actor yet; each one runs on `runtime`, asks `knows`, tells its status to `told` and its memory to
-    /// `remembered`.
+    /// No actor yet; each one runs on `runtime`, asks `knows`, tells its report to `told`, its memory to
+    /// `remembered` and its notices to `noticed`.
     pub(crate) fn new(
         runtime: tokio::runtime::Handle,
         knows: Arc<dyn Knows + Send + Sync>,
         told: Told,
         remembered: Remembered,
+        noticed: Noticed,
     ) -> Self {
         Self {
             runtime,
             knows,
             told,
             remembered,
+            noticed,
             by_character: HashMap::new(),
             chosen: HashMap::new(),
             statuses: Arc::default(),
@@ -104,17 +108,17 @@ impl Actors {
     pub(crate) fn under_way(&self, character: i64) -> bool {
         let statuses = self.statuses.lock().unwrap_or_else(PoisonError::into_inner);
         matches!(
-            statuses.get(&character),
-            Some((Status::Running { .. } | Status::Paused, _))
+            statuses.get(&character).map(|report| &report.status),
+            Some(Status::Running { .. } | Status::Paused)
         )
     }
 
     /// Each character's last status told, and what it did.
-    pub(crate) fn statuses(&self) -> Vec<(i64, Status, Option<Doing>)> {
+    pub(crate) fn statuses(&self) -> Vec<(i64, Report)> {
         let statuses = self.statuses.lock().unwrap_or_else(PoisonError::into_inner);
         statuses
             .iter()
-            .map(|(character, (status, doing))| (*character, status.clone(), doing.clone()))
+            .map(|(character, report)| (*character, report.clone()))
             .collect()
     }
 
@@ -125,17 +129,27 @@ impl Actors {
             let told = Arc::clone(&self.told);
             let statuses = Arc::clone(&self.statuses);
             let remembered = Arc::clone(&self.remembered);
-            let tell = move |status: &Status, doing: Option<&Doing>| {
+            let noticed = Arc::clone(&self.noticed);
+            let tell = move |report: &Report| {
                 statuses
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .insert(character, (status.clone(), doing.cloned()));
-                told(character, status, doing);
+                    .insert(character, report.clone());
+                told(character, report);
             };
             let remember = move |blueprint: &str, memory: &BTreeMap<String, Value>| {
                 remembered(character, blueprint, memory);
             };
-            let task = spawn(&self.runtime, Arc::clone(&self.knows), received, viewed, tell, remember);
+            let notice = move |notices: &[Notice]| noticed(character, notices);
+            let task = spawn(
+                &self.runtime,
+                Arc::clone(&self.knows),
+                received,
+                viewed,
+                tell,
+                remember,
+                notice,
+            );
             Actor {
                 commands,
                 views,
@@ -192,14 +206,15 @@ mod tests {
 
     fn actors() -> (Actors, mpsc::UnboundedReceiver<(i64, Status)>) {
         let (tell, told) = mpsc::unbounded_channel();
-        let telling: Told = Arc::new(move |character, status, _| {
-            let _ = tell.send((character, status.clone()));
+        let telling: Told = Arc::new(move |character, report| {
+            let _ = tell.send((character, report.status.clone()));
         });
         let actors = Actors::new(
             tokio::runtime::Handle::current(),
             Arc::new(Nothing),
             telling,
             Arc::new(|_, _, _| {}),
+            Arc::new(|_, _| {}),
         );
         (actors, told)
     }
@@ -228,7 +243,7 @@ mod tests {
             actors
                 .statuses()
                 .into_iter()
-                .map(|(character, status, _)| (character, status))
+                .map(|(character, report)| (character, report.status))
                 .collect::<Vec<_>>(),
             [(7, HERE)]
         );
@@ -319,8 +334,9 @@ mod tests {
         let mut actors = Actors::new(
             tokio::runtime::Handle::current(),
             Arc::new(Nothing),
-            Arc::new(|_, _, _| {}),
+            Arc::new(|_, _| {}),
             remembered,
+            Arc::new(|_, _| {}),
         );
         actors.seen(1, Some(&of(7)));
         let blueprint = read(

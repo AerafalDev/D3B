@@ -5,6 +5,7 @@
 
 mod atomic;
 mod history;
+pub(crate) mod journal;
 pub(crate) mod played;
 pub(crate) mod runs;
 mod settings;

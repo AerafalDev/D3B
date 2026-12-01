@@ -64,6 +64,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             bot::run::pause_character,
             bot::run::stop_character,
             bot::run::character_runs,
+            bot::history::character_history,
             // Fights.
         ])
         .events(collect_events![
@@ -75,6 +76,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             studio::played::PlayedChanged,
             // The bot.
             bot::run::RunChanged,
+            bot::history::HistoryAdded,
             // Fights.
         ])
 }
