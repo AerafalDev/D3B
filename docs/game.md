@@ -39,7 +39,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Characteristics | kamas | `CharacterStatsEvent`, `KamasUpdateEvent` | verified |
 | Inventory | pods, max pods | `InventoryWeightEvent` | verified |
 | Inventory | the stacks by uid: item, quantity, position (worn or not) | `InventoryContentEvent`, `ObjectAddedEvent`, `ObjectsAddedEvent`, `ObjectQuantityEvent`, `ObjectDeletedEvent`, `ObjectsDeletedEvent`, `ObjectMovementEvent` | verified (F4) |
-| Jobs | each profession's level, experience and skills | `JobDescriptionEvent`, `JobExperiencesEvent` | not decoded yet (F4) |
+| Jobs | each profession's level, experience, floors and skills | `JobDescriptionEvent`, `JobExperiencesEvent`, `JobLevelUpEvent` | verified (F4) |
 | Context | roleplay or fight | `ContextCreationEvent`, `ContextDestroyEvent` | verified |
 | Context | in a dialog, at a bank | `NpcDialogCreationEvent`, `DialogLeaveEvent`, `ExchangeStarted*Event`, `ExchangeLeaveEvent` | not decoded yet (F5) |
 | Maps | the map | `MapCurrentEvent`, `MapInformationEvent` | verified |
@@ -100,6 +100,15 @@ tick, sends its view when it changed.
   quantity, a stack or several deleted, a stack moved (worn or taken off): of 124,538 such changes in 367 inventories
   (2026-12-01), every one named a stack held, an added one a new stack. A change before the list changes nothing; the list alone refreshes the part
   marked stale. `ObjectObtainedEvent`, what a harvest gave, is decoded and holds no state.
+- **Jobs** (`game::jobs`, verified on the owner's captures of 3.7.14.18): `JobDescriptionEvent` gives each
+  profession's skills and `JobExperiencesEvent` its level, experience and the floors of its level and the next, both
+  for every profession on entering the game, after the selection (134 of 134); then `JobExperiencesEvent` again for
+  one profession at a time as it gains experience (95,539, each of a profession listed), and `JobLevelUpEvent`
+  (`ipa`, ours: the C# version did not read it) a new level and the profession's skills (844; the last level plus one
+  823 times, more at once the others; the next gain names that level, 844 of 844). The level of each profession thus
+  follows every gain (lesson B4), and a new selection forgets them. The description comes first (134 of 134) and alone
+  starts the professions and refreshes their stale mark; a gain or a level-up before it changes nothing. After a
+  level-up, the experience and floors stay the last level's until the gain that follows it.
 - **Pods** (verified): `InventoryWeightEvent`, sent on entering the game and after every inventory change.
 - **Kamas** (verified, 480 of 480): `CharacterStatsEvent` field 6, then `KamasUpdateEvent` (`ith`) field 2.
 - **Also shown**, the owner's choice (2026-11-12): action points (characteristic 1), movement points (23), energy (29
@@ -300,7 +309,8 @@ client kept busy without end; the walk, on the fake game of messages: arrived, a
 aside off the last walk's end,
 in two legs where the last ended, shown, refused and confirmed in one batch, refused before shown, never confirmed,
 a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the inventory: the list and its kamas, each change through the character, a change before the
-list, a new selection, a stack without its item, a stack not held, a uid added again; the stale mark; the replay's changes of the stacks held, all of them; the map change:
+list, a new selection, a stack without its item, a stack not held, a uid added again; the stale mark; the jobs: the lists, a gain of one, a level-up and its skills, one naming no
+profession, a new selection, a gain or a level-up before the list, the stale mark; the replay's professions after the selection, each gain's, each level-up's; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it

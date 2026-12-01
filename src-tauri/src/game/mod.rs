@@ -10,6 +10,8 @@ mod character;
 mod fight;
 mod inventory;
 
+mod jobs;
+
 mod life;
 
 mod live;

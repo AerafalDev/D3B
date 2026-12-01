@@ -112,6 +112,9 @@ messages! {
     ObjectDeletedEvent,
     ObjectMovementEvent,
     ObjectObtainedEvent,
+    JobDescriptionEvent,
+    JobExperiencesEvent,
+    JobLevelUpEvent,
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@ use std::time::Instant;
 use super::around::{Around, on_the_map};
 use super::fight::Reading;
 use super::inventory::Inventory;
+use super::jobs::Jobs;
 use super::life::{Characteristics, Life, LifeNow};
 use super::moves::{self, Arrival, Heard, Moves, Named};
 use crate::protocol::Message;
@@ -77,6 +78,7 @@ pub(crate) struct Stale {
     pub pods: bool,
     pub kamas: bool,
     pub inventory: bool,
+    pub jobs: bool,
 }
 
 /// The character as the app shows it at one moment.
@@ -102,6 +104,8 @@ pub(crate) struct View {
     pub arrival: Arrival,
     /// Its stacks, once entering the game listed them.
     pub inventory: Option<Inventory>,
+    /// Its professions, once entering the game listed them.
+    pub jobs: Option<Jobs>,
 }
 
 /// The protocol's dropped count when each part was last refreshed.
@@ -112,6 +116,7 @@ struct Refreshed {
     pods: u64,
     kamas: u64,
     inventory: u64,
+    jobs: u64,
 }
 
 /// The state of one character, fed each decoded message of its connection.
@@ -136,6 +141,7 @@ pub(crate) struct Character {
     /// How many latches of [`Moves`] and [`Arrival`] were written on this connection, the rank of the next.
     heard: u64,
     inventory: Option<Inventory>,
+    jobs: Option<Jobs>,
 }
 
 impl Character {
@@ -235,7 +241,7 @@ impl Character {
             }
             Message::MapActorRemovedEvent(removed) => self.around.removed(removed.actor_id),
             Message::FightEndEvent(end) => self.ended(end),
-            message if self.inventory_message(message, dropped) => {}
+            message if self.inventory_message(message, dropped) || self.jobs_message(message, dropped) => {}
             Message::InteractiveElementUpdatedEvent(updated) if self.context != Some(Context::Fight) => {
                 if let Some(element) = &updated.element {
                     self.around.interactive(element);
@@ -280,6 +286,31 @@ impl Character {
             }
             Message::ObjectMovementEvent(moved) => {
                 self.change_inventory(|inventory| inventory.moved(moved.uid, moved.position));
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Reads `message` if it is one of the professions': listed on entering the game, then each gain and level-up.
+    fn jobs_message(&mut self, message: &Message, dropped: u64) -> bool {
+        match message {
+            // The skills of every profession: the first list on entering the game (134 of 134, before the
+            // experiences), which alone starts the professions and refreshes their stale mark.
+            Message::JobDescriptionEvent(described) => {
+                self.jobs.get_or_insert_default().described(&described.jobs);
+                self.refreshed.jobs = dropped;
+            }
+            // A change before the list changes nothing: the list holds it.
+            Message::JobExperiencesEvent(gained) => {
+                if let Some(jobs) = &mut self.jobs {
+                    jobs.experienced(&gained.jobs);
+                }
+            }
+            Message::JobLevelUpEvent(levelled) => {
+                if let Some(jobs) = &mut self.jobs {
+                    jobs.levelled(levelled.level, levelled.job.as_ref());
+                }
             }
             _ => return false,
         }
@@ -409,10 +440,12 @@ impl Character {
                 pods: dropped > refreshed.pods,
                 kamas: dropped > refreshed.kamas,
                 inventory: dropped > refreshed.inventory,
+                jobs: dropped > refreshed.jobs,
             },
             moves: self.moves,
             arrival: self.arrival,
             inventory: self.inventory.clone(),
+            jobs: self.jobs.clone(),
         }
     }
 }

@@ -1,0 +1,48 @@
+// The character's professions: the skills each offers and how far each has gone, sent on entering the game, then each
+// change (step 4's F4). Readable names and meanings of the first two are the C# version's (inferred,
+// `main:src/D3B.Protocol/Game/jobs.proto`); the level-up is ours, measured on the owner's captures of 3.7.14.18.
+// Field numbers and kinds were checked by hand against 3.7.13.17's schema, which the pins' audit test checks. A
+// message marked partial declares only the fields D3B reads.
+syntax = "proto3";
+
+package d3b.game;
+
+// The skills of each profession the character has, sent on entering the game.
+message JobDescriptionEvent {
+  repeated JobDescription jobs = 1;
+}
+
+// A profession and the skills it lets the character use.
+message JobDescription {
+  // The profession's id in the game data's jobs.
+  int32 job_id = 1;
+  repeated JobSkill skills = 2;
+}
+
+// A skill of a profession. Partial.
+message JobSkill {
+  // The skill's id in the game data's skills.
+  int32 skill_id = 3;
+}
+
+// The level and experience of professions: every one on entering the game (134 of the owner's captures of 3.7.14.18,
+// as many as the descriptions), then one at a time as it gains experience (95,539).
+message JobExperiencesEvent {
+  repeated JobExperience jobs = 1;
+}
+
+// A profession's level and experience, which lies between the level's floor and the next level's. Partial.
+message JobExperience {
+  int32 level = 1;
+  int64 experience = 2;
+  int64 level_floor = 3;
+  int32 job_id = 5;
+  int64 next_level_floor = 6;
+}
+
+// A profession's new level, and the skills it now offers: the last level plus one 823 times of 844, more levels at once
+// the others (the owner's captures of 3.7.14.18).
+message JobLevelUpEvent {
+  int32 level = 1;
+  JobDescription job = 2;
+}

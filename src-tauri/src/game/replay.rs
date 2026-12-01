@@ -57,6 +57,39 @@ fn count_stack_changes(counts: &mut Counts, inventory: &Inventory, message: &Mes
     counts.stack_changes_unknown += u32::try_from(unknown).unwrap_or(u32::MAX);
 }
 
+/// Counts what `message` says of the professions on `view`; `levelled` keeps each level-up until its next gain.
+fn count_jobs(
+    counts: &mut Counts,
+    view: &crate::game::View,
+    message: &Message,
+    levelled: &mut std::collections::HashMap<i32, i32>,
+) {
+    match message {
+        Message::JobDescriptionEvent(_) | Message::JobExperiencesEvent(_) if view.who.is_none() => {
+            counts.jobs_before_selection += 1;
+        }
+        Message::JobExperiencesEvent(gained) if gained.jobs.len() == 1 => {
+            let job = &gained.jobs[0];
+            counts.job_gains += 1;
+            let listed = view
+                .jobs
+                .as_ref()
+                .is_some_and(|jobs| jobs.jobs.contains_key(&job.job_id));
+            counts.job_gains_unknown += u32::from(!listed);
+            if let Some(level) = levelled.remove(&job.job_id) {
+                counts.job_levels += 1;
+                counts.job_levels_otherwise += u32::from(level != job.level);
+            }
+        }
+        Message::JobLevelUpEvent(up) => {
+            if let Some(job) = &up.job {
+                levelled.insert(job.job_id, up.level);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// What the replay counted, over every connection.
 #[derive(Debug, Default)]
 struct Counts {
@@ -95,6 +128,14 @@ struct Counts {
     inventories: u32,
     stack_changes: u32,
     stack_changes_unknown: u32,
+    /// Professions listed before the character's selection, which it would forget.
+    jobs_before_selection: u32,
+    /// Gains of one profession, and those of a profession not listed.
+    job_gains: u32,
+    job_gains_unknown: u32,
+    /// Level-ups followed by a gain of their profession, and those whose gain names another level.
+    job_levels: u32,
+    job_levels_otherwise: u32,
 }
 
 #[test]
@@ -107,6 +148,8 @@ fn the_owners_game_captures_read_through_the_games_state() {
         // The life counted as the last fight started, before its characteristics, sent with the life at the
         // regeneration's start, replace it.
         let mut at_the_fight = None;
+        // The level each profession was last given by a level-up, until its next gain.
+        let mut levelled = std::collections::HashMap::new();
         // The cell of the last refusal, until the character's next walk or its next map.
         let mut refused_on = None;
         for (at, message) in messages {
@@ -176,6 +219,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
             if let Some(inventory) = &view.inventory {
                 count_stack_changes(&mut counts, inventory, message);
             }
+            count_jobs(&mut counts, &view, message, &mut levelled);
             counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
@@ -246,6 +290,19 @@ fn assert_measured(counts: &Counts) {
     assert!(
         counts.inventories > 0 && counts.stack_changes > 0 && counts.stack_changes_unknown == 0,
         "inventory: {counts:?}"
+    );
+    // The professions: listed after the selection, every gain of one listed, a level-up's level its next gain's.
+    assert_eq!(
+        counts.jobs_before_selection, 0,
+        "professions before the selection: {counts:?}"
+    );
+    assert!(
+        counts.job_gains > 0 && counts.job_gains_unknown == 0,
+        "gains of professions not listed: {counts:?}"
+    );
+    assert!(
+        counts.job_levels > 0 && counts.job_levels_otherwise == 0,
+        "level-ups: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

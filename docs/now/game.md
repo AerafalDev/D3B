@@ -22,7 +22,8 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
   and arrivals latched (`game::moves`), G2 the client's reflexes and the calm gate in `Running`, G3 the fake game on a
   real `Character` with the client's echoes, G4 the walk (`game::act::walk`), G5 the exits and the map change
   (`game::act::change_map`), all ready.
-- F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`, ready), then the jobs.
+- F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`) and the jobs
+  (`game::jobs`, `feat/game-jobs`), ready; then the world graph's criteria.
 - Paths never blocked (the owner, 2026-12-01): `main`'s blockages studied (22 cases); B3, a refusal leaving the walk
   held (`main` D464), fixed in G4; the cell paths measured against the client's 16,088 walks, never slower
   (`feat/game-paths-measured`, ready); next, the world graph answering the criteria D3B knows (the owner's choice,

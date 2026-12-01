@@ -141,6 +141,7 @@ pub(super) const CATALOGUE: &[Family] = &[
         messages: &[
             m("JobDescriptionEvent", &["job.list"]),
             m("JobExperiencesEvent", &["job.level", "job.xp"]),
+            m("JobLevelUpEvent", &["job.level"]),
         ],
     },
     Family {
