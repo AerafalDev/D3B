@@ -1,0 +1,23 @@
+{
+  "title": "Primeros pasos",
+  "done": " (hecho)",
+  "toDo": " (pendiente)",
+  "steps": {
+    "relay": {
+      "title": "El relé está listo",
+      "how": "D3B lo prepara al iniciar; si falló, la barra de estado dice por qué."
+    },
+    "client": {
+      "title": "Dofus encontrado",
+      "how": "Instala Dofus con el launcher de Ankama: D3B lee ahí su versión."
+    },
+    "character": {
+      "title": "Un primer personaje visto",
+      "how": "Inicia Dofus después de D3B y conéctate: cada personaje jugado aparece en Personajes."
+    },
+    "blueprint": {
+      "title": "Un blueprint elegido",
+      "how": "Abre un personaje y elige un blueprint, o « Jugar en… » desde un blueprint."
+    }
+  }
+}

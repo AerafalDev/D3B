@@ -49,6 +49,18 @@ export interface Contributions {
   statusItems?: readonly StatusBarItem[];
   /** Components always mounted beside the shell, each by its id: a dialog, or what renders nothing but holds an effect. */
   mounted?: readonly Mounted[];
+  /** What the editor area's watermark shows in place of its shortcuts while it has something to say, as the first steps. */
+  welcome?: readonly Welcome[];
+}
+
+/**
+ * A part of the watermark, shown in place of the main shortcuts while `useShown` says so: a hook, called on each render
+ * in the order the areas come.
+ */
+export interface Welcome {
+  id: string;
+  component: ComponentType;
+  useShown: () => boolean;
 }
 
 /** An item of the status bar, on its left (the app's state) or its right (its context), as in VS Code. */
@@ -73,6 +85,7 @@ export interface Collected {
   panelViews: PanelView[];
   statusItems: StatusBarItem[];
   mounted: Mounted[];
+  welcome: Welcome[];
   duplicates: string[];
 }
 
@@ -84,6 +97,7 @@ export function collect(areas: Record<string, Contributions>): Collected {
     panelViews: [],
     statusItems: [],
     mounted: [],
+    welcome: [],
     duplicates: [],
   };
   const seen = new Set<string>();
@@ -106,6 +120,7 @@ export function collect(areas: Record<string, Contributions>): Collected {
     collected.panelViews.push(...(area.panelViews ?? []).filter((view) => once(`panel:${view.id}`)));
     collected.statusItems.push(...(area.statusItems ?? []).filter((item) => once(`status:${item.id}`)));
     collected.mounted.push(...(area.mounted ?? []).filter((one) => once(`mounted:${one.id}`)));
+    collected.welcome.push(...(area.welcome ?? []).filter((one) => once(`welcome:${one.id}`)));
   }
   collected.sideViews.sort((a, b) => a.order - b.order);
   collected.panelViews.sort((a, b) => a.order - b.order);

@@ -53,6 +53,13 @@ says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
   « veuillez » and the imperatives in « -ez »; German its capitalised « Sie », « Ihr » and « Ihnen »; Spanish « usted »;
   Portuguese (Brazil's) « o senhor », « a senhora » and « vós ».
 
+## First steps
+
+While a first step is still to do, the editor area's watermark shows them in its shortcuts' place (E8, the owner,
+2026-12-01; `src/onboarding/`, through the shell's `welcome` contribution): the relay ready, Dofus found (its build),
+a first character seen, a blueprint chosen for one, each ticked live from what the app knows and nothing saved, the
+next one to do saying how. Gone once all are done, back if one falls back (the relay stopped).
+
 ## The fake host
 
 In a browser, `bun run dev` runs on a fake host (U7, the owner, 2026-12-01; `src/host/`): Tauri's `mockIPC` answers

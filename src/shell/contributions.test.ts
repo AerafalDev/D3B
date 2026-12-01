@@ -35,5 +35,6 @@ describe("the shell's contributions", () => {
       "right:update",
     ]);
     expect(CONTRIBUTED.mounted.map((one) => one.id).sort()).toEqual(["import-preview", "panel-opening", "run-follow"]);
+    expect(CONTRIBUTED.welcome.map((one) => one.id)).toEqual(["firstSteps"]);
   });
 });

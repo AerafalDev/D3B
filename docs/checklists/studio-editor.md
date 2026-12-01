@@ -126,3 +126,10 @@ goes and its reset comes; (5) choose « Aucun blueprint », then Chasse: 70 is s
 « Jouer sur… » lists them first, with what they run, a closed client greyed; (2) choose one running Récolte
 automatique: it stops, switches to Chasse, its bank settings kept, and starts; a notification says « … arrête Récolte
 automatique et lance Chasse »; (3) in a copy of mine with a problem, the button is greyed, its hover saying how many.
+
+## First steps (E8)
+
+**The first steps** ([shell.md](../shell.md#first-steps)), on Windows x64, with a new player folder: (1) D3B started
+before Dofus: « Premiers pas » under the logo, the relay and Dofus ticked, « Un premier personnage vu » saying how;
+(2) start Dofus and log in: the step ticks at once; (3) choose a blueprint for the character: the list goes and the
+shortcuts come back.

@@ -1,0 +1,23 @@
+{
+  "title": "Premiers pas",
+  "done": " (fait)",
+  "toDo": " (à faire)",
+  "steps": {
+    "relay": {
+      "title": "Le relais est prêt",
+      "how": "D3B le met en place au démarrage ; s'il a échoué, la barre d'état dit pourquoi."
+    },
+    "client": {
+      "title": "Dofus trouvé",
+      "how": "Installe Dofus avec le launcher d'Ankama : D3B y lit sa version."
+    },
+    "character": {
+      "title": "Un premier personnage vu",
+      "how": "Lance Dofus après D3B et connecte-toi : chaque personnage joué apparaît dans Personnages."
+    },
+    "blueprint": {
+      "title": "Un blueprint choisi",
+      "how": "Ouvre un personnage et choisis un blueprint, ou « Jouer sur… » depuis un blueprint."
+    }
+  }
+}
