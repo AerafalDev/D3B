@@ -3,6 +3,7 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
+use super::criterion::{Answer, At, Criterion, Facts};
 use crate::data::{Transition, WorldGraph};
 
 /// Where a character stands in the world graph: a map, and the zone of its cell (its `linkedZone`'s high four bits).
@@ -29,17 +30,23 @@ pub(crate) enum WorldPathError {
     /// 3.7.12.12 hold one, `main` client.md), or a map of another build. A vertex with no way out gives `OutOfReach`.
     #[error("map {} zone {} is not in the world graph", .0.map, .0.zone)]
     Unknown(Place),
-    #[error("no journey from map {} zone {} reaches the maps asked", from.map, from.zone)]
-    OutOfReach { from: Place },
+    /// No way reaches them: `closed` counts the ways met on the search whose every transition a criterion closed,
+    /// unmet or unknown, so that the "no path" says why (the owner, 2026-12-01).
+    #[error("no journey from map {} zone {} reaches the maps asked ({closed} ways closed by their criteria)", from.map, from.zone)]
+    OutOfReach { from: Place, closed: usize },
 }
+
+/// A way out of a vertex: the vertex it leads to, and its transitions, each with its criterion read once.
+type Way = (usize, Vec<(Transition, Option<Criterion>)>);
 
 /// The world graph, read once for its journeys: each vertex's ways out that a character may take.
 #[derive(Debug, Clone)]
 pub(crate) struct WorldPaths {
     places: Vec<Place>,
     index: HashMap<Place, usize>,
-    /// For each vertex, the vertex each way leads to and how, in the graph's order.
-    ways: Vec<Vec<(usize, Transition)>>,
+    /// For each vertex, the vertex each way leads to and its transitions, each with its criterion read once, in the
+    /// graph's order.
+    ways: Vec<Vec<Way>>,
 }
 
 /// What a map change costs: every one the same, the character walks across a map or the server moves it (inferred,
@@ -71,22 +78,27 @@ impl WorldPaths {
             let (Some(&from), Some(&to)) = (by_uid.get(&edge.from), by_uid.get(&edge.to)) else {
                 continue;
             };
-            if let Some(transition) = edge.transitions.iter().find(|transition| free(transition)) {
-                ways[from].push((to, transition.clone()));
-            }
+            let transitions = edge
+                .transitions
+                .iter()
+                .map(|transition| (transition.clone(), criterion_of(transition)))
+                .collect();
+            ways[from].push((to, transitions));
         }
         Self { places, index, ways }
     }
 
-    /// The fewest map changes from `from` to any zone of the nearest of `maps`: none when it stands on one already, and
-    /// `OutOfReach` when `maps` is empty.
-    pub(crate) fn journey(&self, from: Place, maps: &[i64]) -> Result<Vec<Hop>, WorldPathError> {
+    /// The fewest map changes from `from` to any zone of the nearest of `maps`, each way by its first transition
+    /// whose criterion `facts` meet on the map it leaves (strict, `main` D71: unmet and unknown close it): none when it
+    /// stands on one already, and `OutOfReach` when `maps` is empty.
+    pub(crate) fn journey(&self, from: Place, maps: &[i64], facts: &Facts) -> Result<Vec<Hop>, WorldPathError> {
         if maps.contains(&from.map) {
             return Ok(Vec::new());
         }
         let &start = self.index.get(&from).ok_or(WorldPathError::Unknown(from))?;
         let mut costs = vec![u32::MAX; self.places.len()];
-        let mut previous: Vec<Option<(usize, usize)>> = vec![None; self.places.len()];
+        let mut previous: Vec<Option<(usize, usize, usize)>> = vec![None; self.places.len()];
+        let mut closed = 0;
         let mut open = BinaryHeap::new();
         costs[start] = 0;
         open.push(Reverse((0, start)));
@@ -97,23 +109,36 @@ impl WorldPaths {
             if maps.contains(&self.places[at].map) {
                 return Ok(self.hops(&previous, at));
             }
-            for (way, (to, _)) in self.ways[at].iter().enumerate() {
+            let here = At {
+                map: Some(self.places[at].map),
+                ..At::default()
+            };
+            for (way, (to, transitions)) in self.ways[at].iter().enumerate() {
+                let open_by = transitions.iter().position(|(_, criterion)| {
+                    criterion
+                        .as_ref()
+                        .is_none_or(|criterion| criterion.answer(facts, here) == Answer::Met)
+                });
+                let Some(transition) = open_by else {
+                    closed += 1;
+                    continue;
+                };
                 let reached = spent + CHANGE;
                 if reached < costs[*to] {
                     costs[*to] = reached;
-                    previous[*to] = Some((at, way));
+                    previous[*to] = Some((at, way, transition));
                     open.push(Reverse((reached, *to)));
                 }
             }
         }
-        Err(WorldPathError::OutOfReach { from })
+        Err(WorldPathError::OutOfReach { from, closed })
     }
 
-    fn hops(&self, previous: &[Option<(usize, usize)>], end: usize) -> Vec<Hop> {
+    fn hops(&self, previous: &[Option<(usize, usize, usize)>], end: usize) -> Vec<Hop> {
         let mut hops = Vec::new();
         let mut at = end;
-        while let Some((before, way)) = previous[at] {
-            let (_, transition) = &self.ways[before][way];
+        while let Some((before, way, which)) = previous[at] {
+            let (transition, _) = &self.ways[before][way].1[which];
             hops.push(Hop {
                 from: self.places[before],
                 to: self.places[at],
@@ -126,11 +151,13 @@ impl WorldPaths {
     }
 }
 
-fn free(transition: &Transition) -> bool {
+/// The criterion of `transition`, read once; none when it has none.
+fn criterion_of(transition: &Transition) -> Option<Criterion> {
     transition
         .criterion
         .as_deref()
-        .is_none_or(|criterion| criterion.trim().is_empty())
+        .filter(|criterion| !criterion.trim().is_empty())
+        .map(Criterion::read)
 }
 
 #[cfg(test)]
@@ -193,7 +220,9 @@ mod tests {
 
     #[test]
     fn goes_by_a_scroll_a_map_action_and_a_door() {
-        let hops = world().journey(HOME, &[4]).unwrap_or_else(|error| panic!("{error}"));
+        let hops = world()
+            .journey(HOME, &[4], &Facts::default())
+            .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(
             kinds(&hops),
             [
@@ -209,7 +238,9 @@ mod tests {
 
     #[test]
     fn lands_where_a_scroll_with_an_action_leads() {
-        let hops = world().journey(HOME, &[5, 4]).unwrap_or_else(|error| panic!("{error}"));
+        let hops = world()
+            .journey(HOME, &[5, 4], &Facts::default())
+            .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(
             kinds(&hops),
             [(TransitionType::ScrollAction, 5)],
@@ -220,40 +251,79 @@ mod tests {
 
     #[test]
     fn skips_a_transition_with_a_criterion() {
-        let hops = world().journey(HOME, &[2]).unwrap_or_else(|error| panic!("{error}"));
+        let hops = world()
+            .journey(HOME, &[2], &Facts::default())
+            .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(kinds(&hops), [(TransitionType::Scroll, 2)]);
         assert_eq!(
-            world().journey(HOME, &[6]),
-            Err(WorldPathError::OutOfReach { from: HOME }),
+            world().journey(HOME, &[6], &Facts::default()),
+            Err(WorldPathError::OutOfReach { from: HOME, closed: 1 }),
             "its only way has a criterion"
         );
     }
 
     #[test]
+    fn follows_a_transition_whose_criterion_the_character_meets() {
+        let vertices = r#"[{"uid":0,"mapId":1,"zone":1},{"uid":1,"mapId":2,"zone":1}]"#;
+        let edges = format!(
+            r#"[{{"from":0,"to":1,"transitions":[{},{}]}}]"#,
+            way("interactive", 300, 2, "PZ=1"),
+            way("interactive", 301, 2, "PL>50")
+        );
+        let paths = WorldPaths::new(&graph(vertices, &edges));
+        let strong = Facts {
+            level: Some(60),
+            ..Facts::default()
+        };
+        let hops = paths
+            .journey(HOME, &[2], &strong)
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(
+            hops[0].transition.cell_id, 301,
+            "the door whose criterion is met, the unknown one closed"
+        );
+        let weak = Facts {
+            level: Some(20),
+            ..Facts::default()
+        };
+        assert_eq!(
+            paths.journey(HOME, &[2], &weak),
+            Err(WorldPathError::OutOfReach { from: HOME, closed: 1 })
+        );
+    }
+
+    #[test]
     fn has_no_map_change_on_a_map_asked() {
-        assert_eq!(world().journey(HOME, &[3, 1]), Ok(Vec::new()));
+        assert_eq!(world().journey(HOME, &[3, 1], &Facts::default()), Ok(Vec::new()));
     }
 
     #[test]
     fn types_a_map_out_of_reach_and_a_place_the_graph_lacks() {
         let closed = Place { map: 1, zone: 2 };
         assert_eq!(
-            world().journey(closed, &[2]),
-            Err(WorldPathError::OutOfReach { from: closed })
-        );
-        assert_eq!(
-            world().journey(Place { map: 4, zone: 1 }, &[1]),
+            world().journey(closed, &[2], &Facts::default()),
             Err(WorldPathError::OutOfReach {
-                from: Place { map: 4, zone: 1 }
+                from: closed,
+                closed: 0
             })
         );
         assert_eq!(
-            world().journey(HOME, &[9]),
-            Err(WorldPathError::OutOfReach { from: HOME }),
-            "an edge to no vertex is left out, not followed"
+            world().journey(Place { map: 4, zone: 1 }, &[1], &Facts::default()),
+            Err(WorldPathError::OutOfReach {
+                from: Place { map: 4, zone: 1 },
+                closed: 0
+            })
+        );
+        assert_eq!(
+            world().journey(HOME, &[9], &Facts::default()),
+            Err(WorldPathError::OutOfReach { from: HOME, closed: 1 }),
+            "an edge to no vertex is left out, not followed; the door to map 6 closed by its criterion"
         );
         let nowhere = Place { map: 99, zone: 1 };
-        assert_eq!(world().journey(nowhere, &[1]), Err(WorldPathError::Unknown(nowhere)));
+        assert_eq!(
+            world().journey(nowhere, &[1], &Facts::default()),
+            Err(WorldPathError::Unknown(nowhere))
+        );
     }
 
     #[test]
@@ -264,7 +334,7 @@ mod tests {
             zone: 1,
         };
         let hops = paths
-            .journey(from, &[54_164_788])
+            .journey(from, &[54_164_788], &Facts::default())
             .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(kinds(&hops), [(TransitionType::Scroll, 54_164_788)]);
         assert_eq!((hops[0].transition.direction, hops[0].transition.cell_id), (6, 6));
@@ -273,8 +343,8 @@ mod tests {
             zone: 1,
         };
         assert_eq!(
-            paths.journey(back, &[54_164_787]),
-            Err(WorldPathError::OutOfReach { from: back })
+            paths.journey(back, &[54_164_787], &Facts::default()),
+            Err(WorldPathError::OutOfReach { from: back, closed: 0 })
         );
     }
 }

@@ -23,13 +23,13 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
   real `Character` with the client's echoes, G4 the walk (`game::act::walk`), G5 the exits and the map change
   (`game::act::change_map`), all ready.
 - F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`) and the jobs
-  (`game::jobs`, `feat/game-jobs`), ready; then the world graph's criteria.
+  (`game::jobs`, `feat/game-jobs`), ready.
 - Paths never blocked (the owner, 2026-12-01): `main`'s blockages studied (22 cases); B3, a refusal leaving the walk
   held (`main` D464), fixed in G4; the cell paths measured against the client's 16,088 walks, never slower; a walk's deadline and the
   confirmation's window from its path's predicted duration (`game::path::timing`, `feat/game-walk-timing`, the owner's
   choice), the client's step durations checked on 274,154 walks
-  (`feat/game-paths-measured`, ready); next, the world graph answering the criteria D3B knows (the owner's choice,
-  after the jobs), then journeys' exclusions with the bot's travel.
+  (`feat/game-paths-measured`, ready); the world graph answering the criteria D3B knows (`game::path::criterion`,
+  `feat/game-criteria`, ready: 38 transitions opened at level 200); next, journeys' exclusions with the bot's travel.
 - The real walk and map change first, so that the bot leaves the fake game early (the owner, 2026-11-30), with the
   client's reflexes and their gate, a walk's outcome on the server's last word ([lessons.md](../lessons.md#game)), and
   the fake game scripting the client's echoes; then F4 to F7, each family with its acts (use, dialog, storage, exchange, zaap,

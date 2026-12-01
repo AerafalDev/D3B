@@ -241,9 +241,19 @@ I/O ([play.md](play.md)). Each fact is `inferred` from the C# version's measures
 - **The world path**, over the world graph read once (`WorldPaths`): from the character's map and zone to any zone of
   the nearest of some maps, the fewest map changes, each costing the same (the C# version's `WorldPathfinder`), by
   Dijkstra. A hop is a scroll, a scroll with an action (it lands where the graph's edge leads, not on the map it asks
-  for: verified, 924 of 924, study `map-change`), a map action or a door. A transition with a criterion is left out
-  until criteria are answered, the `#` lists of cells included; a map asked already reached is no hop; a place the graph
-  lacks is `Unknown`, no way to the maps `OutOfReach`.
+  for: verified, 924 of 924, study `map-change`), a map action or a door. Each way is taken by its first transition
+  whose criterion is met (`game::path::criterion`, the owner's choice of 2026-12-01, `main` D71, strict): the client's
+  syntax read once (codes, operators, `&` and `|` groups never mixed, a `#` group of cells, a context in brackets),
+  answered met, unmet or unknown on what D3B knows of the character (`Facts::of(view)`: its level, the items its
+  inventory holds, its professions' levels) and on the map the transition leaves; the codes answered are the level
+  (`PL`), an object held (`PO`), a profession (`PJ`, `Pj`), the map, sub-area and area (`Pm`, `PB`, `Po`; the last two
+  unknown to the graph's search, which knows maps only) and the cell (`PC`, met while a path is planned); every other
+  code, operator or value unknown, and a text whose brackets do not balance unreadable, which closes the transition as
+  unmet does. Of the graph of 3.7.14.18's 1,000
+  transitions with a criterion, a character of level 200 holding nothing meets 38, which were all closed before,
+  fails 178 and leaves 784 unknown (quests and achievements mostly). A map asked already reached is no hop; a place
+  the graph lacks is `Unknown`; no way to the maps `OutOfReach`, which counts the ways the search met that criteria
+  closed, so that the "no path" says why.
 
 ## In the app
 
@@ -337,5 +347,9 @@ drawing order, and its notices (a fight, no map, a map the data lacks). The path
 property tests on maps generated from a seeded source, each walk checked step by step against the rules written again
 from the map's data and its cost against a slow search (Bellman-Ford), the cells avoided, the turns giving the walk back,
 and the walks split where the last ended. The world path: hand-written graphs (a scroll, a map action, a door, a scroll
-with an action, the nearest of two maps, a criterion skipped, a zone with no way out, an edge to no vertex, a place
-unknown) and the extractor's fixture graph.
+with an action, the nearest of two maps, a criterion skipped, a criterion met followed and the ways closed counted, a
+zone with no way out, an edge to no vertex, a place unknown) and the extractor's fixture graph. The criteria: each code
+and operator, `&` and `|` groups and nested ones, a cell's group planned and on a cell, what D3B cannot read and does
+not know, a context inside a group or before one, a bracket never closed, a negative value, spaces, a joint with nothing after
+it, the facts from the view; the graph's criteria answered for a character of level 200
+(`D3B_DATA`).

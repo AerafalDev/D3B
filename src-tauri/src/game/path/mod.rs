@@ -2,6 +2,7 @@
 //! where it stands, with no I/O (`docs/play.md`, ADR 0021). The acts send what they give.
 
 pub(super) mod cell_path;
+pub(super) mod criterion;
 pub(super) mod exits;
 pub(super) mod grid;
 pub(super) mod ground;
