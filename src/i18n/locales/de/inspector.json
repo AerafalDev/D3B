@@ -4,7 +4,7 @@
   "nothing": "Keine Frames gespeichert.",
   "frames": "Frames",
   "counts": {
-    "understood": "$t(common.understood)",
+    "understood": "verstanden",
     "read": "gelesen",
     "unknown": "unbekannt",
     "notTrusted": "nicht vertrauenswürdig",
@@ -22,7 +22,7 @@
     "server": "Server"
   },
   "outcome": {
-    "understood": "$t(common.understood)",
+    "understood": "verstanden",
     "read": "gelesen",
     "unknown": "unbekannt",
     "notTrusted": "nicht vertrauenswürdig",

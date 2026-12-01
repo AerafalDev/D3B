@@ -1,0 +1,51 @@
+{
+  "title": "Protocolo",
+  "none": "Abre un personaje para seguir su protocolo.",
+  "nothing": "No se conserva ninguna trama.",
+  "frames": "Tramas",
+  "counts": {
+    "understood": "entendidas",
+    "read": "leídas",
+    "unknown": "desconocidas",
+    "notTrusted": "no fiables",
+    "dropped": "perdidas"
+  },
+  "columns": {
+    "number": "N.º",
+    "time": "Hora",
+    "message": "Mensaje",
+    "outcome": "Resultado",
+    "size": "Tamaño"
+  },
+  "side": {
+    "client": "Cliente",
+    "server": "Servidor"
+  },
+  "outcome": {
+    "understood": "entendida",
+    "read": "leída",
+    "unknown": "desconocida",
+    "notTrusted": "no fiable",
+    "secret": "secreta"
+  },
+  "size": "{{size}} B",
+  "notListed_one": "{{count}} trama no listada",
+  "notListed_other": "{{count}} tramas no listadas",
+  "all": "Todo",
+  "sides": "Sentido",
+  "filter": "Filtrar por nombre",
+  "held_one": "{{formatted}} recibida desde la pausa",
+  "held_other": "{{formatted}} recibidas desde la pausa",
+  "noMatch": "Ninguna trama coincide.",
+  "detail": "Detalle",
+  "secret": "Una trama secreta: no se conservan ni su contenido ni sus bytes.",
+  "gone": "Esta trama ya no se conserva: solo se conservan las más recientes.",
+  "line": {
+    "varint": "{{number}}: varint {{value}}",
+    "fixed64": "{{number}}: fixed64 {{value}}",
+    "fixed32": "{{number}}: fixed32 {{value}}",
+    "bytes_one": "{{number}}: {{count}} byte",
+    "bytes_other": "{{number}}: {{count}} bytes",
+    "unreadable": "…"
+  }
+}
