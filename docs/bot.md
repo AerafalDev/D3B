@@ -238,6 +238,16 @@ flowchart LR
   read says why, with Try again. A click on a run's status line shows its character's History; a palette command waits
   for areas to contribute commands (ADR 0029 has the shell name none). The status line names the blueprint the run keeps its copy of from `RunChanged`, while
   paused or waiting too, and the character's choice only after Stop.
+- **A bug report** (B9c; the owner, 2026-12-01, after `main`'s D410 and D504): the History's header saves the shown
+  character's report where the player chooses in the system's save dialog (`ipc/bot/report.rs`), and says where in a
+  notification; the player hands it to the maintainers on Discord. It is one `.d3breport` file, a versioned JSON
+  (`format` 1): when, the app's version, the system and its architecture, the game data's build, the character by its
+  number and never its name, its History of the last 24 hours, and the blueprint it plays with its settings and its
+  memory. That blueprint is the copy the run keeps until Stop, under way, paused, finished or blocked, kept by Play
+  for the report, which the player may have edited since (`keptByRun`); else the one it runs as its files hold it;
+  none when none is chosen or it is gone, the History being what a report cannot go without. A name typed without
+  `.d3breport` that names a file already there is refused, the dialog having asked nothing. A zip comes with the cleaned capture, which the game
+  workstream brings (`main`'s D410, D423); the player's own message comes with a direct send (D411).
 - **A finished or blocked run notifies** (R2b; B6): the front end, hearing a run turn finished or blocked from
   another state, shows a system notification naming the character, its body the run's line, whether D3B is in front
   or not; never for a pause, nor for a state read at start. View's "Notify when a run finishes or blocks", saved in

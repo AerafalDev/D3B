@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Bug,
   CircleAlert,
   CircleArrowDown,
   Copy,
@@ -41,6 +42,7 @@ export const icons = {
   arrowLeftRight: { icon: ArrowLeftRight },
   blueprint: { icon: Workflow },
   blueprintFunction: { icon: SquareFunction },
+  bug: { icon: Bug },
   close: { icon: X },
   copy: { icon: Copy },
   error: { icon: CircleAlert, tone: "text-destructive" },

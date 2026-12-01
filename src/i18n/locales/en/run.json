@@ -53,5 +53,13 @@
     "noFolder": "The system names no folder for your files.",
     "notRead": "The History could not be read: {{reason}}",
     "again": "Try again"
+  },
+  "report": {
+    "save": "Save a bug report",
+    "saved": "Bug report saved: {{file}}. Attach it to your message on Discord.",
+    "noSuchCharacter": "The bug report was not saved: this character's file is gone.",
+    "noFolder": "The bug report was not saved: the system names no folder for your files.",
+    "notSaved": "The bug report was not saved: {{reason}}",
+    "exists": "The bug report was not saved: {{file}} is already there. Choose another name."
   }
 }
