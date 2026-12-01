@@ -9,7 +9,7 @@ use super::inventory::{Inventory, Storage};
 use super::jobs::Jobs;
 use super::latch::dialogs::{self, Dialogs, Exchange, Left, Opened};
 use super::latch::moves::{self, Arrival, Heard, Moves, Named};
-use super::latch::texts::{self, Text};
+use super::latch::texts::{self, Alteration, Text};
 use super::latch::uses::{self, Uses};
 use super::life::{Characteristics, Life, LifeNow};
 use crate::protocol::Message;
@@ -112,7 +112,7 @@ pub(crate) struct View {
     /// The last text the server sent.
     pub text: Option<Text>,
     /// The character's alterations, once a snapshot listed them: each one's id and what is left of it.
-    pub alterations: Option<Vec<(i64, i64)>>,
+    pub alterations: Option<Vec<Alteration>>,
     /// Its stacks, once entering the game listed them.
     pub inventory: Option<Inventory>,
     /// Its professions, once entering the game listed them.
@@ -154,7 +154,7 @@ pub(crate) struct Character {
     uses: Uses,
     dialogs: Dialogs,
     text: Option<Text>,
-    alterations: Option<Vec<(i64, i64)>>,
+    alterations: Option<Vec<Alteration>>,
     /// How many latches of [`Moves`], [`Arrival`], [`Uses`], [`Dialogs`] and the texts were written on this connection, the rank of the next.
     heard: u64,
     inventory: Option<Inventory>,
@@ -261,7 +261,8 @@ impl Character {
             message
                 if self.inventory_message(message, dropped)
                     || self.jobs_message(message, dropped)
-                    || self.storage_message(message) => {}
+                    || self.storage_message(message)
+                    || self.alterations_message(message) => {}
             Message::InteractiveElementUpdatedEvent(updated) if self.context != Some(Context::Fight) => {
                 if let Some(element) = &updated.element {
                     self.around.interactive(element);
@@ -348,16 +349,6 @@ impl Character {
                 if let Some(storage) = storage {
                     storage.kamas = kamas.kamas;
                 }
-            }
-            // The alterations, whole at each snapshot.
-            Message::AlterationsSnapshotEvent(snapshot) => {
-                self.alterations = Some(
-                    snapshot
-                        .alterations
-                        .iter()
-                        .map(|alteration| (alteration.alteration_id, alteration.remaining))
-                        .collect(),
-                );
             }
             Message::ExchangeLeaveEvent(_) => *storage = None,
             _ => return false,
@@ -460,7 +451,8 @@ impl Character {
                     kind: left.r#type,
                 });
             }
-            Message::TextInformationEvent(text) => self.text = Some(texts::text(text, heard)),
+            // A fight's texts are the fight's (`game/fight/`).
+            Message::TextInformationEvent(text) if !fight => self.text = Some(texts::text(text, heard)),
             Message::InteractiveUsedEvent(used) if !fight && me == Some(used.actor_id) => {
                 self.uses.used = Some(uses::used(used, heard));
             }
@@ -503,6 +495,19 @@ impl Character {
         self.around = Around::default();
         self.dialogs.close();
         self.storage = None;
+    }
+
+    /// Reads `message` if it is the alterations' snapshot: the alterations whole.
+    fn alterations_message(&mut self, message: &Message) -> bool {
+        let Message::AlterationsSnapshotEvent(snapshot) = message else {
+            return false;
+        };
+        let alterations = snapshot.alterations.iter().map(|alteration| Alteration {
+            id: alteration.alteration_id,
+            remaining: alteration.remaining,
+        });
+        self.alterations = Some(alterations.collect());
+        true
     }
 
     /// A fight started at `at`: its positions are `fight`'s, so what was around and the cell are no longer known, the

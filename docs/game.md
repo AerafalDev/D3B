@@ -117,8 +117,8 @@ tick, sends its view when it changed.
   stack changed with none open; the storage's kamas also come with no exchange open (129), which changes nothing. The
   client's own moves in it (stacks in and out, a quantity, kamas) are the player's hand.
 - **Texts and alterations** (`game::latch::texts`, verified on the owner's captures of 3.7.14.18): the view latches
-  the server's last text (`TextInformationEvent`: its id, its kind, 0 an information and 1 an error, and its
-  parameters), with the walks' ranks, so that an act reads the server's word on its own request: a teleport refused,
+  the server's last text (`TextInformationEvent`: its id, its kind, 0 an information and 1 an error (inferred,
+  the C# version), and its parameters; a fight's are the fight's), with the walks' ranks, so that an act reads the server's word on its own request: a teleport refused,
   a zaap's cost (`main` D84); fights read their own (`game/fight/`). The alterations, each one's id and what is left of
   it, come whole in `AlterationsSnapshotEvent`, always after the selection (2,668 of 2,668); the C# version's
   `AlterationAddedEvent` and the two other messages holding an alteration are in no capture of the owner's, so they

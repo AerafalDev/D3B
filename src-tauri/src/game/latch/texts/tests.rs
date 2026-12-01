@@ -73,7 +73,7 @@ fn a_text_after_a_request_ranks_after_it() {
 #[test]
 fn a_snapshot_gives_the_alterations_whole() {
     let view = after(&[snapshot(&[(10, 3), (11, 0)]), snapshot(&[(12, 1)])]);
-    assert_eq!(view.alterations, Some(vec![(12, 1)]));
+    assert_eq!(view.alterations, Some(vec![Alteration { id: 12, remaining: 1 }]));
     assert_eq!(after(&[]).alterations, None, "none known before a snapshot");
 }
 
@@ -81,4 +81,20 @@ fn a_snapshot_gives_the_alterations_whole() {
 fn a_new_selection_forgets_the_text_and_the_alterations() {
     let view = after(&[said(46, 0), snapshot(&[(10, 3)]), chosen()]);
     assert_eq!((view.text, view.alterations), (None, None));
+}
+
+#[test]
+fn a_fights_texts_are_not_latched() {
+    let fight = Message::ContextCreationEvent(game::ContextCreationEvent { context: 1 });
+    assert_eq!(after(&[fight, said(372, ERROR)]).text, None);
+}
+
+#[test]
+fn the_last_text_counts_in_the_last_rank() {
+    let view = after(&[
+        Message::MapMovementRequest(game::MapMovementRequest::default()),
+        said(474, ERROR),
+    ]);
+    let text = view.text.as_ref().map(|text| text.heard.n);
+    assert_eq!(Some(crate::game::act::reflexes::last_rank(&view)), text);
 }

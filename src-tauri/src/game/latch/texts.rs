@@ -19,6 +19,15 @@ pub(crate) struct Text {
     pub parameters: Vec<String>,
 }
 
+/// An alteration of the character, as `AlterationsSnapshotEvent` lists it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Alteration {
+    /// Its id in the game data.
+    pub id: i64,
+    /// What is left of it.
+    pub remaining: i64,
+}
+
 /// The kind of a text that refuses something.
 pub(crate) const ERROR: i32 = 1;
 
