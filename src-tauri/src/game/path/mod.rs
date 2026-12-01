@@ -2,7 +2,7 @@
 //! where it stands, with no I/O (`docs/play.md`, ADR 0021). The acts send what they give.
 
 mod cell_path;
-mod grid;
+pub(super) mod grid;
 mod ground;
 mod walks;
 mod world_path;

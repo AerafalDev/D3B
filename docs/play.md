@@ -98,7 +98,10 @@ which those captures hold.
 - Replays of the owner's captures (`D3B_CAPTURES`, ignored without): each request of the C# bot re-encoded to its bytes,
   the state's counts equal to the studies', the engine's 54-connection replay still passing.
 - The fake game at the view (`game::act::fake`, ADR 0028): a `View` on a fixed clock, each request answered, refused
-  or silent as scripted; the bot and fights test their actions on it before the game's acts are real.
+  or silent as scripted; the bot and fights test their actions on it before the game's acts are real. Made by
+  `FakeGame::playing`, it holds a real `game::Character`: its script gives the server's messages, the character
+  latching them as the app does, and a scripted client (`fake::client::Echoes`) confirms each walk shown and asks
+  about each map named after the delays a test chooses, or never, the server answering each 30 and 50 ms later.
 - A scripted fake game over the relay's in-memory streams on paused time: a server answering as the studies measured,
   with refusals and silences scripted, and a client confirming walks and asking map information as the real one does.
   It runs Récolte automatique end to end and is never counted as a measure.

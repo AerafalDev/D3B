@@ -369,3 +369,27 @@ fn the_players_move_before_the_act_does_not_interrupt_it() {
     );
     assert_eq!(running.poll(&view, now + SECOND / 2), Step::Send(walk_to(310)));
 }
+
+#[test]
+fn on_a_game_of_messages_a_second_leg_waits_for_the_clients_confirmation() {
+    use super::fake::client::{Echoes, cells_of, shown};
+    const ME: i64 = 4_242;
+    let mut game = FakeGame::playing(ME, MAP, 300, Echoes::default(), Instant::now());
+    let start = game.now();
+    // The test act's requests name only their end: the server lists the walk from where the character stands.
+    let walks = |request: &Request, view: &View| {
+        let mut cells: Vec<i32> = view.cell.into_iter().collect();
+        cells.extend(cells_of(request).unwrap_or_default());
+        vec![shown(ME, cells)]
+    };
+    game.reply(is_walk, SECOND / 10, walks);
+    game.reply(is_walk, SECOND / 10, walks);
+    // Each leg is one step east: shown 0.1 s after, confirmed by the client 0.5 s later.
+    assert_eq!(game.run(Walk { to: 301, legs: 2 }, SECOND / 10), Outcome::Done);
+    assert_eq!(game.sent(), [walk_to(301), walk_to(302)]);
+    assert_eq!(game.view().cell, Some(302));
+    assert!(
+        game.now().duration_since(start) >= SECOND + SECOND / 5,
+        "each leg waited for its confirmation"
+    );
+}
