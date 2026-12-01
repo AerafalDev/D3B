@@ -104,6 +104,8 @@ messages! {
     GameActionFightCastRequest,
     TextInformationEvent,
     RefreshCooldownEvent,
+    FightEffectsEvent,
+    FightBuffEndEvent,
 }
 
 #[cfg(test)]

@@ -1,11 +1,13 @@
 //! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
 //! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
 //! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
-//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), the casts, their
-//! refusals and the spells' cooldowns (`casts.rs`). Buffs, states and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
-//! `main:src/D3B.Protocol/Game/fights.proto`), and replayed on the owner's (`replay.rs`).
+//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), the casts, their refusals and
+//! the spells' cooldowns (`casts.rs`), and the buffs and states (`buffs.rs`). Marks come with a next PR. Meanings are
+//! the C# version's, measured on its captures (inferred, `main:src/D3B.Protocol/Game/fights.proto`), and replayed on
+//! the owner's (`replay.rs`).
 
 mod actions;
+mod buffs;
 mod casts;
 mod points;
 
@@ -83,6 +85,12 @@ impl Reading {
             Message::GameActionFightCastRequest(request) => self.asked(*request),
             Message::TextInformationEvent(text) => self.told(text, me),
             Message::RefreshCooldownEvent(refresh) => self.cooled(refresh),
+            Message::FightEffectsEvent(effects) => {
+                if let Some(given) = &effects.given {
+                    self.buffed(given);
+                }
+            }
+            Message::FightBuffEndEvent(ended) => self.unbuffed(ended.target_id, ended.uid),
             Message::FightRefreshCharacterStatsEvent(refresh) => {
                 if let (Some(read), Some(stats)) = (self.read_mut(refresh.fighter_id), &refresh.stats) {
                     read.raw.refreshed(&stats.characteristics);
@@ -182,6 +190,7 @@ impl Reading {
                 summoner: stats.summoned.then_some(stats.summoner_id),
                 points: None,
                 cooldowns: Vec::new(),
+                buffs: Vec::new(),
             },
             team: spawn.team,
             raw: points::Raw::shown(&stats.characteristics),
@@ -192,10 +201,12 @@ impl Reading {
                 let mut raw = known.raw;
                 raw.shown_again(&stats.characteristics);
                 let cooldowns = std::mem::take(&mut known.fighter.cooldowns);
+                let buffs = std::mem::take(&mut known.fighter.buffs);
                 *known = Read {
                     raw,
                     fighter: Fighter {
                         cooldowns,
+                        buffs,
                         ..read.fighter
                     },
                     ..read

@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 39 of 141 | 39 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 39 of 141 | 39 | 2 | 243 connections, 12,152,831 frames | 0 |
+| 3.7.13.17 | 41 of 141 | 41 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 41 of 141 | 41 | 2 | 243 connections, 12,152,831 frames | 0 |
 
 ## Movement
 
@@ -180,8 +180,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | SequenceEndEvent | server | — | — | — |
 | GameActionAcknowledgementRequest | client | — | — | — |
 | GameActionFightEvent | server | `jsq`, decoded | `jsq`, decoded | `fight.getActionLog`, `fight.myHP` |
-| FightEffectsEvent | server | — | — | `fight.getBuffs` |
-| FightBuffEndEvent | server | — | — | `fight.getBuffs` |
+| FightEffectsEvent | server | `juh`, decoded | `juh`, decoded | `fight.getBuffs` |
+| FightBuffEndEvent | server | `juu`, decoded | `juu`, decoded | `fight.getBuffs` |
 
 ## Spells
 

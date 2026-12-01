@@ -980,3 +980,157 @@ mod cooldowns {
         assert_eq!(cooldowns(&summoned, -5), [(8, 2)]);
     }
 }
+
+mod buffs {
+    use super::*;
+    use crate::fight::{Buff, BuffKind, Moment};
+    use crate::protocol::game::{
+        FightBuff, FightBuffEndEvent, FightBuffGiven, FightBuffRemoval, FightBuffsRemoval, FightEffectsEvent,
+        FightMoment, fight_buff_removal,
+    };
+
+    /// A buff of `spell` given by `ME` to `target` under `uid`, of `kind`, ending at round 3 or, `None`, never.
+    fn given(target: i64, uid: i32, spell: i32, kind: i32, end: Option<i32>) -> Message {
+        Message::FightEffectsEvent(FightEffectsEvent {
+            given: Some(FightBuffGiven {
+                buff: Some(FightBuff {
+                    parameter: 42,
+                    end: Some(FightMoment {
+                        turn: 1,
+                        round: end.unwrap_or(-1),
+                    }),
+                    uid,
+                    effect_uid: 900,
+                    target_id: target,
+                    value: -2,
+                    kind,
+                    grade: 4,
+                    spell_id: spell,
+                }),
+                action_id: 950,
+                source_id: ME,
+            }),
+        })
+    }
+
+    fn uids(messages: &[Message], id: i64) -> Vec<i32> {
+        fighter(&read(messages), id).buffs.iter().map(|buff| buff.uid).collect()
+    }
+
+    #[test]
+    fn a_buff_is_read_with_what_gave_it_and_when_it_ends() {
+        let mut messages = placed();
+        messages.extend([given(-1, 1, 161, 2, Some(3)), given(-1, 2, 161, 9, None)]);
+        let fighter = fighter(&read(&messages), -1);
+        assert_eq!(
+            fighter.buffs[0],
+            Buff {
+                uid: 1,
+                kind: BuffKind::State,
+                action: 950,
+                spell: 161,
+                grade: 4,
+                effect: 900,
+                value: -2,
+                parameter: 42,
+                source: ME,
+                ends: Some(Moment { round: 3, place: 1 }),
+            }
+        );
+        assert_eq!(
+            (fighter.buffs[1].kind, fighter.buffs[1].ends),
+            (BuffKind::Other(9), None)
+        );
+        assert_eq!(fighter.states().collect::<Vec<_>>(), [42]);
+    }
+
+    #[test]
+    fn a_buff_given_again_under_its_uid_replaces_it() {
+        let mut messages = placed();
+        messages.extend([given(-1, 1, 161, 0, None), given(-1, 1, 3, 0, None)]);
+        let fighter = fighter(&read(&messages), -1);
+        assert_eq!((fighter.buffs.len(), fighter.buffs[0].spell), (1, 3));
+    }
+
+    #[test]
+    fn a_buff_goes_as_the_server_ends_or_removes_it() {
+        let mut messages = placed();
+        messages.extend([
+            given(-1, 1, 161, 0, None),
+            given(-1, 2, 161, 0, None),
+            given(-1, 3, 7, 0, None),
+            given(ME, 1, 7, 0, None),
+            Message::FightBuffEndEvent(FightBuffEndEvent { uid: 1, target_id: -1 }),
+            action(
+                ME,
+                Action::BuffRemoval(FightBuffRemoval {
+                    kind: Some(fight_buff_removal::Kind::Uid(3)),
+                    target_id: -1,
+                }),
+            ),
+        ]);
+        assert_eq!(uids(&messages, -1), [2]);
+        assert_eq!(uids(&messages, ME), [1], "a uid is its fighter's");
+    }
+
+    #[test]
+    fn a_removal_of_a_spell_takes_its_buffs_and_a_dispel_waits_for_the_servers_ends() {
+        let removal = |spell_id: i32| {
+            action(
+                ME,
+                Action::BuffsRemoval(FightBuffsRemoval {
+                    spell_id,
+                    all: spell_id == 0,
+                    target_id: -1,
+                }),
+            )
+        };
+        let mut messages = placed();
+        messages.extend([given(-1, 1, 161, 0, None), given(-1, 2, 7, 0, None), removal(161)]);
+        assert_eq!(uids(&messages, -1), [2]);
+        // A buff of no spell named stays through a dispel: its end is the server's.
+        messages.extend([given(-1, 3, 0, 0, None), removal(0)]);
+        assert_eq!(uids(&messages, -1), [2, 3]);
+    }
+
+    #[test]
+    fn no_buff_goes_on_the_readings_own_as_its_time_passes_its_fighter_is_thrown_or_dies() {
+        let mut messages = placed();
+        messages.extend([
+            given(-1, 1, 161, 0, Some(1)),
+            Message::FightTurnEvent(FightTurnEvent {
+                duration: 300,
+                fighter_id: -1,
+                round: 4,
+            }),
+            action(
+                ME,
+                Action::Throw(FightThrow {
+                    target_id: -1,
+                    cell_id: 301,
+                }),
+            ),
+            action(ME, Action::Death(FightDeath { target_id: -1 })),
+        ]);
+        assert_eq!(uids(&messages, -1), [1]);
+    }
+
+    #[test]
+    fn a_synchronization_and_a_summon_sent_again_keep_the_buffs() {
+        let mut messages = placed();
+        messages.extend([
+            given(-1, 1, 161, 0, None),
+            Message::FightSynchronizeEvent(FightSynchronizeEvent {
+                fighters: vec![
+                    actor(ME, 0, 300, character(9, 42), SEEN),
+                    actor(-1, 1, 320, monster(98), SEEN),
+                ],
+            }),
+            summons(0, SEEN, true),
+            given(-5, 4, 7, 0, None),
+            summons(0, SEEN, true),
+        ]);
+        assert_eq!(uids(&messages, -1), [1]);
+        assert_eq!(uids(&messages, -5), [4]);
+    }
+}

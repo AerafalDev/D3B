@@ -5,7 +5,9 @@
 use super::{Read, Reading, SEEN};
 use crate::fight::{Fighter, Kind, Position};
 use crate::game::around::on_the_map;
-use crate::protocol::game::{GameActionFightEvent, SummonedFighter, game_action_fight_event::Action};
+use crate::protocol::game::{
+    GameActionFightEvent, SummonedFighter, fight_buff_removal, game_action_fight_event::Action,
+};
 
 impl Reading {
     /// Reads one action of the fight.
@@ -22,6 +24,12 @@ impl Reading {
             Some(Action::Slide(slide)) => self.moved(slide.target_id, slide.to_cell),
             Some(Action::Teleport(teleport)) => self.moved(teleport.target_id, teleport.cell_id),
             Some(Action::Throw(thrown)) => self.moved(thrown.target_id, thrown.cell_id),
+            Some(Action::BuffsRemoval(removal)) => self.dispelled(removal),
+            Some(Action::BuffRemoval(removal)) => {
+                if let Some(fight_buff_removal::Kind::Uid(uid)) = removal.kind {
+                    self.unbuffed(removal.target_id, uid);
+                }
+            }
             // Each takes the other's cell, known or not.
             Some(Action::Swap(swap)) => {
                 if let (Some(from), Some(to)) = (self.position(source), self.position(swap.target_id)) {
@@ -133,6 +141,7 @@ impl Reading {
                     points: None,
                     // The server's counts, which a summon sent again does not say anew.
                     cooldowns: known.map(|read| read.fighter.cooldowns.clone()).unwrap_or_default(),
+                    buffs: known.map(|read| read.fighter.buffs.clone()).unwrap_or_default(),
                 },
                 team: spawn.team,
                 raw: super::points::Raw::shown(&stats.characteristics),
