@@ -269,3 +269,75 @@ fn the_owners_fights_casts_read_through_the_fights_reading() {
         "casts asked unanswered: {counts:?}"
     );
 }
+
+/// What the replay of cooldowns counted, over every connection.
+#[derive(Debug, Default)]
+struct Cooldowns {
+    /// Refreshes by whose cooldowns they say: the character's, a summon of its, an ally's, an enemy's.
+    mine: u32,
+    my_summons: u32,
+    allies: u32,
+    enemies: u32,
+    /// Refreshes of a fighter not read yet, which the reading leaves out.
+    of_no_one: u32,
+    /// Spells cast by a fighter whose cooldowns the server tells, and those cast while the reading had the spell
+    /// waiting: a count the reading kept too high shows here, the server never letting a spell be cast early. A count
+    /// lost (`main`'s D480) or lowered too soon does not: the unit tests guard those.
+    casts: u32,
+    cast_while_waiting: u32,
+}
+
+#[test]
+#[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
+fn the_owners_fights_cooldowns_read_through_the_fights_reading() {
+    use crate::protocol::game::fight_cast::Kind;
+    use crate::protocol::game::game_action_fight_event::Action;
+    let start = Instant::now();
+    let mut counts = Cooldowns::default();
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            let view = character.view(now, 0);
+            let me = view.who.as_ref().map(|who| who.id);
+            if let Some(fight) = &view.fight {
+                let fighter = |id: i64| fight.fighters.iter().find(|fighter| fighter.id == id);
+                if let Message::RefreshCooldownEvent(refresh) = message {
+                    let Some(fighter) = fighter(refresh.fighter_id) else {
+                        counts.of_no_one += 1;
+                        character.apply(message, now, 0);
+                        continue;
+                    };
+                    let count = if Some(fighter.id) == me {
+                        &mut counts.mine
+                    } else if me.is_some() && fighter.summoner == me {
+                        &mut counts.my_summons
+                    } else if fighter.team == Some(Team::Mine) {
+                        &mut counts.allies
+                    } else {
+                        &mut counts.enemies
+                    };
+                    *count += 1;
+                }
+                if let Message::GameActionFightEvent(event) = message
+                    && let Some(Action::Cast(cast)) = &event.action
+                    && let Some(Kind::Spell(spell)) = &cast.kind
+                    && let Some(fighter) = fighter(event.source_id)
+                    && !fighter.cooldowns.is_empty()
+                {
+                    counts.casts += 1;
+                    let waiting = (fighter.cooldowns.iter()).any(|one| one.spell == spell.spell_id && one.rounds > 0);
+                    counts.cast_while_waiting += u32::from(waiting);
+                }
+            }
+            character.apply(message, now, 0);
+        }
+    });
+    eprintln!("{counts:?}");
+    assert!(counts.mine > 0 && counts.casts > 0, "nothing read: {counts:?}");
+    assert!(
+        counts.cast_while_waiting * 100 <= counts.casts,
+        "cast while waiting: {counts:?}"
+    );
+}

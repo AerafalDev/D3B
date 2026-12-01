@@ -38,6 +38,7 @@
     "MapMovementEvent": "jnz",
     "MapMovementRefusedEvent": "jpc",
     "MapMovementRequest": "jok",
+    "RefreshCooldownEvent": "jti",
     "StatedElementUpdatedEvent": "itw",
     "TextInformationEvent": "lof"
   },

@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 38 of 141 | 38 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 38 of 141 | 38 | 2 | 243 connections, 12,152,831 frames | 0 |
+| 3.7.13.17 | 39 of 141 | 39 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 39 of 141 | 39 | 2 | 243 connections, 12,152,831 frames | 0 |
 
 ## Movement
 
@@ -168,7 +168,7 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | FightTurnEndEvent | server | `jup`, decoded | `jup`, decoded | `fight.waitForTurn` |
 | FightTurnFinishRequest | client | — | — | `fight.passTurn` |
 | FightRefreshCharacterStatsEvent | server | `jtk`, decoded | `jtk`, decoded | `fight.myAP`, `fight.myMP`, `fight.myHP` |
-| RefreshCooldownEvent | server | — | — | `fight.spellCooldown` |
+| RefreshCooldownEvent | server | `jti`, decoded | `jti`, decoded | `fight.spellCooldown` |
 | FightEndEvent | server | `jwp`, decoded | `jwp`, decoded, 8,751 frames | `fight.waitForFightEnd` |
 
 ## Fight actions

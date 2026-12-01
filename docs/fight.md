@@ -34,10 +34,16 @@ character only hands it each message. The fight workstream pins the fight famili
   what a spell's limits per turn and per target count. A cast asked (`GameActionFightCastRequest`) waits for its
   answer: the playing fighter's cast, or an error text (`TextInformationEvent` of kind 1, `texts.proto`, declared with
   the game workstream's agreement), which the reading lists as a refusal with the caster, spell, cell, text and round
-  (the owner, 2026-12-01: the reading pairs them, the bench counts them, the cast act reads them). An answer is owed
-  within the turn: a new ask, the turn's end or the next turn's start drop it. A summon the character controls asks
-  and casts under its own id.
-- **Not yet** (the next PRs): buffs and states, cooldowns, marks (glyphs, traps, portals), invisibility turning on and
+  (the owner, 2026-12-01: the reading pairs them, the bench counts them). An answer is owed within the turn: a new
+  ask, the turn's end or the next turn's start drop it. A summon the character controls asks and casts under its own
+  id. The reading sees only the client's asks: the bot's own never reach it (ADR 0021, the relay taps the client's
+  bytes; the game workstream, 2026-12-01), so the cast act pairs its ask with the answer itself, as the walk act does,
+  reading only what came after its send.
+- **Cooldowns** (`RefreshCooldownEvent`, `game/fight/casts.rs`): each fighter's spells' cooldowns as the server says
+  them, which it tells for every side, the enemies' included; a refresh sets the spells it names and keeps the others
+  (`main`'s D480: replacing them lost a Zobal's mask's count, 166 refusals), a synchronization keeps them. The server
+  lowers them itself as turns pass: nothing is counted down in the reading.
+- **Not yet** (the next PRs): buffs and states, marks (glyphs, traps, portals), invisibility turning on and
   off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
@@ -50,7 +56,10 @@ Casts: 450,168 read, a weapon's blow exactly when the action's id says one (303)
 ms after it. Of the 3,139 asked from the client's own frames, 3,021 cast on the cell asked, 6 refused, 112 left
 unanswered (asked again at once, or after the fight's last blow). With the C# bot's frames decoded too (a local
 probe, not the replays: they skip them), 37,872 asked, 37,697 cast, 58 refused (51 of them text 372, a weapon's blow in
-a state that prevents fighting), 117 unanswered.
+a state that prevents fighting), 117 unanswered. Cooldowns, on the 2,550 fights the owner's folder held later that
+day: 41,404 refreshes (19,737 of the character's, 1,289 of its summons', 5,164 of its allies', 15,214 of its enemies');
+of 242,769 spells cast by a fighter whose cooldowns were told, 4 while the reading had the spell waiting (a count
+kept too high; a count lost is the unit tests'), and no refresh of a fighter not read yet.
 
 ## The AI's settings
 

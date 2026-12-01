@@ -54,6 +54,17 @@ pub(crate) struct Fighter {
     pub(crate) summoner: Option<i64>,
     /// Its life and points, once its characteristics were read.
     pub(crate) points: Option<Points>,
+    /// Its spells' cooldowns as the server last said them, sorted by spell: the server tells every side's, the
+    /// enemies' included (verified on the owner's captures: 15,214 of 41,404 refreshes).
+    pub(crate) cooldowns: Vec<Cooldown>,
+}
+
+/// How many rounds a spell waits before it may be cast again, as the server counts them: 0 once it may, 63 not again
+/// in the fight (inferred: 52 counts of the owner's captures, never lowered).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Cooldown {
+    pub(crate) spell: i32,
+    pub(crate) rounds: i32,
 }
 
 /// A fighter's life and points left. AP and MP may go below 0, as the server keeps them (`main`'s D470); `None`
@@ -140,6 +151,7 @@ mod tests {
             alive,
             summoner: None,
             points: None,
+            cooldowns: Vec::new(),
         }
     }
 

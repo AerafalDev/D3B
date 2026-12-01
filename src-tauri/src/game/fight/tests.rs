@@ -919,3 +919,64 @@ mod casts {
         }
     }
 }
+
+mod cooldowns {
+    use super::*;
+    use crate::fight::Cooldown;
+    use crate::protocol::game::{FightSpellCooldown, RefreshCooldownEvent};
+
+    fn refreshed(fighter: i64, said: &[(i32, i32)]) -> Message {
+        Message::RefreshCooldownEvent(RefreshCooldownEvent {
+            fighter_id: fighter,
+            cooldowns: (said.iter())
+                .map(|&(spell_id, rounds)| FightSpellCooldown { rounds, spell_id })
+                .collect(),
+        })
+    }
+
+    fn cooldowns(messages: &[Message], id: i64) -> Vec<(i32, i32)> {
+        let fighter = fighter(&read(messages), id);
+        fighter
+            .cooldowns
+            .iter()
+            .map(|&Cooldown { spell, rounds }| (spell, rounds))
+            .collect()
+    }
+
+    #[test]
+    fn a_refresh_sets_the_spells_it_names_and_keeps_the_others() {
+        let mut messages = placed();
+        messages.extend([refreshed(ME, &[(161, 2), (3, 1)]), refreshed(ME, &[(161, 1)])]);
+        assert_eq!(cooldowns(&messages, ME), [(3, 1), (161, 1)]);
+        // Two refreshes of one spell each, as a Zobal's mask sends them, keep both (D480); an empty one changes nothing.
+        messages.extend([refreshed(ME, &[(7, 3)]), refreshed(ME, &[(9, 2)]), refreshed(ME, &[])]);
+        assert_eq!(cooldowns(&messages, ME), [(3, 1), (7, 3), (9, 2), (161, 1)]);
+    }
+
+    #[test]
+    fn a_spell_named_twice_takes_its_last_count_and_each_fighter_has_its_own() {
+        let mut messages = placed();
+        messages.extend([refreshed(-1, &[(5, 3), (5, 0)]), refreshed(-9, &[(5, 2)])]);
+        assert_eq!(cooldowns(&messages, -1), [(5, 0)]);
+        assert_eq!(cooldowns(&messages, ME), []);
+    }
+
+    #[test]
+    fn a_synchronization_keeps_the_cooldowns() {
+        let mut messages = placed();
+        messages.extend([
+            refreshed(-1, &[(5, 3)]),
+            Message::FightSynchronizeEvent(FightSynchronizeEvent {
+                fighters: vec![
+                    actor(ME, 0, 300, character(9, 42), SEEN),
+                    actor(-1, 1, 320, monster(98), SEEN),
+                ],
+            }),
+        ]);
+        assert_eq!(cooldowns(&messages, -1), [(5, 3)]);
+        // A summon sent again keeps them too.
+        let mut summoned = placed();
+        summoned.extend([summons(0, SEEN, true), refreshed(-5, &[(8, 2)]), summons(0, SEEN, true)]);
+        assert_eq!(cooldowns(&summoned, -5), [(8, 2)]);
+    }
+}

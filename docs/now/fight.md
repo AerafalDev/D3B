@@ -8,11 +8,10 @@ Owns `src-tauri/src/fight` (the state, rules and AI, ADR 0030), `game/fight/`, t
 
 ## The state
 
-Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's frame and the actions that move,
-add or take out fighters, with their life, AP and MP, the casts and their refusals, read into `fight::Fight`
-(`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on 3,302 captured fights; buffs, cooldowns and
-marks next. Data format
-7 (spells, effects, states, monsters) is published (#525). The AI's settings are designed
+Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's frame and the actions that move, add
+or take out fighters, with their life, AP and MP, the casts, their refusals and the cooldowns, read into `fight::Fight`
+(`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on the owner's captured fights; buffs, states and
+marks next. Data format 7 (spells, effects, states, monsters) is published (#525). The AI's settings are designed
 ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup, 2026-12-01). Below, the inventory of
 `main`'s fight and group mistakes, each with how `next` prevents it by design and the test that proves it; a test is
 _owed_ until its PR names it here.
@@ -38,7 +37,7 @@ relay, "not entered". The preventions are proposals until the owner settles each
 | A7 | The group reply foresaw 4.1 times the blows taken; tuned by weights instead (D454, D460) | The enemies imagined choosing their target badly; allies not playing in the reply | The reply measured on the bench, foreseen against dealt, before any weight | Bench: the reply's ratio within its threshold, alone and in groups |
 | A8 | Allies hit for 13,619 life (D485) | No weight on blows to allies; push collisions not modelled | Damage to allies and collisions in the judge from the start | Bench: damage to allies per fight under its threshold |
 | A9 | Rules the data lacks coded inside the AI and guessed: the lance (D465, D489, D498), portals coded from Dofus 2 (D468, then D492), carrying (D474) | No place for measured rules | Measured rules as tested tables in `fight/rules`, each citing its measure; none coded before a capture shows it | A test per rule on its recorded turns |
-| A10 | Cooldowns erased by two events, buffs wiped by a dispel (D480, D486) | Events applied one by one, tested by hand | The state built on whole replays; a divergence from the server's own lists (fighters, turn list) is a failing test | The reading replayed on every captured fight, no divergence |
+| A10 | Cooldowns erased by two events, buffs wiped by a dispel (D480, D486) | Events applied one by one, tested by hand | The state built on whole replays; a divergence from the server's own lists (fighters, turn list) is a failing test | The reading replayed on every captured fight, no divergence; cooldowns: `cooldowns::a_refresh_sets_the_spells_it_names_and_keeps_the_others` guards the merge, the cooldowns' replay a count kept too high (done); buffs owed |
 | A11 | Searches on the relay's thread pool, 10 s queues, 5.5 to 9.8 s against 800 ms (D508, D509) | The AI in the relay's pool, its budget per branch | C6: bounded workers off the relay, a hard deadline for the whole search, its best plan so far kept | A load bench: N bots planning recorded turns, the relay's p99 and no search past its deadline |
 | A12 | One AI, no strategy, preferences never read (D244, D301); the why only in a command line | "How it fights is the AI's alone" | Settings that weigh the search (ADR 0070), a profile per class, the fight blueprint (ADR 0024); C5, each choice keeping its rule and the candidates refused with their reason | Bench: each setting changes its turns; each turn has its trace |
 
@@ -92,8 +91,8 @@ Bubble, and does better:
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
 2. The capture plan on the owner's characters ([fight-captures](../checklists/fight-captures.md)), with what stays
    without a capture.
-3. The fight's state read from the captures (`game/fight/`): the frame, moves, life and casts done, buffs,
-   cooldowns and marks next; then the
+3. The fight's state read from the captures (`game/fight/`): the frame, moves, life, casts and cooldowns done,
+   buffs, states and marks next; then the
    bench of replayed fights and built situations, with its thresholds in CI: empty turns, refusals, outcomes.
 4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.

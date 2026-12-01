@@ -131,6 +131,8 @@ impl Reading {
                     alive: spawn.alive,
                     summoner: Some(if stats.summoned { stats.summoner_id } else { summoner }),
                     points: None,
+                    // The server's counts, which a summon sent again does not say anew.
+                    cooldowns: known.map(|read| read.fighter.cooldowns.clone()).unwrap_or_default(),
                 },
                 team: spawn.team,
                 raw: super::points::Raw::shown(&stats.characteristics),
