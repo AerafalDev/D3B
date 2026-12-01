@@ -433,3 +433,70 @@ fn the_owners_fights_buffs_read_through_the_fights_reading() {
         "buffs held past their end: {counts:?}"
     );
 }
+
+/// What the replay of marks counted, over every connection.
+#[derive(Debug, Default)]
+struct Marks {
+    /// Marks set, by kind: glyphs, traps, walls, portals, runes, others; and the traps hidden from the character.
+    set: [u32; 6],
+    hidden: u32,
+    /// Marks the server named as they struck or went, and those the reading did not hold: a mark missed or let go
+    /// shows here.
+    named: u32,
+    named_not_held: u32,
+    /// Marks held as each turn begins, summed, and those whose round to end is already past: a mark the server took
+    /// back that the reading kept shows here.
+    held: u32,
+    held_past_their_round: u32,
+}
+
+#[test]
+#[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
+fn the_owners_fights_marks_read_through_the_fights_reading() {
+    use crate::protocol::game::game_action_fight_event::Action;
+    let start = Instant::now();
+    let mut counts = Marks::default();
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            let before = character.view(now, 0).fight;
+            if let (Message::GameActionFightEvent(event), Some(fight)) = (message, &before) {
+                let named = match &event.action {
+                    Some(Action::MarkStruck(struck)) => Some(struck.mark_id),
+                    Some(Action::MarkRemoved(removed)) => Some(removed.mark_id),
+                    Some(Action::MarkSet(set)) => {
+                        let mark = set.mark.clone().unwrap_or_default();
+                        let kind = usize::try_from(mark.r#type).map_or(5, |kind| kind.min(5));
+                        counts.set[kind] += 1;
+                        counts.hidden += u32::from(mark.impact_cell == -1);
+                        None
+                    }
+                    _ => None,
+                };
+                if let Some(id) = named {
+                    counts.named += 1;
+                    counts.named_not_held += u32::from(!fight.marks.iter().any(|mark| mark.id == id));
+                }
+            }
+            character.apply(message, now, 0);
+            if let (Message::FightTurnEvent(_), Some(fight)) = (message, character.view(now, 0).fight) {
+                for mark in &fight.marks {
+                    counts.held += 1;
+                    counts.held_past_their_round += u32::from(mark.ends.is_some_and(|ends| ends.round < fight.turn));
+                }
+            }
+        }
+    });
+    eprintln!("{counts:?}");
+    assert!(counts.named > 0, "nothing read: {counts:?}");
+    assert!(
+        counts.named_not_held * 100 <= counts.named,
+        "marks named not held: {counts:?}"
+    );
+    assert!(
+        counts.held_past_their_round * 100 <= counts.held,
+        "marks held past their end: {counts:?}"
+    );
+}

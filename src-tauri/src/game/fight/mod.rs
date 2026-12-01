@@ -1,18 +1,19 @@
-//! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
-//! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
-//! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
-//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), the casts, their refusals and
-//! the spells' cooldowns (`casts.rs`), and the buffs and states (`buffs.rs`). Marks come with a next PR. Meanings are
-//! the C# version's, measured on its captures (inferred, `main:src/D3B.Protocol/Game/fights.proto`), and replayed on
-//! the owner's (`replay.rs`).
+//! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the protocol
+//! into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each fighter
+//! is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add them or
+//! take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), the casts, their refusals and the
+//! spells' cooldowns (`casts.rs`), the buffs and states (`buffs.rs`), and the marks on the ground (`marks.rs`).
+//! Meanings are the C# version's, measured on its captures (inferred, `main:src/D3B.Protocol/Game/fights.proto`), and
+//! replayed on the owner's (`replay.rs`).
 
 mod actions;
 mod buffs;
 mod casts;
+mod marks;
 mod points;
 
 use super::around::on_the_map;
-use crate::fight::{Fight, Fighter, Kind, Position, Team};
+use crate::fight::{Fight, Fighter, Kind, Mark, Position, Team};
 use crate::protocol::Message;
 use crate::protocol::game::{FightActor, context_creation_event::GameContext, fight_fighter};
 
@@ -40,6 +41,8 @@ pub(crate) struct Reading {
     carried: Vec<(i64, i64)>,
     /// The spell and cell of a cast asked, until the server answers it.
     asked: Option<(i32, i32)>,
+    /// The marks on the ground, each with its author's team by the protocol's number.
+    marks: Vec<(Mark, i32)>,
 }
 
 impl Reading {
@@ -136,6 +139,14 @@ impl Reading {
                     .map(|mine| if read.team == mine { Team::Mine } else { Team::Theirs }),
                 points: read.raw.points(),
                 ..read.fighter.clone()
+            })
+            .collect();
+        fight.marks = (self.marks.iter())
+            .map(|(mark, team)| Mark {
+                team: self
+                    .my_team
+                    .map(|mine| if *team == mine { Team::Mine } else { Team::Theirs }),
+                ..mark.clone()
             })
             .collect();
         Some(fight)

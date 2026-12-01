@@ -1,13 +1,14 @@
 // The fight's actions that move fighters, add them or take them out (`docs/fight.md`): names and meanings the C#
 // version's (inferred, `main`'s `fight_actions.proto`, measured on its captures), numbers audited on 3.7.13.17's
-// schema, the life and points they change, and the casts. Marks come with a next PR.
+// schema, the life and points they change, the casts, the buffs removed and the marks.
 syntax = "proto3";
 
 package d3b.game;
 
+import "game/fight_buffs.proto";
 import "game/fights.proto";
 
-// One action of a fight. Partial: its other members (marks) are read later.
+// One action of a fight. Partial.
 message GameActionFightEvent {
   oneof action {
     FightCast cast = 2;
@@ -23,6 +24,9 @@ message GameActionFightEvent {
     FightPointsVariation points = 13;
     FightLifeLost life_lost = 37;
     FightLifeGained life_gained = 39;
+    FightMarkSet mark_set = 9;
+    FightMarkStruck mark_struck = 21;
+    FightMarkRemoved mark_removed = 30;
   }
   // The action, by its effect's id in the client's table: 300 a spell cast, 303 a weapon's blow, 103 a death, 5 a
   // slide, 4 a teleport, 8 a swap, 50 a carry, 51 a throw, 181, 1008 and 1011 a summon, 102 AP spent, 129 MP spent,
@@ -174,4 +178,48 @@ message FightBuffRemoval {
     int32 uid = 1;
   }
   int64 target_id = 2;
+}
+
+// A mark set on the ground: a glyph, a trap, a bombs' wall, a portal or a rune.
+message FightMarkSet {
+  FightMark mark = 1;
+}
+
+// A mark on cells, which casts its spell on a fighter there as its turn begins or ends, or as it comes into it.
+// Partial.
+message FightMark {
+  // An enum of the schema, read as its number: the team of its author, 0 the challengers', 1 the defenders'.
+  int32 team = 1;
+  // The cell it was cast on, its zone's middle: -1 for a trap its enemies do not see (inferred, the C# version).
+  int32 impact_cell = 3;
+  // An enum of the schema, read as its number: 0 a glyph, 1 a trap, 2 a bombs' wall, 3 a portal, 4 a rune (inferred,
+  // the C# version's D493).
+  int32 type = 4;
+  int64 author_id = 6;
+  repeated FightMarkedCell cells = 7;
+  // The spell that set it, the grade of the spell it casts, and that spell (unset for a bombs' wall).
+  int32 spell_id = 11;
+  int32 grade = 13;
+  int32 cast_spell_id = 15;
+  // When it goes: the round, and its author's turn by its place in the turns' order.
+  FightMoment end = 14;
+  // Its id in the fight, which the server names it by as it strikes and goes.
+  int32 mark_id = 17;
+}
+
+// A cell of a mark: those of its zone the map lets fighters stand on. Partial.
+message FightMarkedCell {
+  int32 cell_id = 4;
+}
+
+// A mark struck a fighter, as it came into it or as its turn began in it. Partial.
+message FightMarkStruck {
+  int32 impact_cell = 1;
+  int32 mark_id = 2;
+  int64 fighter_id = 4;
+}
+
+// A mark went: its time was out, or a spell took it back.
+message FightMarkRemoved {
+  int32 mark_id = 1;
 }
