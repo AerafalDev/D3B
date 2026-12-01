@@ -11,10 +11,10 @@ Owns `src-tauri/src/fight` (the state, rules and AI, ADR 0030), `game/fight/`, t
 Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's frame and the actions that move, add
 or take out fighters, with their life, AP and MP, the casts, their refusals, the cooldowns, the buffs and states, the
 marks on the ground, read into `fight::Fight` (`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on
-the owner's captured fights; the bench next. Data format 7 (spells, effects, states, monsters) is published (#525). The
-AI's settings are designed ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup, 2026-12-01).
-Below, the inventory of `main`'s fight and group mistakes, each with how `next` prevents it by design and the test that
-proves it; a test is _owed_ until its PR names it here.
+the owner's captured fights; the AI and its bench next. Data format 7 (spells, effects, states, monsters) is published
+(#525). The AI's settings are designed ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup,
+2026-12-01). Below, the inventory of `main`'s fight and group mistakes, each with how `next` prevents it by design and
+the test that proves it; a test is _owed_ until its PR names it here.
 
 ## The inventory of `main`'s mistakes
 
@@ -83,18 +83,20 @@ Bubble, and does better:
 - **Doing better**: each PR taking a behaviour from `main` or Bubble says what `next` does better, against the
   inventory above, and which bench measure proves it.
 - **The bench** replays the captured fights and, for what no one captured, situations built from format 7's data;
-  each case is marked verified (a capture) or inferred (built); which set CI's thresholds is the owner's to settle
-  with the bench's PR.
+  each case is marked verified (a capture) or inferred (built). It runs locally only, on the owner's captures and the
+  game's data, neither of which CI has: no fight threshold in CI; each fight PR shows the bench's numbers, before and
+  after (the owner, 2026-12-01). The reading's replays (`game/fight/replay.rs`) already work so.
 
 ## Next
 
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
 2. The capture plan on the owner's characters ([fight-captures](../checklists/fight-captures.md)), with what stays
    without a capture.
-3. The fight's state read from the captures (`game/fight/`): the frame, moves, life, casts, cooldowns, buffs
-   and marks done; then the
-   bench of replayed fights and built situations, with its thresholds in CI: empty turns, refusals, outcomes.
-4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
+3. The fight's state read from the captures (`game/fight/`): done (the frame, moves, life, casts, cooldowns, buffs,
+   marks).
+4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9, designed first as a stack
+   of PRs (`feature`), in a new session; the bench comes with the first AI, local only, its numbers in each PR:
+   empty turns, refusals, outcomes.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.
 6. The catalogue's 6·Combat slice (and Chasseur), beside 4: hunt, attack a group, challenges, captures
    ([bot.md](../bot.md#the-catalogue-complete-2026-11-23)).
