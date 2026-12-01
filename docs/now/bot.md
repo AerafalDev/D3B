@@ -33,6 +33,11 @@ B9 is done, in four PRs (the owner, 2026-12-01), all merged and waiting on the o
 - B9c (#547): a bug report saved from the History's header. It is a versioned JSON holding the last 24 hours, the app,
   the system and the blueprint the run keeps until Stop. There is no capture and no player message yet.
 
+U3, from `main`'s lessons, means one way to command a run. It holds: RunActions, at the right of a character's tab,
+is the one place that shows Play, Pause and Stop, and the run store's `ask` is the one action that sends them,
+changing no selection. `src/run/run-commands.test.ts` fails if another file calls the run's commands. The keyboard
+and the palette will call `ask` too, once areas contribute commands (below).
+
 Every bot branch is merged; nothing of this workstream is left unpushed.
 
 ## Next
@@ -75,7 +80,8 @@ Every bot branch is merged; nothing of this workstream is left unpushed.
 - **Measure** [Run controls](../checklists/bot-run-controls.md) on Windows: items 1 to 9 (R1, R2, R2b, B9a), item 10
   (the History, B9b) and item 11 (the bug report, B9c).
 - **The palette's commands.** Should each area contribute its own commands, the way views are contributed (ADR 0029)?
-  That needs a small shell PR, and it would bring "Show History" to the palette. Not decided.
+  That needs a small shell PR, and it would bring "Show History", Play, Pause and Stop to the palette and the
+  keyboard (U3's last part). Not decided.
 - **The bug report's next parts**, each to design with the owner: the cleaned capture, which makes the report a zip as
   `main`'s D410 does and needs the game workstream's cleaner (D423); the player's message (D411); and a direct send.
 
