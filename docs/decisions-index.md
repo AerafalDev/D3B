@@ -1200,3 +1200,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The harvest's current tier alone (D599)
 
 - [D599](decisions/d599-harvest-current-tier.md#d599-a-harvest-by-profession-may-take-only-each-professions-current-tier-and-up-its-levels-read-as-they-rise) A harvest by profession may take only each profession's current tier and up, its levels read as they rise: `HarvestSettings.CurrentTierOnly`, off by default; the tier, the highest level of the resources asked for that a profession reaches, `Base` aside; the map, the journey, the tour and the automatic place leave the outgrown ones out (2026-12-01)
+
+## A master played by hand still leads (D601)
+
+- [D601](decisions/d601-follow-hand-played-master.md#d601-a-master-the-player-plays-by-hand-still-leads-its-followers-one-the-app-paused-holds-them-where-they-stand) A master the player plays by hand still leads its followers; one the app paused holds them where they stand (2026-12-01)

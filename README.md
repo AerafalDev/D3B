@@ -54,7 +54,8 @@ connected, Characters lists the steps above. Characters lists those you played t
 
 For a group, make a **Follow** profile for the followers (*Add* in the **Library**, the bar's second entry) and name their leader in it. The
 leader plays any profile. When every account is subscribed and the followers are level 10 or more, they follow, join
-the fights and get ready through the game's own party options, and D3B still watches that none is left behind.
+the fights and get ready through the game's own party options, and D3B still watches that none is left behind. Play the
+leader by hand and its followers still follow it; pause it with D3B's pause and they wait where they stand.
 
 If D3B crashes, the game cannot connect until you start D3B again and close it.
 

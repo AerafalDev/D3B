@@ -5,6 +5,7 @@ using D3B.Bot.Groups;
 using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Fights;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Maps;
@@ -690,6 +691,57 @@ public sealed class FollowActivityTests
         await TestGroup.WalkedAsync(play, connection, TestGroup.FollowerId, 4);
         Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.NorthMapId }, await TestGroup.SentAsync(play, connection, 5));
         Assert.True(play.Time.GetUtcNow() - arrived >= TimeSpan.FromSeconds(10));
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerFollowsAMasterThePlayerPlaysByHand()
+    {
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300);
+        var (connection, follower) = await TestGroup.FollowerAsync(play, 301);
+        var activity = new TestActivity();
+
+        master.StartActivity(activity);
+        await activity.SteppingAsync(master);
+        masterConnection.Client(new MapMovementRequest { MapId = TestPlay.MapId, KeyMovements = { 300, 301 } });
+        await TestGroup.UntilAsync(play, () => master.IsPaused, "the player's hand on the master");
+
+        var run = Follow(play, follower, TestGroup.Master);
+
+        await TestGroup.UntilAsync(play, () => Doing(run) == "Follows Master", "following");
+
+        // The player's own walk, to a cell that leads nowhere, as the server shows it (D447).
+        const int Plain = 344;
+
+        Assert.True(CellPathfinder.TryFind(play.Maps.Get(TestPlay.MapId).Cells.Span, 300, Plain, out var path));
+        masterConnection.Server(new MapMovementEvent { ActorId = TestGroup.MasterId, Cells = { path.Cells.ToArray() } });
+
+        var walk = Assert.IsType<MapMovementRequest>(await TestGroup.SentAsync(play, connection, 1));
+
+        Assert.Contains(walk.KeyMovements[^1] & 0xFFF, Around(Plain));
+        run.Stop();
+    }
+
+    [Fact]
+    public async Task AFollowerWaitsWhereItStandsWhileItsMasterIsPausedFromTheApp()
+    {
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300);
+        var (connection, follower) = await TestGroup.FollowerAsync(play, 301);
+
+        master.Pause();
+        await master.ProcessedAsync();
+
+        var run = Follow(play, follower, TestGroup.Master);
+
+        await TestGroup.UntilAsync(play, () => Doing(run) == "Waits for Master, paused", "waiting for the master");
+        Assert.True(CellPathfinder.TryFind(play.Maps.Get(TestPlay.MapId).Cells.Span, 300, 344, out var path));
+        masterConnection.Server(new MapMovementEvent { ActorId = TestGroup.MasterId, Cells = { path.Cells.ToArray() } });
+        play.Time.Advance(TimeSpan.FromSeconds(30));
+        await TestGroup.SettleAsync(follower, master);
+
+        Assert.Empty(connection.Sent);
         run.Stop();
     }
 
