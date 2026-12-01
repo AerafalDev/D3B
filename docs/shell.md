@@ -61,9 +61,11 @@ in memory and starts again at each reload; a run says it runs and does nothing, 
 says « Faux hôte » on the left. The shipped app never runs it: `main.tsx` imports it only in a `DEV` build outside
 Tauri, so a release holds only its status label, which says nothing there. D3B's own blueprints are the back end's own views of them, which `cargo test` writes to
 `src/host/given-blueprints.json` as it writes the bindings (`ipc::studio::fake_host`); one duplicated becomes mine,
-which the editor changes in memory: it moves, adds (from the picker, wired to the pin dragged), wires, deletes, sets
-values, texts and the name, and undoes and redoes them, but leaves the problems as they were and refuses the other
-edits (the variables, the options). A command it does not answer yet rejects, as the back end does, saying so.
+which the editor changes in memory as `bot::edit` does but simpler: it renames, moves, adds (from the picker, with
+what each kind takes, wired by its first pin that fits the one dragged), wires (a flow output keeps one wire, a value
+input one wire and no typed value), deletes and sets values and texts, and undoes and redoes them, an edit that
+changes nothing being no step; it leaves the problems as they were and refuses the other edits (the variables, the
+options). The kinds' extras come in the same file. A command it does not answer yet rejects, as the back end does, saying so.
 
 ## Layout
 

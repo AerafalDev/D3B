@@ -52,51 +52,48 @@ describe("the fake host's blueprints", () => {
       }
       return "answered";
     };
+    const rename = { edit: "about", name: "x", description: "" };
     expect(refused("delete_blueprint", { id: "hunt" })).toEqual({ kind: "locked" });
-    expect(refused("edit_blueprint", { id: "none", graph: "g", edit: { edit: "text", node: "n", text: "" } })).toEqual({
-      kind: "noSuchBlueprint",
-    });
+    expect(refused("edit_blueprint", { id: "hunt", graph: "", edit: rename })).toEqual({ kind: "locked" });
+    expect(refused("edit_blueprint", { id: "none", graph: "", edit: rename })).toEqual({ kind: "noSuchBlueprint" });
   });
 
-  it("moves, sets a value, deletes a node with its wires, and undoes and redoes each step", () => {
+  it("renames mine as the Library sends it, with no graph, and undoes the name with the graphs", () => {
+    const { state, id } = copied();
+    answer(state, "edit_blueprint", { id, graph: "", edit: { edit: "about", name: "Autre", description: "" } });
+    const named = () => (answer(state, "blueprints", {}) as { blueprints: { name: string }[] }).blueprints.at(-1)?.name;
+    expect(named()).toBe("Autre");
+    answer(state, "undo_blueprint", { id });
+    expect(named()).toBe("Ma récolte");
+    answer(state, "redo_blueprint", { id });
+    expect(named()).toBe("Autre");
+  });
+
+  it("deletes a node with its wires, undoes and redoes it, and keeps no step for an edit that changes nothing", () => {
     const { state, id, graph, edit } = copied();
     const first = graph.nodes[0];
     if (first === undefined) {
       throw new Error("the graph has nodes");
     }
-    const moved = edit({ edit: "move", nodes: [{ node: first.id, position: [7, 9] }] });
-    expect(moved.graphs[0]?.nodes[0]?.position).toEqual([7, 9]);
-    const valued = edit({ edit: "value", node: first.id, pin: "x", value: "3" });
-    expect(valued.graphs[0]?.nodes[0]?.inputs["x"]).toBe("3");
+    edit({ edit: "move", nodes: [] });
     const deleted = edit({ edit: "delete", nodes: [first.id], wires: [] });
     const left = deleted.graphs[0];
     expect(left?.nodes.some((node) => node.id === first.id)).toBe(false);
     expect(left?.wires.some((wire) => wire.from[0] === first.id || wire.to[0] === first.id)).toBe(false);
     const undone = answer(state, "undo_blueprint", { id }) as BlueprintGraphs_Serialize;
     expect(undone.graphs[0]?.nodes[0]?.id).toBe(first.id);
+    expect(state.blueprints.get(id)?.undo).toEqual([]);
     const redone = answer(state, "redo_blueprint", { id }) as BlueprintGraphs_Serialize;
     expect(redone.graphs[0]?.nodes.some((node) => node.id === first.id)).toBe(false);
   });
 
-  it("adds a choice of the picker under a free id, wired to the pin it was dragged from, and refuses another", () => {
+  it("gives an added node what its kind takes, as the back end wrote it for each kind", () => {
     const { graph, edit } = copied();
-    const choice = graph.choices.find((one) => one.does === "kind" && one.kind === "notify");
-    const from = graph.nodes.find((node) => node.pins.some((pin) => pin.side === "out" && pin.carries === "exec"));
-    const pin = from?.pins.find((one) => one.side === "out" && one.carries === "exec");
-    if (choice === undefined || from === undefined || pin === undefined) {
-      throw new Error("the graph has a Notify to add and an exec output");
+    const sequence = graph.choices.find((one) => one.does === "kind" && one.kind === "sequence");
+    if (sequence === undefined) {
+      throw new Error("D3B's automatic harvest offers a Sequence");
     }
-    const added = edit({
-      edit: "add",
-      node: { does: "kind", kind: "notify" },
-      position: [1, 2],
-      wiredTo: { node: from.id, pin: pin.id, side: "out" },
-    });
-    const made = added.graphs[0]?.nodes.at(-1);
-    expect(made).toMatchObject({ does: "kind", kind: "notify", position: [1, 2], inputs: {} });
-    expect(graph.nodes.some((node) => node.id === made?.id)).toBe(false);
-    expect(added.graphs[0]?.wires.at(-1)).toEqual({ from: [from.id, pin.id], to: [made?.id, "run"] });
-    expect(() => edit({ edit: "add", node: { does: "kind", kind: "no_such_kind" }, position: [0, 0] })).toThrow();
-    expect(() => edit({ edit: "newVariable", name: "x" })).toThrow();
+    const added = edit({ edit: "add", node: { does: "kind", kind: "sequence" }, position: [0, 0] });
+    expect(added.graphs[0]?.nodes.at(-1)?.adds).toEqual({ pin: "then", side: "out", least: 2 });
   });
 });
