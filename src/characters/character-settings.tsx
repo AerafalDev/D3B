@@ -49,7 +49,7 @@ export function CharacterSettings({ characterKey }: CharacterSettingsProps) {
             <SelectTrigger
               size="sm"
               aria-label={t("settings.blueprint")}
-              className="border-input bg-bar h-[26px] min-w-0 flex-1 gap-1.5 rounded px-2 text-xs data-[size=sm]:h-[26px]"
+              className="border-input bg-bar h-6.5 min-w-0 flex-1 gap-1.5 rounded px-2 text-xs data-[size=sm]:h-6.5"
             >
               <SelectValue>
                 {character.blueprint !== null && blueprint === undefined
@@ -74,7 +74,7 @@ export function CharacterSettings({ characterKey }: CharacterSettingsProps) {
             aria-label={t("settings.open")}
             title={t("settings.open")}
             onClick={() => blueprint !== undefined && openBlueprint(blueprint.id, blueprintName(blueprint))}
-            className="text-text-muted hover:bg-hover focus-visible:outline-focus flex size-[26px] shrink-0 items-center justify-center rounded hover:text-white focus-visible:outline-1 disabled:opacity-40"
+            className="text-text-muted hover:bg-hover focus-visible:outline-focus flex size-6.5 shrink-0 items-center justify-center rounded hover:text-white focus-visible:outline-1 disabled:opacity-40"
           >
             <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} />
           </button>
@@ -151,9 +151,9 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
   return (
     <div className="relative flex flex-col gap-1">
       {own !== undefined && (
-        <span aria-hidden="true" className="bg-focus absolute top-px bottom-px -left-2 w-0.5 rounded-[1px]" />
+        <span aria-hidden="true" className="bg-focus absolute top-px bottom-px -left-2 w-0.5 rounded-xs" />
       )}
-      <div className="flex h-[18px] items-center justify-between">
+      <div className="flex h-4.5 items-center justify-between">
         <span className="text-text-muted text-xs" title={help === "" ? undefined : help}>
           {name}
         </span>

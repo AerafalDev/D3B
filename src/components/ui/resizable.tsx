@@ -1,5 +1,5 @@
-import { cn } from "cn";
 import * as ResizablePrimitive from "react-resizable-panels";
+import { cn } from "@/lib/utils.ts";
 
 function ResizablePanelGroup({ className, ...props }: ResizablePrimitive.GroupProps) {
   return (

@@ -31,7 +31,7 @@ export function PlayedRow({ character, selected, now, onOpen, onForget }: Played
           onClick={onOpen}
           aria-current={selected ? "true" : undefined}
           className={cn(
-            "hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-left opacity-50 focus-visible:outline-1",
+            "hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-md px-2 py-1.5 text-left opacity-50 focus-visible:outline-1",
             selected && "bg-selected hover:bg-selected opacity-70",
           )}
         >

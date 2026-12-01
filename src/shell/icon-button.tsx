@@ -28,7 +28,7 @@ export function IconButton({ label, shortcut, pressed, onClick, className, child
           aria-pressed={pressed}
           onClick={onClick}
           className={cn(
-            "text-text hover:bg-hover aria-pressed:bg-pressed focus-visible:outline-focus flex size-[22px] items-center justify-center rounded-[5px] focus-visible:outline-1 focus-visible:-outline-offset-1",
+            "text-text hover:bg-hover aria-pressed:bg-pressed focus-visible:outline-focus flex size-5.5 items-center justify-center rounded-md focus-visible:outline-1 focus-visible:-outline-offset-1",
             className,
           )}
         >

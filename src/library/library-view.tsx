@@ -100,7 +100,7 @@ export function LibraryView() {
                 }
               }}
               aria-current={active === `${BLUEPRINT_EDITOR}${blueprint.id}` ? "true" : undefined}
-              className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
+              className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-md px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
             >
               <Icon name="blueprint" />
               <span className="min-w-0 flex-1 truncate">{name}</span>
@@ -111,7 +111,7 @@ export function LibraryView() {
                 </span>
               )}
               {blueprint.problems > 0 && (
-                <span className="text-warning flex items-center gap-0.5 text-[11px]">
+                <span className="text-warning text-small flex items-center gap-0.5">
                   <Icon name="warning" className="size-3.5" />
                   <span aria-hidden="true">{blueprint.problems}</span>
                   <span className="sr-only">{t("library.problems", { count: blueprint.problems })}</span>
@@ -178,7 +178,7 @@ export function LibraryView() {
         <Group title={t("library.kept")} count={kept.length} folded>
           {kept.map((file) => (
             <li key={file.path}>
-              <span title={keptWhy(file)} className="mx-1 flex items-center gap-2 rounded-[5px] px-2 py-1 opacity-70">
+              <span title={keptWhy(file)} className="mx-1 flex items-center gap-2 rounded-md px-2 py-1 opacity-70">
                 <Icon name="fileWarning" className="text-warning" />
                 <span className="min-w-0 flex-1 truncate">{fileName(file.path)}</span>
                 <span className="sr-only">{keptWhy(file)}</span>
@@ -224,7 +224,7 @@ function RowName({ name, label, done }: RowNameProps) {
           event.currentTarget.blur();
         }
       }}
-      className="border-focus bg-bar mx-1 h-6 w-[calc(100%-0.5rem)] rounded-[5px] border px-2 text-[13px] outline-0"
+      className="border-focus bg-bar text-ui mx-1 h-6 w-[calc(100%-0.5rem)] rounded-md border px-2 outline-0"
     />
   );
 }
@@ -246,7 +246,7 @@ function Group({ title, count, folded = false, children }: GroupProps) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="text-text-muted hover:text-text focus-visible:outline-focus flex h-[22px] w-full items-center gap-1 px-2 text-[11px] font-semibold tracking-[.04em] uppercase focus-visible:outline-1"
+        className="text-text-muted hover:text-text focus-visible:outline-focus text-small tracking-label flex h-5.5 w-full items-center gap-1 px-2 font-semibold uppercase focus-visible:outline-1"
       >
         <Chevron aria-hidden="true" className="size-3.5" />
         {title}

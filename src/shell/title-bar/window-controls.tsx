@@ -21,7 +21,7 @@ function Control({ label, glyph, onClick, danger }: ControlProps) {
       title={label}
       onClick={onClick}
       className={cn(
-        "flex h-full w-[46px] items-center justify-center focus-visible:outline-none",
+        "flex h-full w-11.5 items-center justify-center focus-visible:outline-none",
         danger ? "hover:bg-close focus-visible:bg-close" : "hover:bg-hover focus-visible:bg-hover",
       )}
     >

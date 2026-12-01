@@ -45,7 +45,7 @@ export function InputRow({ pin, typed, type, who, open, onValue }: InputRowProps
       : null;
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex h-[18px] items-center justify-between">
+      <div className="flex h-4.5 items-center justify-between">
         <span className="text-text-muted">{label}</span>
         {reset !== null && (
           <button
@@ -64,7 +64,7 @@ export function InputRow({ pin, typed, type, who, open, onValue }: InputRowProps
           <SelectTrigger
             size="sm"
             aria-label={t("blueprint.details.typeOf", { pin: label })}
-            className="h-[26px] w-full text-xs"
+            className="h-6.5 w-full text-xs"
           >
             <SelectValue />
           </SelectTrigger>

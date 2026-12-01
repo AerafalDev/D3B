@@ -71,7 +71,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <div className="focus-within:border-focus border-input bg-bar flex h-[30px] items-center gap-1 rounded border pr-1 text-xs">
+        <div className="focus-within:border-focus border-input bg-bar flex h-7.5 items-center gap-1 rounded border pr-1 text-xs">
           <PopoverTrigger asChild>
             <button
               type="button"
@@ -104,7 +104,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
       <PopoverContent align="start" className="w-(--radix-popper-anchor-width) p-1">
         <Command shouldFilter={false} label={t("zone.search")}>
           <CommandInput placeholder={t("zone.search")} value={query} onValueChange={setQuery} />
-          <CommandList className="max-h-[300px]">
+          <CommandList className="max-h-75">
             <CommandGroup heading={t("zone.mine")}>
               {zonesLoaded && zones.length === 0 && (
                 <p className="text-text-faint px-2 pb-1 text-xs">{t("zone.noneField")}</p>
@@ -118,7 +118,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
                 >
                   <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-amber" />
                   {zone.name}
-                  <span className="text-text-faint ml-auto text-[11px]">
+                  <span className="text-text-faint text-small ml-auto">
                     {t("world.maps", { count: zone.maps.length })}
                   </span>
                 </CommandItem>
@@ -145,7 +145,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
                       <MapPinOff aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-faint" />
                     )}
                     {subArea.name}
-                    <span className="text-text-faint ml-auto text-[11px]">
+                    <span className="text-text-faint text-small ml-auto">
                       {t("world.level", { level: subArea.level })}
                     </span>
                   </CommandItem>
@@ -159,7 +159,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
               </CommandItem>
             </CommandGroup>
           </CommandList>
-          <p className="text-text-faint border-line border-t px-2 pt-1 text-right text-[11px]">{t("zone.keys")}</p>
+          <p className="text-text-faint border-line text-small border-t px-2 pt-1 text-right">{t("zone.keys")}</p>
         </Command>
       </PopoverContent>
     </Popover>
@@ -188,7 +188,7 @@ function ZoneText({ value }: { value: ZoneValue | null }) {
     return (
       <>
         <span className="truncate text-white">{zone.name}</span>
-        <span className="text-text-faint truncate text-[11px]">
+        <span className="text-text-faint text-small truncate">
           {[t("zone.mineOne"), t("world.maps", { count: zone.maps.length })].join(" · ")}
         </span>
       </>
@@ -205,7 +205,7 @@ function ZoneText({ value }: { value: ZoneValue | null }) {
   return (
     <>
       <span className="truncate text-white">{named(subArea.name, i18n.language)}</span>
-      <span className="text-text-faint truncate text-[11px]">
+      <span className="text-text-faint text-small truncate">
         {[named(subArea.area.name, i18n.language), t("world.level", { level: subArea.level })].join(" · ")}
       </span>
     </>

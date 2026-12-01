@@ -163,12 +163,12 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
     >
       <div className="border-line flex flex-col gap-1 border-b px-5 py-3">
         <header className="flex items-center gap-2.5">
-          <Icon name="blueprint" className="size-[22px]" />
+          <Icon name="blueprint" className="size-5.5" />
           <div className="min-w-0 flex-1">
             {blueprint.given ? (
-              <h2 className="truncate text-[15px] font-medium text-white">{name}</h2>
+              <h2 className="text-title truncate font-medium text-white">{name}</h2>
             ) : (
-              <h2 className="flex text-[15px] font-medium text-white">
+              <h2 className="text-title flex font-medium text-white">
                 <InPlace
                   value={blueprint.name}
                   label={t("library.name")}
@@ -356,7 +356,7 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
         </div>
         <DragOverlay dropAnimation={null}>
           {dragging === null ? null : (
-            <span className="border-input bg-selected flex w-max items-center gap-2 rounded-[5px] border px-2 py-1 text-[13px] text-white shadow-lg">
+            <span className="border-input bg-selected text-ui flex w-max items-center gap-2 rounded-md border px-2 py-1 text-white shadow-lg">
               {names.get(dragging) ?? dragging}
             </span>
           )}

@@ -46,7 +46,7 @@ export function ResourcesByJob({ atlas, resources }: ResourcesByJobProps) {
       <div key={job} className="flex flex-col gap-1">
         <p className="text-text-muted flex items-center gap-1.5">
           {profession !== undefined && profession.icon !== null && (
-            <img src={convertFileSrc(profession.icon)} alt="" className="size-[18px]" />
+            <img src={convertFileSrc(profession.icon)} alt="" className="size-4.5" />
           )}
           {name}
         </p>
@@ -55,7 +55,7 @@ export function ResourcesByJob({ atlas, resources }: ResourcesByJobProps) {
             <li key={resource.id} className="bg-surface flex h-6 items-center gap-1 rounded pr-1.5 pl-0.5">
               {resource.icon !== null && <img src={convertFileSrc(resource.icon)} alt="" className="size-5" />}
               {named(resource.name, i18n.language)}
-              <span className="text-text-faint text-[11px]">{resource.level}</span>
+              <span className="text-text-faint text-small">{resource.level}</span>
             </li>
           ))}
         </ul>

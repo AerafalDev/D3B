@@ -132,7 +132,7 @@ function Section({ title, children }: { title: string; children: ReactNode[] }) 
   }
   return (
     <section>
-      <h3 className="text-text-muted mb-1 text-[11px] font-semibold tracking-[.04em] uppercase">{title}</h3>
+      <h3 className="text-text-muted text-small tracking-label mb-1 font-semibold uppercase">{title}</h3>
       <ul className="flex flex-col gap-0.5">{children}</ul>
     </section>
   );

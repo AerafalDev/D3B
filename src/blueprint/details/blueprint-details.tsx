@@ -68,7 +68,7 @@ export function BlueprintDetails({
       aria-label={t("blueprint.details.title")}
       className="border-line flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
-      <h3 className="text-text-muted text-[11px] font-semibold tracking-[.04em] uppercase">
+      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">
         {t("blueprint.details.title")}
       </h3>
       {node !== undefined && graph !== undefined ? (

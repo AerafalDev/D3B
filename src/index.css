@@ -93,6 +93,12 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  /* U2's type (the owner, 2026-12-01): VS Code's interface size, a small label's and a title's; a label's letter
+     spacing. The radii are the scale below and the sizes Tailwind's spacing, `bun run rules` refusing any other. */
+  --text-small: 11px;
+  --text-ui: 13px;
+  --text-title: 15px;
+  --tracking-label: 0.04em;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

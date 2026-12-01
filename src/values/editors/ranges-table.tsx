@@ -46,7 +46,7 @@ function rowsOf(json: string | null): Row[] {
 }
 
 const FIELD =
-  "h-[26px] w-[44px] rounded border border-input bg-bar px-1 text-right text-xs text-white tabular-nums outline-0 focus:border-focus aria-invalid:border-error";
+  "h-6.5 w-11 rounded border border-input bg-bar px-1 text-right text-xs text-white tabular-nums outline-0 focus:border-focus aria-invalid:border-error";
 
 interface LevelProps {
   level: number;
@@ -157,8 +157,8 @@ export function RangesTable({ variable, value, onChange, who, label }: RangesTab
     <div className="flex flex-col gap-1 text-xs">
       {rows.length > 0 && (
         <div className="text-text-muted flex gap-1" aria-hidden="true">
-          <span className="w-[44px] text-right">{t("values.rangesFromHead")}</span>
-          <span className="w-[44px] pl-3 text-right">{t("values.rangesToHead")}</span>
+          <span className="w-11 text-right">{t("values.rangesFromHead")}</span>
+          <span className="w-11 pl-3 text-right">{t("values.rangesToHead")}</span>
         </div>
       )}
       {order.map((at, shown) => {
@@ -249,7 +249,7 @@ export function RangesTable({ variable, value, onChange, who, label }: RangesTab
         }}
         rows={3}
         className={cn(
-          "focus:border-focus border-input bg-bar min-h-[52px] rounded border px-2 py-1 text-white outline-0",
+          "focus:border-focus border-input bg-bar min-h-13 rounded border px-2 py-1 text-white outline-0",
           said !== null && "border-error",
         )}
       />

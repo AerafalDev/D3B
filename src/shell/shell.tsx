@@ -15,7 +15,7 @@ import { useShellShortcuts } from "./use-shell-shortcuts.ts";
 
 // The 5 px gaps between the islands, turning blue once held under the pointer, as VS Code's sashes.
 const SASH =
-  "bg-transparent w-[5px] aria-[orientation=horizontal]:h-[5px] hover:bg-focus data-[separator=active]:bg-focus transition-colors delay-150";
+  "bg-transparent w-1.25 aria-[orientation=horizontal]:h-1.25 hover:bg-focus data-[separator=active]:bg-focus transition-colors delay-150";
 
 /**
  * The app's shell in VS Code's layout (the owner, 2026-11-12): the activity bar, the primary side bar, the editor area
@@ -39,7 +39,7 @@ export function Shell() {
   return (
     <div className="bg-frame text-text relative flex h-svh flex-col overflow-hidden">
       <TitleBar />
-      <div className="flex min-h-0 flex-1 pr-[5px]">
+      <div className="flex min-h-0 flex-1 pr-1.25">
         <ActivityBar />
         <ResizablePanelGroup orientation="horizontal" className="min-w-0 flex-1">
           <ResizablePart part="primarySideBar" defaultSize={300} minSize={170}>

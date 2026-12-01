@@ -123,7 +123,7 @@ export function FrameList({ frames, shows = ALL, selected = null, onSelect = () 
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div aria-hidden="true" className={cn(COLUMNS, "text-text-faint h-[22px] shrink-0 px-3 text-[11px]")}>
+      <div aria-hidden="true" className={cn(COLUMNS, "text-text-faint text-small h-5.5 shrink-0 px-3")}>
         <span className="text-right">{t("inspector.columns.number")}</span>
         <span className="pl-2">{t("inspector.columns.time")}</span>
         <span />
@@ -140,10 +140,7 @@ export function FrameList({ frames, shows = ALL, selected = null, onSelect = () 
                 <FrameRow frame={item.frame} selected={item.frame.number === selected} onSelect={onSelect} />
               </li>
             ) : (
-              <li
-                key={`gap-${item.before}`}
-                className="text-text-faint h-[22px] text-center text-[11.5px] leading-[22px]"
-              >
+              <li key={`gap-${item.before}`} className="text-text-faint text-small h-5.5 text-center leading-5.5">
                 {t("inspector.notListed", { count: item.count })}
               </li>
             ),

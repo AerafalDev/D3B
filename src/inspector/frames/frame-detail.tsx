@@ -57,7 +57,7 @@ export function FrameDetail() {
   return (
     <section
       aria-label={t("inspector.detail")}
-      className="border-line text-text-muted w-[300px] max-w-[40%] shrink-0 overflow-auto border-l px-3 py-2 font-mono text-xs leading-[1.55] whitespace-pre"
+      className="border-line text-text-muted w-75 max-w-[40%] shrink-0 overflow-auto border-l px-3 py-2 font-mono text-xs leading-[1.55] whitespace-pre"
     >
       {content}
     </section>

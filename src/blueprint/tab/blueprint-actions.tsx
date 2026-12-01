@@ -13,7 +13,7 @@ export function BlueprintActions({ tab }: { tab: string }) {
   return (
     <fieldset
       aria-label={t("blueprint.view.label")}
-      className="border-input m-0 flex overflow-hidden rounded-[5px] border p-0 text-xs"
+      className="border-input m-0 flex overflow-hidden rounded-md border p-0 text-xs"
     >
       {VIEWS.map((one) => (
         <button
