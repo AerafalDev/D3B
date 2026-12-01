@@ -1165,7 +1165,39 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
 
-## The harvest's safe journeys (D591)
+## Spectators and the readiness, the host's choice (D590)
 
-- [D591](decisions/d591-harvest-safe-journeys.md#d591-the-harvests-journeys-go-round-the-sub-areas-above-the-characters-level-and-the-maps-a-group-beat-it-on-crossing-the-fewest-only-when-no-other-way-leads-a-setting-on-by-default) The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default (2026-11-30)
+- [D590](decisions/d590-fight-conduct.md#d590-the-host-may-let-spectators-watch-the-ais-fights-and-leave-out-the-pace-before-its-readiness-both-off-by-default) The host may let spectators watch the AI's fights and leave out the pace before its readiness, both off by default (2026-11-30)
+
+## The equipment kept out of the bank (D592)
+
+- [D592](decisions/d592-keep-equipment.md#d592-the-hunt-the-harvest-and-the-dungeons-keep-the-equipment-the-character-does-not-wear-out-of-the-bank-and-the-guilds-chest-whatever-they-deposit-a-profile-setting-on-by-default-a-groups-followers-keeping-theirs-too) The hunt, the harvest and the dungeons keep the equipment the character does not wear out of the bank and the guild's chest, whatever they deposit, a profile setting on by default, a group's followers keeping theirs too (2026-11-30)
+
+## The character's level after each fight (D593)
+
+- [D593](decisions/d593-level-after-fight.md#d593-the-characters-level-follows-each-fights-end-whose-result-names-the-level-reached-and-the-characters-lines-show-the-bots-before-the-one-last-listed) The character's level follows each fight's end, whose result names the level reached, and the characters' lines show the bot's before the one last listed (2026-11-30)
+
+## A follower the server did not join, mapping format 28 (D594)
+
+- [D594](decisions/d594-follower-joins-by-masters-fight.md#d594-a-follower-the-server-did-not-join-joins-its-masters-fight-by-the-masters-own-fight-number-read-at-the-fights-start-mapping-format-28) A follower the server did not join joins its master's fight by the master's own fight number, read at the fight's start, mapping format 28 (2026-11-30)
+
+## The app's 1.3.0 (D595)
+
+- [D595](decisions/d595-release-1-3-0.md#d595-the-apps-release-after-121-is-130-holding-the-hosts-fight-conduct-the-equipment-kept-out-of-the-bank-the-level-after-each-fight-the-picker-that-scrolls-and-the-follower-the-server-did-not-join-its-mapping-of-format-28-published-first) The app's release after 1.2.1 is 1.3.0, holding the host's fight conduct, the equipment kept out of the bank, the level after each fight, the picker that scrolls and the follower the server did not join, its mapping of format 28 published first (2026-11-30)
+
+## The fight conduct in the app's settings (D596)
+
+- [D596](decisions/d596-fight-conduct-settings.md#d596-the-apps-settings-set-the-ais-spectators-and-readiness-applied-from-each-bots-next-fight) The app's settings set the AI's spectators and readiness, applied from each bot's next fight (2026-11-30)
+
+## The 1.3.0 holds the fight conduct's settings (D597)
+
+- [D597](decisions/d597-release-1-3-0-fight-conduct.md#d597-the-apps-130-also-holds-the-fight-conduct-set-from-the-apps-settings) The app's 1.3.0 also holds the fight conduct set from the app's settings (2026-11-30)
+
+## The dungeon's boss room and its exit, again (D598)
+
+- [D598](decisions/d598-dungeon-boss-room.md#d598-a-rooms-groups-that-began-no-fight-are-attacked-again-before-the-room-is-won-the-last-rooms-failing-the-run-and-an-activity-begun-on-the-map-the-bosss-win-leads-to-leaves-by-its-npc) A room's groups that began no fight are attacked again before the room is won, the last room's failing the run, and an activity begun on the map the boss's win leads to leaves by its NPC (2026-11-30)
+
+## The harvest's safe journeys (D599)
+
+- [D599](decisions/d599-harvest-safe-journeys.md#d599-the-harvests-journeys-go-round-the-sub-areas-above-the-characters-level-and-the-maps-a-group-beat-it-on-crossing-the-fewest-only-when-no-other-way-leads-a-setting-on-by-default) The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default (2026-11-30)
   - Measured on the pack of 3.7.14.18 and the world graph; the client's aggression fields, the highest monster less 20, learning in game and `SafeLevel` widened rejected.

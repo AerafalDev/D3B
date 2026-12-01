@@ -50,6 +50,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     private readonly MapMates _mates;
     private volatile BotDelays _delays = BotDelays.Measured;
     private volatile ActivityRestarts _restarts = ActivityRestarts.Default;
+    private volatile FightConduct _conduct = FightConduct.Default;
     private volatile bool _fightsAlone;
 
     /// <summary>Gets every bot, those whose game connection closed included.</summary>
@@ -70,6 +71,13 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     {
         get => _restarts;
         set => _restarts = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Gets or sets how the AI sets up every bot's fights: the host's <c>Fights:Spectators</c> and <c>Fights:ReadyAtOnce</c> (D590); set, the next fight of each bot reads it.</summary>
+    public FightConduct Conduct
+    {
+        get => _conduct;
+        set => _conduct = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>Gets or sets whether the AI plays every fight of the bots made from now on, whatever their activity says: the host's <c>Fights:Alone</c> (D198, D235, D244).</summary>
@@ -191,7 +199,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

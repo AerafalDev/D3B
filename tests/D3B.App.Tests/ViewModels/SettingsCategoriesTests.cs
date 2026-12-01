@@ -42,7 +42,7 @@ public sealed class SettingsCategoriesTests
         Assert.False(what.HasAdvanced);
         Assert.Equal(["Place", "Area", "SubAreas"], Keys(where.InView));
         Assert.Equal(["IsolatedMaps", "SafeJourneys", "UseZaaps", "ZaapSaving"], Keys(where.Advanced));
-        Assert.Equal(["DepositTo", "Deposit"], Keys(bank.InView));
+        Assert.Equal(["DepositTo", "Deposit", "KeepEquipment"], Keys(bank.InView));
         Assert.Equal(["OwnBanking"], Keys(bank.Advanced));
         Assert.Contains("AiFights", Keys(care.InView));
         Assert.Contains("AfterFight", Keys(care.Advanced));

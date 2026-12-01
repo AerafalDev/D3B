@@ -581,6 +581,49 @@ public sealed class HarvestActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ACharacterStillFullOfTheEquipmentItKeepsFailsTheActivityRatherThanBankAgain()
+    {
+        // D592: the bank is asked for the ash alone, all but what is worn though the profile banks; the amulets stay, which the player
+        // alone takes out.
+        var (connection, bot) = await _play.EnterAsync(396, TestPlay.InsideMapId);
+
+        connection.Server(new InventoryContentEvent
+        {
+            Objects =
+            {
+                new InventoryObject { Item = new ObjectItem { Uid = 12, ItemId = TestPlay.Ash, Quantity = 40 }, Position = 63 },
+                new InventoryObject { Item = new ObjectItem { Uid = 13, ItemId = TestPlay.Amulet, Quantity = 690 }, Position = 63 },
+            },
+        });
+        connection.Server(new InventoryWeightEvent { Weight = 7_100, MaxWeight = 7_590 });
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Activity(new HarvestSettings { Resources = [TestPlay.Ash], SubAreas = [TestPlay.SubAreaId], Deposit = HarvestDeposit.AllButWorn }));
+
+        await TestWalks.SentAsync(_play, connection, 1);
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId });
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 48_366, Replies = { new NpcReply { ReplyId = TestPlay.ChestReplyId } } });
+        await TestWalks.SentAsync(_play, connection, 2);
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        connection.Server(new ExchangeStartedWithStorageEvent { Type = ExchangeType.Storage, MaxSlots = int.MaxValue });
+        connection.Server(new StorageContentEvent());
+
+        Assert.Equal([12], Assert.IsType<ExchangeTransferFromInventoryRequest>(await TestWalks.SentAsync(_play, connection, 3)).Uids);
+
+        connection.Server(new ObjectsDeletedEvent { Uids = { 12 } });
+        connection.Server(new InventoryWeightEvent { Weight = 6_900, MaxWeight = 7_590 });
+        await TestWalks.SentAsync(_play, connection, 4);
+        connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+
+        var failure = Assert.IsType<ActivityException>(run.Failure);
+
+        Assert.True(failure.IsFinal);
+        Assert.StartsWith("Still full once banked, 6900 of 7590 pods: the equipment the profile keeps fills the bags.", Say(failure.Reason!), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AZoneWithoutAMapFailsTheActivitySayingWhy()
     {
         var (_, bot) = await _play.EnterAsync(300);

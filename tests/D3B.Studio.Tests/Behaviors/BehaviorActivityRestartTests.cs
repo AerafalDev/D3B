@@ -88,7 +88,7 @@ public sealed class BehaviorActivityRestartTests : IAsyncDisposable
         Assert.True(activity.RestartsAfterFailure);
         Assert.True(activity.BanksTheGroup);
         Assert.True(activity.Keeps(stack));
-        // The harvest's safe journeys, which the owner's "Balanced jobs" profile runs (D591).
+        // The harvest's safe journeys, which the owner's "Balanced jobs" profile runs (D599).
         var rules = new D3B.Engine.World.WorldPathRules { Facts = new D3B.Engine.Criteria.CriterionFacts() };
         Assert.Equal([SpeakingActivity.AvoidedMap], activity.JourneyRules(rules, new D3B.Bot.Characters.CharacterState { Key = new(1, 2), Name = "Character" }).AvoidedMaps);
 

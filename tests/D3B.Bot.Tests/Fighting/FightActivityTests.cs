@@ -993,4 +993,24 @@ public sealed class FightActivityTests : IAsyncDisposable
         Assert.False(activity.Deposits(new InventoryItem(21, TestPlay.QuestObject, 1, InventoryItem.NotWorn)));
         Assert.False(activity.Deposits(new InventoryItem(22, TestPlay.Weightless, 4, InventoryItem.NotWorn)));
     }
+
+    [Fact]
+    public void AHuntKeepsTheEquipmentItDoesNotWearWhateverItBanksUnlessItsProfileSaysOtherwise()
+    {
+        // The owner's ask of 30 November (D592): the hunt's loot goes to the bank, but not the gear the monsters dropped, nor the gear
+        // "All but what is worn" would bank; on by default, a profile stored before included.
+        var where = new FightSettings { Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId] };
+        var loot = Activity(where);
+        var all = Activity(new FightSettings { Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId], Deposit = FightDeposit.AllButWorn });
+        var banked = Activity(new FightSettings { Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId], Deposit = FightDeposit.AllButWorn, KeepEquipment = false });
+        var ash = new InventoryItem(20, TestPlay.Ash, 3, InventoryItem.NotWorn);
+        var amulet = new InventoryItem(23, TestPlay.Amulet, 1, InventoryItem.NotWorn);
+
+        loot.OnFightOver(new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty.Add(TestPlay.Ash, 3).Add(TestPlay.Amulet, 1)), InterruptionResponse.Resume);
+
+        Assert.True(where.KeepEquipment);
+        Assert.Equal((true, false, true), (loot.Deposits(ash), loot.Deposits(amulet), loot.Keeps(amulet)));
+        Assert.Equal((true, false, false), (all.Deposits(ash), all.Deposits(amulet), all.Keeps(ash)));
+        Assert.Equal((true, false), (banked.Deposits(amulet), banked.Keeps(amulet)));
+    }
 }

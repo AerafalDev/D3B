@@ -52,6 +52,9 @@ public sealed class DungeonActivity : BotActivity
     private const int MostFailedJourneys = 3;
     private const int MostUnanswered = 3;
 
+    // Attacks of a room's groups that began no fight, each retried: the client may not follow a walk on a map it was just moved to (D598).
+    private const int MostUnattacked = 3;
+
     // Tenths of a second a life point takes, when the server did not say: as measured in every capture (D153).
     private const int RegainPoll = 5;
 
@@ -60,6 +63,9 @@ public sealed class DungeonActivity : BotActivity
 
     // A room's groups come with its map's information; a room left with none is walked on from after this.
     private static readonly TimeSpan _groupDelay = TimeSpan.FromSeconds(5);
+
+    // Not measured: a pause before a room's groups are attacked again, the client given time to show the map and the groups to settle.
+    private static readonly TimeSpan _attackDelay = TimeSpan.FromSeconds(2);
 
     private readonly DungeonSettings _settings;
     private readonly GameTables _tables;
@@ -79,6 +85,8 @@ public sealed class DungeonActivity : BotActivity
     // The dungeon the character is in, as its followers read it from their own threads (D528): 0 for none, as no id of the table is.
     private int _shownInside;
     private long? _fightingIn;
+    private long? _unattackedIn;
+    private int _unattacked;
     private int _failedJourneys;
     private int _unanswered;
     private int _unhanded;
@@ -202,6 +210,12 @@ public sealed class DungeonActivity : BotActivity
         return new ActivityException(message, reason) { IsFinal = true };
     }
 
+    // Whether the character is still in the room it attacked the groups of, groups shown and no fight begun.
+    private static bool Unattacked(CharacterState state, long mapId)
+    {
+        return state.MapId == mapId && state.MonsterGroups.Count > 0 && state.Fight is null;
+    }
+
     /// <inheritdoc/>
     public override async Task<bool> StepAsync(BotContext context, CancellationToken cancellationToken)
     {
@@ -230,9 +244,14 @@ public sealed class DungeonActivity : BotActivity
                 return await RoomAsync(context, inside, mapId, cancellationToken).ConfigureAwait(false);
             }
 
-            // The boss's win leads to a map of the dungeon's sub-area that is no room, where its exit stands (client-game.md).
-            if (_inside == inside.Id && DungeonDoors.IsFinal(state, dungeons, inside))
+            // The boss's win leads to a map of the dungeon's sub-area that is no room, where its exit stands (client-game.md). An
+            // activity begun there, after a pause or the host's restart, knows it by the NPCs the map shows (D598).
+            if (DungeonDoors.IsFinal(state, dungeons, inside) && (_inside == inside.Id || DungeonDoors.ShowsNpc(state, _tables)))
+            {
+                Inside = inside.Id;
+
                 return await ExitAsync(context, inside, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         var (index, dungeon) = NextEnterable(context);
@@ -289,6 +308,8 @@ public sealed class DungeonActivity : BotActivity
         }
 
         _fightingIn = null;
+        _unattackedIn = null;
+        _unattacked = 0;
         Publish(_inside is null ? "DoingStart" : "DoingRooms");
 
         return response;
@@ -342,21 +363,24 @@ public sealed class DungeonActivity : BotActivity
     }
 
     /// <inheritdoc/>
-    /// <remarks>The loot of its fights, but a dungeon's key and the keyring, which the next runs open the dungeons with (D526).</remarks>
+    /// <remarks>The loot of its fights, but what it keeps: a dungeon's key and the keyring, which the next runs open the dungeons with (D526), and its equipment when the profile keeps it (D592).</remarks>
     public override bool Deposits(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return _loot.ContainsKey(stack.ItemId) && !IsKey(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId);
+        return _loot.ContainsKey(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId) && !Keeps(stack);
     }
 
     /// <inheritdoc/>
-    /// <remarks>A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529).</remarks>
+    /// <remarks>
+    /// A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529); the equipment it does not
+    /// wear, when the profile keeps it (D592).
+    /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return IsKey(stack.ItemId);
+        return IsKey(stack.ItemId) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId));
     }
 
     /// <inheritdoc/>
@@ -401,6 +425,8 @@ public sealed class DungeonActivity : BotActivity
         _failedJourneys = 0;
         _unanswered = 0;
         _unhanded = 0;
+        _unattackedIn = null;
+        _unattacked = 0;
     }
 
     private (int Index, Dungeon Dungeon) NextEnterable(BotContext context)
@@ -626,23 +652,53 @@ public sealed class DungeonActivity : BotActivity
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;
 
-            // A fight that begins cuts the step; the run plays it, and the next step is the next room's. Groups none of which
-            // could be attacked, out of reach or unanswered, leave the room as won, so that the character is not left idle.
+            // An attack is no walk: a walk the client did not follow is let go of first (D89).
+            await context.ReleaseHeldWalkAsync(cancellationToken).ConfigureAwait(false);
+
+            // A fight that begins cuts the step; the run plays it, and the next step is the next room's.
             _fightingIn = mapId;
             await MapFight.FightAsync(context, [], 1, 8, cancellationToken).ConfigureAwait(false);
             _fightingIn = null;
+
+            // No fight began and the room still shows groups: they are attacked again, read anew, as the walk may not have
+            // been followed or the group may have moved (D598).
+            if (Unattacked(context.State, mapId))
+            {
+                if (_unattackedIn != mapId)
+                {
+                    _unattackedIn = mapId;
+                    _unattacked = 0;
+                }
+
+                if (++_unattacked < MostUnattacked)
+                {
+                    await context.WaitUntilAsync(state => state.MapId != mapId, _attackDelay, cancellationToken).ConfigureAwait(false);
+
+                    return true;
+                }
+            }
         }
 
-        // The room is won and the server did not move the character: the next room is walked to (D525).
-        Won(mapId);
+        var unattacked = Unattacked(context.State, mapId);
+
+        _unattackedIn = null;
+        _unattacked = 0;
 
         var left = new HashSet<long>();
 
         foreach (var room in _tables.Dungeons.RoomsOf(dungeon))
         {
-            if (!_won.Contains(room))
+            if (room != mapId && !_won.Contains(room))
                 left.Add(room);
         }
+
+        // The last room's groups, the boss's, never attacked: no exit is there to seek, and a restart tries them again (D598).
+        if (unattacked && left.Count is 0)
+            throw Failure($"No group of room {mapId} of dungeon {dungeon.Id} could be attacked, {MostUnattacked} times in a row.", "FailNoAttack");
+
+        // The room is won and the server did not move the character: the next room is walked to. Groups none of which could be
+        // attacked, out of reach or unanswered, leave the room as won, so that the character is not left idle (D525).
+        Won(mapId);
 
         // Every room won and no map the boss's win led to: the exit is in the last room, as Forgerons' (client-game.md).
         if (left.Count is 0)

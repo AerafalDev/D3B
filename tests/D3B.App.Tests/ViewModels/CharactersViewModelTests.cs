@@ -5,6 +5,7 @@ using D3B.App.ViewModels.Properties;
 using D3B.Bot.Characters;
 using D3B.Bot.Network;
 using D3B.Bot.Tests.Runtime;
+using D3B.Protocol.Game;
 using D3B.Storage.Accounts;
 using D3B.Studio.Tests.Behaviors;
 
@@ -77,6 +78,26 @@ public sealed class CharactersViewModelTests : IAsyncDisposable
         Assert.Equal("Stopped", card.CardActivity);
         Assert.Equal("Sub-area " + TestPlay.SubAreaId, card.Where);
         Assert.Equal($"4,-18 · Sub-area {TestPlay.SubAreaId}, cell 300", card.WhereTip);
+    }
+
+    [Fact]
+    public async Task ALevelGainedInTheSessionIsTheOneTheLineShowsOnceDisconnected()
+    {
+        await _store.OpenedAsync();
+        await _store.PlayedAsync(TestPlay.Account, (TestPlay.CharacterId, "Character", 54));
+
+        var (connection, bot) = await _store.Play.EnterAsync(300, TestPlay.MapId, TestPlay.Account, TestPlay.CharacterId, "Character", level: 54);
+        var reached = new FightResult { Outcome = FightOutcome.Won, Fighter = new FightResultFighter { FighterId = TestPlay.CharacterId, Alive = true, Character = new FightResultCharacter { Level = 55 } } };
+
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        connection.Server(new FightEndEvent { Results = { reached } });
+        connection.Close();
+        await bot.ProcessedAsync();
+        Refresh();
+
+        // The book keeps the level the server listed, until the next list or choice; the line shows the session's.
+        Assert.Equal(54, _store.Accounts.Find(TestPlay.Key)?.Level);
+        Assert.Equal("Level 55", Assert.Single(_panel.Offline).Level);
     }
 
     [Fact]

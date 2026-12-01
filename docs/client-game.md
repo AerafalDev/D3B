@@ -1132,7 +1132,7 @@ never committed that print counts and the client's ids, never an actor's id or n
 - **Aggressions.** No capture holds a fight that began without an attack or a harvest's end but one, rejoined on a new
   connection. `aggressiveZoneSize` is 0 on 882 of the 5,129 monsters and 3 on 4,220; of the 4,247 others,
   `aggressiveLevelDiff` is 50 on 4,192 and `aggressiveAttackDelay` 10,000 on 4,236: defaults, which say nothing of which
-  groups attack. Measured again on 3.7.14.18's pack (D591): 4,190 of 5,135 monsters carry 3, 50 and 10,000, Astrub's Pious as
+  groups attack. Measured again on 3.7.14.18's pack (D599): 4,190 of 5,135 monsters carry 3, 50 and 10,000, Astrub's Pious as
   the Kanigs of the Dents de Pierre, of level 150 to 158, that attacked and beat a character of level 83 31 times (D582); the
   few others are guards, sea monsters and quest guardians, a difference of 0 or -200.
 - **The Souterrains** (D264), sub-area 29, are 12 undergrounds apart through their own maps, 56 maps of the graph: the
@@ -1509,6 +1509,14 @@ failure; without the captures, the pins and the structure pair the same.
     and each follower was on its master's map within a second.
   - **Mapped** (D476): those requests and the leader's, the answers to following and stopping, and the words that a member
     follows or stopped. Format 24, every readable field paired; the leader's place and the flag passed on are not.
+  - **A follower not joined** (D594), on the owner's run of 2026-11-29, eight connections of 16:59 UTC through the app, a
+    master and seven mules the game followed: in the last of 17 fights, attacked a second after the master changed maps,
+    the server joined six followers in the millisecond the fight showed on their map and not the seventh, whose walk on
+    that new map it had refused 0.26 s before. No member was told of the fight then, nor in any of the 129 captures of
+    3.7.14.18; the seventh saw the fight on its map and stayed out of it.
+  - **The fight's number** (D594), compared on the machine over those 129 captures and never written down: the fight's
+    start (`FightStartingEvent`) carries it in its field 7, equal to the number each of its option updates carries, in each
+    of 3,683 fights, and to the fight each of the 9 joins sent named. Mapped in format 28.
 - **The exchange's readiness** (D458), on the owner's test of 2026-11-19: a follower moving 67 stacks one by one, each after
   the client's display time, took 39 s. A readiness sent 0.5 s after the exchange's last change was never answered, twice;
   every one sent 3.5 to 4 s after was answered 28 ms later, and the master's, sent 60 ms after its follower's, was taken.

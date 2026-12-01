@@ -279,7 +279,7 @@ public sealed class WorldTravelTests
     public async Task AnActivitysJourneyGoesRoundTheMapsTheActivityAvoids()
     {
         // The east map's zaap saves one change of two, too few for an activity asking two, but the walk crosses the map between,
-        // which the activity avoids: the zaap goes round it (D591).
+        // which the activity avoids: the zaap goes round it (D599).
         await using var play = new TestPlay();
         var (connection, bot) = await KnowingTheEastZaapAsync(play);
         var run = bot.StartActivity(new JourneyActivity(TestPlay.EastMapId, 2, avoidedMaps: new HashSet<long> { TestPlay.MapId }));

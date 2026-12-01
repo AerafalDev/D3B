@@ -317,7 +317,7 @@ public sealed class HarvestActivity : BotActivity
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The owner's ask (D591): with <see cref="HarvestSettings.SafeJourneys"/>, the journeys go round the sub-areas above the
+    /// The owner's ask (D599): with <see cref="HarvestSettings.SafeJourneys"/>, the journeys go round the sub-areas above the
     /// character's level, as <see cref="HarvestSettings.SafeLevel"/> keeps the place out of them, and the maps a group beat it on
     /// (D582). The client's data does not tell an aggressive group from another (client.md), so a sub-area's level stands for its
     /// monsters'. The sub-areas of the place harvested are the profile's own choice, gone through whatever their level.
@@ -372,7 +372,16 @@ public sealed class HarvestActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return (_settings.Deposit is HarvestDeposit.AllButWorn || DepositedItems().Contains(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId);
+        return (_settings.Deposit is HarvestDeposit.AllButWorn || DepositedItems().Contains(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId) && !Keeps(stack);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The equipment it does not wear, when the profile keeps it (D592): neither the bank nor the guild's chest gets it.</remarks>
+    public override bool Keeps(InventoryItem stack)
+    {
+        ArgumentNullException.ThrowIfNull(stack);
+
+        return _settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId);
     }
 
     /// <inheritdoc/>
@@ -525,10 +534,18 @@ public sealed class HarvestActivity : BotActivity
 
     private ActivityException StillFull(CharacterState state)
     {
-        var key = _settings.Deposit is HarvestDeposit.Harvest ? "FailStillFullHarvest" : "FailStillFullAll";
+        var key = FullOfKept(state) ? "FailStillFullEquipment" : _settings.Deposit is HarvestDeposit.Harvest ? "FailStillFullHarvest" : "FailStillFullAll";
         var reason = GameText.Of(HarvestTexts.Text(key), GameTextValue.Number(state.Weight), GameTextValue.Number(state.MaxWeight), GameTextValue.Number(FullAt));
 
         return new ActivityException($"The character is still full once banked, {state.Weight} of {state.MaxWeight} pods.", reason) { IsFinal = true };
+    }
+
+    // Whether the character would no longer be full without the equipment its profile keeps (D592), which the player alone takes out.
+    private bool FullOfKept(CharacterState state)
+    {
+        var kept = state.Inventory.Values.Where(stack => !stack.IsWorn && Keeps(stack)).Sum(stack => (_tables.Items.TryGetItem(stack.ItemId, out var item) ? item.Weight : 0) * (long)stack.Quantity);
+
+        return kept > 0 && (state.Weight - kept) * 100L < (long)FullAt * state.MaxWeight;
     }
 
     // The bank took what it may, or none of what the guild's chest left while the bags are no longer full: the unloading did what

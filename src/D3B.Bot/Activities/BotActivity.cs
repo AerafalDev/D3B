@@ -54,7 +54,7 @@ public abstract class BotActivity
     /// <remarks>As its other journeys by default; a master's group goes to the bank by it (D442).</remarks>
     public virtual bool BanksByTeleport => UsesTeleports;
 
-    /// <summary>Gets the rules the activity's journeys follow, its banking's included, from those the character's state gives: such as the maps they go round (D591).</summary>
+    /// <summary>Gets the rules the activity's journeys follow, its banking's included, from those the character's state gives: such as the maps they go round (D599).</summary>
     /// <param name="rules">The rules the character's state gives.</param>
     /// <param name="state">The character's state.</param>
     /// <returns>The rules; those given by default, as before.</returns>

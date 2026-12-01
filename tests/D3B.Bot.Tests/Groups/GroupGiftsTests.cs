@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using D3B.Bot.Characters;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Groups;
 using D3B.Bot.Tests.Runtime;
 
@@ -64,6 +65,21 @@ public sealed class GroupGiftsTests
         Assert.Equal([(1, 4)], GroupGifts.Of(follower, State(0), play.Tables.Items, false, new HashSet<int>(), stack => stack.ItemId == TestPlay.DungeonKeyId));
         Assert.False(GroupGifts.Carries(key, play.Tables.Items, false, new HashSet<int>(), stack => stack.ItemId == TestPlay.DungeonKeyId));
         Assert.True(GroupGifts.Carries(key, play.Tables.Items, false, new HashSet<int>()));
+    }
+
+    [Fact]
+    public async Task AFollowerKeepsItsEquipmentAsItsMastersProfileDoes()
+    {
+        // D592: the group's bank asks the master's activity what every member keeps, so a follower gives the master no gear it could
+        // not bank; a profile that banks its equipment has it given.
+        await using var play = new TestPlay();
+        var follower = State(0, new InventoryItem(1, TestPlay.Ash, 4, InventoryItem.NotWorn), new InventoryItem(2, TestPlay.Amulet, 1, InventoryItem.NotWorn), new InventoryItem(3, TestPlay.Amulet, 1, 0));
+        var keeps = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId] }, play.Tables);
+        var banks = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], KeepEquipment = false }, play.Tables);
+
+        Assert.Equal([(1, 4)], GroupGifts.Of(follower, State(0), play.Tables.Items, true, new HashSet<int>(), keeps.Keeps));
+        Assert.Equal([(1, 4), (2, 1)], GroupGifts.Of(follower, State(0), play.Tables.Items, true, new HashSet<int>(), banks.Keeps));
+        Assert.False(GroupGifts.Carries(State(0, new InventoryItem(2, TestPlay.Amulet, 1, InventoryItem.NotWorn)), play.Tables.Items, true, new HashSet<int>(), keeps.Keeps));
     }
 
     [Fact]

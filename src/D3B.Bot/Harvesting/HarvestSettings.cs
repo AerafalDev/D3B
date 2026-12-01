@@ -29,7 +29,7 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets whether the place the activity chooses is never above the character's level, so that its monsters do not overwhelm it.</summary>
     public bool SafeLevel { get; set; } = true;
 
-    /// <summary>Gets or sets whether the activity's journeys, to its place, through its tours, to the bank and back, go round the maps of the sub-areas above the character's level and those a group beat it on, crossing the fewest when no other way leads, but for the place's own (D591).</summary>
+    /// <summary>Gets or sets whether the activity's journeys, to its place, through its tours, to the bank and back, go round the maps of the sub-areas above the character's level and those a group beat it on, crossing the fewest when no other way leads, but for the place's own (D599).</summary>
     public bool SafeJourneys { get; set; } = true;
 
     /// <summary>Gets or sets the zone of the project to harvest in, by its id, when <see cref="Place"/> is <see cref="HarvestPlace.Zone"/> (D415).</summary>
@@ -59,6 +59,10 @@ public sealed class HarvestSettings
 
     /// <summary>Gets or sets what goes to the bank.</summary>
     public HarvestDeposit Deposit { get; set; } = HarvestDeposit.Harvest;
+
+    /// <summary>Gets or sets whether the character keeps the equipment it carries and does not wear through every banking, whatever goes to the bank: amulets to shields, weapons, pets and mounts, Dofus and trophies (D592).</summary>
+    /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
+    public bool KeepEquipment { get; set; } = true;
 
     /// <summary>Gets or sets where what goes to the bank is deposited (D147).</summary>
     public HarvestDepositPlace DepositTo { get; set; } = HarvestDepositPlace.OwnChest;

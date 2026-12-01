@@ -63,6 +63,10 @@ public sealed class FollowActivity : BotActivity, IDisposable
     // The changes failed in a row by the way to the master's map before a whole journey goes round, as one does (D74).
     private const int MostFailedChanges = 3;
 
+    // A second join, once the first was answered by nothing: taken from its master's own fight (D594), the first may go before
+    // the server shows the fight on the follower's map, which was not measured outside a group the game follows.
+    private const int MostJoins = 2;
+
     // A wait no message ends, such as a master never connected, looks again at least this often.
     private static readonly TimeSpan _lookAgain = TimeSpan.FromSeconds(5);
 
@@ -103,6 +107,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
     private DateTimeOffset? _followAsked;
     private (long? Map, DateTimeOffset At)? _mastersMap;
     private (string? Connection, int Fight)? _joined;
+    private int _joins;
     private int? _over;
     private (string? Connection, int Round)? _giving;
     private (string? Connection, int Round)? _taking;
@@ -660,16 +665,25 @@ public sealed class FollowActivity : BotActivity, IDisposable
     // whether its fight is still in its placement, which a follower may join. Once a fight and a connection, so that a join
     // the server answers nothing to is not sent again and again. The party's word stays until the follower's context
     // changes: one seen while its master fights no more is over, never joined, lest the next fight on the map join it.
+    // Its master's own fight, by its number, on the map it began on, and the party's word only while that number is unknown
+    // (D594): in a group the game follows, the server tells no member of the fight, and a follower it did not join stayed out.
     private async Task<bool> JoinFightAsync(BotContext context, BotSeen master, CancellationToken cancellationToken)
     {
         var state = context.State;
         var me = context.Actor;
+        var masterId = master.Bot.Key.CharacterId;
 
         if (state.PartyFight is { } told && master.State.Fight is null)
             _over = told.FightId;
 
-        if (state.IsFighting || state.PartyFight is not { } fight || fight.MemberId != master.Bot.Key.CharacterId || fight.MapId != state.MapId
-            || master.State.Fight is not { Phase: FightPhase.Placement } masters || _joined == (me.ConnectionId, fight.FightId) || _over == fight.FightId)
+        // Its master's own fight first: the party's word stays as long as the follower's context, and an old one, of a fight
+        // over or of another map, hid the master's next (the review of D594).
+        var seen = master.State.Fight is { FightId: { } id, FromMapId: { } from } ? new PartyMemberFight(masterId, id, from)
+            : state.PartyFight is { } word && word.MemberId == masterId ? word : null;
+
+        if (state.IsFighting || seen is not { } fight || fight.MapId != state.MapId
+            || master.State.Fight is not { Phase: FightPhase.Placement } masters || (_joined == (me.ConnectionId, fight.FightId) && _joins >= MostJoins)
+            || _over == fight.FightId)
         {
             return false;
         }
@@ -700,7 +714,11 @@ public sealed class FollowActivity : BotActivity, IDisposable
             me.Team?.JoinedByRequest();
         }
 
+        if (_joined != (me.ConnectionId, fight.FightId))
+            _joins = 0;
+
         _joined = (me.ConnectionId, fight.FightId);
+        _joins++;
         Publish(GameText.Of(GroupTexts.Text("DoingJoinsFight"), GameTextValue.Of(master.State.Name)));
         GroupLog.JoiningFight(context.Log, me.Key.CharacterId, fight.MemberId, fight.FightId);
         await context.SendAsync(new FightJoinRequest { FightId = fight.FightId, FighterId = fight.MemberId }, cancellationToken).ConfigureAwait(false);

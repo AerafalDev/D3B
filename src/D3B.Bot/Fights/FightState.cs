@@ -27,6 +27,13 @@ public sealed record FightState
     /// </remarks>
     public long? FromMapId { get; init; }
 
+    /// <summary>Gets the fight's number, as a join names it, once the server said the fight is starting.</summary>
+    /// <remarks>
+    /// Measured on the owner's game of 2026-11-29 (D594): in a group the game follows, the server tells no member of its
+    /// master's fight, so a follower it did not join finds the number only in its master's state.
+    /// </remarks>
+    public int? FightId { get; init; }
+
     /// <summary>Gets the character's team: the challenger's, the attacker's, until the placement says otherwise.</summary>
     public FightTeam Team { get; init; }
 

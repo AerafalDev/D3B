@@ -108,7 +108,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   message of its character's game connection, both sides, from the relay's read loops; the loop turns each into the next
   state and tries it on the behaviors' expectations. Commands from the app come at step 5.
 - **The state**, `CharacterState` in `D3B.Bot.Characters`: an immutable snapshot of what the server said of the
-  character, its name and level, map, sub-area, cell and the path it walks, the map's own interactive elements and the
+  character, its name and level, the level again at each fight's end (D593), map, sub-area, cell and the path it walks, the map's own interactive elements and the
   use the character is in (D75), the map's NPCs, the dialog with one and the exchange with the storage (D80), the zaaps
   it knows, a zaap's dialog with its costs and the haven bag it is in (D83), the map's monster groups, each its cell and
   its monsters at their grades and levels (`MonsterGroups`, `MapMonsterGroup`, D239), whether it fights (D88), whether the server
@@ -180,7 +180,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   the running activity says (`BotActivity.TeleportChanges`, `WorldPathRules.TeleportChanges`), so that a zaap is taken only
   when it saves that many, and never on a tie with a walk (D167). The running activity may amend the rules of all its journeys, its
   banking's too (`BotActivity.JourneyRules`, through `BotContext.JourneyRules`), such as the harvest's safe journeys going round
-  sub-areas and maps (D591). A journey may also seek zones of maps, vertices of the world graph
+  sub-areas and maps (D599). A journey may also seek zones of maps, vertices of the world graph
   (`TravelAsync(maps, zones, ...)`, D425): the character has arrived when its vertex, found from its cell, is one of them, so another zone
   of its own map is reached by leaving the map and coming back. An activity may also end a journey on the map it is about to leave,
   asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495).
@@ -189,7 +189,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   kamas by another, and leaves. A journey there that says no path while a way to a bank leads from where the character
   stands, a way that failed on it left out, is not travelled, not without a bank, so the caller tries again (D517).
   The activities' deposits, a group master's too, leave out a quest's objects, which neither the bank nor the guild's chest
-  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). `BankDirectory`, one per host and shared by its bots, holds the banks' insides
+  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). The hunt's, the harvest's and the dungeons' also leave out the
+  equipment the character does not wear while their profile keeps it (`KeepEquipment`, on by default; `StoredItems.IsEquipment`, the
+  inventory's equipment tab), which their `Keeps` says, so that a master's group's bank leaves it with every member too (D592); the
+  transfer between the bank and the guild's chest does not ask. `BankDirectory`, one per host and shared by its bots, holds the banks' insides
   (`WorldInsides`), the bankers and their replies, the insides the server showed holding no banker, and the maps where a
   banker's question offered none of the bank's replies, refused for the run (D251). Walking, using,
   changing maps and travelling answer `Busy` during a dialog or an exchange, which the server refuses a walk during.
@@ -312,7 +315,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). Its journeys, to the place, through
   the tours, to the bank and back, go round the sub-areas above the character's level, none while its level is unknown, and the maps
   `HarvestShutMaps` holds lost to a group (D582), but for the sub-areas of the rotation's zones, crossing the fewest when no other way
-  leads (`HarvestSettings.SafeJourneys`, on by default, `HarvestActivity.JourneyRules`, D591). The module reads a profile stored before as it harvested, and gives six presets (D168).
+  leads (`HarvestSettings.SafeJourneys`, on by default, `HarvestActivity.JourneyRules`, D599). The module reads a profile stored before as it harvested, and gives six presets (D168).
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character
@@ -390,11 +393,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   server showed the character and its cells, judges the odds (`FightTactics.Odds`), prudent for the fight when it would
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
-  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), sets the challenges' bonus the
+  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), unless the host's
+  `Fights:Spectators` lets them in (`FightConduct`, D590, set from the app's settings too, D596), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready; each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
@@ -451,7 +455,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   it to its leader's fights and sets it ready. The follower then copies no walk while it follows, asks to follow again on its master's map
   while it does not (`CharacterParty.FollowsLeader`, from the server's answers and words), goes by its own paths once the
   game did not bring it to its master's new map within 10 s, and joins by request a fight the server did not join it to
-  within 1 s, its options turned on again; the master's gate asks its members to follow it while one with it does not.
+  within 1 s, its options turned on again: the server tells no member of such a fight, so the follower finds it in its
+  master's own state, its number read at the fight's start (`FightState.FightId`) and the map it began on, before any
+  word of the party (D594); the master's gate asks its members to follow it while one with it does not.
   Its client's walks and map changes, out of a fight, are not the player's while it follows (`PlayerActions`, D477), and in
   its master's fight it places itself once and leaves its readiness to the server (`IFightTeam.LeavesReadyToTheGame`,
   `IsPlaced`): the master waits for it placed, its being placed waking that wait (`GroupDirectory.Touch`).
@@ -514,9 +520,11 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
   key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
-  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, and from a
-  won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
-  the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, it talks to the NPCs there until one lets it out by a reply of the pack's exits,
+  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, its groups
+  attacked again up to 3 times when no fight began, a held walk let go of first, the last room's then failing the run (D598); from
+  a won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
+  the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, which an activity
+  begun there knows by an NPC shown (D598), it talks to the NPCs there until one lets it out by a reply of the pack's exits,
   and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
@@ -655,7 +663,7 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   in its `game` directory, with the messages the game's frames carry), pairs every readable message and enum with its
   counterpart (`ProtocolMatcher`: pins, anchors, fields, then structural scores; `google.protobuf.Any` is its own
   counterpart), audits the result (`ContractAudit`, which counts what partial messages leave out apart from its notes),
-  and writes it beside the pack, `mapping-27.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
+  and writes it beside the pack, `mapping-28.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
   lists the build's messages that fit, which the maintainer pins (D54). The mapping records the schema's SHA-256 and the
   readable protocol's digest (`ProtocolDigest`); `MappingFile.FormatVersion` changes with `mapping.proto` or that
   digest.
@@ -1077,7 +1085,8 @@ bottom panel and the Details hidden until needed.
 - **The settings** (D329, D354, `SettingsViewModel`, `D3B.App.ViewModels.AppSettings`, `SettingsView`): a tab of the
   editor, the activity bar's gear, Ctrl , or a setting found. Sections on the left under a search, in a player's order since D516 (General, Bots, Files, Advanced, About): Bots, the client's display
   time and every delay, the bots' at once (`Bots.Delays`), the relay's from the next start, the host's raised ones once
-  it runs; Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
+  it runs, the banking (D405) and the AI's conduct in fights, spectators and readiness, from each bot's next fight
+  (`Bots.Conduct`, D596); Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
   (Appearance before D516), the language and the layout given back; Files, the project, the database, the game's folder, chosen from the next start or the launcher's (D502), the client's data and `app.json`, copied or opened; About, the version, the
   client build, the update (D173) and the licences. A value changed shows a bar and an arrow giving its default back.
 - **The modules' pages** (D333): in the editor's tabs, opened from the View menu or the search. A module's page
@@ -1355,7 +1364,7 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   the cells each map is left from (`ExitCells`), a door's around its element. Built once per pack and shared; a search
   keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400). A vertex of a
   sub-area or a map the rules avoid (`WorldPathRules.AvoidedSubAreas`, `AvoidedMaps`) costs 100,000 more to enter, over any path
-  entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D591).
+  entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D599).
 - The rules of a fight, in `D3B.Engine.Fights` (9c, D185 to D190), pure, on the pack's catalogs (D182):
   - `Combatant`, a fighter as the rules see it: team, cell, AP, MP, range, lock, dodge, life, summons, breed or monster,
     its grade and properties, summoner, states, and the buffs it holds by the spell that gave each (`HeldBuff`, D227). `CellSet`, a set of a map's cells as 560 bits, which the rules pass around

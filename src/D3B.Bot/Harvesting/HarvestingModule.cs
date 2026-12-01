@@ -114,6 +114,9 @@ public sealed class HarvestingModule : IModule
             .VisibleWhen(s => s.OwnBanking && s.DepositTo is not HarvestDepositPlace.GoOnFull);
         settings.Choice(s => s.Deposit, HarvestTexts.Text("Deposit"), deposit => HarvestTexts.Text(deposit is HarvestDeposit.Harvest ? "DepositHarvest" : "DepositAll"))
             .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
+        settings.Flag(s => s.KeepEquipment, HarvestTexts.Text("KeepEquipment"))
+            .Help(HarvestTexts.Text("KeepEquipmentHelp"))
+            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
 
         settings.Section(HarvestTexts.Text("SectionCare"));
         settings.Flag(s => s.OpenBags, HarvestTexts.Text("OpenBags")).Help(HarvestTexts.Text("OpenBagsHelp"));

@@ -70,6 +70,10 @@ public sealed class FightSettings
     /// <summary>Gets or sets what goes to the bank.</summary>
     public FightDeposit Deposit { get; set; } = FightDeposit.Loot;
 
+    /// <summary>Gets or sets whether the character keeps the equipment it carries and does not wear through every banking, whatever goes to the bank: amulets to shields, weapons, pets and mounts, Dofus and trophies (D592).</summary>
+    /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
+    public bool KeepEquipment { get; set; } = true;
+
     /// <summary>Gets or sets whether the activity never leaves for the bank on the pods and goes on full, the fights still dropping (D578).</summary>
     public bool GoOnFull { get; set; }
 

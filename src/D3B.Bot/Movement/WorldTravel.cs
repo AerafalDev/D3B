@@ -137,7 +137,7 @@ public static class WorldTravel
     /// The rules, with what the character's criteria are answered on (<see cref="FactsOf"/>), the zaaps it knows, none when the
     /// running activity takes none (D436), the kamas it carries, what a teleport counts as for the running activity (D167),
     /// the teleports and NPCs' ways it was refused (D248, D253), and what the running activity adds, such as the maps it goes
-    /// round (D591).
+    /// round (D599).
     /// </returns>
     public static WorldPathRules RulesOf(BotContext context)
     {

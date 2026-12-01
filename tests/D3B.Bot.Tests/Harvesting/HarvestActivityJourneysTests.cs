@@ -10,7 +10,7 @@ using D3B.Protocol.Game;
 namespace D3B.Bot.Tests.Harvesting;
 
 /// <summary>
-/// The harvest's safe journeys (D591): its journeys go round the sub-areas above the character's level, whose monsters the owner
+/// The harvest's safe journeys (D599): its journeys go round the sub-areas above the character's level, whose monsters the owner
 /// would not have it meet, and the maps a group beat it on (D582), but for the place it harvests.
 /// </summary>
 public sealed class HarvestActivityJourneysTests : IAsyncDisposable

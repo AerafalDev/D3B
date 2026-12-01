@@ -30,6 +30,7 @@ public sealed class DungeonsModule : IModule
 
         settings.Section(DungeonTexts.Text("SectionBank"));
         settings.Flag(s => s.GoOnFull, DungeonTexts.Text("GoOnFull")).Help(DungeonTexts.Text("GoOnFullHelp"));
+        settings.Flag(s => s.KeepEquipment, DungeonTexts.Text("KeepEquipment")).Help(DungeonTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull);
 
         settings.Section(DungeonTexts.Text("SectionCare"));
         settings.Number(s => s.LifeShare, DungeonTexts.Text("LifeShare"), 10, 100).Percent().Help(DungeonTexts.Text("LifeShareHelp"));

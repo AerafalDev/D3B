@@ -1,6 +1,6 @@
-# The harvest's safe journeys (D591)
+# The harvest's safe journeys (D599)
 
-## D591: The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default
+## D599: The harvest's journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing the fewest only when no other way leads, a setting on by default
 
 *2026-11-30, outside the roadmap's steps, the owner's ask (the harvest of "Balanced jobs" never attacked, on its place or on its
 way); a session the lead started analysed it, and the owner chose a new setting on by default over one off by default or
