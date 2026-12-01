@@ -5,7 +5,6 @@
   "search": "Search a zone",
   "mine": "My zones",
   "onMap": "Choose on the map",
-  "keys": "↑ ↓ Enter",
   "subArea": "Sub-area {{id}}",
   "mineOne": "Zone of mine",
   "none": "No zone: \"+\" paints one.",

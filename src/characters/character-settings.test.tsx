@@ -244,7 +244,8 @@ describe("a character's blueprint and settings", () => {
   it("lists the harvesting professions by name with their icons, and sends the one chosen", async () => {
     await shown("jobs");
     expect(screen.getByRole("combobox", { name: "job" }).textContent).toContain("À choisir");
-    open("job");
+    // The one picker opens on a click (U4), where a menu opens on a press.
+    fireEvent.click(screen.getByRole("combobox", { name: "job" }));
     const options = screen.getAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual(["Bûcheron", "Mineur"]);
     expect(options[1]?.querySelector("img")?.getAttribute("src")).toBe("asset://icons/jobs/24.png");

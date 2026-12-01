@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { commands, type ItemView_Serialize } from "@/bindings.ts";
+import { Picker, type PickerGroup } from "@/components/picker/picker.tsx";
 import { named } from "@/lib/names.ts";
 
 interface ItemFieldProps {
@@ -29,9 +30,9 @@ function chosenId(json: string | null): number | null {
 }
 
 /**
- * An item (the owner, 2026-11-17): the one chosen shown by its icon, name and level, and a search by name among every
- * item but the invisible ones (Rust's `find_items`), each found with its icon, level and type; a click, or Enter for
- * the first, chooses it, Escape clears the search.
+ * An item (the owner, 2026-11-17), in the one picker (U4): the one chosen shown by its icon, name and level, and a
+ * search by name among every item but the invisible ones (Rust's `find_items`), each found with its icon, level and
+ * type. Enter takes the line under the cursor, the first of the last search's, never an earlier search's.
  */
 export function ItemField({ value, onChange, label }: ItemFieldProps) {
   const { t, i18n } = useTranslation();
@@ -76,62 +77,46 @@ export function ItemField({ value, onChange, label }: ItemFieldProps) {
   }, [query]);
   const pick = (item: ItemView_Serialize) => {
     const before = chosen;
-    setQuery("");
     setFound([]);
     setChosen(item);
     // Refused, the item saved before shows again.
     void onChange(String(item.id)).then((kept) => kept || setChosen(before));
   };
-  const results = found ?? [];
   const name = (item: ItemView_Serialize) => named(item.name, i18n.language) ?? String(item.id);
+  const icon = (item: ItemView_Serialize | null) =>
+    item?.icon != null ? <img src={convertFileSrc(item.icon)} alt="" className="size-4 shrink-0" /> : undefined;
+  const groups: PickerGroup[] = [
+    {
+      key: "found",
+      options: (found ?? []).map((item) => ({
+        key: String(item.id),
+        label: name(item),
+        icon: icon(item),
+        detail: t("values.itemKind", { kind: named(item.kind, i18n.language) ?? "", level: item.level }),
+        onSelect: () => pick(item),
+      })),
+    },
+  ];
   return (
-    <div className="flex flex-col gap-1 text-xs">
-      {id !== null && (
-        <span className="flex h-5.5 items-center gap-1.5 text-white">
-          {chosen?.icon != null && <img src={convertFileSrc(chosen.icon)} alt="" className="size-4" />}
-          {chosen === null
-            ? t("library.value.item", { id })
-            : t("values.itemLevel", { name: name(chosen), level: chosen.level })}
-        </span>
-      )}
-      <input
-        type="search"
-        aria-label={t("values.searchItem", { label })}
-        placeholder={t("values.searchItemHint")}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          const first = results[0];
-          if (event.key === "Enter" && first !== undefined) {
-            pick(first);
-          } else if (event.key === "Escape") {
-            setQuery("");
-          }
-        }}
-        className="focus:border-focus border-input bg-bar h-6.5 min-w-0 rounded border px-2 text-white outline-0"
-      />
-      <span aria-live="polite" className="text-text-muted">
-        {query.trim() !== "" && found !== null && t("values.found", { count: found.length })}
-      </span>
-      {results.length > 0 && (
-        <ul aria-label={t("values.itemsFound")} className="flex max-h-48 flex-col overflow-y-auto">
-          {results.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => pick(item)}
-                className="hover:bg-hover focus-visible:outline-focus flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left focus-visible:outline-1"
-              >
-                {item.icon !== null && <img src={convertFileSrc(item.icon)} alt="" className="size-4" />}
-                <span className="truncate text-white">{name(item)}</span>
-                <span className="text-text-muted ml-auto whitespace-nowrap">
-                  {t("values.itemKind", { kind: named(item.kind, i18n.language) ?? "", level: item.level })}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Picker
+      label={label}
+      chosen={
+        id === null ? (
+          <span className="text-text-faint truncate">{t("zone.toChoose")}</span>
+        ) : (
+          <span className="truncate text-white">
+            {chosen === null
+              ? t("library.value.item", { id })
+              : t("values.itemLevel", { name: name(chosen), level: chosen.level })}
+          </span>
+        )
+      }
+      icon={icon(chosen)}
+      search={t("values.searchItem", { label })}
+      query={query}
+      onQuery={setQuery}
+      groups={groups}
+      notice={query.trim() !== "" && found !== null && found.length === 0 ? t("values.noItemFound") : undefined}
+    />
   );
 }

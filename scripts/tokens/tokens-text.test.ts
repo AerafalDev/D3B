@@ -87,4 +87,20 @@ describe("U2's rule", () => {
     const text = 'className="p-[3px] h-[18.4px] bg-[#123456]"';
     expect(writtenIn("src/components/ui/switch.tsx", text).map((written) => written.text)).toEqual(["#123456"]);
   });
+
+  it("leaves a comment's lines alone, an issue's number among them, but not the code beside them", () => {
+    const text = [
+      " * the list scrolls whatever its length (`main`'s #468);",
+      "// as #fff was, h-[26px] once",
+      "/* #abc */",
+      'const tone = "#468";',
+      "/* reset */ color: #fff;",
+      "* { border-color: #222; }",
+    ].join("\n");
+    expect(writtenIn("src/a.tsx", text).map((written) => [written.line, written.text])).toEqual([
+      [4, "#468"],
+      [5, "#fff"],
+      [6, "#222"],
+    ]);
+  });
 });

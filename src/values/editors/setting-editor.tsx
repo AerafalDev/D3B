@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch.tsx";
 import { parseDuration } from "@/values/duration.ts";
 import { valueText } from "@/values/value-text.ts";
 import { ItemField } from "./item-field.tsx";
-import { JobSelect } from "./job-select.tsx";
+import { JobField } from "./job-field.tsx";
 import { ListEditor } from "./list-editor.tsx";
 import { MapField } from "./map-field.tsx";
 import { RangesTable } from "./ranges-table.tsx";
@@ -73,7 +73,7 @@ export function SettingEditor({ variable, value, onChange, who, label }: Setting
     case "map":
       return <MapField value={value} onChange={onChange} who={who} label={label} />;
     case "job":
-      return <JobSelect value={jobValue(value)} onChange={(job) => void onChange(JSON.stringify(job))} label={label} />;
+      return <JobField value={jobValue(value)} onChange={(job) => void onChange(JSON.stringify(job))} label={label} />;
     default:
       return (
         <p className="flex h-6.5 items-center gap-2 text-xs">
