@@ -139,7 +139,8 @@ that cannot be saved holds for the session, and a notification says why. The fro
 end reads them once at start (`app_settings`, `src/shell/app-settings.ts`); the browser preview keeps the defaults.
 A setting changed before that read lands keeps the player's value, the read bringing the others, and the saves wait
 for it, so no default is written over the file. Two settings so far: Advanced tools, off by default, and the runs'
-notification (B6, [bot.md](bot.md#the-runtime)), on by default.
+notification (B6, [bot.md](bot.md#the-runtime)), on by default. Each has its row in View, which a test holds: a
+setting the file holds with no row fails it (ADR 0060).
 
 - **Advanced tools** ("Outils avancés"), off by default: the Protocol view (above). Turned on, the panel
   slides open only if a connected character's tab is active (the owner, 2026-11-17); off, it stays as it is, showing the History, which is no close

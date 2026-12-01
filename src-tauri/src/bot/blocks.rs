@@ -98,6 +98,50 @@ mod tests {
     use super::*;
     use crate::bot::given::{given, locales};
 
+    /// The ids of settings whose meaning changed, each replaced by a new id (ADR 0060): never used again.
+    const RETIRED: &[&str] = &[];
+
+    /// Each setting's meaning as players set it: its id, type and bounds. Changing one here means changing what a
+    /// character's stored value says, so the setting takes a new id instead, the old one going to `RETIRED`.
+    const MEANINGS: &[(&str, ValueType, Option<[i64; 2]>)] = &[
+        ("pods", ValueType::Percentage, Some([10, 100])),
+        ("bank", ValueType::Bank, None),
+        ("keep", ValueType::Items, None),
+    ];
+
+    #[test]
+    fn a_settings_meaning_stays_with_its_id() {
+        let declared: Vec<_> = BLOCKS
+            .iter()
+            .flat_map(|block| block.settings)
+            .map(|setting| (setting.id, setting.value_type, setting.bounds))
+            .collect();
+        assert_eq!(
+            declared, MEANINGS,
+            "a setting whose meaning changes takes a new id, its old one retired (ADR 0060)"
+        );
+    }
+
+    #[test]
+    fn a_retired_id_names_no_setting_again() {
+        for blueprint in given().unwrap_or_else(|error| panic!("{error}")) {
+            for variable in &blueprint.variables {
+                assert!(
+                    !RETIRED.contains(&variable.id.0.as_str()),
+                    "{}: {}",
+                    blueprint.id.0,
+                    variable.id.0
+                );
+            }
+        }
+        let ids: Vec<_> = BLOCKS
+            .iter()
+            .flat_map(|block| block.settings)
+            .map(|setting| setting.id)
+            .collect();
+        assert!(RETIRED.iter().all(|retired| !ids.contains(retired)), "{ids:?}");
+    }
+
     #[test]
     fn a_setting_id_names_one_setting_across_every_block() {
         let ids: Vec<_> = BLOCKS
