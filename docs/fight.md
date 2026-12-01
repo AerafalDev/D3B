@@ -34,9 +34,11 @@ character only hands it each message. The fight workstream pins the fight famili
   what a spell's limits per turn and per target count. A cast asked (`GameActionFightCastRequest`) waits for its
   answer: the playing fighter's cast, or an error text (`TextInformationEvent` of kind 1, `texts.proto`, declared with
   the game workstream's agreement), which the reading lists as a refusal with the caster, spell, cell, text and round
-  (the owner, 2026-12-01: the reading pairs them, the bench counts them, the cast act reads them). An answer is owed
-  within the turn: a new ask, the turn's end or the next turn's start drop it. A summon the character controls asks
-  and casts under its own id.
+  (the owner, 2026-12-01: the reading pairs them, the bench counts them). An answer is owed within the turn: a new
+  ask, the turn's end or the next turn's start drop it. A summon the character controls asks and casts under its own
+  id. The reading sees only the client's asks: the bot's own never reach it (ADR 0021, the relay taps the client's
+  bytes; the game workstream, 2026-12-01), so the cast act pairs its ask with the answer itself, as the walk act does,
+  reading only what came after its send.
 - **Cooldowns** (`RefreshCooldownEvent`, `game/fight/casts.rs`): each fighter's spells' cooldowns as the server says
   them, which it tells for every side, the enemies' included; a refresh sets the spells it names and keeps the others
   (`main`'s D480: replacing them lost a Zobal's mask's count, 166 refusals), a synchronization keeps them. The server
