@@ -153,7 +153,8 @@ monsters' spells and their grades' life, AP, MP and resistances, the weapons' ca
 keyring's keys, the capture nets, the soul stones), the dungeons and their keys, the challenges, and the jobs'
 recipes; the icons of the spells and the states; the names of every spell and the descriptions of the breeds' spells
 only. Format 7 was built as a stack of nine PRs, each adding its tables, and is published once whole, on the owner's
-go: no asset of an incomplete format 7 exists. On 3.7.14.18 its archive is 136 MB, from 128.7 MB in format 6.
+go: no asset of an incomplete format 7 exists. On 3.7.14.18 its archive is 136 MB, from 128.7 MB in format 6;
+published on 2026-12-01 (below).
 
 **Effects** (measured on 3.7.14.18). A spell's level names its effects by their id, the client's `ActionId`, an enum
 of 1,029 named actions whose names `action` writes in camelCase, as flags are (ADR 0010): water damage is
@@ -342,8 +343,10 @@ archive of 3.7.14.18 from 105.7 MB to 128.7 MB; format 7 what a fight reads (the
 Each asset was added to the C# version's `client-<build>` release on the owner's go; `.github/game-data.json` names
 the one `next` reads.
 
-- `client-3.7.14.18-format6.tar.gz`, from `next` 3951826 (SHA-256 `ee48d3ea…`, 128,708,047 bytes), on 2026-11-23:
-  the one named today. Fetched back by `bun run data:fetch 3.7.14.18` into a `data/` the app reads, bankers
+- `client-3.7.14.18-format7.tar.gz`, from `next` dbf6256 (SHA-256 `1661caf6…`, 136,132,365 bytes), on 2026-12-01:
+  the one named today, what a fight reads. Fetched back by `bun run data:fetch 3.7.14.18` into a `data/` the app reads
+  whole in 0.43 s in release (`reads_the_folder_the_app_ships_when_there_is_one`).
+- `client-3.7.14.18-format6.tar.gz`, from `next` 3951826 (SHA-256 `ee48d3ea…`, 128,708,047 bytes), on 2026-11-23. Fetched back by `bun run data:fetch 3.7.14.18` into a `data/` the app reads, bankers
   found (`reads_the_folder_the_app_ships_when_there_is_one`).
 - `client-3.7.14.18-format5.tar.gz`, from `next` 220473d (SHA-256 `331fe578…`, 105,692,906 bytes), on 2026-11-17.
 - `client-3.7.13.17-format5.tar.gz`, on 2026-11-17 (from the monsters' PR's b9412ad).
