@@ -217,6 +217,8 @@
     "level": "lvl {{level}}",
     "offline": "offline",
     "runs": "runs {{blueprint}}",
-    "switched": "{{name}} stops {{from}} and plays {{to}}."
+    "switched": "{{name}} stops {{from}} and plays {{to}}.",
+    "paused": "paused on {{blueprint}}",
+    "notStopped": "{{name}}'s run did not stop in time: nothing else changed."
   }
 }

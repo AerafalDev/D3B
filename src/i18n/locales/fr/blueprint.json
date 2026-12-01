@@ -217,6 +217,8 @@
     "level": "niv. {{level}}",
     "offline": "hors ligne",
     "runs": "lance {{blueprint}}",
-    "switched": "{{name}} arrête {{from}} et lance {{to}}."
+    "switched": "{{name}} arrête {{from}} et lance {{to}}.",
+    "paused": "en pause sur {{blueprint}}",
+    "notStopped": "{{name}} : le lancement ne s'est pas arrêté à temps, rien d'autre n'a changé."
   }
 }

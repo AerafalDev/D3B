@@ -217,6 +217,8 @@
     "level": "nv. {{level}}",
     "offline": "desconectado",
     "runs": "ejecuta {{blueprint}}",
-    "switched": "{{name}} detiene {{from}} e inicia {{to}}."
+    "switched": "{{name}} detiene {{from}} e inicia {{to}}.",
+    "paused": "en pausa en {{blueprint}}",
+    "notStopped": "La ejecución de {{name}} no se detuvo a tiempo: nada más cambió."
   }
 }

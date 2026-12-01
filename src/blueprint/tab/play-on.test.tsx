@@ -6,11 +6,14 @@ import type { BlueprintSummary_Serialize, PlayedCharacter_Serialize } from "@/bi
 import { initI18n } from "@/i18n/i18n.ts";
 
 // The back end, faked: what the gesture asks, in order.
-const backEnd = vi.hoisted(() => ({ asked: [] as string[] }));
+const backEnd = vi.hoisted(() => ({ asked: [] as string[], refuse: "" as string }));
 vi.mock("@/bindings.ts", () => ({
   commands: {
     setCharacterBlueprint: async (key: string, blueprint: string | null) => {
       backEnd.asked.push(`blueprint ${key} ${blueprint}`);
+      if (backEnd.refuse === "blueprint") {
+        throw { kind: "noSuchBlueprint" };
+      }
       return null;
     },
     playCharacter: async (key: string) => {
@@ -19,6 +22,9 @@ vi.mock("@/bindings.ts", () => ({
     },
     stopCharacter: async (key: string) => {
       backEnd.asked.push(`stop ${key}`);
+      if (backEnd.refuse === "stop") {
+        throw { kind: "busy" };
+      }
       return null;
     },
     pauseCharacter: async () => null,
@@ -75,6 +81,7 @@ describe("« Jouer sur… » in a blueprint's header", () => {
   });
   beforeEach(() => {
     backEnd.asked = [];
+    backEnd.refuse = "";
     toasts.said = [];
     useLibrary.setState({ blueprints: [HUNT, HARVEST] });
     usePlayed.setState({
@@ -110,19 +117,73 @@ describe("« Jouer sur… » in a blueprint's header", () => {
     expect(toasts.said).toEqual([]);
   });
 
-  it("stops a run under way, switches, plays, and says so", async () => {
+  it("stops a run under way, waits until it is told stopped, then switches, plays, and says so", async () => {
     render(<PlayOn blueprint={HUNT} />);
     open();
     await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Aldric/ })));
+    // Stop is queued to the character's actor: nothing more goes before the run is told stopped.
+    expect(backEnd.asked).toEqual(["stop 2-2"]);
+    await act(async () => useRuns.getState().told("2-2", { state: "stopped" }));
     expect(backEnd.asked).toEqual(["stop 2-2", "blueprint 2-2 hunt-mine", "play 2-2"]);
     expect(toasts.said).toEqual(["Aldric arrête Ma récolte et lance Ma chasse."]);
   });
 
-  it("does nothing for a blueprint with problems, and says why", () => {
+  it("names the blueprint a run under way keeps, not the one chosen since, and a paused run as paused", () => {
+    useRuns.setState({
+      runs: { "2-2": { state: "paused" } },
+      blueprints: { "2-2": "hunt-mine" },
+    });
+    render(<PlayOn blueprint={HARVEST} />);
+    open();
+    expect(screen.getByRole("menuitem", { name: /Aldric/ }).textContent).toContain("en pause sur Ma chasse");
+  });
+
+  it("goes no further than a refused Stop or a refused switch, and says nothing of a change", async () => {
+    backEnd.refuse = "stop";
+    render(<PlayOn blueprint={HUNT} />);
+    open();
+    await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Aldric/ })));
+    expect(backEnd.asked).toEqual(["stop 2-2"]);
+    cleanup();
+    backEnd.asked = [];
+    backEnd.refuse = "blueprint";
+    render(<PlayOn blueprint={HUNT} />);
+    open();
+    await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Brume/ })));
+    expect(backEnd.asked).toEqual(["blueprint 1-1 hunt-mine"]);
+    expect(toasts.said.some((said) => said.includes("lance Ma chasse"))).toBe(false);
+  });
+
+  it("gives up when the run is not told stopped in time, and switches nothing", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<PlayOn blueprint={HUNT} />);
+      open();
+      await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Aldric/ })));
+      await act(async () => vi.advanceTimersByTime(5000));
+      expect(backEnd.asked).toEqual(["stop 2-2"]);
+      expect(toasts.said).toEqual(["Aldric : le lancement ne s'est pas arrêté à temps, rien d'autre n'a changé."]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("plays at once a blueprint the character already runs, stopped", async () => {
+    useRuns.setState({ runs: {} });
+    render(<PlayOn blueprint={HARVEST} />);
+    open();
+    await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Aldric/ })));
+    expect(backEnd.asked).toEqual(["play 2-2"]);
+  });
+
+  it("opens nothing for a blueprint with problems, still reached by the keyboard, and says why", () => {
     render(<PlayOn blueprint={blueprint("broken", "Cassé", 2)} />);
     const button = screen.getByRole("button", { name: /Jouer sur/ });
-    expect(button.hasAttribute("disabled")).toBe(true);
+    expect([button.hasAttribute("disabled"), button.getAttribute("aria-disabled")]).toEqual([false, "true"]);
     expect(button.getAttribute("title")).toBe("2 problèmes à corriger d'abord");
+    expect(document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "2 problèmes à corriger d'abord",
+    );
     open();
     expect(screen.queryByRole("menuitem")).toBeNull();
   });

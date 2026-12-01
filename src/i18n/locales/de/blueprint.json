@@ -217,6 +217,8 @@
     "level": "Lvl. {{level}}",
     "offline": "offline",
     "runs": "startet {{blueprint}}",
-    "switched": "{{name}} stoppt {{from}} und startet {{to}}."
+    "switched": "{{name}} stoppt {{from}} und startet {{to}}.",
+    "paused": "pausiert bei {{blueprint}}",
+    "notStopped": "Der Lauf von {{name}} hat nicht rechtzeitig gestoppt: sonst hat sich nichts geändert."
   }
 }

@@ -16,8 +16,11 @@ interface RunStore {
   blueprints: Record<string, string | null>;
   /** A change the back end told. */
   told: (key: string, status: RunStatus, blueprint?: string | null) => void;
-  /** Tells the character's run `command`; a refusal is said in a notification, by the character's `name`. */
-  ask: (key: string, name: string, command: RunCommand) => Promise<void>;
+  /**
+   * Tells the character's run `command`; a refusal is said in a notification, by the character's `name`. Whether it was
+   * taken, so that a gesture of several steps stops at the first refused.
+   */
+  ask: (key: string, name: string, command: RunCommand) => Promise<boolean>;
   /** Hears each change, then reads every run once; returns what stops hearing. */
   follow: () => () => void;
 }
@@ -67,6 +70,7 @@ export const useRuns = create<RunStore>((set) => ({
   ask: async (key, name, command) => {
     try {
       await asked(command, key);
+      return true;
     } catch (error) {
       // The command rejects with its typed error; anything else is a bug, said as it came.
       const failure = error as PlayError | RunError;
@@ -77,6 +81,7 @@ export const useRuns = create<RunStore>((set) => ({
       } else {
         toast.error(runFailure(failure as RunError, name));
       }
+      return false;
     }
   },
 
