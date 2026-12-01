@@ -54,4 +54,7 @@ The owner's list:
   workstream's once format 7 is out. Its reference is [PyDofus/d3-ts-renderer](https://github.com/PyDofus/d3-ts-renderer),
   a TypeScript renderer of Dofus 3's sprites. It has no licence, so it is read for ideas only, never copied or taken
   as a dependency unless its author grants one; the sprites are read from the installed client at run time and never
-  committed.
+  committed. Designed by its own study (ADR 0080 to 0089).
+- **Characters moving on the map view**: in a character's live map, the character drawn as it walks, facing its
+  direction cell by cell, with the right animation (standing, walking, running, and harvesting or fighting where the
+  client has them), after the still portrait and character.
