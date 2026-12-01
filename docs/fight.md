@@ -19,8 +19,9 @@ character only hands it each message. The fight workstream pins the fight famili
   placement's team, or the character's own fighter), and its cell: known from its disposition, its walks and the
   server's dispositions; unknown since the round when its visibility is not the one every captured fighter has.
 - **The actions that move fighters, add them or take them out** (`GameActionFightEvent`, `fight_actions.proto`,
-  `game/fight/actions.rs`): a death, a slide (a push, a pull), a teleport, a swap, a carry (the carried stands on its
-  carrier's cell and goes with it) and its throw, and summons (each a fighter on its spawn's team, its summoner noted).
+  `game/fight/actions.rs`): a death, a slide (a push, a pull), a teleport, a swap (each takes the other's cell, known
+  or not), a carry (the carried stands on its carrier's cell, known or not, and goes with it until moved or its
+  carrier dies) and its throw, and summons (each on its spawn's team, its summoner noted, its level not given).
 - **Not yet** (the next PRs): casts and their refusals, life, AP and MP, buffs and states, marks (glyphs, traps,
   portals), invisibility turning on and off (never captured: no frame shows it).
 
