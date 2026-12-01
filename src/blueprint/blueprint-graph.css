@@ -101,7 +101,7 @@
   white-space: nowrap;
 }
 .blueprint-row.is-failed {
-  color: color-mix(in srgb, var(--error) 55%, var(--text-faint));
+  color: color-mix(in srgb, var(--error) 35%, var(--text-faint));
 }
 .blueprint-row .react-flow__handle-left {
   left: -13px;

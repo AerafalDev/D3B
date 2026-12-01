@@ -42,7 +42,7 @@ export function EditorTab({ api, params }: IDockviewPanelHeaderProps<EditorParam
   }, []);
 
   return (
-    <div className="group hover:text-text-muted in-[.dv-active-tab]:bg-editor! text-text-muted hover:bg-bar flex h-full items-center gap-1.5 rounded-t-[6px] pr-1.5 pl-3 text-[13px] in-[.dv-active-tab]:text-white!">
+    <div className="group hover:text-text-faint in-[.dv-active-tab]:bg-editor! text-text-muted hover:bg-bar flex h-full items-center gap-1.5 rounded-t-[6px] pr-1.5 pl-3 text-[13px] in-[.dv-active-tab]:text-white!">
       <Icon name={params.icon} />
       <span className="truncate">{title}</span>
       <button

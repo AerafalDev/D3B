@@ -11,8 +11,9 @@ Every colour of the interface is a token of `src/index.css`, VS Code's Dark Mode
 `destructive`, `error`, GitHub's, the same for a run's dot, a character's row and an icon), `notice`, `close` and
 `icon`, the world's `sea`, `teal`, `amber` and `violet`, a character map's `map-*`, and a blueprint's `family-*` and
 `type-*`; shadows as `shadow-float`, `-node` and `-key`. Near variants were merged into one token, so a few tints
-moved slightly. A colour written anywhere else in `src/` but a test, a hexadecimal value, a CSS colour function or a
-Tailwind arbitrary colour, fails `bun run rules` (`scripts/colours/`). A canvas reads a token's value from the page
+moved slightly. A colour written anywhere else in `src/` but a test, a hexadecimal value (in a Tailwind arbitrary class
+or not), a CSS colour function or a shade of Tailwind's default palette such as `teal-400`, fails `bun run rules`
+(`scripts/colours/`); black and white stay allowed, and a named CSS colour is left to review. A canvas reads a token's value from the page
 (the character's map); an SVG icon takes a class rather than a `color`, which Lucide writes into an attribute.
 
 ## Layout
