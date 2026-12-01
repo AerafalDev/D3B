@@ -94,12 +94,33 @@ Bubble, and does better:
    without a capture.
 3. The fight's state read from the captures (`game/fight/`): done (the frame, moves, life, casts, cooldowns, buffs,
    marks).
-4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9, designed first as a stack
-   of PRs (`feature`), in a new session; the bench comes with the first AI, local only, its numbers in each PR:
-   empty turns, refusals, outcomes.
+4. **The AI, next**, with format 7: spells, effects, the AI of every class, to parity with `main`'s step 9. A new
+   session designs it first as a stack of PRs (`feature`) and writes no code before the owner approves the stack.
+   It reads this page's inventory (each row names what the AI must prevent and its test), ADRs 0024, 0028, 0030 and
+   0070, `docs/fight.md`, and `main`'s step 9 decisions through `study`. Its inputs are in place: `fight::Fight`
+   (`fight/state.rs`) and its reading (`game/fight/`, five replays in `replay.rs`). Its first PRs are likely format
+   7's spells and effects read into `fight/`, the cast act (pairing its own ask with the server's answer, below),
+   then one class's AI with the bench: empty turns, refusals, outcomes, local only, its numbers in each PR.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.
 6. The catalogue's 6·Combat slice (and Chasseur), beside 4: hunt, attack a group, challenges, captures
    ([bot.md](../bot.md#the-catalogue-complete-2026-11-23)).
+
+## Measured, for the AI (2026-12-01, the owner's captures)
+
+- The server ends every buff and takes back every mark itself; the reading lets none go on its own (`main`'s D191
+  and D193 let them go early).
+- The server tells every side's cooldowns, the enemies' included, and lowers them itself.
+- The bot's own cast asks never reach `game::Character` (ADR 0021): the cast act pairs its ask with the answer (a
+  cast, or an error `TextInformationEvent`), as the walk act does; the reading pairs only the client's.
+- A summon the character controls casts under its own id; a mount is equipped but never ridden in a fight.
+- Open: what a characteristics refresh's life (97) means in a fight; the AP and MP rule is `main`'s, inferred.
+
+## Waiting on the owner
+
+- ADR 0070's open questions (`docs/fight.md`, the AI's settings): the class profiles' defaults, how "let it play
+  one action" reads a search, where the settings sit beside the blueprints', the challenges' and captures' settings.
+- Which classes the AI covers first, with the stack's design.
+- The checklist below, measured in game.
 
 ## Open checklists
 
