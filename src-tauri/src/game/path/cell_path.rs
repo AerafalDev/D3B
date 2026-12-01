@@ -107,6 +107,16 @@ fn cost(direction: u8) -> u32 {
     }
 }
 
+/// What walking `cells` in order costs by [`cost`]'s weights, or `None` when two of them are no neighbours: the
+/// replay compares the client's own walks with D3B's.
+#[cfg(test)]
+pub(crate) fn cost_of(cells: &[u16]) -> Option<u32> {
+    cells
+        .windows(2)
+        .map(|pair| grid::direction(pair[0], pair[1]).map(cost))
+        .sum()
+}
+
 /// The quickest walk from `from`, which the character stands on, walkable or not, to the nearest of `goals`.
 ///
 /// A goal that cannot be walked on is no goal. `avoid` lists cells the walk goes round when it can, a map's action

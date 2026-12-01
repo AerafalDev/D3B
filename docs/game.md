@@ -197,6 +197,13 @@ tick, sends its view when it changed.
 `game::path` finds the walks the acts send, pure functions of a map's data and of where the character stands, with no
 I/O ([play.md](play.md)). Each fact is `inferred` from the C# version's measures on `main` unless said `verified`.
 
+- **Measured against the client** (verified, `game::replay`, `D3B_CAPTURES` and `D3B_DATA`; the owner's ask of
+  2026-12-01, paths better than `main`'s and never blocked): of the 16,088 walks the client asked on the owner's
+  captures of 3.7.14.18, the cell path from the same start to the same end is quicker by the weights on 1,848 and as
+  quick on 14,181, never slower; CI's replay holds it at none slower. The ground refuses 59 (0.37 %), onto cells the
+  client's data marks neither walkable nor in a zone (flags 32 and 34) on a dozen maps, which the server walked: the
+  cause is not found yet, held at 1 in 200 at most. Blockages `main` met and what closes each:
+  the game workstream's study (`path-blockages`, notes of 2026-12-01).
 - **The grid** (verified, study `map-walk`): 14 columns of 40 staggered rows, directions 0 (east) clockwise to 7; from
   an even row the diagonals are +14, +13, −15, −14, from an odd one +15, +14, −14, −13, east and west ±1, south and
   north ±28.

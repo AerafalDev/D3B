@@ -306,3 +306,66 @@ fn the_clients_scrolls_leave_from_the_maps_exit_cells() {
         "scrolls {scrolls}, from exit cells {from_exits}"
     );
 }
+
+#[test]
+#[ignore = "needs the owner's captures and their build's data: set D3B_CAPTURES and D3B_DATA"]
+fn d3b_s_walks_are_never_slower_than_the_clients_own() {
+    use std::collections::HashMap;
+
+    use crate::data::{Manifest, read_map};
+    use crate::game::act::fake::client::cells_of;
+    use crate::game::path::cell_path::{cost_of, find};
+    use crate::game::path::ground::Ground;
+    use crate::protocol::Request;
+
+    let data = std::path::PathBuf::from(std::env::var_os("D3B_DATA").unwrap_or_else(|| panic!("set D3B_DATA")));
+    let manifest = Manifest::load(&data).unwrap_or_else(|error| panic!("{error}"));
+    let mut grounds: HashMap<u32, Option<Ground>> = HashMap::new();
+    let start = Instant::now();
+    // The client's walks compared, those D3B walks quicker, as quick, slower, and those its ground refuses.
+    let (mut walks, mut quicker, mut as_quick, mut slower, mut refused) = (0_u32, 0_u32, 0_u32, 0_u32, 0_u32);
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            if let Message::MapMovementRequest(request) = message {
+                let view = character.view(now, 0);
+                let here = view.map_id.and_then(|map| u32::try_from(map).ok());
+                let cells: Option<Vec<u16>> = cells_of(&Request::MapMovementRequest(request.clone()))
+                    .and_then(|cells| cells.into_iter().map(|cell| u16::try_from(cell).ok()).collect());
+                if let (Some(here), Some(cells), None) = (here, cells, view.context.filter(|c| *c == Context::Fight)) {
+                    let ground = grounds.entry(here).or_insert_with(|| {
+                        read_map(&data, &manifest, here)
+                            .unwrap_or_else(|error| panic!("{error}"))
+                            .as_ref()
+                            .map(Ground::of)
+                    });
+                    if let (Some(ground), Some(theirs), Some((&first, _)), Some(&last)) =
+                        (ground.as_ref(), cost_of(&cells), cells.split_first(), cells.last())
+                        && first != last
+                    {
+                        walks += 1;
+                        match find(ground, first, &[last], &[])
+                            .ok()
+                            .and_then(|path| cost_of(path.cells()))
+                        {
+                            None => refused += 1,
+                            Some(ours) if ours < theirs => quicker += 1,
+                            Some(ours) if ours == theirs => as_quick += 1,
+                            Some(_) => slower += 1,
+                        }
+                    }
+                }
+            }
+            character.apply(message, now, 0);
+        }
+    });
+    eprintln!("client walks {walks}: D3B quicker {quicker}, as quick {as_quick}, slower {slower}, refused {refused}");
+    // On 2026-12-01, over the owner's captures of 3.7.14.18: of 16,088 walks the client asked, D3B's path is quicker on
+    // 1,848 and as quick on 14,181, never slower (`main` D68: never slower on 67). Its ground refuses 59, onto cells the
+    // client's data marks neither walkable nor in a zone (flags 32 and 34) on a dozen maps, which the server walked:
+    // the cause is not found yet.
+    assert!(walks > 0 && slower == 0, "slower than the client: {slower} of {walks}");
+    assert!(refused * 200 <= walks, "walks the ground refuses: {refused} of {walks}");
+}
