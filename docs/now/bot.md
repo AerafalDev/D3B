@@ -1,6 +1,6 @@
 # Now: the bot (runtime, harvest, bank)
 
-_Updated 2026-12-01._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
+_Updated 2026-12-01 (after B9)._ Only this workstream's sessions edit this page (ADR 0027); [docs/now.md](../now.md) is the index.
 Under 150 lines (`bun run rules`). Its checklists are named `bot-…`; at most two open before a new feature PR.
 
 Owns `src-tauri/src/bot/run` (but `run/kinds/fight/`), `bot/places`, the actions' nodes (`bot/catalogue/actions.rs`),
@@ -26,14 +26,25 @@ R2 gives the tab Play, Pause and Stop as its actions, the run's line under the n
 (`src/run/`; the owner's mock-up of 2026-12-01, variant A); R2b adds B6's notification, sent by the front end at
 each run turning finished or blocked, and its setting in View, on by default (the owner, 2026-12-01).
 
-B9 is three PRs (the owner, 2026-12-01): B9a, the status line's second line (merged); B9b, the History, its journal
-on disk (7 days, 250 MB; states, nodes and Notify texts; merged) then its view in the panel, tabs added to the panel
-(B9b2, merged); B9c, a bug report saved from the History's header, a versioned JSON with the last 24 hours, the app,
-the system and the blueprint played (the owner, 2026-12-01: no capture, no message yet).
+B9 is done, in four PRs (the owner, 2026-12-01), all merged and waiting on the owner's measure:
+- B9a (#531): the status line's second line;
+- B9b1 (#537): the History's journal on disk (7 days, 250 MB; states, nodes and Notify texts);
+- B9b2 (#542): the History's view in the panel, with tabs added to the panel;
+- B9c (#547): a bug report saved from the History's header. It is a versioned JSON holding the last 24 hours, the app,
+  the system and the blueprint the run keeps until Stop. There is no capture and no player message yet.
+
+Every bot branch is merged; nothing of this workstream is left unpushed.
 
 ## Next
 
-- R1 to R9: Récolte automatique playing on Windows; its measure, a 30-minute loop unblocked.
+- **R3 is the next step, and it waits on the game workstream.** R3 is "go to a zone; what a run knows of the data and
+  the zones" ([play.md](../play.md#the-stack)); its measure is a zone three maps away, one of them through a map
+  action, reached. It needs the game's real walk and map change acts ([now/game.md](game.md), its "Next"); until they
+  land, a run's actions wait and the watchdog blocks it.
+  - A fresh session starts with [bot.md](../bot.md#the-runtime): the actor, `Knows` (today `Nothing`, which answers
+    no data and no zone), the actions' kinds in `bot/run/kinds/actions/`, and travel's three rules below. It then
+    designs R3 with the `feature` skill and the owner, and builds `Knows` from the packed data and my zones.
+  - After R3 come R4 to R9, up to the measure: Récolte automatique playing on Windows, a 30-minute loop unblocked.
 - (26) events at run time: priorities, modes, thresholds, settings at safe points, When, Every, At, Trigger; an event
   cutting a long action at its next inner step (ADR 0020).
 - The catalogue's slices ([bot.md](../bot.md#the-catalogue-complete-2026-11-23)): 4·Play (History, debugger),
@@ -59,7 +70,16 @@ the system and the blueprint played (the owner, 2026-12-01: no capture, no messa
   keep theirs too. `next`'s B11 makes it a rule with no setting (`bot/run/kinds/actions/inventory.rs`); the followers'
   exchange will read the same policy.
 
+## Waiting on the owner
+
+- **Measure** [Run controls](../checklists/bot-run-controls.md) on Windows: items 1 to 9 (R1, R2, R2b, B9a), item 10
+  (the History, B9b) and item 11 (the bug report, B9c).
+- **The palette's commands.** Should each area contribute its own commands, the way views are contributed (ADR 0029)?
+  That needs a small shell PR, and it would bring "Show History" to the palette. Not decided.
+- **The bug report's next parts**, each to design with the owner: the cleaned capture, which makes the report a zip as
+  `main`'s D410 does and needs the game workstream's cleaner (D423); the player's message (D411); and a direct send.
+
 ## Open checklists
 
-- [Run controls](../checklists/bot-run-controls.md): open, R1, R2 and R2b, Play, Pause and Stop on the tab, the
-  watchdog, the notification.
+- [Run controls](../checklists/bot-run-controls.md): open, items 1 to 12, nothing measured yet. It covers Play, Pause
+  and Stop on the tab, the watchdog, the notification, the status line, the History and the bug report.
