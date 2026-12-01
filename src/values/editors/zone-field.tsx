@@ -60,6 +60,13 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
     openWorld();
   };
 
+  // Under my zones, so that it reads as the game's sub-areas', as the list showed it before the one picker.
+  const notice =
+    read?.state === "failed"
+      ? t("world.noData", { reason: read.error.reason })
+      : tree.length === 0 && query.trim() !== ""
+        ? t("world.nothingFound")
+        : undefined;
   const groups: PickerGroup[] = [
     {
       key: "mine",
@@ -75,6 +82,9 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
         onSelect: () => onChange({ zone: zone.id }),
       })),
     },
+    ...(notice !== undefined
+      ? [{ key: "areas", options: [], empty: <p className="text-text-muted px-2 py-1 text-xs">{notice}</p> }]
+      : []),
     ...tree.map((area) => ({
       key: `area:${area.id}`,
       heading: area.name,
@@ -102,13 +112,6 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
       ],
     },
   ];
-  const notice =
-    read?.state === "failed"
-      ? t("world.noData", { reason: read.error.reason })
-      : tree.length === 0 && query.trim() !== ""
-        ? t("world.nothingFound")
-        : undefined;
-
   return (
     <Picker
       label={t("zone.label")}
@@ -118,7 +121,6 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
       query={query}
       onQuery={setQuery}
       groups={groups}
-      notice={notice}
       aside={
         <button
           type="button"

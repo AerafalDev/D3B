@@ -94,7 +94,13 @@ describe("U2's rule", () => {
       "// as #fff was, h-[26px] once",
       "/* #abc */",
       'const tone = "#468";',
+      "/* reset */ color: #fff;",
+      "* { border-color: #222; }",
     ].join("\n");
-    expect(writtenIn("src/a.tsx", text).map((written) => [written.line, written.text])).toEqual([[4, "#468"]]);
+    expect(writtenIn("src/a.tsx", text).map((written) => [written.line, written.text])).toEqual([
+      [4, "#468"],
+      [5, "#fff"],
+      [6, "#222"],
+    ]);
   });
 });

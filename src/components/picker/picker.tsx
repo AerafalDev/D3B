@@ -93,7 +93,10 @@ export function Picker({ label, chosen, icon, search, query, onQuery, groups, no
         <Command shouldFilter={false} label={search}>
           <CommandInput placeholder={search} value={query} onValueChange={onQuery} />
           <CommandList className="max-h-75">
-            {notice !== undefined && notice !== null && <p className="text-text-muted px-2 py-1 text-xs">{notice}</p>}
+            {/* A live region, so that a screen reader hears that nothing was found once a search answers. */}
+            <p role="status" aria-live="polite" className="text-text-muted px-2 py-1 text-xs empty:hidden">
+              {notice}
+            </p>
             {groups.map((group) => (
               <CommandGroup key={group.key} heading={group.heading}>
                 {group.options.length === 0 && group.empty}
