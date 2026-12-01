@@ -7,6 +7,7 @@
   "dropped_one": "{{blueprint}} v{{version}}: seu valor de {{settings}} não vale mais.",
   "dropped_other": "{{blueprint}} v{{version}}: seus valores de {{settings}} não valem mais.",
   "reset": "Voltar ao valor do blueprint ({{value}})",
+  "source": "valor de {{blueprint}}",
   "advanced": "Avançado ({{count}})",
   "bounds": "De {{smallest}} a {{largest}}",
   "job": "Profissão {{id}}",

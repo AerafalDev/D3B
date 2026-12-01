@@ -1205,7 +1205,8 @@ The shell's parts (`docs/shell.md`); no information is shown twice:
   the game's harvesting professions with their icons; a bank and items say their value, tagged "étape 5", until the
   step that uses them brings their editors. The settings come in groups (ADR 0060): the blueprint's own, then each
   block it holds under its name; a block's advanced settings are folded under « Avancé (n) », unfolded while one holds
-  the character's own value and left unfolded after; a test holds a block to 3 settings shown and D3B's blueprints to
+  the character's own value and left unfolded after; a value the character has not set shows greyed, its source beside
+  its name (« valeur de Récolte automatique »), none while the blueprint leaves it to choose; a test holds a block to 3 settings shown and D3B's blueprints to
   6. An offline character's tab holds the same, editable. From step 4: one line saying what it does now (its step, on what, since when), a tick on
   the Pods gauge at the current step's target, and Play, Pause and Stop as the tab's editor actions.
 - **Library** view: "Given by D3B", then "Mine"; a row opens the blueprint's editor. A row is its name alone, its

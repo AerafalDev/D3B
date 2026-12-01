@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronRight, RotateCcw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
@@ -8,6 +8,7 @@ import { givenText } from "@/blueprint/given-text.ts";
 import { blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 import { type PlayedCharacter, usePlayed } from "@/characters/played/played-store.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { cn } from "@/lib/utils.ts";
 import { SettingEditor } from "@/values/editors/setting-editor.tsx";
 import { shapedText } from "@/values/value-text.ts";
 import { type SettingGroup, settingGroups } from "./setting-groups.ts";
@@ -198,6 +199,10 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
   // A variable that only borrows a block's id leaves the block's value, dormant, where it is (ADR 0060).
   const own = variable.reserved === true ? undefined : character.settings[variable.id];
   const reset = t("settings.reset", { value: shapedText(variable, variable.default, i18n.language) });
+  // A value the character has not set is its blueprint's, said greyed with its source (ADR 0060); none to say while
+  // the blueprint gives no default and the character must choose.
+  const inherited = own === undefined && variable.default !== null;
+  const source = useId();
 
   return (
     <div className="relative flex flex-col gap-1">
@@ -205,8 +210,15 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
         <span aria-hidden="true" className="bg-focus absolute top-px bottom-px -left-2 w-0.5 rounded-xs" />
       )}
       <div className="flex h-4.5 items-center justify-between">
-        <span className="text-text-muted text-xs" title={help === "" ? undefined : help}>
-          {name}
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="text-text-muted text-xs" title={help === "" ? undefined : help}>
+            {name}
+          </span>
+          {inherited && (
+            <span id={source} className="text-text-muted text-small truncate">
+              {t("settings.source", { blueprint: blueprintName(blueprint) })}
+            </span>
+          )}
         </span>
         {own !== undefined && (
           <button
@@ -220,13 +232,20 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
           </button>
         )}
       </div>
-      <SettingEditor
-        variable={variable}
-        value={own ?? variable.default}
-        onChange={(value) => setSetting(character, variable.id, value)}
-        who={character.name}
-        label={name}
-      />
+      {/* A group described by the source, so that a screen reader entering it hears the value is the blueprint's. */}
+      <fieldset
+        aria-label={name}
+        aria-describedby={inherited ? source : undefined}
+        className={cn("m-0 min-w-0 border-0 p-0", inherited && "opacity-70 focus-within:opacity-100")}
+      >
+        <SettingEditor
+          variable={variable}
+          value={own ?? variable.default}
+          onChange={(value) => setSetting(character, variable.id, value)}
+          who={character.name}
+          label={name}
+        />
+      </fieldset>
     </div>
   );
 }
