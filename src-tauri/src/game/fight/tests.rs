@@ -1143,7 +1143,8 @@ mod marks {
         FightMark, FightMarkRemoved, FightMarkSet, FightMarkStruck, FightMarkedCell, FightMoment,
     };
 
-    /// A mark `id` of `kind` set by `author` of `team` on cell 320 and its neighbour.
+    /// A mark `id` of `kind` set by `author` of `team` with its centre on `impact`, its cells 320 and 321 (and one off
+    /// the map, which the reading drops).
     fn set(id: i32, kind: i32, author: i64, team: i32, impact: i32) -> Message {
         action(
             author,

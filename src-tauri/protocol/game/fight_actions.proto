@@ -180,7 +180,7 @@ message FightBuffRemoval {
   int64 target_id = 2;
 }
 
-// A mark set on the ground: a glyph, a trap, a bombs' wall or a portal.
+// A mark set on the ground: a glyph, a trap, a bombs' wall, a portal or a rune.
 message FightMarkSet {
   FightMark mark = 1;
 }

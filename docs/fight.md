@@ -54,7 +54,8 @@ character only hands it each message. The fight workstream pins the fight famili
   with its kind (a glyph, a trap, a bombs' wall, a portal, a Huppermage's rune, `main`'s D493), its author and side,
   its centre (none for a trap its enemies do not see), its cells a fighter may stand on, the spell that set it, the
   spell it casts and its grade (none for a wall), and when it ends; one set again under its id replaces it. It goes as
-  the server takes it back: the reading lets none go on its own, the server taking each back itself (verified). A
+  the server takes it back: the reading lets none go on its own, the server taking each back itself (verified on
+  glyphs, portals and runes; no trap nor wall captured). A
   portal's use (`main`'s D492) waits for the portals' moves, with the AI.
 - **Not yet**: invisibility turning on and off (never captured: no frame shows it).
 
