@@ -4,7 +4,6 @@ import { create } from "zustand";
 
 import { commands, type Settings, type SettingsError } from "@/bindings.ts";
 import { isTauri } from "@/lib/tauri.ts";
-import { useLayout } from "@/shell/layout-store.ts";
 
 interface AppSettingsStore extends Settings {
   /** Whether the player changed a setting this session. */
