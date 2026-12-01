@@ -67,7 +67,7 @@ function oneText(valueType: string, json: string | null, language: string): stri
     case "number":
       return typeof value === "number" ? number.format(value) : json;
     case "bool":
-      return typeof value === "boolean" ? i18next.t(value ? "library.value.yes" : "library.value.no") : json;
+      return typeof value === "boolean" ? i18next.t(value ? "library.value.yes" : "common.no") : json;
     case "text":
       return typeof value === "string" ? value : json;
     case "bank": {

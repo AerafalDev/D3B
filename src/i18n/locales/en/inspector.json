@@ -4,7 +4,7 @@
   "nothing": "No frames kept.",
   "frames": "Frames",
   "counts": {
-    "understood": "understood",
+    "understood": "$t(common.understood)",
     "read": "read",
     "unknown": "unknown",
     "notTrusted": "not trusted",
@@ -22,7 +22,7 @@
     "server": "Server"
   },
   "outcome": {
-    "understood": "understood",
+    "understood": "$t(common.understood)",
     "read": "read",
     "unknown": "unknown",
     "notTrusted": "not trusted",
@@ -34,7 +34,6 @@
   "all": "All",
   "sides": "Side",
   "filter": "Filter by name",
-  "pause": "Pause",
   "held_one": "{{formatted}} arrived since the pause",
   "held_other": "{{formatted}} arrived since the pause",
   "noMatch": "No frame matches.",

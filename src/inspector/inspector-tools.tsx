@@ -55,7 +55,7 @@ export function InspectorTools() {
           {t("inspector.held", { count: arrived, formatted: new Intl.NumberFormat(i18n.language).format(arrived) })}
         </span>
       )}
-      <IconButton label={t("inspector.pause")} pressed={paused} onClick={() => pause(!paused)}>
+      <IconButton label={t("common.pause")} pressed={paused} onClick={() => pause(!paused)}>
         <Icon name="pause" />
       </IconButton>
     </div>

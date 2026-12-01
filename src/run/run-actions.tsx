@@ -29,7 +29,7 @@ export function RunActions({ tab }: { tab: string }) {
       >
         <Play className="size-3.5" aria-hidden="true" />
       </IconButton>
-      <IconButton label={t("run.pause")} onClick={run("pause")}>
+      <IconButton label={t("common.pause")} onClick={run("pause")}>
         <Pause className="size-3.5" aria-hidden="true" />
       </IconButton>
       <IconButton label={t("run.stop")} onClick={run("stop")}>

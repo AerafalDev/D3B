@@ -5,6 +5,7 @@ import type appSettings from "./locales/en/appSettings.json";
 import type blueprint from "./locales/en/blueprint.json";
 import type character from "./locales/en/character.json";
 import type characters from "./locales/en/characters.json";
+import type common from "./locales/en/common.json";
 import type given from "./locales/en/given.json";
 import type inspector from "./locales/en/inspector.json";
 import type library from "./locales/en/library.json";
@@ -30,6 +31,7 @@ declare module "i18next" {
         blueprint: typeof blueprint;
         character: typeof character;
         characters: typeof characters;
+        common: typeof common;
         given: typeof given;
         inspector: typeof inspector;
         library: typeof library;

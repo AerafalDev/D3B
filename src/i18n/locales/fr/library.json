@@ -4,7 +4,6 @@
   "mine": "Les miens",
   "kept": "Ignorés",
   "duplicate": "Dupliquer",
-  "delete": "Supprimer",
   "copyName": "{{name}} (copie)",
   "basedOn": "Basé sur {{name}} v{{version}}",
   "problems_one": "{{count}} problème",
@@ -19,12 +18,12 @@
   "deleteFailed": {
     "gone": "{{name}} n'a pas été supprimé : il n'est plus là.",
     "locked": "{{name}} n'a pas été supprimé : les blueprints de D3B ne se suppriment pas.",
-    "noFolder": "{{name}} n'a pas été supprimé : le système ne donne pas de dossier pour vos fichiers.",
+    "noFolder": "{{name}} n'a pas été supprimé : le système ne donne pas de dossier pour tes fichiers.",
     "notDeleted": "{{name}} n'a pas été supprimé : {{reason}}"
   },
   "duplicateFailed": {
     "gone": "{{name}} n'a pas été dupliqué : il n'est plus là.",
-    "noFolder": "{{name}} n'a pas été dupliqué : le système ne donne pas de dossier pour vos fichiers.",
+    "noFolder": "{{name}} n'a pas été dupliqué : le système ne donne pas de dossier pour tes fichiers.",
     "notSaved": "{{name}} n'a pas été dupliqué : {{reason}}"
   },
   "keptWhy": {
@@ -42,7 +41,6 @@
     "minutesSeconds": "{{minutes}} min {{seconds}}",
     "none": "à choisir",
     "yes": "Oui",
-    "no": "Non",
     "nearestBank": "La plus proche",
     "bankOn": "Celle de la carte {{map}}",
     "allItems": "Tout",
@@ -60,7 +58,6 @@
     "ranges_one": "{{count}} tranche",
     "ranges_other": "{{count}} tranches"
   },
-  "rename": "Renommer",
   "name": "Nom du blueprint",
   "descriptionLabel": "Description du blueprint",
   "describe": "Ajouter une description"

@@ -220,7 +220,7 @@ export function WorldTab() {
             <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
             {t(choosing.kind === "map" ? "world.choosing.bannerMap" : "world.choosing.banner", { who: choosing.who })}
             <Button variant="outline" size="xs" onClick={() => endChoosing(null)}>
-              {t("world.choosing.cancel")}
+              {t("common.cancel")}
               <Kbd>{t("world.choosing.escape")}</Kbd>
             </Button>
           </div>

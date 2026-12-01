@@ -67,9 +67,9 @@ export function MyBlueprint({
       className="border-line text-ui flex min-h-0 flex-col gap-2 overflow-y-auto border-r py-2"
     >
       <Section title={t("blueprint.graphs")}>{graphs.filter((graph) => !graph.function).map(graphRow)}</Section>
-      <Section title={t("blueprint.functions")}>{graphs.filter((graph) => graph.function).map(graphRow)}</Section>
+      <Section title={t("common.functions")}>{graphs.filter((graph) => graph.function).map(graphRow)}</Section>
       <Section
-        title={t("blueprint.variables")}
+        title={t("common.variables")}
         action={
           onAddVariable === undefined ? undefined : (
             <button

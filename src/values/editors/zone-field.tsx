@@ -115,7 +115,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
   ];
   return (
     <Picker
-      label={t("zone.label")}
+      label={t("common.zone")}
       chosen={<ZoneText value={value} />}
       icon={<MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal shrink-0" />}
       search={t("zone.search")}
