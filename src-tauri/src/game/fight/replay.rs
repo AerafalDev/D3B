@@ -278,8 +278,11 @@ struct Cooldowns {
     my_summons: u32,
     allies: u32,
     enemies: u32,
+    /// Refreshes of a fighter not read yet, which the reading leaves out.
+    of_no_one: u32,
     /// Spells cast by a fighter whose cooldowns the server tells, and those cast while the reading had the spell
-    /// waiting: a count the reading kept too high shows here, the server never letting a spell be cast early.
+    /// waiting: a count the reading kept too high shows here, the server never letting a spell be cast early. A count
+    /// lost (`main`'s D480) or lowered too soon does not: the unit tests guard those.
     casts: u32,
     cast_while_waiting: u32,
 }
@@ -300,9 +303,12 @@ fn the_owners_fights_cooldowns_read_through_the_fights_reading() {
             let me = view.who.as_ref().map(|who| who.id);
             if let Some(fight) = &view.fight {
                 let fighter = |id: i64| fight.fighters.iter().find(|fighter| fighter.id == id);
-                if let Message::RefreshCooldownEvent(refresh) = message
-                    && let Some(fighter) = fighter(refresh.fighter_id)
-                {
+                if let Message::RefreshCooldownEvent(refresh) = message {
+                    let Some(fighter) = fighter(refresh.fighter_id) else {
+                        counts.of_no_one += 1;
+                        character.apply(message, now, 0);
+                        continue;
+                    };
                     let count = if Some(fighter.id) == me {
                         &mut counts.mine
                     } else if me.is_some() && fighter.summoner == me {

@@ -1,8 +1,8 @@
 //! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
 //! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
 //! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
-//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), and the casts and their
-//! refusals (`casts.rs`). Buffs and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
+//! them or take them out (`actions.rs`), each fighter's life, AP and MP (`points.rs`), the casts, their
+//! refusals and the spells' cooldowns (`casts.rs`). Buffs, states and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
 //! `main:src/D3B.Protocol/Game/fights.proto`), and replayed on the owner's (`replay.rs`).
 
 mod actions;

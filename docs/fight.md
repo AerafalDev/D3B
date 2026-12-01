@@ -58,7 +58,8 @@ unanswered (asked again at once, or after the fight's last blow). With the C# bo
 probe, not the replays: they skip them), 37,872 asked, 37,697 cast, 58 refused (51 of them text 372, a weapon's blow in
 a state that prevents fighting), 117 unanswered. Cooldowns, on the 2,550 fights the owner's folder held later that
 day: 41,404 refreshes (19,737 of the character's, 1,289 of its summons', 5,164 of its allies', 15,214 of its enemies');
-of 242,769 spells cast by a fighter whose cooldowns were told, 4 while the reading had the spell waiting.
+of 242,769 spells cast by a fighter whose cooldowns were told, 4 while the reading had the spell waiting (a count
+kept too high; a count lost is the unit tests'), and no refresh of a fighter not read yet.
 
 ## The AI's settings
 

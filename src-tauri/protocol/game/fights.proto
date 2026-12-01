@@ -186,7 +186,8 @@ message FightTurnEndEvent {
   int64 fighter_id = 2;
 }
 
-// A fighter's spells' cooldowns, sent to the character's client for the character and its summons. Partial.
+// A fighter's spells' cooldowns, which the server tells for every side's fighters (verified on the owner's captures).
+// Partial.
 message RefreshCooldownEvent {
   int64 fighter_id = 2;
   repeated FightSpellCooldown cooldowns = 4;

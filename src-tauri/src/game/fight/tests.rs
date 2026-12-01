@@ -974,5 +974,9 @@ mod cooldowns {
             }),
         ]);
         assert_eq!(cooldowns(&messages, -1), [(5, 3)]);
+        // A summon sent again keeps them too.
+        let mut summoned = placed();
+        summoned.extend([summons(0, SEEN, true), refreshed(-5, &[(8, 2)]), summons(0, SEEN, true)]);
+        assert_eq!(cooldowns(&summoned, -5), [(8, 2)]);
     }
 }
