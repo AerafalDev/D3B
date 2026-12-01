@@ -121,6 +121,8 @@ fn a_walk_shown_then_confirmed_ends_on_its_last_cell() {
 
     let shown = view.moves.shown.unwrap_or_else(|| panic!("the walk shown"));
     assert_eq!((shown.from, shown.to, shown.steps, shown.map), (300, 328, 2, Some(MAP)));
+    // Two diagonal steps from an odd row (+14 south-west, then +14 south-east), walked: 480 ms each.
+    assert_eq!(shown.walked, Duration::from_millis(960));
     let confirmed = view.moves.confirmed.unwrap_or_else(|| panic!("its confirmation"));
     assert!(confirmed.after(Some(shown.heard)));
     assert!(

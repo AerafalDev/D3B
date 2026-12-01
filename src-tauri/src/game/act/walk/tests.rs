@@ -195,8 +195,8 @@ fn a_silent_server_ends_the_walk_with_no_answer_within_its_deadline() {
         ),
         "{outcome:?}"
     );
-    // Two steps: half a second to be shown, 1 s, and half a second a step.
-    let deadline = Duration::from_millis(2_500);
+    // Two steps east, walked: 510 ms each, one and a half times it, and a second.
+    let deadline = Duration::from_millis(2 * 510 * 3 / 2 + 1_000);
     let waited = game.now().duration_since(start);
     assert!(waited > deadline && waited <= deadline + TICK, "{waited:?}");
 }
@@ -276,8 +276,10 @@ fn a_walks_deadline_grows_with_its_steps_and_cites_its_measure() {
     let request = walk.start(&view, Instant::now());
     assert!(request.is_ok_and(|request| request.is_some()));
     let long = walk.deadline();
-    assert_eq!(long.longest, short + 5 * Duration::from_millis(500));
-    assert!(long.measure.contains("`main` D69"));
+    // Five steps east, run: 5 times 204 ms, one and a half times it.
+    assert_eq!(short, Duration::from_secs(1), "no leg yet");
+    assert_eq!(long.longest, short + Duration::from_millis(5 * 204 * 3 / 2));
+    assert!(long.measure.contains("captures"));
 }
 
 #[test]

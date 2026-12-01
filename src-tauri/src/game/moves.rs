@@ -6,9 +6,10 @@
 //! client's walk, cancel and map change are the player's (or the client catching up), and its walk confirmation and
 //! map information request are its echoes of what the server said (study `map-walk`; `main` D66, D69, D73).
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::around::on_the_map;
+use super::path::timing::duration;
 use crate::protocol::game::MapMovementEvent;
 
 /// When a message was heard: its rank among the latches of its connection, which keeps a batch's order, and the time
@@ -41,6 +42,8 @@ pub(crate) struct Shown {
     pub to: i32,
     /// How many steps it crosses.
     pub steps: usize,
+    /// How long it takes the character to walk, as the client's step durations say (`game::path::timing`).
+    pub walked: Duration,
     /// The map it was shown on.
     pub map: Option<i64>,
 }
@@ -86,6 +89,11 @@ pub(crate) struct Arrival {
 
 /// The walk `movement` shows, heard at `heard` on `map`, if it holds a cell of the map.
 pub(super) fn shown(movement: &MapMovementEvent, heard: Heard, map: Option<i64>) -> Option<Shown> {
+    let cells: Vec<u16> = movement
+        .cells
+        .iter()
+        .filter_map(|cell| u16::try_from(*cell).ok())
+        .collect();
     let from = movement.cells.first().copied().and_then(on_the_map)?;
     let to = movement.cells.last().copied().and_then(on_the_map)?;
     Some(Shown {
@@ -93,6 +101,7 @@ pub(super) fn shown(movement: &MapMovementEvent, heard: Heard, map: Option<i64>)
         from,
         to,
         steps: movement.cells.len() - 1,
+        walked: duration(&cells),
         map,
     })
 }

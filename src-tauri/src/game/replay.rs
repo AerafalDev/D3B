@@ -3,21 +3,21 @@
 //! starting where it stands. A capture holds the account's ticket: it prints counts only. Ignored unless
 //! `D3B_CAPTURES` names their folder.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use super::act::reflexes::{Latch, REFLEXES, Window};
+use super::act::reflexes::{Latch, REFLEXES};
 use super::character::{Character, Context};
 use super::inventory::Inventory;
 use crate::protocol::Message;
 use crate::protocol::game::context_creation_event::GameContext;
 use crate::protocol::replay::{decoded, folder};
 
-/// The window of the client's reflex after `latch`.
-fn reflex(latch: Latch) -> Window {
+/// The window of the client's reflex after `latch` on `view`.
+fn reflex(latch: Latch, view: &crate::game::View) -> Duration {
     REFLEXES
         .iter()
         .find(|reflex| reflex.after == latch)
-        .map_or_else(|| panic!("no reflex after {latch:?}"), |reflex| reflex.window)
+        .map_or_else(|| panic!("no reflex after {latch:?}"), |reflex| reflex.window(view))
 }
 
 /// Counts the change of a stack `message` makes on `inventory`, and whether it names a stack the inventory lacks.
@@ -201,8 +201,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
                     let shown = moves.shown.filter(|shown| shown.heard.after(moves.confirm_asked));
                     counts.confirmations_unshown += u32::from(shown.is_none());
                     if let Some(shown) = shown {
-                        let steps = u32::try_from(shown.steps).unwrap_or(u32::MAX);
-                        let window = reflex(Latch::Shown).fixed + reflex(Latch::Shown).per_step * steps;
+                        let window = reflex(Latch::Shown, &view);
                         counts.confirmations_late += u32::from(now.duration_since(shown.heard.at) > window);
                     }
                 }
@@ -211,7 +210,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
                     if let Some(named) = arrival.named.filter(|named| named.heard.after(arrival.asked)) {
                         counts.information_asked += 1;
                         counts.information_late +=
-                            u32::from(now.duration_since(named.heard.at) > reflex(Latch::Named).fixed);
+                            u32::from(now.duration_since(named.heard.at) > reflex(Latch::Named, &view));
                     }
                 }
                 _ => {}

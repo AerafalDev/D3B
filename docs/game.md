@@ -141,16 +141,25 @@ tick, sends its view when it changed.
   fight's walks and refusals are not the map's and are not latched.
 - **The client's reflexes and the calm gate** (`game::act::reflexes`, the lessons' "The client's reflexes"): the
   client answers what the server says within a window, each a line of data citing its measure: a walk shown is
-  confirmed within 1 s and 0.5 s a step (`main` D69), unless refused or a map named first; a map named is asked about
+  confirmed within the walk's predicted duration, one and a half times it and a second (`game::path::timing`, below),
+  unless refused or a map named first; a map named is asked about
   within 1.3 s (D73), unless placed first; a map placed needs half a second to be drawn (D77). `calm(view, now)` names
   the first reflex still pending; in a fight the map's reflexes no longer hold. `act::Running` neither starts nor polls
   an act while the client is busy, so the act never moves on nor gives a request the view has made stale, and reads the
   view as it is once calm, a fight included; the player's own move since the act's last request ends the wait at once,
   interrupted. Once the act started, the wait counts against its deadline from its last request; before, 30 s at
-  most, a reflex's window outlasting an act's deadline (a walk of 56 steps confirmed within 29 s); so a client kept
+  most, a reflex's window outlasting an act's deadline (the longest walk, about 56 steps of at most 204 ms run, confirmed within 18.2 s); so a client kept
   busy without end ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex.
-  Replayed on the owner's 142 connections of 3.7.14.18 (2026-11-30): 4 of 270,932 confirmations and 525 of 185,731
-  map information requests came past their window.
+  Replayed on the owner's captures of 3.7.14.18: 19 of 274,154 confirmations (2026-12-01) and 525 of 185,731 map
+  information requests (2026-11-30) came past their window.
+- **How long a walk takes** (`game::path::timing`, the owner, 2026-12-01): the official 3.7 client's step durations,
+  its `EntitySpeed` presets as a Dofus 3 project of the owner's quotes them (inferred: walking 480 ms along a diagonal,
+  510 east or west, 425 north or south; running 136, 204, 120; running within 3 % of `main`'s 3.7.13.17 measure),
+  walked under three steps and run from three (D69). Checked on the owner's captures (verified): of 274,154 walks of
+  the character, the delay from the walk shown to the client's confirmation was at most 1.18 times the prediction at
+  the 99th centile; walked walks took it (a median of 1.01 to 1.02), runs mostly less (0.87 to 0.89, mounted
+  likely). A wait on a walk's arrival allows one and a half times the prediction and a second: the walk's deadline and
+  the confirmation's reflex, a walk stuck found sooner than by `main`'s 1 s and 0.5 s a step.
 - **The walk** (`game::act::walk`, the first real act): to the nearest of some cells of its map, going round the
   map's action cells unless one is asked (`main` D488), in two walks when it would end where the last walk shown ended
   (D260), a step aside and back when the server holds a walk (D89): the last walk the client never confirmed, or a
@@ -161,8 +170,8 @@ tick, sends its view when it changed.
   wait): the refusal that follows says it, and the step aside mends it. Each leg's request lists its turning points. It reads only what was heard since its request: a fight or
   the player's own move interrupts it; a map named refuses it as changed maps; a refusal refuses it, shown first or
   not, confirmed or not (D517); once the server answered the client's confirmation of the walk shown, it is on the
-  leg's end and goes on, or ends elsewhere, a walk the server cut. Its deadline, from its family's table: half a second
-  to be shown, then 1 s and half a second a step (D69); a walk never confirmed ends with no answer, the character on
+  leg's end and goes on, or ends elsewhere, a walk the server cut. Its deadline, from its family's table: each leg's
+  predicted duration, one and a half times it and a second (`game::path::timing`); a walk never confirmed ends with no answer, the character on
   its last cell and the walk held.
 - **The map change** (`game::act::change_map`): by a scroll, the walk to the nearest of the map's exit cells
   (`game::path::exits`, `main` D73: the walkable cells of the character's zone on the edge that the client marks as

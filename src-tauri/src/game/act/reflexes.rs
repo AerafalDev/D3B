@@ -8,6 +8,7 @@
 
 use std::time::{Duration, Instant};
 
+use crate::game::path::timing::wait_for;
 use crate::game::{Context, Heard, View};
 
 /// A latch of the view a reflex starts from, ends on, or is cancelled by (`game::moves`).
@@ -41,11 +42,12 @@ impl Latch {
     }
 }
 
-/// How long the client may take: a fixed part, and a part per step of the walk shown, for a walk's confirmation.
+/// How long the client may take.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Window {
-    pub fixed: Duration,
-    pub per_step: Duration,
+pub(crate) enum Window {
+    Fixed(Duration),
+    /// As long as a walk shown takes to arrive, with its margin (`game::path::timing`).
+    WalkShown,
 }
 
 /// After the server says `after`, the client sends `echo` within `window`, unless one of `cancelled_by` comes first;
@@ -61,8 +63,6 @@ pub(crate) struct Reflex {
     pub measure: &'static str,
 }
 
-const NONE: Duration = Duration::ZERO;
-
 /// The client's reflexes the acts wait out.
 pub(crate) const REFLEXES: &[Reflex] = &[
     Reflex {
@@ -71,22 +71,16 @@ pub(crate) const REFLEXES: &[Reflex] = &[
         echo: Some(Latch::ConfirmAsked),
         // A refused walk is not confirmed; a walk onto a map action's cell changes maps instead (`main` D73).
         cancelled_by: &[Latch::Refused, Latch::Named],
-        window: Window {
-            fixed: Duration::from_secs(1),
-            per_step: Duration::from_millis(500),
-        },
-        measure: "`main` D69, 3.7.12.12: confirmed 0.38 to 2.9 s after the request, a step at most 186 ms running and \
-                  491 ms walking",
+        window: Window::WalkShown,
+        measure: "the walk's predicted duration, one and a half times it and a second (`game::path::timing`): on the \
+                  owner's captures of 3.7.14.18, confirmed at most 1.18 times the prediction at the 99th centile",
     },
     Reflex {
         name: "the client's map information request",
         after: Latch::Named,
         echo: Some(Latch::Asked),
         cancelled_by: &[Latch::Placed],
-        window: Window {
-            fixed: Duration::from_millis(1_300),
-            per_step: NONE,
-        },
+        window: Window::Fixed(Duration::from_millis(1_300)),
         measure: "`main` D73, 3.7.12.12: asked 0.6 to 1.3 s after the map named, 545 to 627 ms after a door",
     },
     Reflex {
@@ -94,10 +88,7 @@ pub(crate) const REFLEXES: &[Reflex] = &[
         after: Latch::Placed,
         echo: None,
         cancelled_by: &[],
-        window: Window {
-            fixed: Duration::from_millis(500),
-            per_step: NONE,
-        },
+        window: Window::Fixed(Duration::from_millis(500)),
         measure: "`main` D77, 3.7.12.12: walks sent 1 and 50 ms after the map's information never confirmed, 100 ms \
                   and later confirmed; the journey's 533 to 549 ms after, every one confirmed",
     },
@@ -111,11 +102,12 @@ pub(crate) struct Busy {
 }
 
 impl Reflex {
-    /// Its window on `view`: per step of the walk shown, when it counts them.
-    fn window(&self, view: &View) -> Duration {
-        let steps = view.moves.shown.map_or(0, |shown| shown.steps);
-        let steps = u32::try_from(steps).unwrap_or(u32::MAX);
-        self.window.fixed + self.window.per_step.saturating_mul(steps)
+    /// Its window on `view`.
+    pub(crate) fn window(&self, view: &View) -> Duration {
+        match self.window {
+            Window::Fixed(window) => window,
+            Window::WalkShown => wait_for(view.moves.shown.map_or(Duration::ZERO, |shown| shown.walked)),
+        }
     }
 
     /// Whether it is pending on `view` at `now`, and until when.

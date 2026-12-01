@@ -30,6 +30,7 @@ impl Clock {
     }
 }
 
+/// A walk of `steps` steps shown, each taking 400 ms.
 fn shown(heard: Heard, steps: usize) -> Shown {
     Shown {
         heard,
@@ -37,6 +38,7 @@ fn shown(heard: Heard, steps: usize) -> Shown {
         to: 301,
         steps,
         map: Some(1),
+        walked: Duration::from_millis(400) * u32::try_from(steps).unwrap_or(u32::MAX),
     }
 }
 
@@ -77,16 +79,16 @@ fn a_walks_window_grows_with_its_steps_and_ends() {
     let mut clock = Clock::new();
     let mut view = View::default();
     view.moves.shown = Some(shown(clock.at(0), 4));
-    // 1 s and 0.5 s a step: 3 s for four steps.
+    // Four steps of 400 ms: one and a half times 1.6 s, and a second.
     assert_eq!(
-        calm(&view, clock.now(2_999)),
+        calm(&view, clock.now(3_399)),
         Err(Busy {
             reflex: CONFIRM,
-            until: clock.now(3_000)
+            until: clock.now(3_400)
         })
     );
     assert_eq!(
-        calm(&view, clock.now(3_000)),
+        calm(&view, clock.now(3_400)),
         Ok(()),
         "the client never confirmed: the window ends"
     );
@@ -141,9 +143,14 @@ fn the_client_draws_a_map_for_half_a_second_after_its_information() {
 #[test]
 fn every_reflex_cites_its_measure_and_ends() {
     for reflex in REFLEXES {
-        assert!(reflex.measure.contains("`main` D"), "{}", reflex.name);
-        assert!(!reflex.window.fixed.is_zero(), "{}", reflex.name);
-        assert!(reflex.window.fixed <= Duration::from_secs(5), "{}", reflex.name);
+        assert!(
+            reflex.measure.contains("`main` D") || reflex.measure.contains("captures"),
+            "{}",
+            reflex.name
+        );
+        if let Window::Fixed(window) = reflex.window {
+            assert!(!window.is_zero() && window <= Duration::from_secs(5), "{}", reflex.name);
+        }
     }
 }
 

@@ -13,6 +13,7 @@ use super::reflexes::last_rank;
 use super::{Act, Deadline, Interruption, Outcome, Poll};
 use crate::game::path::cell_path::{CellPath, PathError, Turn};
 use crate::game::path::ground::Ground;
+use crate::game::path::timing::{duration, wait_for};
 use crate::game::path::walks::{aside, walks};
 use crate::game::{Context, View};
 use crate::protocol::Request;
@@ -57,14 +58,12 @@ impl fmt::Display for WalkRefused {
     }
 }
 
-/// The deadlines of a walk (ADR 0028, the game's own table): the server shows it within 150 ms (`main` D69: 28 to
-/// 147 ms), the client confirms it once arrived, a step at most 186 ms running and 491 ms walking (D69), and the
-/// server answers the confirmation in 30 ms: half a second to be shown, then 1 s and half a second a step.
-const TO_BE_SHOWN: Duration = Duration::from_millis(500);
-const TO_ARRIVE: Duration = Duration::from_secs(1);
-const PER_STEP: Duration = Duration::from_millis(500);
-const MEASURE: &str = "`main` D69, 3.7.12.12: shown 28 to 147 ms after the request, confirmed 0.38 to 2.9 s after, a \
-                       step at most 186 ms running and 491 ms walking";
+/// The deadline of a walk (ADR 0028, the game's own table; the owner, 2026-12-01): the server shows it within 150 ms
+/// (`main` D69: 28 to 147 ms), the client confirms it once arrived and the server answers in 30 ms; so the leg's
+/// predicted duration, one and a half times it, and a second (`game::path::timing`).
+const MEASURE: &str = "the leg's predicted duration, one and a half times it and a second (`game::path::timing`): on \
+                       the owner's captures of 3.7.14.18, confirmed at most 1.18 times the prediction at the 99th \
+                       centile; shown 28 to 147 ms after the request (`main` D69)";
 
 /// A walk on `map` to the nearest of `goals`, going round `avoid` (a map's action cells, `main` D488).
 pub(crate) struct Walk {
@@ -148,9 +147,12 @@ impl Act for Walk {
     }
 
     fn deadline(&self) -> Deadline {
-        let steps = self.going.as_ref().map_or(0, |(leg, _)| leg.cells().len() - 1);
+        let walked = self
+            .going
+            .as_ref()
+            .map_or(Duration::ZERO, |(leg, _)| duration(leg.cells()));
         Deadline {
-            longest: TO_BE_SHOWN + TO_ARRIVE + PER_STEP.saturating_mul(u32::try_from(steps).unwrap_or(u32::MAX)),
+            longest: wait_for(walked),
             measure: MEASURE,
         }
     }

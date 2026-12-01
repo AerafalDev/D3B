@@ -245,6 +245,7 @@ fn walk_shown(view: &mut View, n: u64, at: Instant, steps: usize) {
         to: 310,
         steps,
         map: Some(MAP),
+        walked: Duration::from_millis(400) * u32::try_from(steps).unwrap_or(u32::MAX),
     });
 }
 
@@ -302,7 +303,7 @@ fn an_act_started_once_calm_is_refused_at_that_poll() {
 fn a_fight_while_the_client_is_busy_interrupts_the_act_and_nothing_stale_is_sent() {
     let mut game = game();
     let start = game.now();
-    // The first leg is shown as a walk of 30 steps, whose confirmation the client may take 16 s to send; a fight
+    // The first leg is shown as a walk of 30 steps, whose confirmation the client may take 19 s to send; a fight
     // starts at 1 s, its walks not latched, so the window runs on.
     game.answer(is_walk, SECOND / 5, move |view| {
         view.cell = Some(310);
@@ -396,7 +397,7 @@ fn on_a_game_of_messages_a_second_leg_waits_for_the_clients_confirmation() {
 
 #[test]
 fn an_act_not_started_waits_out_a_long_reflex_beyond_its_own_deadline() {
-    // The player's walk of 30 steps was just shown: the client may confirm it within 16 s, longer than the act's 5 s.
+    // The player's walk of 30 steps was just shown: the client may confirm it within 19 s, longer than the act's 5 s.
     let mut game = game();
     let start = game.now();
     game.at(SECOND / 10, move |view| walk_shown(view, 1, start + SECOND / 10, 30));

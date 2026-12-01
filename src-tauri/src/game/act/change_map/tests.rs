@@ -234,32 +234,26 @@ fn its_deadlines_cite_their_measure() {
 }
 
 #[test]
-fn a_map_action_at_the_end_of_a_long_walk_has_ten_seconds_from_the_map_named() {
-    // Walked from 300 to the action's cell 0: the client confirms at 9.2 s, the map is named then, the client asks
-    // 0.7 s later and draws the map: placed past 10 s after the walk's request, well within 10 s of the naming.
-    let mut game = game(Echoes {
-        confirm: None,
-        ..Echoes::default()
+fn a_map_named_long_after_the_request_has_ten_seconds_from_its_naming() {
+    // A map action at the end of a long walk: the map is named 9.5 s after the walk's request, from which `Running`
+    // counts the deadline; placing then has 10 s from the naming, not from the request.
+    let start = Instant::now();
+    let view = game(Echoes::default()).view().clone();
+    let mut action = ChangeMap::action(MAP, ground(), 0, Vec::new(), NEXT);
+    assert!(action.start(&view, start).is_ok_and(|request| request.is_some()));
+    let mut named = view;
+    named.map_id = Some(NEXT);
+    named.arrival.named = Some(crate::game::Named {
+        heard: crate::game::Heard {
+            n: 99,
+            at: start + Duration::from_millis(9_500),
+        },
+        map: NEXT,
     });
-    game.reply(is_walk, 30 * MS, |request, _| {
-        vec![shown(ME, cells_of(request).unwrap_or_default())]
-    });
-    let confirmed = Duration::from_millis(9_200);
-    game.hear(
-        confirmed,
-        Message::MapMovementConfirmRequest(game::MapMovementConfirmRequest::default()),
-    )
-    .hear(confirmed + 30 * MS, named(NEXT))
-    .hear(confirmed + 30 * MS, confirm_response());
-    let start = game.now();
-    let action = ChangeMap::action(MAP, ground(), 0, Vec::new(), NEXT);
-    assert_eq!(game.run(action, TICK), Outcome::Done);
-    let steps = cells_of(&game.sent()[0]).map_or(0, |cells| cells.len() - 1);
-    assert!(
-        steps >= 17,
-        "a walk the client may take 9.2 s to confirm: {steps} steps"
-    );
-    assert!(game.now().duration_since(start) > Duration::from_secs(10));
+    let at = start + Duration::from_millis(9_500);
+    assert_eq!(action.poll(&named, at), Poll::Pending);
+    assert_eq!(action.awaits(), "the character placed on the new map");
+    assert_eq!(action.deadline().longest, Duration::from_millis(19_500));
 }
 
 #[test]

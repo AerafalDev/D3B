@@ -105,7 +105,7 @@ pub(crate) trait Act {
 const MOST_REQUESTS: u32 = 32;
 
 /// The longest an act not started yet waits on the client: its own deadline is its requests', and a reflex's window
-/// may be longer, a walk of 56 steps confirmed within 29 s (`reflexes`). Past it, the client kept busy without end
+/// may be longer, the longest walk, about 56 steps of at most 204 ms run, confirmed within 18.2 s (`reflexes`). Past it, the client kept busy without end
 /// (the player walking on and on) ends the act with no answer (settled alone, ADR 0022).
 const MOST_GATED: Duration = Duration::from_secs(30);
 

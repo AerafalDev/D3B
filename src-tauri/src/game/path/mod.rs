@@ -5,6 +5,7 @@ pub(super) mod cell_path;
 pub(super) mod exits;
 pub(super) mod grid;
 pub(super) mod ground;
+pub(super) mod timing;
 pub(super) mod walks;
 mod world_path;
 
