@@ -30,7 +30,7 @@ export function JobSelect({ value, onChange, label }: JobSelectProps) {
       <SelectTrigger
         size="sm"
         aria-label={label}
-        className="h-[26px] w-full gap-1.5 rounded border-[#3c3c3c] bg-[#181818] px-2 text-xs data-[size=sm]:h-[26px]"
+        className="border-input bg-bar h-[26px] w-full gap-1.5 rounded px-2 text-xs data-[size=sm]:h-[26px]"
       >
         <SelectValue placeholder={t("zone.toChoose")}>
           {value !== null && chosen === undefined ? t("settings.job", { id: value }) : undefined}

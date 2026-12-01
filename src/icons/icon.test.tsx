@@ -17,19 +17,19 @@ describe("an icon", () => {
 
   it("is grey and hidden from assistive technologies, its control carrying the label", () => {
     const icon = drawn("close");
-    expect(icon.getAttribute("class")).toContain("text-[#ced0d6]");
+    expect(icon.getAttribute("class")).toContain("text-icon");
     expect(icon.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("takes its colour when it marks a problem or an offer, and not the grey", () => {
     for (const [name, tone] of [
-      ["warning", "text-[#f2c55c]"],
-      ["error", "text-[#db5c5c]"],
-      ["update", "text-[#c77d55]"],
+      ["warning", "text-warning"],
+      ["error", "text-destructive"],
+      ["update", "text-notice"],
     ] as const) {
       const classes = drawn(name).getAttribute("class") ?? "";
       expect(classes, name).toContain(tone);
-      expect(classes, name).not.toContain("text-[#ced0d6]");
+      expect(classes, name).not.toContain("text-icon");
       cleanup();
     }
   });

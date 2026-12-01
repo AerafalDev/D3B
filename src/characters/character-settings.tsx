@@ -49,7 +49,7 @@ export function CharacterSettings({ characterKey }: CharacterSettingsProps) {
             <SelectTrigger
               size="sm"
               aria-label={t("settings.blueprint")}
-              className="h-[26px] min-w-0 flex-1 gap-1.5 rounded border-[#3c3c3c] bg-[#181818] px-2 text-xs data-[size=sm]:h-[26px]"
+              className="border-input bg-bar h-[26px] min-w-0 flex-1 gap-1.5 rounded px-2 text-xs data-[size=sm]:h-[26px]"
             >
               <SelectValue>
                 {character.blueprint !== null && blueprint === undefined
@@ -109,10 +109,7 @@ function Dropped({ blueprint, dropped, onClose }: DroppedProps) {
   );
   const settings = new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(names);
   return (
-    <div
-      role="status"
-      className="flex items-start gap-2 rounded border border-[#3c3c3c] bg-[#1f2a37] px-2 py-1.5 text-xs"
-    >
+    <div role="status" className="border-input bg-focus/15 flex items-start gap-2 rounded border px-2 py-1.5 text-xs">
       <p className="min-w-0 flex-1">
         {t("settings.dropped", {
           count: dropped.length,

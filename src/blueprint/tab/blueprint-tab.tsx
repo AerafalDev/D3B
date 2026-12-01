@@ -180,7 +180,7 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
             <p className="text-text-muted text-xs">
               {whose}
               {blueprint.problems > 0 && (
-                <span className="text-[#d29922]"> · {t("library.problems", { count: blueprint.problems })}</span>
+                <span className="text-warning"> · {t("library.problems", { count: blueprint.problems })}</span>
               )}
             </p>
           </div>
@@ -204,7 +204,7 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
           <button
             type="button"
             onClick={() => void exportBlueprint(blueprint)}
-            className="hover:bg-hover focus-visible:outline-focus flex items-center gap-1.5 rounded border border-[#3c3c3c] px-3 py-1 text-xs focus-visible:outline-1 focus-visible:outline-offset-2"
+            className="hover:bg-hover focus-visible:outline-focus border-input flex items-center gap-1.5 rounded border px-3 py-1 text-xs focus-visible:outline-1 focus-visible:outline-offset-2"
           >
             <Icon name="fileExport" className="size-3.5" />
             {t("share.export")}
@@ -356,7 +356,7 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
         </div>
         <DragOverlay dropAnimation={null}>
           {dragging === null ? null : (
-            <span className="flex w-max items-center gap-2 rounded-[5px] border border-[#3c3c3c] bg-[#2a2c30] px-2 py-1 text-[13px] text-white shadow-lg">
+            <span className="border-input bg-selected flex w-max items-center gap-2 rounded-[5px] border px-2 py-1 text-[13px] text-white shadow-lg">
               {names.get(dragging) ?? dragging}
             </span>
           )}

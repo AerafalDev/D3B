@@ -18,7 +18,7 @@ import { useShortcut } from "../use-shortcut.ts";
 
 // VS Code's menus: 26 px rows, the row under the pointer in the accent blue.
 const TRIGGER = "text-text h-[22px] rounded-[4px] px-2 text-[13px] font-normal hover:bg-hover aria-expanded:bg-hover";
-const CONTENT = "min-w-60 rounded-lg border border-[#454545] bg-[#1f1f1f] p-1 shadow-xl ring-0";
+const CONTENT = "min-w-60 rounded-lg border border-overlay-edge bg-popover p-1 shadow-xl ring-0";
 const ITEM = "text-text h-[26px] rounded-[4px] pr-2 pl-7 text-[13px] focus:bg-focus focus:text-white";
 const SHORTCUT = "text-text-muted pl-8 tracking-normal group-focus/menubar-item:text-white";
 
@@ -55,7 +55,7 @@ export function MenuBar() {
             {t("shell.menu.commandPalette")}
             <MenubarShortcut className={SHORTCUT}>{shortcut("palette")}</MenubarShortcut>
           </MenubarItem>
-          <MenubarSeparator className="mx-0 my-1 bg-[#454545]" />
+          <MenubarSeparator className="bg-overlay-edge mx-0 my-1" />
           {parts.map((part) => (
             <MenubarCheckboxItem
               key={part}
@@ -67,7 +67,7 @@ export function MenuBar() {
               <MenubarShortcut className={SHORTCUT}>{shortcut(part)}</MenubarShortcut>
             </MenubarCheckboxItem>
           ))}
-          <MenubarSeparator className="mx-0 my-1 bg-[#454545]" />
+          <MenubarSeparator className="bg-overlay-edge mx-0 my-1" />
           <MenubarCheckboxItem
             className={ITEM}
             checked={advancedTools}

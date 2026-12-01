@@ -7,7 +7,7 @@ import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
 import { valueText } from "@/values/value-text.ts";
 import { addedPin, NodeEdit } from "../edit/node-options.ts";
-import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
+import { FAMILY_TONE, nodeIcon } from "../graph-look.ts";
 import type { GraphNode, SentencePart } from "./node-sentence.ts";
 import { pinClass } from "./pin-class.ts";
 import { pinLabel } from "./pin-label.ts";
@@ -90,7 +90,7 @@ export function ValueNode({ data, selected }: NodeProps<ValueNodeType>) {
         )}
       </div>
       <div className="blueprint-compact-op" aria-hidden="true">
-        {symbol ?? worded ?? <Icon size={14} strokeWidth={1.5} color={FAMILY_COLOUR[node.family ?? "value"]} />}
+        {symbol ?? worded ?? <Icon size={14} strokeWidth={1.5} className={FAMILY_TONE[node.family ?? "value"]} />}
       </div>
       {out !== undefined && (
         <div className="blueprint-row">

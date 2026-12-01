@@ -32,7 +32,7 @@ export function PlayedRow({ character, selected, now, onOpen, onForget }: Played
           aria-current={selected ? "true" : undefined}
           className={cn(
             "hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-left opacity-50 focus-visible:outline-1",
-            selected && "bg-[#2a2c30] opacity-70 hover:bg-[#2a2c30]",
+            selected && "bg-selected hover:bg-selected opacity-70",
           )}
         >
           <Avatar name={character.name} head={character.head} size="row" />

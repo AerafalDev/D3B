@@ -148,7 +148,7 @@ export function MapField({ value, onChange, who, label }: MapFieldProps) {
         }}
         onBlur={typed}
         onKeyDown={(event) => event.key === "Enter" && typed()}
-        className="focus:border-focus h-[26px] min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-white outline-0 aria-invalid:border-[#f48771]"
+        className="focus:border-focus border-input bg-bar aria-invalid:border-error h-[26px] min-w-0 rounded border px-2 text-white outline-0"
       />
       {standing.map((one) => (
         <button

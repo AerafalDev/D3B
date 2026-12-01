@@ -71,7 +71,7 @@ export function WorldView() {
                     pick(subArea.id);
                     openWorld();
                   }}
-                  className="hover:bg-hover focus-visible:outline-focus mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-[26px] text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+                  className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-[26px] text-left focus-visible:outline-1 aria-[current=true]:text-white"
                 >
                   <Icon name={subArea.drawn ? "mapPin" : "mapPinOff"} className="size-3.5" />
                   <span
@@ -95,7 +95,7 @@ export function WorldView() {
   return (
     // Focusable, so that a click anywhere in the view takes its shortcuts there.
     <div ref={undoBox} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
-      <label className="focus-within:border-focus mx-2 mb-1 flex h-[26px] items-center gap-1.5 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-xs">
+      <label className="focus-within:border-focus border-input bg-bar mx-2 mb-1 flex h-[26px] items-center gap-1.5 rounded border px-2 text-xs">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"

@@ -18,10 +18,10 @@ interface CharacterRowProps {
 // The state's dot: green exploring, amber fighting, grey waiting or unread, red lost.
 const DOT = {
   waiting: "bg-text-faint",
-  exploring: "bg-[#3fb950]",
-  fighting: "bg-[#d29922]",
+  exploring: "bg-success",
+  fighting: "bg-warning",
   off: "bg-text-faint",
-  lost: "bg-[#f85149]",
+  lost: "bg-destructive",
 } as const;
 
 /**
@@ -41,7 +41,7 @@ export function CharacterRow({ connection, view, selected, onOpen }: CharacterRo
       aria-current={selected ? "true" : undefined}
       className={cn(
         "hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-left focus-visible:outline-1",
-        selected && "bg-[#2a2c30] hover:bg-[#2a2c30]",
+        selected && "bg-selected hover:bg-selected",
       )}
     >
       <Avatar name={name} head={view?.head ?? null} size="row" />

@@ -25,7 +25,7 @@ export function RunActions({ tab }: { tab: string }) {
       <IconButton
         label={playable ? t("run.play") : t("run.chooseBlueprint")}
         onClick={playable ? run("play") : () => {}}
-        className={playable ? "text-[#3fb950]" : "opacity-40"}
+        className={playable ? "text-success" : "opacity-40"}
       >
         <Play className="size-3.5" aria-hidden="true" />
       </IconButton>

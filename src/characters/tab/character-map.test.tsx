@@ -98,6 +98,26 @@ describe("the character's map", () => {
     expect(painted.diamonds).toBe(0);
   });
 
+  it("paints with the tokens' values, so that a token it names and the page lacks is caught", async () => {
+    // The page's tokens as index.css names them (happy-dom does not inherit custom properties, so the page's style is
+    // a stand-in); a name the map misspells reads "", which a canvas ignores.
+    const tokens: Record<string, string> = {
+      "--map-floor": "#272727",
+      "--map-exit": "#1f3247",
+      "--violet": "#a371f7",
+      "--focus": "#0078d4",
+    };
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: (name: string) => tokens[name] ?? "" }));
+    const fills: string[] = [];
+    Object.defineProperty(context, "fillStyle", { configurable: true, set: (value: string) => fills.push(value) });
+    backEnd.read.mockResolvedValue({ flags: [1, 0, 1], exits: [2], elements: [] });
+    const withActor = { ...exploring, cell: 0, actors: [{ id: 7, kind: { kind: "player", name: "M" }, cell: 2 }] };
+    render(<CharacterMap view={withActor as CharacterView} />);
+    await waitFor(() => expect(painted.diamonds).toBe(2));
+    expect(fills).toEqual(["#272727", "#1f3247", "#a371f7", "#0078d4"]);
+    Reflect.deleteProperty(context, "fillStyle");
+  });
+
   it("says why it cannot be drawn when the data lacks the map", async () => {
     backEnd.read.mockRejectedValue({ kind: "noSuchMap" });
     render(<CharacterMap view={exploring} />);

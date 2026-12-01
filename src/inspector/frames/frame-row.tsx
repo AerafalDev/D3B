@@ -32,7 +32,7 @@ export function FrameRow({ frame, selected, onSelect }: FrameRowProps) {
       className={cn(
         COLUMNS,
         "hover:bg-hover focus-visible:outline-focus mx-1 h-[22px] w-[calc(100%-0.5rem)] rounded-[4px] px-2 text-left text-xs whitespace-nowrap tabular-nums focus-visible:outline-1 focus-visible:-outline-offset-1",
-        selected && "bg-[#2a2c30] hover:bg-[#2a2c30]",
+        selected && "bg-selected hover:bg-selected",
       )}
     >
       <span className="text-text-muted text-right">{frame.number}</span>

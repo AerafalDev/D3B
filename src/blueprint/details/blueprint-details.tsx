@@ -125,7 +125,7 @@ function Problems({ problems, names, graphs, node }: ProblemsProps) {
   }
   return (
     <DetailRow label={t("blueprint.details.problems")}>
-      <ul className="flex flex-col gap-1 text-[#d29922]">
+      <ul className="text-warning flex flex-col gap-1">
         {problems.map((problem, index) => (
           // A problem has no id of its own; the list is never reordered.
           // biome-ignore lint/suspicious/noArrayIndexKey: the problems' order is the file's

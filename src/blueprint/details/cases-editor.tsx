@@ -108,7 +108,7 @@ export function CasesEditor({ node, types, who, onEdit }: CasesEditorProps) {
               <X aria-hidden="true" size={14} strokeWidth={1.5} />
             </button>
           </div>
-          {given(at) && <p className="text-[#f48771]">{t("blueprint.details.caseGiven")}</p>}
+          {given(at) && <p className="text-error">{t("blueprint.details.caseGiven")}</p>}
         </div>
       ))}
       <div className="flex items-center gap-1">

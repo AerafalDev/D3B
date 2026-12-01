@@ -215,7 +215,7 @@ export function WorldTab() {
         {choosing !== null && (
           <div
             role="status"
-            className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-lg border border-[#39c5bb88] bg-[#1b1c1f] py-1.5 pr-2 pl-3 text-xs whitespace-nowrap shadow-[0_6px_20px_rgb(0_0_0/45%)]"
+            className="border-teal/50 bg-popover shadow-float absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-lg border py-1.5 pr-2 pl-3 text-xs whitespace-nowrap"
           >
             <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
             {t(choosing.kind === "map" ? "world.choosing.bannerMap" : "world.choosing.banner", { who: choosing.who })}
@@ -228,7 +228,7 @@ export function WorldTab() {
         {open !== undefined && (
           <section
             aria-live="polite"
-            className="pointer-events-none absolute top-3 left-3 flex max-w-[min(280px,calc(50%-4.5rem))] flex-col gap-0.5 rounded-md border border-[#2b2b2b] bg-[#181818d9] px-2.5 py-1.5 text-xs"
+            className="border-border bg-bar/85 pointer-events-none absolute top-3 left-3 flex max-w-[min(280px,calc(50%-4.5rem))] flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-xs"
           >
             <h2 className="truncate font-medium text-white">{open.name}</h2>
             <p className="text-text-muted text-[11px]">
@@ -239,7 +239,7 @@ export function WorldTab() {
         {subArea !== undefined && (
           <section
             aria-live="polite"
-            className="pointer-events-none absolute top-3 left-3 flex max-w-[280px] flex-col gap-0.5 rounded-md border border-[#2b2b2b] bg-[#181818d9] px-2.5 py-1.5 text-xs"
+            className="border-border bg-bar/85 pointer-events-none absolute top-3 left-3 flex max-w-[280px] flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-xs"
           >
             <h2 className="font-medium text-white">{named(subArea.name, i18n.language)}</h2>
             <p className="text-text-muted text-[11px]">

@@ -108,7 +108,7 @@ export function ItemField({ value, onChange, label }: ItemFieldProps) {
             setQuery("");
           }
         }}
-        className="focus:border-focus h-[26px] min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-white outline-0"
+        className="focus:border-focus border-input bg-bar h-[26px] min-w-0 rounded border px-2 text-white outline-0"
       />
       <span aria-live="polite" className="text-text-muted">
         {query.trim() !== "" && found !== null && t("values.found", { count: found.length })}

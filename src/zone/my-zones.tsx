@@ -106,9 +106,9 @@ export function MyZones({ query }: MyZonesProps) {
                           setRenaming(zone.id);
                         }
                       }}
-                      className="hover:bg-hover focus-visible:outline-focus mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-3 text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+                      className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-3 text-left focus-visible:outline-1 aria-[current=true]:text-white"
                     >
-                      <Icon name="mapPin" className="size-3.5 text-[#e2a33a]" />
+                      <Icon name="mapPin" className="text-amber size-3.5" />
                       <span className="min-w-0 flex-1 truncate">{zone.name}</span>
                       <span className="text-text-faint text-[11px] whitespace-nowrap">
                         {t("world.maps", { count: zone.maps.length })}
@@ -162,7 +162,7 @@ function Renaming({ zone, done }: { zone: MyZone; done: () => void }) {
           done();
         }
       }}
-      className="border-focus mx-1 h-6 w-[calc(100%-0.5rem)] rounded-[5px] border bg-[#181818] px-2 text-[13px] outline-0"
+      className="border-focus bg-bar mx-1 h-6 w-[calc(100%-0.5rem)] rounded-[5px] border px-2 text-[13px] outline-0"
     />
   );
 }

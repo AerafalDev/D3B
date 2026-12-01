@@ -46,7 +46,7 @@ function rowsOf(json: string | null): Row[] {
 }
 
 const FIELD =
-  "h-[26px] w-[44px] rounded border border-[#3c3c3c] bg-[#181818] px-1 text-right text-xs text-white tabular-nums outline-0 focus:border-focus aria-invalid:border-[#f48771]";
+  "h-[26px] w-[44px] rounded border border-input bg-bar px-1 text-right text-xs text-white tabular-nums outline-0 focus:border-focus aria-invalid:border-error";
 
 interface LevelProps {
   level: number;
@@ -217,7 +217,7 @@ export function RangesTable({ variable, value, onChange, who, label }: RangesTab
             {t("values.rangesNothing", { from, to })}
           </p>
         ))}
-      {crossed.size > 0 && <p className="text-[#f48771]">{t("values.rangesOverlap")}</p>}
+      {crossed.size > 0 && <p className="text-error">{t("values.rangesOverlap")}</p>}
       {highest < TOP_LEVEL && (
         <div className="flex items-center gap-1">
           <Plus aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-muted shrink-0" />
@@ -249,23 +249,23 @@ export function RangesTable({ variable, value, onChange, who, label }: RangesTab
         }}
         rows={3}
         className={cn(
-          "focus:border-focus min-h-[52px] rounded border border-[#3c3c3c] bg-[#181818] px-2 py-1 text-white outline-0",
-          said !== null && "border-[#f48771]",
+          "focus:border-focus border-input bg-bar min-h-[52px] rounded border px-2 py-1 text-white outline-0",
+          said !== null && "border-error",
         )}
       />
-      {said !== null && <p className="text-[#f48771]">{said}</p>}
+      {said !== null && <p className="text-error">{said}</p>}
       <div className="flex gap-1.5">
         <button
           type="button"
           onClick={() => void replace()}
-          className="hover:bg-hover focus-visible:outline-focus rounded border border-[#3c3c3c] px-2 py-0.5 focus-visible:outline-1"
+          className="hover:bg-hover focus-visible:outline-focus border-input rounded border px-2 py-0.5 focus-visible:outline-1"
         >
           {t("values.rangesReplace")}
         </button>
         <button
           type="button"
           onClick={() => void copy()}
-          className="hover:bg-hover focus-visible:outline-focus rounded border border-[#3c3c3c] px-2 py-0.5 focus-visible:outline-1"
+          className="hover:bg-hover focus-visible:outline-focus border-input rounded border px-2 py-0.5 focus-visible:outline-1"
         >
           {t("values.rangesCopy")}
         </button>

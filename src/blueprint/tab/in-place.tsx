@@ -87,7 +87,7 @@ export function InPlace({ value, label, blank, multiline = false, onSave, classN
       }
     },
     className: cn(
-      "focus:border-focus -mx-1 w-full min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-1 outline-0",
+      "focus:border-focus border-input bg-bar -mx-1 w-full min-w-0 rounded border px-1 outline-0",
       className,
     ),
   };
