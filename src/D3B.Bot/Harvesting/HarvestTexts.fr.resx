@@ -395,6 +395,12 @@
   <data name="OrderHelp" xml:space="preserve">
     <value>Sur chaque carte ; les autres ressources de la carte suivent. Un métier après l\'autre : le métier récolté le moins récemment d\'abord, et les zones choisies par l\'activité sont réparties entre les métiers.</value>
   </data>
+  <data name="CurrentTierOnly" xml:space="preserve">
+    <value>Palier actuel et au-dessus seulement</value>
+  </data>
+  <data name="CurrentTierOnlyHelp" xml:space="preserve">
+    <value>Chaque métier ne récolte que ses ressources du plus haut niveau que le sien atteint, et au-dessus, en suivant son niveau à mesure qu'il monte, pour que le personnage aille où poussent ses meilleures. Les ressources de Base sont toutes gardées.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Au plus près</value>
   </data>

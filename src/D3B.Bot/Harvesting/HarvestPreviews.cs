@@ -124,7 +124,7 @@ public sealed class HarvestPreviews
         // What the bots saw and learned only grows: their counts tell a preview reckoned before.
         var who = string.Join(';', players.Select(player => $"{player.Name}:{player.Level}:{string.Join(',', player.JobLevels.OrderBy(job => job.Key).Select(job => $"{job.Key}={job.Value}"))}"));
 
-        return $"{settings.Mode}|{string.Join(',', settings.Jobs)}|{string.Join(',', settings.Excluded)}|{settings.Order}|{string.Join(',', settings.Resources)}|"
+        return $"{settings.Mode}|{string.Join(',', settings.Jobs)}|{string.Join(',', settings.Excluded)}|{settings.Order}|{settings.CurrentTierOnly}|{string.Join(',', settings.Resources)}|"
             + $"{settings.Place}|{settings.SafeLevel}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{settings.IsolatedMaps}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is HarvestPlace.Zone)}|{who}|{_sightings.Count}|{_graphics.Count}";
     }
 
@@ -156,11 +156,12 @@ public sealed class HarvestPreviews
         return preview;
     }
 
-    private PlaceCandidate? PlaceFor(IEnumerable<HarvestTarget> targets, PreviewPlayer player, bool safeLevel, bool isolatedMaps)
+    private PlaceCandidate? PlaceFor(IEnumerable<HarvestTarget> targets, PreviewPlayer player, HarvestSettings settings)
     {
         var reachable = _reachable.Value;
+        var currentTierOnly = settings.Mode is HarvestMode.ByProfession && settings.CurrentTierOnly;
 
-        return AutomaticPlace.Rank(targets, player.Level, player.JobLevels, safeLevel, isolatedMaps, _world.Atlas, _world.Graph, _places, _graphics)
+        return AutomaticPlace.Rank(targets, player.Level, player.JobLevels, settings.SafeLevel, settings.IsolatedMaps, _world.Atlas, _world.Graph, _places, _graphics, currentTierOnly)
             .FirstOrDefault(candidate => reachable.Contains(candidate.SubAreaId));
     }
 
@@ -186,7 +187,7 @@ public sealed class HarvestPreviews
                     continue;
                 }
 
-                if (PlaceFor(targets, player, settings.SafeLevel, settings.IsolatedMaps) is not { } place)
+                if (PlaceFor(targets, player, settings) is not { } place)
                 {
                     notes.Add(new PreviewPlayerNote(player.Name, GameText.Of(HarvestTexts.Text("PlaceNone"))));
 

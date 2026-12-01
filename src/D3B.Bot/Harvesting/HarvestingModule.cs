@@ -65,6 +65,10 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("OrderHelp"))
             .Advanced()
             .VisibleWhen(s => s.Mode is HarvestMode.ByProfession);
+        settings.Flag(s => s.CurrentTierOnly, HarvestTexts.Text("CurrentTierOnly"))
+            .Help(HarvestTexts.Text("CurrentTierOnlyHelp"))
+            .Advanced()
+            .VisibleWhen(s => s.Mode is HarvestMode.ByProfession);
         settings.Resources(s => s.Resources, HarvestTexts.Text("Resources"))
             .Ordered()
             .Help(HarvestTexts.Text("ResourcesHelp"))

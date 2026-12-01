@@ -395,6 +395,12 @@
   <data name="OrderHelp" xml:space="preserve">
     <value>En cada mapa; los demás recursos del mapa van después. Por turnos: primero el oficio recolectado hace más tiempo, y las zonas que elige la actividad se reparten entre los oficios.</value>
   </data>
+  <data name="CurrentTierOnly" xml:space="preserve">
+    <value>Solo el nivel actual y superiores</value>
+  </data>
+  <data name="CurrentTierOnlyHelp" xml:space="preserve">
+    <value>Cada oficio solo recolecta sus recursos del nivel más alto que alcanza el suyo, y superiores, siguiendo su nivel a medida que sube, para que el personaje vaya donde crecen los mejores. Los recursos de Base se conservan todos.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>El más cercano primero</value>
   </data>

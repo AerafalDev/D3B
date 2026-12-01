@@ -153,6 +153,28 @@ public sealed class AutomaticPlaceTests : IAsyncDisposable
     }
 
     [Fact]
+    public void TheCurrentTierAloneCountsNothingBelowItAndMakesTheProfessionsTopItsTiers()
+    {
+        // The forest's ten maps list the ash, of level 1, the grove's four the chestnut, of level 20.
+        using var world = new SmallWorld([.. Enumerable.Range(1, 14).Select(id => ((long)id, id <= 10 ? Forest : Grove))], [(Forest, [TestPlay.Ash]), (Grove, [TestPlay.Chestnut])]);
+        var graphics = new GraphicSkills();
+
+        // Every tier counted, the forest's ash outweighs the grove's chestnut for a lumberjack of 20.
+        Assert.Equal([Forest, Grove], world.Rank(graphics, isolatedMaps: false, lumberjack: 20).Select(candidate => candidate.SubAreaId));
+
+        var tiered = world.Reckon(graphics, isolatedMaps: false, lumberjack: 20, currentTierOnly: true);
+
+        Assert.Equal([Grove], tiered.Candidates.Select(candidate => candidate.SubAreaId));
+        Assert.Equal(Grove, tiered.Tops[TestPlay.Lumberjack]);
+
+        // Below the chestnut's level the ash is the tier, and the forest the place.
+        var below = world.Reckon(graphics, isolatedMaps: false, lumberjack: 19, currentTierOnly: true);
+
+        Assert.Equal([Forest], below.Candidates.Select(candidate => candidate.SubAreaId));
+        Assert.Equal(Forest, below.Tops[TestPlay.Lumberjack]);
+    }
+
+    [Fact]
     public void NothingTheCharacterCanHarvestAtItsLevelsLeavesNoPlace()
     {
         Assert.Empty(Rank(new HarvestSettings { Resources = [TestPlay.Chestnut], Place = HarvestPlace.Automatic }, 50, 1));
@@ -279,11 +301,11 @@ public sealed class AutomaticPlaceTests : IAsyncDisposable
             return Reckon(graphics, isolatedMaps, lumberjack).Candidates;
         }
 
-        public PlaceRanking Reckon(GraphicSkills graphics, bool isolatedMaps, int lumberjack = 1)
+        public PlaceRanking Reckon(GraphicSkills graphics, bool isolatedMaps, int lumberjack = 1, bool currentTierOnly = false)
         {
             var settings = Lumberjack(safeLevel: false);
 
-            return AutomaticPlace.Reckon(HarvestZone.TargetsOf(settings, _play.Tables.Jobs).Values, 50, new Dictionary<int, int> { [TestPlay.Lumberjack] = lumberjack }, false, isolatedMaps, _atlas, _graph, _places, graphics);
+            return AutomaticPlace.Reckon(HarvestZone.TargetsOf(settings, _play.Tables.Jobs).Values, 50, new Dictionary<int, int> { [TestPlay.Lumberjack] = lumberjack }, false, isolatedMaps, _atlas, _graph, _places, graphics, currentTierOnly);
         }
 
         public void Dispose()

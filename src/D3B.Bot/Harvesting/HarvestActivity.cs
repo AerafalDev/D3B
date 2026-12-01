@@ -226,7 +226,7 @@ public sealed class HarvestActivity : BotActivity
 
     private static bool HasWanted(HarvestZone zone, CharacterState state)
     {
-        return state.Elements.Values.Any(element => element.EnabledSkills.Any(skill => zone.Targets.TryGetValue(skill.SkillId, out var target) && LevelOf(state, target.JobId) >= target.Level));
+        return state.Elements.Values.Any(element => element.EnabledSkills.Any(skill => zone.CanUse(skill.SkillId, job => LevelOf(state, job))));
     }
 
     private static void Leave(HarvestTour tour, long mapId, bool inZone)
@@ -638,7 +638,7 @@ public sealed class HarvestActivity : BotActivity
         var state = context.State;
         var levels = state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level);
 
-        return AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics);
+        return AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics, CurrentTierOnly());
     }
 
     // Every zone of the rotation would wait, even hurried: the next richest sub-areas it lacks lengthen it, once a run, so that the
@@ -673,6 +673,11 @@ public sealed class HarvestActivity : BotActivity
             BotLog.RotationLengthened(context.Log, context.State.Key.CharacterId, added.Count, added);
 
         return added.Count > 0;
+    }
+
+    private bool CurrentTierOnly()
+    {
+        return _settings.Mode is HarvestMode.ByProfession && _settings.CurrentTierOnly;
     }
 
     private FrozenSet<int> DepositedItems()
@@ -802,12 +807,16 @@ public sealed class HarvestActivity : BotActivity
 
     private List<(int ElementId, HarvestTarget Target)> Candidates(BotContext context, HarvestZone zone, CharacterState state)
     {
-        return MapHarvest.Candidates(context, TargetsOf(zone), state, _skipped);
+        return MapHarvest.Candidates(context, TargetsOf(zone, state), state, _skipped);
     }
 
-    private FrozenDictionary<int, HarvestTarget> TargetsOf(HarvestZone zone)
+    // The zone's skills in the activity's order, those below their professions' current tiers at the character's levels now left
+    // out (D599), so that neither the map nor a journey stops for one.
+    private FrozenDictionary<int, HarvestTarget> TargetsOf(HarvestZone zone, CharacterState state)
     {
-        return _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
+        var targets = _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
+
+        return zone.Floor(targets, job => LevelOf(state, job));
     }
 
     private async Task GoOnAsync(BotContext context, HarvestRotationZone current, CancellationToken cancellationToken)
@@ -846,7 +855,7 @@ public sealed class HarvestActivity : BotActivity
         // information, with a list of its own, so that nothing is left skipped for the map the character stands on.
         bool Harvestable(CharacterState crossed)
         {
-            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TargetsOf(zone), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
+            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TargetsOf(zone, crossed), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
                 return false;
 
             // Out of the zone, a map crossed already in this tour is harvested again only where the journey stopped for it.
@@ -859,7 +868,7 @@ public sealed class HarvestActivity : BotActivity
         // The map the journey is about to leave holds a wanted element that grew back since the character came: it stays for it (D495).
         bool Regrown(CharacterState came, CharacterState now)
         {
-            if (!MapHarvest.Regrown(context, TargetsOf(zone), came, now))
+            if (!MapHarvest.Regrown(context, TargetsOf(zone, now), came, now))
                 return false;
 
             _regrownOn = now.MapId;
@@ -1055,7 +1064,7 @@ public sealed class HarvestActivity : BotActivity
         if (state.MapId is not { } mapId || VertexOf(context, state) is not { } here)
             return;
 
-        foreach (var other in MapHarvest.OtherZones(context, TargetsOf(zone), state))
+        foreach (var other in MapHarvest.OtherZones(context, TargetsOf(zone, state), state))
         {
             if (!_graph.TryGetVertex(mapId, other, out var vertex))
             {
@@ -1085,7 +1094,7 @@ public sealed class HarvestActivity : BotActivity
     {
         var state = context.State;
 
-        if (VertexOf(context, state) is not { } here || MapHarvest.OtherLevel(context, TargetsOf(zone), state) is not { } level)
+        if (VertexOf(context, state) is not { } here || MapHarvest.OtherLevel(context, TargetsOf(zone, state), state) is not { } level)
             return;
 
         // The way back onto the map is one more change: the detour costs no more than a zone's (D425).

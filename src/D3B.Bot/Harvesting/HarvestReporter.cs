@@ -140,7 +140,7 @@ internal sealed class HarvestReporter
             {
                 MapId = state.MapId,
                 TargetElementId = target,
-                WantedElementIds = [.. state.Elements.Values.Where(element => element.EnabledSkills.Any(skill => zone.Targets.ContainsKey(skill.SkillId))).Select(element => element.ElementId)],
+                WantedElementIds = [.. state.Elements.Values.Where(element => element.EnabledSkills.Any(skill => zone.Targets.ContainsKey(skill.SkillId) && !zone.IsOutgrown(skill.SkillId, job => MapHarvest.LevelOf(state, job)))).Select(element => element.ElementId)],
                 NextMapId = next,
                 Zone = tour.Maps(zone),
             },
