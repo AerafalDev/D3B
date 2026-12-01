@@ -111,3 +111,9 @@ online (2026-11-17), measured below. Not measured yet:
 6. write `{"schema": 9}` in `settings.json` and restart: a notification says the file is kept as it is and why,
    and Advanced tools are off; turn them on: a notification says the setting holds until D3B closes and why, and
    the file is unchanged.
+
+## Settings by block (ADR 0060)
+
+**A character's settings by block** ([bot.md](../bot.md#in-the-app)), on Windows x64: (1) a character running
+Récolte automatique: Zone first, then « BANQUE » above Banque à, Banque and Garder, no « Avancé »; (2) switch it to
+Chasse: the same block, its values kept; (3) a screen reader names the group « Banque ».

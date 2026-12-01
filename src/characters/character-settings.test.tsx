@@ -52,9 +52,9 @@ const HARVEST: BlueprintSummary_Serialize = {
   problems: 0,
   variables: [
     variable("zone", "zone", null),
-    variable("pods", "percentage", "90", [10, 100]),
-    variable("bank", "bank", '"nearest"'),
-    variable("keep", "items", '"none"'),
+    { ...variable("pods", "percentage", "90", [10, 100]), block: "bank" },
+    { ...variable("bank", "bank", '"nearest"'), block: "bank" },
+    { ...variable("keep", "items", '"none"'), block: "bank" },
     { ...variable("goal", "number", "0"), perCharacter: false },
   ],
 };
@@ -175,6 +175,7 @@ describe("a character's blueprint and settings", () => {
   it("shows the settings set per character by their names, a bank and items waiting for step 5", async () => {
     await shown("automatic-harvest");
     for (const name of ["Zone", "Banque à", "Banque", "Garder"]) {
+      // The setting's name, not the block's legend, which says « Banque » too.
       expect(screen.getByText(name, { selector: "span" })).toBeTruthy();
     }
     expect(screen.queryByText("goal")).toBeNull();
@@ -184,6 +185,38 @@ describe("a character's blueprint and settings", () => {
     expect(screen.getAllByText("étape 5")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Ouvrir le blueprint" }));
     expect(editors.opened).toEqual(["blueprint:automatic-harvest"]);
+  });
+
+  it("shows the blueprint's own settings, then each block's under its name", async () => {
+    await shown("automatic-harvest");
+    const bank = screen.getByRole("group", { name: "Banque" });
+    expect(bank.textContent).toContain("Banque à");
+    expect(bank.textContent).not.toContain("Zone");
+    expect(screen.queryByRole("button", { name: /Avancé/ })).toBeNull();
+  });
+
+  it("folds a block's advanced settings, and unfolds them while one holds the character's own value", async () => {
+    const advanced: BlueprintSummary_Serialize = {
+      ...HARVEST,
+      variables: [...HARVEST.variables, { ...variable("spare", "number", "2"), block: "bank", advanced: true }],
+    };
+    useLibrary.setState({ blueprints: [advanced, MINE, JOBS] });
+    await shown("automatic-harvest");
+    const fold = screen.getByRole("button", { name: "Avancé (1)" });
+    expect(fold.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("textbox", { name: "spare" })).toBeNull();
+    fireEvent.click(fold);
+    expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
+    cleanup();
+    await shown("automatic-harvest", { spare: "5" });
+    const held = screen.getByRole("button", { name: "Avancé (1)" });
+    expect([held.getAttribute("aria-expanded"), held.getAttribute("aria-disabled")]).toEqual(["true", "true"]);
+    fireEvent.click(held);
+    expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
+    // Back to the blueprint's value: the row stays where the player is.
+    await act(async () => usePlayed.setState({ played: [kalyx("automatic-harvest", {}, [])] }));
+    expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Avancé (1)" }).getAttribute("aria-disabled")).toBe("false");
   });
 
   it("marks the character's own value, and its reset sends none", async () => {
