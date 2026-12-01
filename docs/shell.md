@@ -32,7 +32,8 @@ Every choice among the game's data takes one picker (U4, the owner's mock-up of 
 searched by name, in groups, each line with its icon and detail, walked by the arrows, chosen by Enter or a click,
 closed by Escape, scrolling whatever its length (`main`'s #468, a picker that stopped at about fifteen entries).
 The caller filters its groups by the text typed, or asks the back end with it. Today the item, the zone and the
-profession settings; the monsters, NPCs, routes and cells take it as they come, and the graph's node picker its list.
+profession settings, and the graph's node picker, which opens its list (`PickerSearch`) where the node goes; the
+monsters, NPCs, routes and cells take it as they come.
 A dialog stays for a confirmation, and a menu (`Select`) for a few fixed choices: a variable's type, a Switch's
 cases, a character's blueprint.
 

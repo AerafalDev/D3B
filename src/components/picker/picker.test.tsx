@@ -4,7 +4,8 @@ import { useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { initI18n } from "@/i18n/i18n.ts";
-import { Picker, type PickerGroup } from "./picker.tsx";
+import { Picker } from "./picker.tsx";
+import type { PickerGroup } from "./picker-search.tsx";
 
 /** A picker over `count` monsters, filtered by name as a caller does, and what it chose. */
 function Monsters({ count, onChosen, empty }: { count: number; onChosen: (id: number) => void; empty?: boolean }) {

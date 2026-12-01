@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { openWorld } from "@/atlas/open-world.ts";
 import { findSubArea, useWorld } from "@/atlas/world-store.ts";
 import { folded, worldTree } from "@/atlas/world-tree.ts";
-import { Picker, type PickerGroup } from "@/components/picker/picker.tsx";
+import { Picker } from "@/components/picker/picker.tsx";
+import type { PickerGroup } from "@/components/picker/picker-search.tsx";
 import { named } from "@/lib/names.ts";
 import { useZones } from "@/zone/zones-store.ts";
 
