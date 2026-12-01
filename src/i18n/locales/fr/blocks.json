@@ -1,0 +1,19 @@
+{
+  "bank": {
+    "name": "Banque"
+  },
+  "settings": {
+    "pods": {
+      "name": "Banque à",
+      "help": "La part des pods à laquelle le personnage va à la banque."
+    },
+    "bank": {
+      "name": "Banque",
+      "help": "Où déposer."
+    },
+    "keep": {
+      "name": "Garder",
+      "help": "Ce qui reste dans le sac à la banque."
+    }
+  }
+}

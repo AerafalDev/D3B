@@ -1804,6 +1804,13 @@ export type VariableView_Deserialize = {
 	perCharacter: boolean,
 	memory: boolean,
 	help: string,
+	/**
+	 *  The block it is a setting of (ADR 0060), when its blueprint holds that block whole and as declared; a given
+	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
+	 */
+	block?: string | null,
+	/**  Under « Avancé », folded while it holds its default; omitted for no. */
+	advanced?: boolean,
 };
 
 /**  A variable of a blueprint, as the Library's preview shows it. */
@@ -1824,6 +1831,13 @@ export type VariableView_Serialize = {
 	perCharacter: boolean,
 	memory: boolean,
 	help: string,
+	/**
+	 *  The block it is a setting of (ADR 0060), when its blueprint holds that block whole and as declared; a given
+	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
+	 */
+	block?: string,
+	/**  Under « Avancé », folded while it holds its default; omitted for no. */
+	advanced?: boolean,
 };
 
 /**  A wire by its ends, `[node, pin]` each. */

@@ -1,0 +1,19 @@
+{
+  "bank": {
+    "name": "Bank"
+  },
+  "settings": {
+    "pods": {
+      "name": "Zur Bank bei",
+      "help": "Der Anteil der Pods, bei dem der Charakter zur Bank geht."
+    },
+    "bank": {
+      "name": "Bank",
+      "help": "Wo eingelagert wird."
+    },
+    "keep": {
+      "name": "Behalten",
+      "help": "Was bei der Bank in der Tasche bleibt."
+    }
+  }
+}

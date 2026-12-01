@@ -77,6 +77,15 @@ pub struct VariableView {
     pub per_character: bool,
     pub memory: bool,
     pub help: String,
+    /// The block it is a setting of (ADR 0060), when its blueprint holds that block whole and as declared; a given
+    /// blueprint's words for it are then the block's, `blocks.settings.<variable>`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub block: Option<String>,
+    /// Under « Avancé », folded while it holds its default; omitted for no.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[specta(optional)]
+    pub advanced: bool,
 }
 
 /// What a copy is based on.
@@ -213,23 +222,28 @@ fn summary(blueprint: &Blueprint, given: bool) -> BlueprintSummary {
         variables: blueprint
             .variables
             .iter()
-            .map(|variable| VariableView {
-                id: variable.id.0.clone(),
-                name: variable.name.clone(),
-                value_type: serde_json::to_value(variable.value_type)
-                    .ok()
-                    .and_then(|value| value.as_str().map(str::to_owned))
-                    .unwrap_or_default(),
-                list: variable.list,
-                ranges: variable.ranges,
-                default: (!variable.default.is_null()).then(|| variable.default.to_string()),
-                // Bounds a file can hold beyond a 32-bit number read as its ends.
-                bounds: variable.bounds.map(|bounds| {
-                    bounds.map(|end| i32::try_from(end).unwrap_or(if end < 0 { i32::MIN } else { i32::MAX }))
-                }),
-                per_character: variable.per_character,
-                memory: variable.memory,
-                help: variable.help.clone(),
+            .map(|variable| {
+                let setting = bot::held_in(&blueprint.variables, variable);
+                VariableView {
+                    id: variable.id.0.clone(),
+                    name: variable.name.clone(),
+                    value_type: serde_json::to_value(variable.value_type)
+                        .ok()
+                        .and_then(|value| value.as_str().map(str::to_owned))
+                        .unwrap_or_default(),
+                    list: variable.list,
+                    ranges: variable.ranges,
+                    default: (!variable.default.is_null()).then(|| variable.default.to_string()),
+                    // Bounds a file can hold beyond a 32-bit number read as its ends.
+                    bounds: variable.bounds.map(|bounds| {
+                        bounds.map(|end| i32::try_from(end).unwrap_or(if end < 0 { i32::MIN } else { i32::MAX }))
+                    }),
+                    per_character: variable.per_character,
+                    memory: variable.memory,
+                    help: variable.help.clone(),
+                    block: setting.map(|(block, _)| block.id.to_owned()),
+                    advanced: setting.is_some_and(|(_, setting)| setting.advanced),
+                }
             })
             .collect(),
     }
@@ -571,6 +585,37 @@ pub async fn import_shared(path: String, files: tauri::State<'_, PlayersFiles>) 
 mod tests {
     use super::*;
     use crate::storage::tests::Folder;
+
+    #[test]
+    fn a_variable_says_its_block_only_while_its_blueprint_holds_the_block_as_declared() {
+        let given = bot::given().unwrap_or_else(|error| panic!("{error}"));
+        let harvest = given.first().unwrap_or_else(|| panic!("D3B ships blueprints"));
+        let blocks = |blueprint: &Blueprint| -> Vec<(String, Option<String>)> {
+            summary(blueprint, true)
+                .variables
+                .into_iter()
+                .map(|variable| (variable.id, variable.block))
+                .collect()
+        };
+        let bank = Some("bank".to_owned());
+        assert_eq!(
+            blocks(harvest),
+            [
+                ("zone".to_owned(), None),
+                ("pods".to_owned(), bank.clone()),
+                ("bank".to_owned(), bank.clone()),
+                ("keep".to_owned(), bank),
+            ]
+        );
+        let mut changed = harvest.clone();
+        for variable in changed.variables.iter_mut().filter(|it| it.id.0 == "pods") {
+            variable.default = serde_json::json!(70);
+        }
+        assert!(
+            blocks(&changed).iter().all(|(_, block)| block.is_none()),
+            "a copy's own settings"
+        );
+    }
 
     fn texts(name: &str) -> CopyTexts {
         let zone = VariableTexts {

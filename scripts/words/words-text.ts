@@ -24,9 +24,9 @@ export interface Refused {
   reason: string;
 }
 
-// The areas whose words are data rather than labels: the nodes' sentences and the bundled blueprints' variables, read
+// The areas whose words are data rather than labels: the nodes' sentences, the bundled blueprints' and the blocks' settings, read
 // by keys built at run time, which `common` cannot serve.
-const DATA_AREAS = new Set(["nodes", "given"]);
+const DATA_AREAS = new Set(["nodes", "given", "blocks"]);
 
 // A short label, the kind written once in `common`: three words at most and no interpolation; a sentence stays its
 // context's, where the same text may later change on its own.

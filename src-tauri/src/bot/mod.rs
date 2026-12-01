@@ -3,6 +3,7 @@
 //! from running, against the catalogue of the nodes it may hold, one file per family (`catalogue/`). The player's files
 //! are `storage`'s; the runtime, one behaviour per kind (ADR 0017), is `run`.
 
+mod blocks;
 mod blueprint;
 mod catalogue;
 mod copy;
@@ -32,6 +33,7 @@ pub(crate) mod run;
 mod schema;
 mod variable;
 
+pub(crate) use blocks::held_in;
 pub(crate) use blueprint::{Blueprint, Does, End, Graph, Id, Mode, Node, Options, Parameter, Wire};
 pub(crate) use catalogue::{Carries, Family, Side, Takes, kind};
 pub(crate) use copy::{Texts, copy, id_for};
