@@ -15,7 +15,7 @@ const street = { id: 10, at: [5, -18], world: 1, subArea: null };
 const inside = { id: 11, at: [5, -18], world: 1, subArea: null };
 const wheat = {
   id: 289,
-  name: { fr: "Blé", en: "Wheat", de: "Wheat", es: "Wheat", pt: "Wheat" },
+  name: { fr: "Blé", en: "Wheat", de: "Weizen", es: "Trigo", pt: "Trigo" },
   level: 1,
   kind: { fr: "", en: "", de: "", es: "", pt: "" },
   icon: null,
@@ -57,6 +57,8 @@ describe("a value from the words typed for it, and back", () => {
   it("takes an item by its whole name only, or its id", async () => {
     backEnd.findItems.mockResolvedValue([wheat]);
     expect(await fromWords("item", false, "blé")).toBe(289);
+    // In any language the data names it in, as the field writes it in the player's.
+    expect(await fromWords("item", false, "weizen")).toBe(289);
     expect(await fromWords("item", false, "bl")).toBeNull();
     expect(await fromWords("item", false, "400")).toBe(400);
   });

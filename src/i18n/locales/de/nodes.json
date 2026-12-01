@@ -25,7 +25,7 @@
       "description": "Eine Aktion endet mit Fehlgeschlagen, und ihr Ausgang Fehlgeschlagen führt nirgendwohin. Ohne dieses Ereignis hält der Charakter an, blockiert mit dem Grund."
     },
     "go_to_zone": {
-      "sentence": "Zu {{zone}} gehen",
+      "sentence": "Zur Zone: {{zone}}",
       "description": "Geht in die Zone."
     },
     "harvest_until": {
@@ -33,7 +33,7 @@
       "description": "Erntet die gewählten Ressourcen in der Zone, bis die Pods den Schwellenwert erreichen."
     },
     "go_to_bank": {
-      "sentence": "Zu {{bank}} gehen",
+      "sentence": "Zur Bank: {{bank}}",
       "description": "Geht zur Bank."
     },
     "deposit_all_but": {

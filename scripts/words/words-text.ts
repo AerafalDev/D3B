@@ -40,7 +40,8 @@ const NESTED = /^\$t\([\w.-]+\)$/;
 const VOUS = /(?<![\p{L}\p{N}_])(?:vous|votre|vos|veuillez)(?![\p{L}\p{N}_])/iu;
 // The other languages' formal address, which the interface never uses (the owner, 2026-12-01: « du », « tú » and
 // « você », as the French « tu »): German's capitalised « Sie » and its forms, Spanish's « usted », Portuguese's « o
-// senhor ». German's are told by their capital, a « sie » for « they » being lower case inside a sentence.
+// senhor ». German's are told by their capital, a « sie » for « they » being lower case inside a sentence; one that
+// opens a sentence (« Sie wurde gelöscht. ») is capitalised too and refused alike, so the German says it otherwise.
 const FORMAL: Record<string, { pattern: RegExp; informal: string }> = {
   de: { pattern: /(?<![\p{L}\p{N}_])(?:Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)(?![\p{L}\p{N}_])/u, informal: "du" },
   es: { pattern: /(?<![\p{L}\p{N}_])(?:usted|ustedes)(?![\p{L}\p{N}_])/iu, informal: "tú" },

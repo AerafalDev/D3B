@@ -19,7 +19,7 @@
   "resources": "$t(common.resources)",
   "stale": "Einige Werte sind womöglich veraltet: Frames gingen verloren.",
   "map": "Die Karte des Charakters",
-  "waiting": "Warte, bis der Charakter das Spiel betritt…",
+  "waiting": "Warten, bis der Charakter das Spiel betritt…",
   "closed": "Diese Verbindung wurde geschlossen.",
   "off": {
     "unmapped": "Der Build dieser Verbindung hat keine Zuordnungen: Das Protokoll wird nicht gelesen.",

@@ -69,6 +69,8 @@ describe("U5's rule", () => {
     const slips = (language: string, text: string) => registerSlips(language, [["a", text]]).map((one) => one.reason);
     expect(slips("de", "Starten Sie Dofus")).toEqual(["« Sie » is formal: the interface says « du » (ADR 0031)"]);
     expect(slips("de", "Wenn sie kämpfen, starte Dofus")).toEqual([]);
+    // A « Sie » for « she » that opens a sentence is refused too: the German words it otherwise.
+    expect(slips("de", "Die Zone fehlt: Sie wurde gelöscht.")).toHaveLength(1);
     expect(slips("es", "Inicie usted Dofus")).toHaveLength(1);
     expect(slips("es", "Inicia Dofus")).toEqual([]);
     expect(slips("pt", "O senhor inicia o Dofus")).toHaveLength(1);
