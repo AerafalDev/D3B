@@ -1,10 +1,12 @@
 use super::*;
 use crate::protocol::game::{
-    AiFighter, CompanionFighter, ContextCreationEvent, EntitiesDispositionEvent, FightActorInformation,
-    FightCharacteristics, FightFighter, FightFighterShowEvent, FightNewRoundEvent,
-    FightPlacementPossiblePositionsEvent, FightStartEvent, FightStartingEvent, FightSynchronizeEvent,
-    FightTurnEndEvent, FightTurnEntry, FightTurnEvent, FightTurnFighter, FightTurnListEvent, FighterCharacter,
-    FighterDisposition, FighterSpawn, MapMovementEvent, MonsterFighter, NamedFighter,
+    AiFighter, CompanionFighter, ContextCreationEvent, EntitiesDispositionEvent, FightActorInformation, FightCarry,
+    FightCharacteristics, FightDeath, FightFighter, FightFighterShowEvent, FightNewRoundEvent,
+    FightPlacementPossiblePositionsEvent, FightSlide, FightStartEvent, FightStartingEvent, FightSummons, FightSwap,
+    FightSynchronizeEvent, FightTeleport, FightThrow, FightTurnEndEvent, FightTurnEntry, FightTurnEvent,
+    FightTurnFighter, FightTurnListEvent, FighterCharacter, FighterDisposition, FighterSpawn, GameActionFightEvent,
+    MapMovementEvent, MonsterFighter, NamedFighter, SummonActor, SummonSpawn, SummonedEntity, SummonedFighter,
+    SummonedFighters, SummonedMonster, game_action_fight_event::Action,
 };
 
 const ME: i64 = 7;
@@ -298,4 +300,146 @@ fn a_fighter_still_unseen_keeps_the_round_it_turned_so() {
         fighter(&read(&messages), -1).position,
         Position::UnknownSince { turn: 2 }
     );
+}
+
+fn action(source: i64, action: Action) -> Message {
+    Message::GameActionFightEvent(GameActionFightEvent {
+        action: Some(action),
+        action_id: 0,
+        source_id: source,
+    })
+}
+
+#[test]
+fn a_fighter_killed_is_dead() {
+    let mut messages = placed();
+    messages.push(action(ME, Action::Death(FightDeath { target_id: -1 })));
+    assert!(!fighter(&read(&messages), -1).alive);
+}
+
+#[test]
+fn a_slide_and_a_teleport_move_their_target() {
+    let mut messages = placed();
+    messages.extend([
+        action(
+            ME,
+            Action::Slide(FightSlide {
+                target_id: -1,
+                from_cell: 320,
+                to_cell: 348,
+            }),
+        ),
+        action(
+            ME,
+            Action::Teleport(FightTeleport {
+                cell_id: 280,
+                target_id: ME,
+            }),
+        ),
+        // Not one of a map's cells: left out.
+        action(
+            ME,
+            Action::Teleport(FightTeleport {
+                cell_id: 600,
+                target_id: -1,
+            }),
+        ),
+    ]);
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, -1).position, Position::Known(348));
+    assert_eq!(fighter(&reading, ME).position, Position::Known(280));
+}
+
+#[test]
+fn a_swap_exchanges_the_cells() {
+    let mut messages = placed();
+    messages.push(action(ME, Action::Swap(FightSwap { target_id: -1 })));
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, ME).position, Position::Known(320));
+    assert_eq!(fighter(&reading, -1).position, Position::Known(300));
+}
+
+#[test]
+fn a_fighter_carried_goes_with_its_carrier_until_thrown() {
+    let mut messages = placed();
+    messages.extend([
+        action(
+            ME,
+            Action::Carry(FightCarry {
+                target_id: -1,
+                cell_id: 320,
+            }),
+        ),
+        Message::MapMovementEvent(MapMovementEvent {
+            cells: vec![300, 314],
+            actor_id: ME,
+        }),
+    ]);
+    assert_eq!(fighter(&read(&messages), -1).position, Position::Known(314));
+    messages.extend([
+        action(
+            ME,
+            Action::Throw(FightThrow {
+                target_id: -1,
+                cell_id: 342,
+            }),
+        ),
+        Message::MapMovementEvent(MapMovementEvent {
+            cells: vec![314, 328],
+            actor_id: ME,
+        }),
+    ]);
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, -1).position, Position::Known(342));
+    assert_eq!(fighter(&reading, ME).position, Position::Known(328));
+}
+
+#[test]
+fn a_summon_comes_into_the_fight_on_its_summoners_team() {
+    let spawn = SummonSpawn {
+        alive: true,
+        team: 0,
+        position: Some(SummonActor {
+            id: -5,
+            disposition: Some(FighterDisposition {
+                entity_id: None,
+                cell_id: Some(301),
+            }),
+        }),
+    };
+    let summon = SummonedFighter {
+        entity: Some(SummonedEntity {
+            monster: Some(SummonedMonster {
+                grade: Some(2),
+                monster_id: 3958,
+            }),
+        }),
+        stats: Some(FightCharacteristics {
+            visibility: SEEN,
+            summoned: true,
+            summoner_id: ME,
+        }),
+        positions: vec![spawn],
+    };
+    let mut messages = placed();
+    messages.push(action(
+        ME,
+        Action::Summons(FightSummons {
+            fighters: Some(SummonedFighters { summons: vec![summon] }),
+        }),
+    ));
+    let summoned = fighter(&read(&messages), -5);
+    assert_eq!(
+        summoned.kind,
+        Kind::Monster {
+            monster: 3958,
+            grade: 2,
+            level: 0
+        }
+    );
+    assert_eq!(
+        (summoned.team, summoned.position),
+        (Some(Team::Mine), Position::Known(301))
+    );
+    assert_eq!(summoned.summoner, Some(ME));
 }

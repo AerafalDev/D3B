@@ -18,12 +18,16 @@ character only hands it each message. The fight workstream pins the fight famili
   companion's master), its summoner, alive or dead (the turns' order), its team as mine or theirs (from the
   placement's team, or the character's own fighter), and its cell: known from its disposition, its walks and the
   server's dispositions; unknown since the round when its visibility is not the one every captured fighter has.
-- **Not yet** (the next PR, the fight's actions): casts, damage, pushes and teleports, deaths as they happen,
-  invisibility turning on and off, summons, characteristics.
+- **The actions that move fighters, add them or take them out** (`GameActionFightEvent`, `fight_actions.proto`,
+  `game/fight/actions.rs`): a death, a slide (a push, a pull), a teleport, a swap, a carry (the carried stands on its
+  carrier's cell and goes with it) and its throw, and summons (each a fighter on its spawn's team, its summoner noted).
+- **Not yet** (the next PRs): casts and their refusals, life, AP and MP, buffs and states, marks (glyphs, traps,
+  portals), invisibility turning on and off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
-character's own fighter on its team in each, none unseen, no frame not trusted. 3,085 of 44,514 turns are of a monster
-never shown (a summon, likely), and 11,546 of 46,391 walks start off the known cell: the fight's actions are owed both.
+character's own fighter on its team in each, none unseen, every one of 44,514 turns of a fighter read (3,085 were
+summons' before the actions), 88 of 47,961 walks off the known cell (11,546 before), no frame not trusted (870,602
+actions).
 
 ## The AI's settings
 

@@ -1,0 +1,104 @@
+// The fight's actions that move fighters, add them or take them out (`docs/fight.md`): names and meanings the C#
+// version's (inferred, `main`'s `fight_actions.proto`, measured on its captures), numbers audited on 3.7.13.17's
+// schema. Casts, life, points and marks come with the next PRs.
+syntax = "proto3";
+
+package d3b.game;
+
+import "game/fights.proto";
+
+// One action of a fight. Partial: its other members (a cast, life, points, buffs, marks) are read later.
+message GameActionFightEvent {
+  oneof action {
+    FightDeath death = 3;
+    FightSwap swap = 4;
+    FightSlide slide = 5;
+    FightCarry carry = 10;
+    FightSummons summons = 12;
+    FightTeleport teleport = 20;
+    FightThrow throw = 27;
+  }
+  // The action, by its effect's id in the client's table: 103 a death, 5 a slide, 4 a teleport, 8 a swap, 50 a carry,
+  // 51 a throw, 181, 1008 and 1011 a summon (inferred, the C# version).
+  int32 action_id = 22;
+  // Who did it: the caster, or the fighter whose step or turn it is.
+  int64 source_id = 36;
+}
+
+// Partial.
+message FightDeath {
+  int64 target_id = 2;
+}
+
+// The source and its target swapped their cells. Partial.
+message FightSwap {
+  int64 target_id = 1;
+}
+
+// A fighter pushed, pulled or moved with no MP spent, from a cell to another.
+message FightSlide {
+  int64 target_id = 1;
+  int32 from_cell = 2;
+  int32 to_cell = 3;
+}
+
+// A fighter carried another, which leaves the cell the event names.
+message FightCarry {
+  int64 target_id = 1;
+  int32 cell_id = 2;
+}
+
+// A carrier threw the fighter it carried onto a cell. Partial.
+message FightThrow {
+  int64 target_id = 1;
+  int32 cell_id = 2;
+}
+
+// A fighter teleported onto a cell.
+message FightTeleport {
+  int32 cell_id = 1;
+  int64 target_id = 2;
+}
+
+// Fighters summoned. Partial: in a oneof of the schema.
+message FightSummons {
+  SummonedFighters fighters = 2;
+}
+
+// Partial.
+message SummonedFighters {
+  repeated SummonedFighter summons = 1;
+}
+
+// A fighter summoned: what it is, whether it is seen, and its id, cell and team. Partial.
+message SummonedFighter {
+  SummonedEntity entity = 1;
+  FightCharacteristics stats = 2;
+  repeated SummonSpawn positions = 5;
+}
+
+// Where and in which team a summon came into the fight: a fighter's spawn, its actor's id and cell alone.
+message SummonSpawn {
+  bool alive = 1;
+  // An enum of the schema, read as its number: 0 the challengers', 1 the defenders'.
+  int32 team = 2;
+  SummonActor position = 3;
+}
+
+// A summon's actor. Partial: what it is (3) is the summon's entity.
+message SummonActor {
+  int64 id = 1;
+  FighterDisposition disposition = 2;
+}
+
+// Partial: in a oneof of the schema.
+message SummonedEntity {
+  SummonedMonster monster = 3;
+}
+
+// A monster summoned. Partial.
+message SummonedMonster {
+  // In a oneof of the schema.
+  optional int32 grade = 1;
+  int32 monster_id = 5;
+}

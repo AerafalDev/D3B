@@ -614,3 +614,43 @@ fn reads_the_fights_frame() {
         assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
     }
 }
+
+#[test]
+fn reads_the_fights_actions_that_move_add_or_take_out_fighters() {
+    let action = |member: u32, body: &[u8]| message(&[bytes(member, body), varint(22, 5), varint(36, 7)]);
+    let spawn = message(&[
+        varint(1, 1),
+        bytes(3, &message(&[varint(1, -5), bytes(2, &message(&[varint(3, 301)]))])),
+    ]);
+    let monster = message(&[bytes(3, &message(&[varint(1, 2), varint(5, 3958)]))]);
+    let summon = message(&[
+        bytes(1, &monster),
+        bytes(2, &message(&[varint(1, 2)])),
+        bytes(5, &spawn),
+    ]);
+    let summons = message(&[bytes(2, &message(&[bytes(1, &summon)]))]);
+    let Message::GameActionFightEvent(read) = decoded("GameActionFightEvent", &action(12, &summons)) else {
+        panic!("not a fight's action")
+    };
+    let Some(game::game_action_fight_event::Action::Summons(summons_read)) = read.action else {
+        panic!("not summons: {read:?}")
+    };
+    let first = &summons_read.fighters.unwrap_or_default().summons[0];
+    assert_eq!(
+        first.positions[0].position.and_then(|actor| actor.disposition?.cell_id),
+        Some(301)
+    );
+    assert_eq!((read.action_id, read.source_id), (5, 7));
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for body in [
+        action(3, &message(&[varint(2, -1)])),
+        action(4, &message(&[varint(1, -1)])),
+        action(5, &message(&[varint(1, -1), varint(2, 320), varint(3, 348)])),
+        action(10, &message(&[varint(1, -1), varint(2, 320)])),
+        action(12, &summons),
+        action(20, &message(&[varint(1, 280), varint(2, 7)])),
+        action(27, &message(&[varint(1, -1), varint(2, 342)])),
+    ] {
+        assert_eq!(decoded("GameActionFightEvent", &body).encode(), body);
+    }
+}
