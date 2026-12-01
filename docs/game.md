@@ -147,6 +147,17 @@ tick, sends its view when it changed.
   leg's end and goes on, or ends elsewhere, a walk the server cut. Its deadline, from its family's table: half a second
   to be shown, then 1 s and half a second a step (D69); a walk never confirmed ends with no answer, the character on
   its last cell and the walk held.
+- **The map change** (`game::act::change_map`): by a scroll, the walk to the nearest of the map's exit cells
+  (`game::path::exits`, `main` D73: the walkable cells of the character's zone on the edge that the client marks as
+  leaving it that way, or along a diagonal next to it on a corner only, and the transition's own cell; on the owner's
+  142 connections of 3.7.14.18, 3,768 of the client's 4,109 scrolls left from such a cell, the transition's own cell
+  not counted), then `MapChangeRequest` naming the transition's map; by a map action, the walk onto its cell, stepping
+  off and back when standing on it. A map named on the way arrives as well (a map action's cell next to the edge). It
+  is done once the character is placed on the map expected, and refused as elsewhere on another, which a journey reads
+  to leave that way out (D74); a map action walked onto with no map named stayed. The server answers no change it
+  refuses: no new map within 3 s of the request, or no placing within 10 s of the map named, ends it with no answer
+  (D73); the map it leaves named again is no arrival, and a map no request can carry (beyond 32 bits) is refused
+  before anything is sent.
 - **Stale**: each part (map and around, life, pods, kamas) keeps the protocol's dropped count of its last refresh and
   is shown as stale while the connection has dropped more since. A protocol lost freezes the whole view, marked lost.
 
@@ -273,7 +284,12 @@ deadline from the send, an act started once calm and refused then, a fight and t
 client kept busy without end; the walk, on the fake game of messages: arrived, already there, held and stepped aside, held after a refusal and let go, the step
 aside off the last walk's end,
 in two legs where the last ended, shown, refused and confirmed in one batch, refused before shown, never confirmed,
-a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the replay's windows, at least 99% of the echoes
+a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the map change:
+by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
+never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
+10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it
+leaves named again; the exit cells, each rule; the replay of the client's
+scrolls from the exit cells (`D3B_DATA` too), at least 90%; the replay's windows, at least 99% of the echoes
 within each. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
 maps, 90,632 of 91,224 walks from its cell, and 67,713 of 71,882 updates on a known element. Vitest: the store per
 connection; a connection's state (lost, off, waiting, fighting, exploring); a place's name and the avatar's initials;

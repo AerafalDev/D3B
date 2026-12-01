@@ -73,6 +73,8 @@ pub(crate) struct Walk {
     goals: Vec<u16>,
     avoid: Vec<u16>,
     legs: VecDeque<CellPath>,
+    /// Whether standing on a goal still steps aside and back: a map action is taken by walking onto its cell.
+    off_and_on: bool,
     /// The leg sent last, and the rank of the view's last latch when it was sent.
     going: Option<(CellPath, u64)>,
 }
@@ -85,7 +87,17 @@ impl Walk {
             goals,
             avoid,
             legs: VecDeque::new(),
+            off_and_on: false,
             going: None,
+        }
+    }
+
+    /// A walk onto `cell`, which steps off it and back when the character stands on it already: a map action's cell
+    /// moves the character only when walked onto (`main` D73).
+    pub(crate) fn onto(map: i64, ground: Arc<Ground>, cell: u16, avoid: Vec<u16>) -> Self {
+        Self {
+            off_and_on: true,
+            ..Self::new(map, ground, vec![cell], avoid)
         }
     }
 
@@ -152,7 +164,7 @@ impl Act for Walk {
         }
         let from = cell(view.cell).ok_or(WalkRefused::CellUnknown)?;
         let legs = if self.goals.contains(&from) {
-            if !held(view) {
+            if !held(view) && !self.off_and_on {
                 return Ok(None);
             }
             // The server holds a walk: a step aside and back lets it go (`main` D89), the step not onto the cell the last

@@ -16,6 +16,8 @@
     )
 )]
 
+pub(crate) mod change_map;
+
 #[cfg(test)]
 pub(crate) mod fake;
 

@@ -201,3 +201,55 @@ fn assert_measured(counts: &Counts) {
         "updates of unknown elements: {counts:?}"
     );
 }
+
+#[test]
+#[ignore = "needs the owner's captures and their build's data: set D3B_CAPTURES and D3B_DATA"]
+fn the_clients_scrolls_leave_from_the_maps_exit_cells() {
+    use std::collections::HashMap;
+
+    use crate::data::{Manifest, MapData, read_map};
+    use crate::game::path::exits::{exits, zone_of};
+    use crate::game::path::ground::Ground;
+
+    let data = std::path::PathBuf::from(std::env::var_os("D3B_DATA").unwrap_or_else(|| panic!("set D3B_DATA")));
+    let manifest = Manifest::load(&data).unwrap_or_else(|error| panic!("{error}"));
+    let mut maps: HashMap<u32, Option<MapData>> = HashMap::new();
+    let start = Instant::now();
+    let (mut scrolls, mut from_exits) = (0_u32, 0_u32);
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            if let Message::MapChangeRequest(request) = message {
+                let view = character.view(now, 0);
+                let here = view.map_id.and_then(|map| u32::try_from(map).ok());
+                let cell = view.cell.and_then(|cell| u16::try_from(cell).ok());
+                if let (Some(here), Some(cell), None) = (here, cell, view.context.filter(|c| *c == Context::Fight)) {
+                    let map = maps
+                        .entry(here)
+                        .or_insert_with(|| read_map(&data, &manifest, here).unwrap_or_else(|error| panic!("{error}")));
+                    if let Some(map) = map.as_ref() {
+                        let side = [(map.right, 0), (map.bottom, 2), (map.left, 4), (map.top, 6)]
+                            .into_iter()
+                            .find(|(neighbour, _)| *neighbour == request.map_id)
+                            .map(|(_, direction)| direction);
+                        if let (Some(direction), Some(zone)) = (side, zone_of(map, cell)) {
+                            scrolls += 1;
+                            from_exits +=
+                                u32::from(exits(map, &Ground::of(map), zone, direction, None).contains(&cell));
+                        }
+                    }
+                }
+            }
+            character.apply(message, now, 0);
+        }
+    });
+    eprintln!("scrolls {scrolls}, from exit cells {from_exits}");
+    // `main` D73: the client leaves from the exit cells, from the transition's own once in 12, which this check does
+    // not know without the graph. On 2026-11-30, over the owner's 142 connections of 3.7.14.18: 3,768 of 4,109.
+    assert!(
+        scrolls > 0 && from_exits * 10 >= scrolls * 9,
+        "scrolls {scrolls}, from exit cells {from_exits}"
+    );
+}
