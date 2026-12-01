@@ -1,0 +1,51 @@
+{
+  "title": "Protocolo",
+  "none": "Abra um personagem para acompanhar o protocolo dele.",
+  "nothing": "Nenhum frame mantido.",
+  "frames": "Frames",
+  "counts": {
+    "understood": "entendidos",
+    "read": "lidos",
+    "unknown": "desconhecidos",
+    "notTrusted": "não confiáveis",
+    "dropped": "perdidos"
+  },
+  "columns": {
+    "number": "Nº",
+    "time": "Hora",
+    "message": "Mensagem",
+    "outcome": "Resultado",
+    "size": "Tamanho"
+  },
+  "side": {
+    "client": "Cliente",
+    "server": "Servidor"
+  },
+  "outcome": {
+    "understood": "entendido",
+    "read": "lido",
+    "unknown": "desconhecido",
+    "notTrusted": "não confiável",
+    "secret": "secreto"
+  },
+  "size": "{{size}} B",
+  "notListed_one": "{{count}} frame não listado",
+  "notListed_other": "{{count}} frames não listados",
+  "all": "Todos",
+  "sides": "Lado",
+  "filter": "Filtrar por nome",
+  "held_one": "{{formatted}} chegou desde a pausa",
+  "held_other": "{{formatted}} chegaram desde a pausa",
+  "noMatch": "Nenhum frame corresponde.",
+  "detail": "Detalhe",
+  "secret": "Um frame secreto: nem o conteúdo nem os bytes dele são mantidos.",
+  "gone": "Este frame não é mais mantido: só os mais recentes são.",
+  "line": {
+    "varint": "{{number}}: varint {{value}}",
+    "fixed64": "{{number}}: fixed64 {{value}}",
+    "fixed32": "{{number}}: fixed32 {{value}}",
+    "bytes_one": "{{number}}: {{count}} byte",
+    "bytes_other": "{{number}}: {{count}} bytes",
+    "unreadable": "…"
+  }
+}

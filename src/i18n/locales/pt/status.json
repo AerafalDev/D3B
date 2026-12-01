@@ -1,0 +1,5 @@
+{
+  "version": "D3B {{version}}",
+  "client": "Cliente {{build}}",
+  "noData": "Sem dados do jogo"
+}
