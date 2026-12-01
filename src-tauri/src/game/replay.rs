@@ -90,6 +90,30 @@ fn count_jobs(
     }
 }
 
+/// Counts the character's uses: one started on `view` before `message`, and its end at `now`.
+fn count_uses(counts: &mut Counts, view: &crate::game::View, message: &Message, now: Instant) {
+    let me = view.who.as_ref().map(|who| who.id);
+    match message {
+        Message::InteractiveUsedEvent(used)
+            if view.context != Some(Context::Fight) && me == Some(used.actor_id) && used.duration > 0 =>
+        {
+            counts.uses += 1;
+        }
+        Message::InteractiveUseEndedEvent(ended) => {
+            let uses = view.uses;
+            if let Some(used) = uses.used.filter(|used| {
+                used.element == ended.element_id && used.heard.after(uses.ended) && used.lasts > Duration::ZERO
+            }) {
+                counts.uses_ended += 1;
+                let took = now.saturating_duration_since(used.heard.at);
+                let soonest = used.lasts.saturating_sub(Duration::from_millis(500));
+                counts.uses_off_time += u32::from(took < soonest || took > used.lasts + Duration::from_secs(1));
+            }
+        }
+        _ => {}
+    }
+}
+
 /// What the replay counted, over every connection.
 #[derive(Debug, Default)]
 struct Counts {
@@ -136,6 +160,11 @@ struct Counts {
     /// Level-ups followed by a gain of their profession, and those whose gain names another level.
     job_levels: u32,
     job_levels_otherwise: u32,
+    /// The character's uses started that last (a door's lasts nothing and has no end), those ended, and those ended
+    /// more than half a second sooner than the server said or more than a second later.
+    uses: u32,
+    uses_ended: u32,
+    uses_off_time: u32,
 }
 
 #[test]
@@ -219,6 +248,7 @@ fn the_owners_game_captures_read_through_the_games_state() {
                 count_stack_changes(&mut counts, inventory, message);
             }
             count_jobs(&mut counts, &view, message, &mut levelled);
+            count_uses(&mut counts, &view, message, now);
             counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
@@ -302,6 +332,16 @@ fn assert_measured(counts: &Counts) {
     assert!(
         counts.job_levels > 0 && counts.job_levels_otherwise == 0,
         "level-ups: {counts:?}"
+    );
+    // The uses: on 2026-12-01, 95,505 of the character's that last, 95,501 ended, 27 off their time; a use of no
+    // duration, a door's, has no end (15,264).
+    assert!(
+        counts.uses > 0 && counts.uses_ended * 100 >= counts.uses * 99,
+        "uses ended: {counts:?}"
+    );
+    assert!(
+        counts.uses_off_time * 100 <= counts.uses_ended,
+        "uses off time: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

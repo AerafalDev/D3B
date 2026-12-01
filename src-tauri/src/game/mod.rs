@@ -18,6 +18,8 @@ mod live;
 
 mod moves;
 
+mod uses;
+
 #[cfg_attr(not(test), expect(dead_code, reason = "the acts of step 4's PR F10 walk the paths"))]
 mod path;
 

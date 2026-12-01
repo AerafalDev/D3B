@@ -148,6 +148,9 @@ pub(crate) fn last_rank(view: &View) -> u64 {
         arrival.named.map(|named| named.heard),
         arrival.asked,
         arrival.placed,
+        view.uses.used.map(|used| used.heard),
+        view.uses.refused.map(|refused| refused.heard),
+        view.uses.ended,
     ]
     .into_iter()
     .flatten()

@@ -38,6 +38,26 @@
       "read": 105120,
       "notTrusted": 0
     },
+    "InteractiveUseEndedEvent": {
+      "understood": 95527,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "InteractiveUseErrorEvent": {
+      "understood": 909,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "InteractiveUseRequest": {
+      "understood": 1703,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "InteractiveUsedEvent": {
+      "understood": 98416,
+      "read": 21743,
+      "notTrusted": 0
+    },
     "InventoryContentEvent": {
       "understood": 6,
       "read": 361,

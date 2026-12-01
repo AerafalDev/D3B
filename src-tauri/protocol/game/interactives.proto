@@ -1,0 +1,40 @@
+// How a character uses an interactive element of its map, a resource or a door (step 4's F5): it asks, every actor on
+// the map sees the use start, and the use ends after its duration. Readable names and meanings are the C# version's
+// (inferred, `main:src/D3B.Protocol/Game/interactives.proto`, its decisions D75); field numbers and kinds were checked
+// by hand against 3.7.13.17's schema, which the pins' audit test checks. A message marked partial declares only the
+// fields D3B reads. The elements' updates are in maps.proto, with the map's information.
+syntax = "proto3";
+
+package d3b.game;
+
+// Asks to use a skill of an element of the map, from close enough (`main` D75): the client's own, the player's hand.
+message InteractiveUseRequest {
+  // The skill's instance id, as the element's skills give it.
+  int32 skill_instance_id = 1;
+  // No capture of the C# version set it.
+  optional int32 number_2 = 2;
+  int32 element_id = 3;
+}
+
+// An actor started using an element: the character itself after its request, or anyone else. Partial.
+message InteractiveUsedEvent {
+  int32 element_id = 1;
+  // How long the use lasts, in tenths of a second.
+  int32 duration = 3;
+  int64 actor_id = 4;
+  // The skill's id in the game data's skills.
+  int32 skill_id = 5;
+}
+
+// The server refuses the character's use, 28 ms after its request (`main` D75). Partial.
+message InteractiveUseErrorEvent {
+  int32 element_id = 2;
+  // The skill instance asked for.
+  int32 skill_instance_id = 3;
+}
+
+// An actor's use of an element is over.
+message InteractiveUseEndedEvent {
+  int32 element_id = 1;
+  int32 skill_id = 2;
+}

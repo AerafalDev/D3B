@@ -115,6 +115,10 @@ messages! {
     JobDescriptionEvent,
     JobExperiencesEvent,
     JobLevelUpEvent,
+    InteractiveUseRequest,
+    InteractiveUsedEvent,
+    InteractiveUseErrorEvent,
+    InteractiveUseEndedEvent,
 }
 
 #[cfg(test)]

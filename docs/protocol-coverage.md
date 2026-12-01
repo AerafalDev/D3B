@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 50 of 143 | 50 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 50 of 143 | 50 | 2 | 146 connections, 9,184,706 frames | 0 |
+| 3.7.13.17 | 54 of 143 | 54 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 54 of 143 | 54 | 2 | 146 connections, 9,184,706 frames | 0 |
 
 ## Movement
 
@@ -45,10 +45,10 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
-| InteractiveUseRequest | client | — | — | `map.useInteractive`, `map.gather`, `map.door` |
-| InteractiveUsedEvent | server | — | — | `map.gather`, `map.door` |
-| InteractiveUseErrorEvent | server | — | — | `map.gather`, `map.useInteractive` |
-| InteractiveUseEndedEvent | server | — | — | `map.gather` |
+| InteractiveUseRequest | client | `itz`, decoded | `itz`, decoded, 1,703 frames | `map.useInteractive`, `map.gather`, `map.door` |
+| InteractiveUsedEvent | server | `itv`, decoded | `itv`, decoded, 120,159 frames | `map.gather`, `map.door` |
+| InteractiveUseErrorEvent | server | `ity`, decoded | `ity`, decoded, 909 frames | `map.gather`, `map.useInteractive` |
+| InteractiveUseEndedEvent | server | `itt`, decoded | `itt`, decoded, 95,527 frames | `map.gather` |
 | InteractiveElementUpdatedEvent | server | `itx`, decoded, [measured](checklists/protocol.md) | `itx`, decoded, 205,716 frames | `map.getInteractives`, `map.getResources` |
 | StatedElementUpdatedEvent | server | `itw`, decoded, [measured](checklists/protocol.md) | `itw`, decoded, 205,533 frames | `map.getResources`, `map.waitInteractiveState` |
 

@@ -22,10 +22,6 @@ pub(crate) struct Heard {
 
 impl Heard {
     /// Whether it was heard after `other`, or `other` was never heard.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the walk and map change acts read it from step 4's G4")
-    )]
     pub(crate) fn after(self, other: Option<Self>) -> bool {
         other.is_none_or(|other| self.n > other.n)
     }

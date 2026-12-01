@@ -9,6 +9,7 @@ use super::inventory::Inventory;
 use super::jobs::Jobs;
 use super::life::{Characteristics, Life, LifeNow};
 use super::moves::{self, Arrival, Heard, Moves, Named};
+use super::uses::{self, Uses};
 use crate::protocol::Message;
 use crate::protocol::game::{
     CharacterLook, CharacterSelectionEvent, FightEndEvent, character_appearance::Sex as WireSex,
@@ -102,6 +103,8 @@ pub(crate) struct View {
     pub moves: Moves,
     /// What the game said last of the character's arrivals on a map.
     pub arrival: Arrival,
+    /// What the game said last of the character's uses of an element.
+    pub uses: Uses,
     /// Its stacks, once entering the game listed them.
     pub inventory: Option<Inventory>,
     /// Its professions, once entering the game listed them.
@@ -138,7 +141,8 @@ pub(crate) struct Character {
     fight: Reading,
     moves: Moves,
     arrival: Arrival,
-    /// How many latches of [`Moves`] and [`Arrival`] were written on this connection, the rank of the next.
+    uses: Uses,
+    /// How many latches of [`Moves`], [`Arrival`] and [`Uses`] were written on this connection, the rank of the next.
     heard: u64,
     inventory: Option<Inventory>,
     jobs: Option<Jobs>,
@@ -342,10 +346,31 @@ impl Character {
             }
             Message::MapMovementConfirmResponse(_) if !fight => self.moves.confirmed = Some(heard),
             Message::MapMovementConfirmRequest(_) if !fight => self.moves.confirm_asked = Some(heard),
-            Message::MapMovementRequest(_) | Message::MapMovementCancelRequest(_) | Message::MapChangeRequest(_)
+            Message::MapMovementRequest(_)
+            | Message::MapMovementCancelRequest(_)
+            | Message::MapChangeRequest(_)
+            | Message::InteractiveUseRequest(_)
                 if !fight =>
             {
                 self.moves.client_moved = Some(heard);
+            }
+            Message::InteractiveUsedEvent(used) if !fight && me == Some(used.actor_id) => {
+                self.uses.used = Some(uses::used(used, heard));
+            }
+            Message::InteractiveUseErrorEvent(refused) if !fight => {
+                self.uses.refused = Some(uses::refusal(refused.element_id, heard));
+            }
+            // The first end of the element the character last started using, out of fights: another element's is not
+            // its own, nor a later one, another actor's use of it (the end names no actor: two actors on one element at
+            // once would close its use early, inferred).
+            Message::InteractiveUseEndedEvent(ended)
+                if !fight
+                    && self
+                        .uses
+                        .used
+                        .is_some_and(|used| used.element == ended.element_id && used.heard.after(self.uses.ended)) =>
+            {
+                self.uses.ended = Some(heard);
             }
             Message::MapCurrentEvent(current) => {
                 self.arrival.named = Some(Named {
@@ -444,6 +469,7 @@ impl Character {
             },
             moves: self.moves,
             arrival: self.arrival,
+            uses: self.uses,
             inventory: self.inventory.clone(),
             jobs: self.jobs.clone(),
         }

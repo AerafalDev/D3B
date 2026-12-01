@@ -50,7 +50,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Movement | a walk over; the client's confirmation; the client's own walk, cancel or map change | `MapMovementConfirmResponse`; `MapMovementConfirmRequest`; `MapMovementRequest`, `MapMovementCancelRequest`, `MapChangeRequest` | verified |
 | Maps | an arrival: the map named, the client's information request, the character placed | `MapCurrentEvent`, `MapInformationRequest`, `MapInformationEvent` | verified |
 | Interactives | interactive and stated elements | `MapInformationEvent`, `InteractiveElementUpdatedEvent`, `StatedElementUpdatedEvent` | verified |
-| Interactives | an element in use, its end, its refusal | `InteractiveUsedEvent`, `InteractiveUseEndedEvent`, `InteractiveUseErrorEvent` | not decoded yet (F5) |
+| Interactives | the character's use started, refused, ended; the client's own use | `InteractiveUsedEvent`, `InteractiveUseErrorEvent`, `InteractiveUseEndedEvent`, `InteractiveUseRequest` | verified (F5) |
 | NPCs | a dialog's question and replies | `NpcDialogQuestionEvent`, `NpcActionErrorEvent` | not decoded yet (F5) |
 | Exchanges | the bank's objects and kamas | `StorageContentEvent`, `Storage*Event` | not decoded yet (F5) |
 | Texts | states (alterations), the server's texts | `AlterationsSnapshotEvent`, `AlterationAddedEvent`, `TextInformationEvent` | not decoded yet (F5) |
@@ -139,6 +139,16 @@ tick, sends its view when it changed.
   cell is always the server's last word: a walk's last cell, a refusal's, a map's information. The last walk's end
   lives as long as the selection, whatever the map (`main` D260); the latches' rank goes on across a selection. A
   fight's walks and refusals are not the map's and are not latched.
+- **Uses** (`game::uses`, verified on the owner's captures of 3.7.14.18): the view latches the character's last use
+  the server started (`InteractiveUsedEvent` naming it: its element, skill and duration, in tenths of a second), a use
+  refused it (`InteractiveUseErrorEvent`, sent to it alone), and the end of the use it started
+  (`InteractiveUseEndedEvent` naming that element after it), with the walks' ranks; the client's own
+  `InteractiveUseRequest` is the player's hand, latched with its walks. Only the first end after the use counts, out
+  of fights: the end names no actor, so two actors on one element at once would close the character's use early
+  (inferred). Of 95,505 uses of the character that last, 95,501 ended, 27 more than half a second sooner or a second
+  later than the server said (an end comes up to half a
+  second before: durations rounded); a use of no duration, a door's, has no end (15,264). A fight's uses are not
+  latched.
 - **The client's reflexes and the calm gate** (`game::act::reflexes`, the lessons' "The client's reflexes"): the
   client answers what the server says within a window, each a line of data citing its measure: a walk shown is
   confirmed within the walk's predicted duration, one and a half times it and a second (`game::path::timing`, below),
@@ -329,7 +339,8 @@ aside off the last walk's end,
 in two legs where the last ended, shown, refused and confirmed in one batch, refused before shown, never confirmed,
 a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the inventory: the list and its kamas, each change through the character, a change before the
 list, a new selection, a stack without its item, a stack not held, a uid added again; the stale mark; the jobs: the lists, a gain of one, a level-up and its skills, one naming no
-profession, a new selection, a gain or a level-up before the list, the stale mark; the replay's professions after the selection, each gain's, each level-up's; the replay's changes of the stacks held, all of them; the map change:
+profession, a new selection, a gain or a level-up before the list, the stale mark; the replay's professions after the selection, each gain's, each level-up's; the uses: started, ended, another's,
+another element's, an end before its use or after its first, refused, the client's own, a fight's, an end in a fight; the replay's uses ended within their time; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it
