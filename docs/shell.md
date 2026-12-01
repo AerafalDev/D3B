@@ -16,8 +16,9 @@ or not), a CSS colour function or a shade of Tailwind's default palette such as 
 (`scripts/tokens/`); black and white stay allowed, and a named CSS colour is left to review.
 
 Type, radii and sizes follow (the owner, 2026-12-01): three type sizes, `text-small` (11 px), `text-ui` (13 px, VS
-Code's, the body's) and `text-title` (15 px); a label's `tracking-label` (0.04 em); the theme's radii (`rounded-xs`
-to `-4xl`, from `--radius`), the arbitrary ones brought to the nearest, within a pixel; and every size on Tailwind's
+Code's, the body's) and `text-title` (15 px); a label's `tracking-label` (0.04 em); the theme's radii (`rounded-sm`
+to `-4xl` from `--radius`, and Tailwind's own `rounded-xs`, 2 px), the arbitrary ones brought to the nearest, within a
+pixel; and every size on Tailwind's
 spacing scale, a quarter of a rem a step (`h-6.5` is 26 px, `w-85` 340 px), the same pixels as before. A Tailwind
 arbitrary value of one length (`h-[26px]`, `rounded-[5px]`, `text-[11px]`) fails the same rule; `calc()`, `clamp()`,
 `min()`, percentages and grid templates stay, and the shadcn registry's components (`src/components/ui`) keep their

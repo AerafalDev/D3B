@@ -61,13 +61,15 @@ describe("U2's rule", () => {
   });
 
   it("finds a Tailwind arbitrary value of one length, a size, a radius, a type size or a letter spacing", () => {
-    const text = 'className="h-[26px] rounded-[5px] data-[size=sm]:text-[11.5px] tracking-[.04em] ml-[-0.3rem]"';
+    const text =
+      'className="h-[26px] rounded-[5px] data-[size=sm]:text-[11.5px] tracking-[.04em] ml-[-0.3rem] -mt-[3px]"';
     expect(writtenIn("src/a.tsx", text).map((written) => [written.kind, written.text])).toEqual([
       ["length", "h-[26px]"],
       ["length", "rounded-[5px]"],
       ["length", "text-[11.5px]"],
       ["length", "tracking-[.04em]"],
       ["length", "ml-[-0.3rem]"],
+      ["length", "-mt-[3px]"],
     ]);
   });
 
@@ -76,6 +78,7 @@ describe("U2's rule", () => {
       "h-6.5 w-85 rounded-md text-small tracking-label leading-[1.55]",
       "w-[calc(100%-0.5rem)] w-[clamp(80px,15vw,190px)] max-w-[min(280px,calc(50%-4.5rem))] max-w-[40%]",
       "grid-cols-[64px_84px_18px_minmax(0,1fr)] grid-cols-[1fr_auto]",
+      "@[480px]:grid rounded-[min(var(--radius-md),12px)]",
     ].join("\n");
     expect(writtenIn("src/a.tsx", text)).toEqual([]);
   });

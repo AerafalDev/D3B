@@ -20,9 +20,9 @@ const FUNCTION = /(?<![a-z-])(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/gi;
 // `violet`, and a colour of no token. Black and white, which hold no shade, stay allowed.
 const DEFAULT_PALETTE =
   /(?<![\w-])[a-z-]*-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-(?:50|[1-9]00|950)(?![\w-])/g;
-// A Tailwind arbitrary value of one length, such as `h-[26px]` or `ml-[-0.3rem]`: a size of the spacing scale (`h-6.5`),
-// a radius (`rounded-md`) or a type size (`text-small`) says it.
-const LENGTH = /(?<![\w-])[a-z][a-z-]*-\[-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em)\]/g;
+// A Tailwind arbitrary value of one length, such as `h-[26px]`, `ml-[-0.3rem]` or `-mt-[3px]`: a size of the spacing
+// scale (`h-6.5`), a radius (`rounded-md`) or a type size (`text-small`) says it.
+const LENGTH = /(?<![\w-])-?[a-z][a-z-]*-\[-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em)\]/g;
 
 /** A value written outside the tokens: where, what, and whether a colour or a length. */
 export type Written = { file: string; line: number; text: string; kind: "colour" | "length" };
