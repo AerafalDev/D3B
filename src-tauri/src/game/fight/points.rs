@@ -61,14 +61,24 @@ impl Raw {
         }
     }
 
+    /// Shown again (a synchronization): its points as it says them, its life as read so far, which the fight's
+    /// actions keep and the characteristics no longer say once the fight started.
+    pub(super) fn shown_again(&mut self, characteristics: &[Characteristic]) {
+        let shown = Self::shown(characteristics);
+        *self = Self {
+            life: self.life.or(shown.life),
+            ..shown
+        };
+    }
+
     /// The fighter's points, once its life was read.
     pub(super) fn points(&self) -> Option<Points> {
         let (life, max_life) = self.life?;
         Some(Points {
             life,
             max_life,
-            action_points: self.action_points.unwrap_or_default(),
-            movement_points: self.movement_points.unwrap_or_default(),
+            action_points: self.action_points,
+            movement_points: self.movement_points,
         })
     }
 }

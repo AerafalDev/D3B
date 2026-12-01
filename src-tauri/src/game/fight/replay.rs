@@ -106,9 +106,12 @@ struct LifeAndPoints {
     /// the reading left out, or counted short, shows here (a summon ending itself, its own death's source, is left out).
     deaths: u32,
     deaths_with_life: u32,
+    /// Turns begun by a fighter the reading had alive at 0 life: a damage counted too high shows here.
+    turns_at_no_life: u32,
     /// Fights, and those where the character's MP differ from its own MP out of the fight (a mount equipped, but not
     /// ridden in a fight: the owner, 2026-12-01).
     fights: u32,
+    movement_points_compared: u32,
     movement_points_unlike: u32,
 }
 
@@ -135,6 +138,13 @@ fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
                 counts.deaths += 1;
                 counts.deaths_with_life += u32::from(points.life > 0);
             }
+            if let Message::FightTurnEvent(turn) = message
+                && let Some(fight) = character.view(now, 0).fight
+                && let Some(fighter) = fight.fighters.iter().find(|fighter| fighter.id == turn.fighter_id)
+            {
+                counts.turns_at_no_life +=
+                    u32::from(fighter.alive && fighter.points.is_some_and(|points| points.life == 0));
+            }
             if matches!(message, Message::ContextCreationEvent(_)) {
                 counted = false;
             }
@@ -153,17 +163,26 @@ fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
                 .find(|one| Some(one.id) == me)
                 .and_then(|one| one.points);
             if let (Some(mine), Some(outside)) = (mine, view.characteristics) {
-                counts.movement_points_unlike += u32::from(mine.movement_points != outside.movement_points);
+                counts.movement_points_compared += 1;
+                counts.movement_points_unlike += u32::from(mine.movement_points != Some(outside.movement_points));
             }
         }
     });
     eprintln!("{counts:?}");
-    assert!(counts.deaths > 0 && counts.fights > 0, "nothing read: {counts:?}");
+    assert!(
+        counts.deaths > 0 && counts.movement_points_compared > 0,
+        "nothing read: {counts:?}"
+    );
     assert_eq!(counts.without_life, 0, "fighters without life: {counts:?}");
     // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 69 of 7,054 deaths of a fighter the reading had with life.
     assert!(
         counts.deaths_with_life * 50 <= counts.deaths,
         "deaths with life: {counts:?}"
+    );
+    // The same day: 74 turns begun by a fighter the reading had at 0 life.
+    assert!(
+        counts.turns_at_no_life * 50 <= counts.deaths,
+        "turns at no life: {counts:?}"
     );
     // The same day: the character's MP in each fight are its MP out of it, a mount equipped or not.
     assert_eq!(

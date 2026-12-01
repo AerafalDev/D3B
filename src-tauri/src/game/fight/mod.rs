@@ -178,7 +178,11 @@ impl Reading {
             raw: points::Raw::shown(&stats.characteristics),
         };
         match self.read_mut(actor.id) {
-            Some(known) => *known = read,
+            Some(known) => {
+                let mut raw = known.raw;
+                raw.shown_again(&stats.characteristics);
+                *known = Read { raw, ..read };
+            }
             None => self.fighters.push(read),
         }
     }

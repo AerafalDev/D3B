@@ -653,8 +653,8 @@ mod points {
         Points {
             life,
             max_life,
-            action_points,
-            movement_points,
+            action_points: Some(action_points),
+            movement_points: Some(movement_points),
         }
     }
 
@@ -713,6 +713,44 @@ mod points {
         }
         let mut messages = placed();
         messages.push(shown(monster));
-        assert_eq!(points(&messages), Some(life(75, 100, 0, 0)));
+        let unread = Points {
+            action_points: None,
+            movement_points: None,
+            ..life(75, 100, 0, 0)
+        };
+        assert_eq!(points(&messages), Some(unread), "AP and MP never said are not 0");
+    }
+
+    #[test]
+    fn a_loss_beyond_the_life_left_stops_at_0_and_another_fighters_is_its_own() {
+        let mut messages = with_life();
+        messages.push(damage(250, 0));
+        assert_eq!(points(&messages), Some(life(0, 100, 6, 3)));
+        let mut other = with_life();
+        let lost = FightLifeLost {
+            permanent_loss: 0,
+            shield_loss: None,
+            target_id: ME,
+            loss: 30,
+        };
+        other.push(action(ME, Action::LifeLost(lost)));
+        assert_eq!(points(&other), Some(life(100, 100, 6, 3)));
+        // A fighter whose life was never read gets none from a loss.
+        let mut unread = placed();
+        unread.push(damage(30, 0));
+        assert_eq!(points(&unread), None);
+    }
+
+    #[test]
+    fn a_synchronization_keeps_the_life_the_actions_left() {
+        let mut messages = with_life();
+        messages.extend([
+            damage(30, 0),
+            Message::FightSynchronizeEvent(FightSynchronizeEvent {
+                fighters: vec![actor(-1, 1, 320, monster(98), SEEN)],
+            }),
+        ]);
+        let synchronized = points(&messages).unwrap_or_else(|| panic!("no points"));
+        assert_eq!((synchronized.life, synchronized.max_life), (70, 100));
     }
 }

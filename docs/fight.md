@@ -34,10 +34,10 @@ character only hands it each message. The fight workstream pins the fight famili
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
 character's own fighter on its team in each, none unseen, every one of 44,514 turns of a fighter read (3,085 were
-summons' before the actions), 88 of 47,961 walks off the known cell (11,546 before), no frame not trusted; every
-fighter's life read, and 69 of 7,054 deaths by another's blow of a fighter the reading had with life left. A
-refresh's life does not follow the actions' losses (measured: no sum of them explains
-its change), so it is not read; what it means in a fight is open.
+summons' before the actions), 88 of 47,961 walks off the known cell (11,546 before), no frame not trusted; each
+fighter's life read as the fight's turns begin, 69 of 7,054 deaths by another's blow of a fighter the reading had with
+life left (damage missed), 74 turns begun by one it had at 0 (damage counted too high); a synchronization keeps the
+life the actions left. What a refresh's life means in a fight is open: it is not read, as the C# version measured.
 
 ## The AI's settings
 
