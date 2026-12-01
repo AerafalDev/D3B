@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { openWorld } from "@/atlas/open-world.ts";
 import { findSubArea, useWorld } from "@/atlas/world-store.ts";
 import { folded, worldTree } from "@/atlas/world-tree.ts";
-import { Picker, type PickerGroup } from "@/components/picker/picker.tsx";
+import { Picker } from "@/components/picker/picker.tsx";
+import type { PickerGroup } from "@/components/picker/picker-search.tsx";
 import { named } from "@/lib/names.ts";
 import { useZones } from "@/zone/zones-store.ts";
 
@@ -114,7 +115,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
   ];
   return (
     <Picker
-      label={t("zone.label")}
+      label={t("common.zone")}
       chosen={<ZoneText value={value} />}
       icon={<MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal shrink-0" />}
       search={t("zone.search")}

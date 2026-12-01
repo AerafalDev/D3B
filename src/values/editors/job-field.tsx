@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorld } from "@/atlas/world-store.ts";
 import { folded } from "@/atlas/world-tree.ts";
-import { Picker, type PickerGroup } from "@/components/picker/picker.tsx";
+import { Picker } from "@/components/picker/picker.tsx";
+import type { PickerGroup } from "@/components/picker/picker-search.tsx";
 import { named } from "@/lib/names.ts";
 
 interface JobFieldProps {

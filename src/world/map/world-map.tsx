@@ -578,8 +578,8 @@ export function WorldMap({
       <div className="border-input bg-popover absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-md border">
         {(
           [
-            ["world.zoomIn", Plus, () => zoomBy(STEP)],
-            ["world.zoomOut", Minus, () => zoomBy(1 / STEP)],
+            ["common.zoomIn", Plus, () => zoomBy(STEP)],
+            ["common.zoomOut", Minus, () => zoomBy(1 / STEP)],
             ["world.fit", Maximize, recentre],
           ] as const
         ).map(([label, Glyph, act]) => (

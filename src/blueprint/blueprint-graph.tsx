@@ -196,8 +196,8 @@ function Graph({ graph, names, faulty, chosen = null, onChoose, onEdit }: Bluepr
   // React Flow's own words, in the player's language.
   const ariaLabelConfig = {
     "controls.ariaLabel": t("blueprint.controls"),
-    "controls.zoomIn.ariaLabel": t("blueprint.zoomIn"),
-    "controls.zoomOut.ariaLabel": t("blueprint.zoomOut"),
+    "controls.zoomIn.ariaLabel": t("common.zoomIn"),
+    "controls.zoomOut.ariaLabel": t("common.zoomOut"),
     "controls.fitView.ariaLabel": t("blueprint.fitView"),
   };
   const corner = box.current?.getBoundingClientRect();
@@ -411,7 +411,7 @@ function Graph({ graph, names, faulty, chosen = null, onChoose, onEdit }: Bluepr
                 remove(chosen === null ? null : menuDeletion(chosen, nodes, edges));
               }}
             >
-              {t("blueprint.delete")}
+              {t("common.delete")}
               <ContextMenuShortcut>{t("blueprint.deleteKey")}</ContextMenuShortcut>
             </ContextMenuItem>
           )}

@@ -65,12 +65,10 @@ export function BlueprintDetails({
 
   return (
     <aside
-      aria-label={t("blueprint.details.title")}
+      aria-label={t("common.details")}
       className="border-line flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
-      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">
-        {t("blueprint.details.title")}
-      </h3>
+      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("common.details")}</h3>
       {node !== undefined && graph !== undefined ? (
         <NodeDetails
           node={node}
@@ -228,7 +226,7 @@ function NodeDetails({ node, graph, problems, names, variables, onValue, onEdit 
         <p className="text-text-faint">{t("blueprint.details.fromStep", { step: node.fromStep })}</p>
       )}
       {inputs.length > 0 && onValue !== undefined && (
-        <DetailRow label={t("blueprint.details.inputs")}>
+        <DetailRow label={t("common.inputs")}>
           <div className="flex flex-col gap-2">
             {inputs.map((pin) =>
               wired.has(pin.id) ? (
@@ -259,7 +257,7 @@ function NodeDetails({ node, graph, problems, names, variables, onValue, onEdit 
         </DetailRow>
       )}
       {inputs.length > 0 && onValue === undefined && (
-        <DetailRow label={t("blueprint.details.inputs")}>
+        <DetailRow label={t("common.inputs")}>
           <dl className="grid grid-cols-[1fr_auto] gap-y-1">
             {inputs.map((pin) => (
               <div key={pin.id} className="contents">
@@ -275,9 +273,7 @@ function NodeDetails({ node, graph, problems, names, variables, onValue, onEdit 
         </DetailRow>
       )}
       {(node.adds ?? null) !== null && onEdit !== undefined && (
-        <DetailRow
-          label={t(node.adds?.side === "in" ? "blueprint.details.numberedInputs" : "blueprint.details.outputs")}
-        >
+        <DetailRow label={t(node.adds?.side === "in" ? "common.inputs" : "blueprint.details.outputs")}>
           <OutputsEditor node={node} onEdit={onEdit} />
         </DetailRow>
       )}
@@ -348,14 +344,14 @@ function VariableDetails({ blueprint, variable, graphs }: VariableDetailsProps) 
         </DetailRow>
       )}
       <DetailRow label={t("blueprint.details.perCharacter")}>
-        {t(variable.perCharacter ? "blueprint.details.perCharacterYes" : "blueprint.details.perCharacterNo")}
+        {t(variable.perCharacter ? "blueprint.details.perCharacterYes" : "common.no")}
       </DetailRow>
       {variable.perCharacter && variable.help !== "" && (
         <DetailRow label={t("blueprint.details.help")}>
           {read(`variables.${variable.id}.help`, variable.help)}
         </DetailRow>
       )}
-      <DetailRow label={t("blueprint.details.duration")}>
+      <DetailRow label={t("common.duration")}>
         {t(variable.memory ? "blueprint.details.memory" : "blueprint.details.oneRun")}
       </DetailRow>
       <DetailRow label={t("blueprint.details.usedBy")}>

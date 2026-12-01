@@ -72,7 +72,7 @@ export function WindowControls() {
         glyph={maximized ? "restore" : "maximize"}
         onClick={() => act("toggleMaximize")}
       />
-      <Control label={t("shell.window.close")} glyph="close" onClick={() => act("close")} danger />
+      <Control label={t("common.close")} glyph="close" onClick={() => act("close")} danger />
     </div>
   );
 }

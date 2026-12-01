@@ -69,7 +69,7 @@ describe("my zones in the World view", () => {
     backEnd.zones.mockResolvedValue({ zones: [], kept: [] });
     backEnd.create.mockResolvedValue({ id: "nouvelle-zone", name: "Nouvelle zone", world: 2, maps: [] });
     await shown();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Nouvelle zone" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Créer une zone" })));
     expect(backEnd.create.mock.calls).toEqual([["Nouvelle zone", 2]]);
     expect(useWorld.getState()).toMatchObject({ zone: "nouvelle-zone", world: 2, tool: "brush", picked: null });
     expect(opened.editors).toEqual(["world"]);

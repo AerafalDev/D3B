@@ -33,14 +33,13 @@
     "advancedTools": "Outils avancés"
   },
   "palette": {
-    "placeholder": "Tapez le nom d'une commande",
+    "placeholder": "Tape le nom d'une commande",
     "empty": "Aucune commande correspondante"
   },
   "window": {
     "minimize": "Réduire",
     "maximize": "Agrandir",
-    "restore": "Restaurer",
-    "close": "Fermer"
+    "restore": "Restaurer"
   },
   "closeTab": "Fermer {{title}}"
 }

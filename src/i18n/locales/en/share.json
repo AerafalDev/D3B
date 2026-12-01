@@ -16,7 +16,6 @@
   "zones_other": "{{count}} zones",
   "routes_one": "{{count}} route",
   "routes_other": "{{count}} routes",
-  "cancel": "Cancel",
   "confirm": "Import",
   "failure": {
     "noFolder": "the system names no folder for your files.",

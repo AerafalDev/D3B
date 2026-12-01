@@ -39,8 +39,7 @@
   "window": {
     "minimize": "Minimize",
     "maximize": "Maximize",
-    "restore": "Restore",
-    "close": "Close"
+    "restore": "Restore"
   },
   "closeTab": "Close {{title}}"
 }

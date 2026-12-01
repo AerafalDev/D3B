@@ -120,8 +120,8 @@ function Dropped({ blueprint, dropped, onClose }: DroppedProps) {
       </p>
       <button
         type="button"
-        aria-label={t("settings.droppedClose")}
-        title={t("settings.droppedClose")}
+        aria-label={t("common.close")}
+        title={t("common.close")}
         onClick={onClose}
         className="text-text-muted hover:bg-hover focus-visible:outline-focus flex size-5 shrink-0 items-center justify-center rounded hover:text-white focus-visible:outline-1"
       >

@@ -116,8 +116,8 @@ export function MyZones({ query }: MyZonesProps) {
                     </button>
                   </ContextMenuTrigger>
                   <ContextMenuContent>
-                    <ContextMenuItem onSelect={() => setRenaming(zone.id)}>{t("zone.rename")}</ContextMenuItem>
-                    <ContextMenuItem onSelect={() => void remove(zone)}>{t("zone.delete")}</ContextMenuItem>
+                    <ContextMenuItem onSelect={() => setRenaming(zone.id)}>{t("common.rename")}</ContextMenuItem>
+                    <ContextMenuItem onSelect={() => void remove(zone)}>{t("common.delete")}</ContextMenuItem>
                   </ContextMenuContent>
                 </ContextMenu>
               </li>

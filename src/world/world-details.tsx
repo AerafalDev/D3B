@@ -32,10 +32,10 @@ export function WorldDetails({ atlas, subArea }: WorldDetailsProps) {
 
   return (
     <aside
-      aria-label={t("world.details.title")}
+      aria-label={t("common.details")}
       className="border-line bg-bar flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
-      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("world.details.title")}</h3>
+      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("common.details")}</h3>
       {chosen === undefined ? (
         <p className="text-text-muted">{t("world.details.none")}</p>
       ) : (
@@ -51,7 +51,7 @@ export function WorldDetails({ atlas, subArea }: WorldDetailsProps) {
             <dd>{chosen.level}</dd>
             <dt className="text-text-muted">{t("world.details.maps")}</dt>
             <dd>{maps === 0 ? t("world.notOnMap") : maps}</dd>
-            <dt className="text-text-muted">{t("world.details.monsters")}</dt>
+            <dt className="text-text-muted">{t("common.monsters")}</dt>
             <dd>
               {chosen.monsters === 0
                 ? t("world.details.noMonster")
@@ -64,9 +64,7 @@ export function WorldDetails({ atlas, subArea }: WorldDetailsProps) {
               </>
             )}
           </dl>
-          <h4 className="text-text-muted text-small tracking-label font-semibold uppercase">
-            {t("world.details.resources")}
-          </h4>
+          <h4 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("common.resources")}</h4>
           <ResourcesByJob atlas={atlas} resources={chosen.resources} />
         </>
       )}

@@ -32,9 +32,24 @@ Every choice among the game's data takes one picker (U4, the owner's mock-up of 
 searched by name, in groups, each line with its icon and detail, walked by the arrows, chosen by Enter or a click,
 closed by Escape, scrolling whatever its length (`main`'s #468, a picker that stopped at about fifteen entries).
 The caller filters its groups by the text typed, or asks the back end with it. Today the item, the zone and the
-profession settings; the monsters, NPCs, routes and cells take it as they come, and the graph's node picker its list.
+profession settings, and the graph's node picker, which opens its list (`PickerSearch`) where the node goes; the
+monsters, NPCs, routes and cells take it as they come.
 A dialog stays for a confirmation, and a menu (`Select`) for a few fixed choices: a variable's type, a Switch's
 cases, a character's blueprint.
+
+## Words
+
+Every visible word goes through the glossary and the `common` namespace (U5, the owner, 2026-12-01), and the French
+says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
+
+- `src/i18n/glossary.json` names, for each notion, the word each language says and the words it never says: a
+  blueprint is never a « plan », a route never an « itinéraire », a « trajet » or a « parcours ».
+- A short label (three words at most, no interpolation) alike in every language is written once, in
+  `locales/<language>/common.json`, and read as `t("common.…")`; a key read at run time (`blueprint.type.${type}`)
+  points at it with i18next's nesting, `"$t(common.zone)"`. Two keys alike today leave `common` the day a language
+  tells them apart (Spanish's « entendidos » and « entendido »). Sentences stay their context's, and the nodes' and the
+  bundled blueprints' words are data.
+- French refuses « vous », « votre », « vos », « veuillez » and the imperatives in « -ez ».
 
 ## Layout
 

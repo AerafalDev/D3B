@@ -10,8 +10,6 @@
   "worlds": "Monde affiché",
   "map": "carte",
   "mapLabel": "Carte de {{world}} : flèches pour se déplacer, + et − pour zoomer, 0 pour recadrer",
-  "zoomIn": "Zoom avant",
-  "zoomOut": "Zoom arrière",
   "fit": "Recadrer",
   "noWorld": "Les données du jeu n'ont aucune carte du monde.",
   "search": "Chercher une sous-zone",
@@ -33,23 +31,19 @@
     "passage": "Passages"
   },
   "details": {
-    "title": "Détails",
     "none": "Choisis une sous-zone dans la vue ou sur la carte.",
     "subArea": "Sous-zone du jeu · {{area}}",
     "level": "Niveau",
     "maps": "Cartes",
-    "monsters": "Monstres",
     "noMonster": "Aucun",
     "kinds_one": "{{count}} sorte",
     "kinds_other": "{{count}} sortes",
-    "resources": "Ressources",
     "noResource": "Aucune ressource.",
     "zoneOf": "Zone de"
   },
   "choosing": {
     "banner": "{{who}} : clique une sous-zone pour en faire sa Zone.",
     "bannerMap": "{{who}} : clique une carte pour la choisir.",
-    "cancel": "Annuler",
     "escape": "Échap"
   }
 }

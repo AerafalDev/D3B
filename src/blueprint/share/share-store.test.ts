@@ -115,7 +115,7 @@ describe("the .d3b file", () => {
     backEnd.pickShared.mockRejectedValue({ kind: "notD3b" });
     await useShare.getState().pick();
     expect(backEnd.toasts).toEqual([
-      "Le fichier n'a pas été importé : écrit par un D3B plus récent (format 2) : mettez D3B à jour.",
+      "Le fichier n'a pas été importé : écrit par un D3B plus récent (format 2) : mets D3B à jour.",
       "Le fichier n'a pas été importé : ce n'est pas un fichier .d3b.",
     ]);
     useShare.setState({ preview });
@@ -129,12 +129,12 @@ describe("the .d3b file", () => {
     backEnd.previewShared.mockRejectedValue({ kind: "newerZone", found: 3 });
     await useShare.getState().open("x.d3b");
     expect(backEnd.toasts.at(-1)).toBe(
-      "Le fichier n'a pas été importé : une de ses zones est écrite par un D3B plus récent (schéma 3) : mettez D3B à jour.",
+      "Le fichier n'a pas été importé : une de ses zones est écrite par un D3B plus récent (schéma 3) : mets D3B à jour.",
     );
     backEnd.previewShared.mockRejectedValue({ kind: "newerSchema", found: 2 });
     await useShare.getState().open("x.d3b");
     expect(backEnd.toasts[5]).toBe(
-      "Le fichier n'a pas été importé : son blueprint est écrit par un D3B plus récent (schéma 2) : mettez D3B à jour.",
+      "Le fichier n'a pas été importé : son blueprint est écrit par un D3B plus récent (schéma 2) : mets D3B à jour.",
     );
   });
 

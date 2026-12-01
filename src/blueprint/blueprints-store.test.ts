@@ -103,7 +103,7 @@ describe("Duplicate", () => {
     expect(backEnd.toasts).toEqual([
       "Récolte automatique n'a pas été dupliqué : disque plein",
       "Récolte automatique n'a pas été dupliqué : il n'est plus là.",
-      "Récolte automatique n'a pas été dupliqué : le système ne donne pas de dossier pour vos fichiers.",
+      "Récolte automatique n'a pas été dupliqué : le système ne donne pas de dossier pour tes fichiers.",
     ]);
   });
 });
@@ -158,7 +158,7 @@ describe("Delete", () => {
     expect(backEnd.toasts).toEqual([
       "Ma chasse n'a pas été supprimé : corbeille pleine",
       "Ma chasse n'a pas été supprimé : il n'est plus là.",
-      "Ma chasse n'a pas été supprimé : le système ne donne pas de dossier pour vos fichiers.",
+      "Ma chasse n'a pas été supprimé : le système ne donne pas de dossier pour tes fichiers.",
       "Ma chasse n'a pas été supprimé : les blueprints de D3B ne se suppriment pas.",
     ]);
   });

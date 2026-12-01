@@ -1,6 +1,7 @@
+import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 
-import { languages, localeFile, localeFolders, resources, systemLanguage } from "./i18n.ts";
+import { initI18n, languages, localeFile, localeFolders, resources, systemLanguage } from "./i18n.ts";
 
 function keys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
@@ -22,6 +23,15 @@ describe("locales", () => {
     expect(localeFolders).toEqual([...languages].sort());
     expect(Object.keys(resources.en.translation).length, "English has its areas").toBeGreaterThan(0);
     expect(Object.keys(resources.en.nodes).length, "and its nodes' words").toBeGreaterThan(0);
+  });
+});
+
+describe("common", () => {
+  it("serves a key read at run time through the nesting of its label", async () => {
+    initI18n();
+    await i18next.changeLanguage("fr");
+    expect(i18next.t("blueprint.type.zone")).toBe("Zone");
+    expect(i18next.t("character.legend.npc")).toBe("PNJ");
   });
 });
 

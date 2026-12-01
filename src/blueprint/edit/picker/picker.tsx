@@ -1,10 +1,10 @@
 import i18next from "i18next";
-import { Search } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ChoiceView_Serialize } from "@/bindings.ts";
 import { pinLabel } from "@/blueprint/node/pin-label.ts";
+import { type PickerGroup, PickerSearch } from "@/components/picker/picker-search.tsx";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
 import { FAMILY_TONE, nodeIcon } from "../../graph-look.ts";
@@ -54,18 +54,9 @@ function said(choice: ChoiceView_Serialize, names: ReadonlyMap<string, string>):
 export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onClose }: PickerProps) {
   const { t } = useTranslation();
   const card = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
-  const [active, setActive] = useState(0);
   const words = (choice: ChoiceView_Serialize) => said(choice, names).join(" ");
   const { often, all } = pickerChoices(choices, dragged, search, words);
-  const flat = [...often, ...all.flatMap(([, inFamily]) => inFamily)];
-
-  // The row chosen by the arrows stays in sight.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the row to show is the one `active` names
-  useLayoutEffect(() => {
-    card.current?.querySelector("[aria-selected='true']")?.scrollIntoView?.({ block: "nearest" });
-  }, [active]);
 
   // Placed by its ref, as the World's labels are, kept inside the graph, and focused without scrolling the tab to it.
   useLayoutEffect(() => {
@@ -77,42 +68,41 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
     const inside = (wanted: number, size: number, space: number) => Math.max(8, Math.min(wanted, space - size - 8));
     shown.style.left = `${inside(at.x, shown.offsetWidth, room.clientWidth)}px`;
     shown.style.top = `${inside(at.y, shown.offsetHeight, room.clientHeight)}px`;
-    field.current?.focus({ preventScroll: true });
+    shown.querySelector("input")?.focus({ preventScroll: true });
   }, [at.x, at.y]);
 
-  const row = (choice: ChoiceView_Serialize, index: number) => {
+  // The same choice may be both often here and in its family: each line's key says which group holds it.
+  const option = (group: string) => (choice: ChoiceView_Serialize, index: number) => {
     const [sentence, description] = said(choice, names);
     const Icon = nodeIcon(choice.family, choice.does === "kind" ? choice.kind : null);
-    return (
-      <button
-        type="button"
-        key={`${index}-${sentence}`}
-        id={`picker-${index}`}
-        role="option"
-        aria-selected={index === active}
-        onClick={() => onPick(choice)}
-        onMouseEnter={() => setActive(index)}
-        onFocus={() => setActive(index)}
-        className={cn("flex w-full items-start gap-2 rounded px-2 py-1 text-left", index === active && "bg-selected")}
-      >
+    return {
+      key: `${group}:${index}`,
+      label: sentence,
+      description: description === "" ? undefined : description,
+      icon: (
         <Icon
           aria-hidden="true"
           size={14}
           strokeWidth={1.5}
           className={cn("mt-0.5 shrink-0", FAMILY_TONE[choice.family ?? "flow"])}
         />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-text">{sentence}</span>
-          {description !== "" && <span className="text-text-faint text-small">{description}</span>}
-        </span>
-        {choice.fromStep !== null && (
-          <span className="text-text-faint text-small">{t("blueprint.fromStep", { step: choice.fromStep })}</span>
-        )}
-      </button>
-    );
+      ),
+      detail: choice.fromStep === null ? undefined : t("blueprint.fromStep", { step: choice.fromStep }),
+      onSelect: () => onPick(choice),
+    };
   };
+  const groups: PickerGroup[] = [
+    ...(often.length > 0
+      ? [{ key: "often", heading: t("blueprint.picker.often"), options: often.map(option("often")) }]
+      : []),
+    ...all.map(([family, inFamily]) => ({
+      key: family,
+      heading: t(`blueprint.picker.family.${family}`),
+      options: inFamily.map(option(family)),
+    })),
+  ];
+  const none = often.length === 0 && all.every(([, inFamily]) => inFamily.length === 0);
 
-  let index = 0;
   return (
     <div
       ref={card}
@@ -122,55 +112,24 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           onClose();
-        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          event.preventDefault();
-          const step = event.key === "ArrowDown" ? 1 : -1;
-          setActive((now) => (flat.length === 0 ? 0 : (now + step + flat.length) % flat.length));
-        } else if (event.key === "Enter" && event.target === field.current) {
-          const choice = flat[active];
-          if (choice !== undefined) {
-            onPick(choice);
-          }
         }
       }}
     >
-      <label className="border-line flex items-center gap-2 border-b px-2.5 py-2">
-        <Search aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-muted" />
-        <input
-          ref={field}
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="picker-list"
-          aria-activedescendant={flat.length === 0 ? undefined : `picker-${active}`}
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setActive(0);
-          }}
-          placeholder={t("blueprint.picker.search")}
-          className="text-text placeholder:text-text-faint min-w-0 flex-1 bg-transparent outline-none"
-        />
-        {dragged !== null && (
-          <span className="text-text-faint text-small shrink-0">
-            {t("blueprint.picker.after", { pin: draggedLabel ?? pinLabel(dragged.pin.id) })}
-          </span>
-        )}
-      </label>
-      <div id="picker-list" role="listbox" className="flex flex-col gap-0.5 overflow-y-auto p-1">
-        {flat.length === 0 && <p className="text-text-muted px-2 py-1">{t("blueprint.picker.none")}</p>}
-        {often.length > 0 && (
-          <>
-            <p className="text-text-faint text-small px-2 pt-1">{t("blueprint.picker.often")}</p>
-            {often.map((choice) => row(choice, index++))}
-          </>
-        )}
-        {all.map(([family, inFamily]) => (
-          <div key={family} className="flex flex-col gap-0.5">
-            <p className="text-text-faint text-small px-2 pt-1">{t(`blueprint.picker.family.${family}`)}</p>
-            {inFamily.map((choice) => row(choice, index++))}
-          </div>
-        ))}
-      </div>
+      <PickerSearch
+        search={t("blueprint.picker.search")}
+        query={search}
+        onQuery={setSearch}
+        groups={groups}
+        notice={none ? t("blueprint.picker.none") : undefined}
+        searchAside={
+          dragged !== null && (
+            <span className="text-text-faint text-small shrink-0 pr-2">
+              {t("blueprint.picker.after", { pin: draggedLabel ?? pinLabel(dragged.pin.id) })}
+            </span>
+          )
+        }
+        className="min-h-0 flex-1 bg-transparent"
+      />
     </div>
   );
 }
