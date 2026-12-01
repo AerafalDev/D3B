@@ -93,6 +93,7 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("ZoneHelp"))
             .VisibleWhen(s => s.Place is HarvestPlace.Zone);
         settings.Flag(s => s.IsolatedMaps, HarvestTexts.Text("IsolatedMaps")).Help(HarvestTexts.Text("IsolatedMapsHelp")).Advanced();
+        settings.Flag(s => s.SafeJourneys, HarvestTexts.Text("SafeJourneys")).Help(HarvestTexts.Text("SafeJourneysHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, HarvestTexts.Text("UseZaaps")).Help(HarvestTexts.Text("UseZaapsHelp")).Advanced();
         settings.Number(s => s.ZaapSaving, HarvestTexts.Text("ZaapSaving"), 1, 30)
             .Unit(HarvestTexts.Text("ZaapSavingUnit"))

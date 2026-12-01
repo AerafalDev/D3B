@@ -1132,7 +1132,9 @@ never committed that print counts and the client's ids, never an actor's id or n
 - **Aggressions.** No capture holds a fight that began without an attack or a harvest's end but one, rejoined on a new
   connection. `aggressiveZoneSize` is 0 on 882 of the 5,129 monsters and 3 on 4,220; of the 4,247 others,
   `aggressiveLevelDiff` is 50 on 4,192 and `aggressiveAttackDelay` 10,000 on 4,236: defaults, which say nothing of which
-  groups attack.
+  groups attack. Measured again on 3.7.14.18's pack (D599): 4,190 of 5,135 monsters carry 3, 50 and 10,000, Astrub's Pious as
+  the Kanigs of the Dents de Pierre, of level 150 to 158, that attacked and beat a character of level 83 31 times (D582); the
+  few others are guards, sea monsters and quest guardians, a difference of 0 or -200.
 - **The Souterrains** (D264), sub-area 29, are 12 undergrounds apart through their own maps, 56 maps of the graph: the
   main part, 12 maps, holds no ore; the 22 maps iron's graphic 1081 is drawn on lie in 5 others, all isolated (D149).
   The Huppermage of 9g5, a miner of 4, went through 6 maps of the main part. Graphic 1081 is drawn on 70 maps.

@@ -14,6 +14,7 @@ public sealed class WorldPathfinderTests
     private const int South = 2;
     private const int West = 4;
     private const int North = 6;
+    private const int AvoidedSubAreaId = 97;
 
     private static readonly WorldPathRules _subscribed = new() { Facts = new CriterionFacts { Level = 50, Subscribed = true } };
 
@@ -654,5 +655,68 @@ public sealed class WorldPathfinderTests
         Assert.False(new WorldStep(0, 1, WorldStep.Teleport, default).IsNpcWay);
         Assert.False(new WorldStep(0, 1, 0, default).IsNpcWay);
         Assert.Throws<ArgumentOutOfRangeException>(() => WorldStep.OfNpcWay(-1));
+    }
+
+    [Fact]
+    public void AMapOfAnAvoidedSubAreaIsGoneRoundWhenALongerWayLeadsWithoutOne()
+    {
+        var pathfinder = Grid().Map(2, AvoidedSubAreaId).Pathfinder();
+        var rules = _subscribed with { AvoidedSubAreas = new HashSet<int> { AvoidedSubAreaId } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 3 }, rules, out var path));
+
+        Assert.Equal(new long[] { 1, 4, 5, 6, 3 }, Maps(pathfinder, path));
+    }
+
+    [Fact]
+    public void AnAvoidedMapIsGoneRoundWhenALongerWayLeadsWithoutOne()
+    {
+        var pathfinder = Grid().Pathfinder();
+        var rules = _subscribed with { AvoidedMaps = new HashSet<long> { 2 } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 3 }, rules, out var path));
+
+        Assert.Equal(new long[] { 1, 4, 5, 6, 3 }, Maps(pathfinder, path));
+    }
+
+    [Fact]
+    public void AWayThroughTheFewestAvoidedMapsIsTakenWhenEveryWayCrossesOne()
+    {
+        var pathfinder = Grid().Pathfinder();
+        var rules = _subscribed with { AvoidedMaps = new HashSet<long> { 2, 4, 5, 6 } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 9 }, rules, out var path));
+        Assert.Equal(new long[] { 1, 4, 7, 8, 9 }, Maps(pathfinder, path));
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 3 }, rules with { AvoidedMaps = new HashSet<long> { 2, 4 } }, out var crossing));
+        Assert.Equal(new long[] { 1, 2, 3 }, Maps(pathfinder, crossing));
+    }
+
+    [Fact]
+    public void AnAvoidedMapSoughtIsReachedOnlyWhenNoOtherMapSoughtIsReachedWithoutOne()
+    {
+        var pathfinder = Grid().Pathfinder();
+        var rules = _subscribed with { AvoidedMaps = new HashSet<long> { 2 } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 2, 9 }, rules, out var path));
+        Assert.Equal(9L, Maps(pathfinder, path)[^1]);
+        Assert.DoesNotContain(2L, Maps(pathfinder, path));
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 2 }, rules, out var avoided));
+        Assert.Equal(new long[] { 1, 2 }, Maps(pathfinder, avoided));
+    }
+
+    [Fact]
+    public void AZaapOnAnAvoidedMapIsNotTeleportedToWhenAWalkLeadsWithoutOne()
+    {
+        var pathfinder = Grid().Pathfinder();
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 8 }, Teleporting(0, 9), out var teleported));
+        Assert.Contains(teleported.Steps, step => step.IsTeleport);
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 8 }, Teleporting(0, 9) with { AvoidedMaps = new HashSet<long> { 9 } }, out var walked));
+        Assert.Equal(3, walked.Steps.Count);
+        Assert.DoesNotContain(walked.Steps, step => step.IsTeleport);
+        Assert.DoesNotContain(9L, Maps(pathfinder, walked));
     }
 }

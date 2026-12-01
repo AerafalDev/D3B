@@ -5,6 +5,7 @@ using D3B.Bot.Fights;
 using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
+using D3B.Engine.World;
 
 namespace D3B.Studio.Behaviors;
 
@@ -237,6 +238,15 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
         }
 
         return !_stopping;
+    }
+
+    /// <inheritdoc/>
+    public override WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+
+        return _visit?.Current?.JourneyRules(rules, state) ?? rules;
     }
 
     /// <inheritdoc/>

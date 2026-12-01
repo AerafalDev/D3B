@@ -176,3 +176,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The fight conduct in the app's settings (D596)](d596-fight-conduct-settings.md): 1 decision, 2 KB.
 - [The 1.3.0 holds the fight conduct's settings (D597)](d597-release-1-3-0-fight-conduct.md): 1 decision, 2 KB.
 - [The dungeon's boss room and its exit, again (D598)](d598-dungeon-boss-room.md): 1 decision, 3 KB.
+- [The harvest's safe journeys (D599)](d599-harvest-safe-journeys.md): 1 decision, 4 KB.
