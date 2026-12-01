@@ -127,7 +127,7 @@ mod tests {
                 for variable in blueprint
                     .variables
                     .iter()
-                    .filter(|it| crate::bot::setting_of(it).is_none())
+                    .filter(|it| crate::bot::blocks::setting_of(it).is_none())
                 {
                     let texts = &texts["variables"][&variable.id.0];
                     assert!(
@@ -256,7 +256,7 @@ mod tests {
                 (Some(blueprint.name.as_str()), Some(blueprint.description.as_str()))
             );
             for variable in &blueprint.variables {
-                let texts = match crate::bot::setting_of(variable) {
+                let texts = match crate::bot::blocks::setting_of(variable) {
                     Some(_) => &blocks["settings"][&variable.id.0],
                     None => &texts["variables"][&variable.id.0],
                 };

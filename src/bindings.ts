@@ -1805,8 +1805,8 @@ export type VariableView_Deserialize = {
 	memory: boolean,
 	help: string,
 	/**
-	 *  The block it is a setting of (ADR 0060), when it is that setting exactly; its words are then the block's,
-	 *  `blocks.settings.<variable>`, rather than its blueprint's.
+	 *  The block it is a setting of (ADR 0060), when its blueprint holds that block whole and as declared; a given
+	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
 	 */
 	block?: string | null,
 	/**  Under « Avancé », folded while it holds its default; omitted for no. */
@@ -1832,8 +1832,8 @@ export type VariableView_Serialize = {
 	memory: boolean,
 	help: string,
 	/**
-	 *  The block it is a setting of (ADR 0060), when it is that setting exactly; its words are then the block's,
-	 *  `blocks.settings.<variable>`, rather than its blueprint's.
+	 *  The block it is a setting of (ADR 0060), when its blueprint holds that block whole and as declared; a given
+	 *  blueprint's words for it are then the block's, `blocks.settings.<variable>`.
 	 */
 	block?: string,
 	/**  Under « Avancé », folded while it holds its default; omitted for no. */

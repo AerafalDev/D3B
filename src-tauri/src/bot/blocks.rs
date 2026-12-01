@@ -78,6 +78,19 @@ pub(crate) fn conforms(variable: &Variable, setting: &Setting) -> bool {
         && !variable.memory
 }
 
+/// The block and setting `variable` stands for in `variables`, a blueprint's: only when the blueprint holds that block
+/// whole, each of its settings exactly as the catalogue declares it, so that a blueprint of mine using one setting's id,
+/// or a copy that changed one, holds settings of its own.
+pub(crate) fn held_in(variables: &[Variable], variable: &Variable) -> Option<(&'static Block, &'static Setting)> {
+    let (block, setting) = setting_of(variable)?;
+    let whole = block.settings.iter().all(|setting| {
+        variables
+            .iter()
+            .any(|variable| variable.id.0 == setting.id && conforms(variable, setting))
+    });
+    whole.then_some((block, setting))
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
@@ -143,6 +156,35 @@ mod tests {
         let mut other = pods.clone();
         other.per_character = false;
         assert!(!conforms(&other, setting), "not per character");
+    }
+
+    #[test]
+    fn a_block_is_held_only_whole_and_as_declared() {
+        let blueprint = given()
+            .unwrap_or_else(|error| panic!("{error}"))
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| panic!("D3B ships blueprints"));
+        let held = |variables: &[Variable], id: &str| {
+            let variable = variables.iter().find(|it| it.id.0 == id);
+            variable
+                .and_then(|variable| held_in(variables, variable))
+                .map(|(block, _)| block.id)
+        };
+        assert_eq!(held(&blueprint.variables, "keep"), Some("bank"));
+        assert_eq!(held(&blueprint.variables, "zone"), None, "a blueprint's own");
+        let alone: Vec<_> = blueprint
+            .variables
+            .iter()
+            .filter(|it| it.id.0 == "keep")
+            .cloned()
+            .collect();
+        assert_eq!(held(&alone, "keep"), None, "one setting of the block");
+        let mut changed = blueprint.variables.clone();
+        for variable in changed.iter_mut().filter(|it| it.id.0 == "pods") {
+            variable.default = json!(70);
+        }
+        assert_eq!(held(&changed, "keep"), None, "a setting changed");
     }
 
     #[test]
