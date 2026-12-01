@@ -110,15 +110,12 @@ function Group({ group, character, blueprint }: GroupProps) {
     <SettingRow key={variable.id} character={character} blueprint={blueprint} variable={variable} />
   );
   return (
-    <div
-      role="group"
-      aria-label={group.block === null ? undefined : t(`blocks.${group.block}.name` as never)}
-      className="flex flex-col gap-3"
-    >
+    // A fieldset, so that its legend names the block's group for a screen reader.
+    <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
       {group.block !== null && (
-        <span className="text-text-faint text-small tracking-label font-semibold uppercase">
+        <legend className="text-text-faint text-small tracking-label mb-3 p-0 font-semibold uppercase">
           {t(`blocks.${group.block}.name` as never)}
-        </span>
+        </legend>
       )}
       {group.visible.map(row)}
       {group.advanced.length > 0 && (
@@ -134,7 +131,7 @@ function Group({ group, character, blueprint }: GroupProps) {
         </button>
       )}
       {shown && group.advanced.map(row)}
-    </div>
+    </fieldset>
   );
 }
 
