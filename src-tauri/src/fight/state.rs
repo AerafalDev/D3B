@@ -14,7 +14,7 @@ pub(crate) enum Position {
     /// Supposed on that cell since that turn, by what a spell or a sight showed.
     #[cfg_attr(
         not(test),
-        expect(dead_code, reason = "the fight's actions suppose a cell, from the next PR")
+        expect(dead_code, reason = "a revealing spell supposes a cell, read with the casts")
     )]
     Supposed { cell: i32, since: u32 },
 }
@@ -31,7 +31,8 @@ pub(crate) enum Team {
 pub(crate) enum Kind {
     /// A player's character: its breed's id and its level.
     Character { breed: i32, level: i32 },
-    /// A monster, or a creature summoned: its id in the client's monster table, its grade and level.
+    /// A monster, or a creature summoned: its id in the client's monster table, its grade and level (0 for a summon,
+    /// whose summons give none).
     Monster { monster: i32, grade: i32, level: i32 },
     /// A companion its master's client plays.
     Companion { master: i64 },

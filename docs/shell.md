@@ -25,6 +25,17 @@ arbitrary value of one length (`h-[26px]`, `rounded-[5px]`, `text-[11px]`) fails
 own lengths. A canvas reads a token's value from the page
 (the character's map); an SVG icon takes a class rather than a `color`, which Lucide writes into an attribute.
 
+## The one picker
+
+Every choice among the game's data takes one picker (U4, the owner's mock-up of 2026-12-01,
+`src/components/picker/`): a field saying the choice, its icon and detail, and under it, never in a dialog, a list
+searched by name, in groups, each line with its icon and detail, walked by the arrows, chosen by Enter or a click,
+closed by Escape, scrolling whatever its length (`main`'s #468, a picker that stopped at about fifteen entries).
+The caller filters its groups by the text typed, or asks the back end with it. Today the item, the zone and the
+profession settings; the monsters, NPCs, routes and cells take it as they come, and the graph's node picker its list.
+A dialog stays for a confirmation, and a menu (`Select`) for a few fixed choices: a variable's type, a Switch's
+cases, a character's blueprint.
+
 ## Layout
 
 VS Code's, part for part (`src/shell/`):

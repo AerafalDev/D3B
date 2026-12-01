@@ -99,6 +99,7 @@ messages! {
     FightNewRoundEvent,
     FightTurnEvent,
     FightTurnEndEvent,
+    GameActionFightEvent,
 }
 
 #[cfg(test)]

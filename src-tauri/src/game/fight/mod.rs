@@ -1,9 +1,10 @@
 //! The fight's reading (step 4's F6, the fight workstream; `docs/fight.md`): the fight's frame read from the
 //! protocol into the fight domain's state (`crate::fight`), which the character's view carries. Who fights, what each
-//! fighter is, its team and its cell, who died, the round and whose turn it is. The fight's actions (casts, damage,
-//! pushes, invisibility) come with the next PR; until then a fighter's cell follows its walks and the server's
-//! dispositions only. Meanings are the C# version's, measured on its captures (inferred,
+//! fighter is, its team and its cell, who died, the round and whose turn it is; the actions that move fighters, add
+//! them or take them out (`actions.rs`). Casts, life, points and marks come with the next PRs. Meanings are the C# version's, measured on its captures (inferred,
 //! `main:src/D3B.Protocol/Game/fights.proto`), and replayed on the owner's (`replay.rs`).
+
+mod actions;
 
 use super::around::on_the_map;
 use crate::fight::{Fight, Fighter, Kind, Position, Team};
@@ -29,6 +30,8 @@ pub(crate) struct Reading {
     fighters: Vec<Read>,
     /// The character's team by the protocol's number, from the placement or from its own fighter.
     my_team: Option<i32>,
+    /// Each carrier and the fighter it carries, which stands on its cell.
+    carried: Vec<(i64, i64)>,
 }
 
 impl Reading {
@@ -66,10 +69,11 @@ impl Reading {
             }
             // A walk lists every cell it crosses, from where the walker stood: it stops on the last.
             Message::MapMovementEvent(walk) => {
-                if let Some(cell) = walk.cells.last().copied().and_then(on_the_map) {
-                    self.place(walk.actor_id, cell);
+                if let Some(&cell) = walk.cells.last() {
+                    self.moved(walk.actor_id, cell);
                 }
             }
+            Message::GameActionFightEvent(action) => self.act(action),
             Message::FightTurnListEvent(list) => {
                 for entry in list.entries.iter().filter_map(|entry| entry.fighter.as_ref()) {
                     if let Some(read) = self.read_mut(entry.fighter_id) {

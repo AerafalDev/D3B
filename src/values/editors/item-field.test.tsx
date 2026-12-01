@@ -39,55 +39,56 @@ describe("an item's field", () => {
     backEnd.findItems.mockReset();
   });
 
+  const search = () => screen.getByRole("combobox", { name: "Objet : chercher un objet" });
   const searched = async (query: string) => {
     const onChange = vi.fn(async () => true);
     render(<ItemField value={null} onChange={onChange} label="Objet" />);
-    fireEvent.change(screen.getByRole("searchbox", { name: "Objet : chercher un objet" }), {
-      target: { value: query },
-    });
+    fireEvent.click(screen.getByRole("combobox", { name: "Objet" }));
+    fireEvent.change(search(), { target: { value: query } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(200);
     });
     return onChange;
   };
 
-  it("finds items by name with their icon, type and level, and a click chooses one", async () => {
+  it("finds items by name with their icon, type and level, and a click chooses one and closes the list", async () => {
     const onChange = await searched("ble");
     expect(screen.getByText("Céréale · niv. 5")).toBeTruthy();
-    expect(document.querySelectorAll("img")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: /Graine de blé/ }));
+    expect(document.querySelectorAll("[role=option] img")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("option", { name: /Graine de blé/ }));
     expect(onChange).toHaveBeenLastCalledWith("400");
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("chooses the first found by Enter, and nothing when none is found", async () => {
     const onChange = await searched("ble");
-    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Enter" });
+    fireEvent.keyDown(search(), { key: "Enter" });
     expect(onChange).toHaveBeenLastCalledWith("289");
     cleanup();
     const none = await searched("épée");
-    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Enter" });
+    fireEvent.keyDown(search(), { key: "Enter" });
     expect(none).not.toHaveBeenCalled();
   });
 
   it("asks nothing within the pause, and Enter never takes an earlier search's first", async () => {
     const onChange = await searched("ble");
-    const box = screen.getByRole("searchbox");
     backEnd.findItems.mockClear();
-    fireEvent.change(box, { target: { value: "bois" } });
+    fireEvent.change(search(), { target: { value: "bois" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(100);
     });
     expect(backEnd.findItems).not.toHaveBeenCalled();
-    fireEvent.keyDown(box, { key: "Enter" });
+    fireEvent.keyDown(search(), { key: "Enter" });
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("clears the search on Escape and says when nothing is found", async () => {
+  it("says when nothing is found, and Escape closes the list and forgets the search", async () => {
     await searched("épée");
-    expect(screen.getByText("Aucun objet trouvé")).toBeTruthy();
-    const box = screen.getByRole("searchbox") as HTMLInputElement;
-    fireEvent.keyDown(box, { key: "Escape" });
-    expect(box.value).toBe("");
+    expect(screen.getByRole("listbox").textContent).toContain("Aucun objet trouvé");
+    fireEvent.keyDown(search(), { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(screen.getByRole("combobox", { name: "Objet" }));
+    expect((search() as HTMLInputElement).value).toBe("");
   });
 
   it("shows the item saved before when a choice is refused", async () => {
@@ -96,29 +97,35 @@ describe("an item's field", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "ble" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Objet" }));
+    fireEvent.change(search(), { target: { value: "ble" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(200);
     });
-    fireEvent.click(screen.getByRole("button", { name: /Graine de blé/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Graine de blé/ }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(screen.getByText("Blé · niv. 1")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Objet" }).textContent).toBe("Blé · niv. 1");
   });
 
-  it("shows the item chosen by its name and level, else by its id without the data", async () => {
+  it("shows the item chosen by its icon, name and level, else by its id without the data, or that one is to choose", async () => {
     render(<ItemField value="289" onChange={vi.fn()} label="Objet" />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(screen.getByText("Blé · niv. 1")).toBeTruthy();
+    const field = () => screen.getByRole("combobox", { name: "Objet" });
+    expect(field().textContent).toBe("Blé · niv. 1");
+    expect(field().querySelector("img")?.getAttribute("src")).toBe("asset://data/icons/42011.png");
     cleanup();
     backEnd.findItems.mockRejectedValue({ kind: "noData", reason: "no data" });
     render(<ItemField value="289" onChange={vi.fn()} label="Objet" />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(screen.getByText("Objet 289")).toBeTruthy();
+    expect(field().textContent).toBe("Objet 289");
+    cleanup();
+    render(<ItemField value={null} onChange={vi.fn()} label="Objet" />);
+    expect(field().textContent).toBe("À choisir");
   });
 });
