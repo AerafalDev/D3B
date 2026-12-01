@@ -341,3 +341,85 @@ fn the_owners_fights_cooldowns_read_through_the_fights_reading() {
         "cast while waiting: {counts:?}"
     );
 }
+
+/// What the replay of buffs counted, over every connection.
+#[derive(Debug, Default)]
+struct Buffs {
+    /// Buffs given, those to a fighter read, and those of the whole fight.
+    given: u32,
+    given_to_a_fighter: u32,
+    whole_fight: u32,
+    /// Buffs the server ends or removes by their uid, those it named again (a removal, then its end), and those the
+    /// reading no longer held otherwise: a buff let go before the server's word shows here.
+    ended: u32,
+    ended_again: u32,
+    ended_not_held: u32,
+    /// Buffs held as each turn begins, summed: what the reading keeps.
+    held: u64,
+}
+
+#[test]
+#[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
+fn the_owners_fights_buffs_read_through_the_fights_reading() {
+    use crate::protocol::game::fight_buff_removal::Kind;
+    use crate::protocol::game::game_action_fight_event::Action;
+    let start = Instant::now();
+    let mut counts = Buffs::default();
+    decoded(&folder(), |messages| {
+        let mut character = Character::default();
+        let mut ended_by_the_server: Vec<(i64, i32)> = Vec::new();
+        for (at, message) in messages {
+            let Some(message) = message else { continue };
+            let now = start + *at;
+            if let Some(fight) = character.view(now, 0).fight {
+                let holds = |target: i64, uid: i32| {
+                    (fight.fighters.iter()).any(|one| one.id == target && one.buffs.iter().any(|buff| buff.uid == uid))
+                };
+                let ended = match message {
+                    Message::FightBuffEndEvent(ended) => Some((ended.target_id, ended.uid)),
+                    Message::GameActionFightEvent(event) => match &event.action {
+                        Some(Action::BuffRemoval(removal)) => {
+                            removal.kind.map(|Kind::Uid(uid)| (removal.target_id, uid))
+                        }
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                if let Some((target, uid)) = ended {
+                    counts.ended += 1;
+                    if ended_by_the_server.contains(&(target, uid)) {
+                        counts.ended_again += 1;
+                    } else {
+                        counts.ended_not_held += u32::from(!holds(target, uid));
+                        ended_by_the_server.push((target, uid));
+                    }
+                }
+                if let Message::FightEffectsEvent(effects) = message
+                    && let Some(buff) = effects.given.as_ref().and_then(|given| given.buff.as_ref())
+                {
+                    counts.given += 1;
+                    counts.given_to_a_fighter += u32::from(fight.fighters.iter().any(|one| one.id == buff.target_id));
+                    counts.whole_fight += u32::from(buff.end.is_some_and(|end| end.round < 0));
+                    ended_by_the_server.retain(|&ended| ended != (buff.target_id, buff.uid));
+                }
+            }
+            if matches!(message, Message::ContextCreationEvent(_)) {
+                ended_by_the_server.clear();
+            }
+            character.apply(message, now, 0);
+            if let (Message::FightTurnEvent(_), Some(fight)) = (message, character.view(now, 0).fight) {
+                counts.held += fight.fighters.iter().map(|one| one.buffs.len() as u64).sum::<u64>();
+            }
+        }
+    });
+    eprintln!("{counts:?}");
+    assert!(counts.given > 0 && counts.ended > 0, "nothing read: {counts:?}");
+    assert_eq!(
+        counts.given_to_a_fighter, counts.given,
+        "buffs of no fighter: {counts:?}"
+    );
+    assert!(
+        counts.ended_not_held * 100 <= counts.ended,
+        "buffs ended not held: {counts:?}"
+    );
+}

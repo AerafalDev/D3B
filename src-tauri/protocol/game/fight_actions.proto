@@ -7,23 +7,26 @@ package d3b.game;
 
 import "game/fights.proto";
 
-// One action of a fight. Partial: its other members (buffs, marks) are read later.
+// One action of a fight. Partial: its other members (marks) are read later.
 message GameActionFightEvent {
   oneof action {
     FightCast cast = 2;
     FightDeath death = 3;
     FightSwap swap = 4;
     FightSlide slide = 5;
+    FightBuffsRemoval buffs_removal = 7;
     FightCarry carry = 10;
     FightSummons summons = 12;
     FightTeleport teleport = 20;
     FightThrow throw = 27;
+    FightBuffRemoval buff_removal = 31;
     FightPointsVariation points = 13;
     FightLifeLost life_lost = 37;
     FightLifeGained life_gained = 39;
   }
-  // The action, by its effect's id in the client's table: 300 a spell cast, 303 a weapon's blow, 103 a death, 5 a slide, 4 a teleport, 8 a swap, 50 a carry,
-  // 51 a throw, 181, 1008 and 1011 a summon, 102 AP spent, 129 MP spent, 101 AP and 127 MP lost, 120 AP won
+  // The action, by its effect's id in the client's table: 300 a spell cast, 303 a weapon's blow, 103 a death, 5 a
+  // slide, 4 a teleport, 8 a swap, 50 a carry, 51 a throw, 181, 1008 and 1011 a summon, 102 AP spent, 129 MP spent,
+  // 101 AP and 127 MP lost, 120 AP won, 406 a spell's buffs removed, 132 a dispel, 514 one buff removed
   // (inferred, the C# version).
   int32 action_id = 22;
   // Who did it: the caster, or the fighter whose step or turn it is.
@@ -155,4 +158,20 @@ message FightCastSpell {
   // The spell's level, by its id in the client's table.
   int32 level_id = 1;
   int32 spell_id = 2;
+}
+
+// A target's buffs removed: a spell's (action 406), or all on a dispel (132), which names no spell and whose buffs the
+// server then ends one by one (inferred, the C# version's D486). Partial.
+message FightBuffsRemoval {
+  int32 spell_id = 1;
+  bool all = 2;
+  int64 target_id = 4;
+}
+
+// One buff a fighter lost, by the uid the server gave it: a shield broken, an effect ending it early. Partial.
+message FightBuffRemoval {
+  oneof kind {
+    int32 uid = 1;
+  }
+  int64 target_id = 2;
 }

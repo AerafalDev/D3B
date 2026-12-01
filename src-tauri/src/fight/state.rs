@@ -57,6 +57,61 @@ pub(crate) struct Fighter {
     /// Its spells' cooldowns as the server last said them, sorted by spell: the server tells every side's, the
     /// enemies' included (verified on the owner's captures: 15,214 of 41,404 refreshes).
     pub(crate) cooldowns: Vec<Cooldown>,
+    /// Its buffs, in the order given.
+    pub(crate) buffs: Vec<Buff>,
+}
+
+impl Fighter {
+    /// The states it is in: its buffs' of the state kind.
+    #[cfg_attr(not(test), expect(dead_code, reason = "the AI reads it from step 6"))]
+    pub(crate) fn states(&self) -> impl Iterator<Item = i32> {
+        self.buffs
+            .iter()
+            .filter(|buff| buff.kind == BuffKind::State)
+            .map(|buff| buff.parameter)
+    }
+}
+
+/// A buff on a fighter, as the server gave it. Meanings are the C# version's (inferred, `main`'s `fight_actions.proto`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Buff {
+    /// Its id on its fighter, which a removal names.
+    pub(crate) uid: i32,
+    pub(crate) kind: BuffKind,
+    /// Its action, by its effect's id: 950 a state, a characteristic's change otherwise.
+    pub(crate) action: i32,
+    /// The spell that gave it, its grade, and its effect's uid in the client's table.
+    pub(crate) spell: i32,
+    pub(crate) grade: i32,
+    pub(crate) effect: i32,
+    /// A characteristic's change, or the spell a modifier changes or a triggered buff casts.
+    pub(crate) value: i32,
+    /// A state's id, or a spell modifier's value.
+    pub(crate) parameter: i32,
+    /// Who gave it.
+    pub(crate) source: i64,
+    /// When it ends, as the server said it as it gave it; `None` for the whole fight. The server ends it then itself.
+    pub(crate) ends: Option<Moment>,
+}
+
+/// What a buff is, by the schema's number (inferred, the C# version's measure of the effects giving each).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BuffKind {
+    /// A characteristic changed, or a look, a shield, a control.
+    Boost,
+    State,
+    SpellModifier,
+    /// An effect waiting for its trigger.
+    Triggered,
+    /// A number never measured.
+    Other(i32),
+}
+
+/// A moment of the fight: a round, and the turn in it by its fighter's place in the turns' order, from 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Moment {
+    pub(crate) round: u32,
+    pub(crate) place: u32,
 }
 
 /// How many rounds a spell waits before it may be cast again, as the server counts them: 0 once it may, 63 not again
@@ -152,6 +207,7 @@ mod tests {
             summoner: None,
             points: None,
             cooldowns: Vec::new(),
+            buffs: Vec::new(),
         }
     }
 

@@ -8,6 +8,8 @@
     "ContextCreationEvent": "kjp",
     "ContextDestroyEvent": "kjy",
     "EntitiesDispositionEvent": "kjl",
+    "FightBuffEndEvent": "juu",
+    "FightEffectsEvent": "juh",
     "FightEndEvent": "jwp",
     "FightFighterShowEvent": "jwj",
     "FightNewRoundEvent": "jvi",
