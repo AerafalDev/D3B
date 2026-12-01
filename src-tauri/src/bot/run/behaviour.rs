@@ -72,8 +72,12 @@ pub(crate) enum Step {
     Failed(String),
     /// It runs the chain out of `pin`, a body of `body`'s, and is resumed when that ends.
     Chain { pin: String, body: Body },
-    /// It waits on the observed state, or on the clock until then at the latest.
-    Wait { until: Option<Instant> },
+    /// It waits on the observed state, or on the clock until then at the latest; `ends` is when it ends on its own at
+    /// the latest, which the status line says (B9): a Wait's end, a Wait until's longest, an action's stall.
+    Wait {
+        until: Option<Instant>,
+        ends: Option<Instant>,
+    },
     /// The function ends by this exit, giving back its outputs.
     Return {
         exit: Exit,

@@ -37,5 +37,9 @@
     "unset": "{{name}} did not play: the variable {{variable}} has no value.",
     "busy": "{{name}}'s run takes no command right now. Try again.",
     "notRead": "{{name}} did not play: {{reason}}"
+  },
+  "detail": {
+    "since": "{{node}} · for {{since}}",
+    "until": "{{node}} · for {{since}} · at most until {{until}}"
   }
 }

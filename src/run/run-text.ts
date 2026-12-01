@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-import type { BlockReason, RunStatus } from "@/bindings.ts";
+import type { BlockReason, RunDoing, RunStatus } from "@/bindings.ts";
 
 /** How a run's line is coloured: green running, amber waiting, red blocked, grey otherwise. */
 export type RunTone = "running" | "waiting" | "blocked" | "idle";
@@ -54,4 +54,40 @@ export function runLine(status: RunStatus | undefined, blueprint: string | null,
     case "blocked":
       return { text: t("run.line.blocked", { reason: blocked(status.reason, t) }), tone: "blocked" };
   }
+}
+
+/** How long since `since`, at `now` (milliseconds), short: "45 s", "4 min", "2 h". */
+function elapsed(since: number, now: number, language: string): string {
+  const seconds = Math.max(0, Math.round((now - since) / 1_000));
+  const unit = (value: number, of: "second" | "minute" | "hour") =>
+    new Intl.NumberFormat(language, { style: "unit", unit: of, unitDisplay: "short" }).format(value);
+  if (seconds < 60) {
+    return unit(seconds, "second");
+  }
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? unit(minutes, "minute") : unit(Math.round(minutes / 60), "hour");
+}
+
+/**
+ * The status line's second line (B9, the owner's mock-up of 2026-12-01): the node at work by its sentence, or its id
+ * until the blueprint's graph is read, since when, and until when at the latest it waits; `null` when the run does
+ * nothing to say.
+ */
+export function runDetail(
+  doing: RunDoing | null | undefined,
+  sentence: string | null,
+  now: number,
+  language: string,
+  t: TFunction,
+): string | null {
+  if (doing === null || doing === undefined) {
+    return null;
+  }
+  const node = sentence ?? doing.node;
+  const since = elapsed(doing.since ?? now, now, language);
+  if (doing.until === null || doing.until === undefined) {
+    return t("run.detail.since", { node, since });
+  }
+  const until = new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(doing.until);
+  return t("run.detail.until", { node, since, until });
 }

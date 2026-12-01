@@ -23,7 +23,10 @@ fn until(done: bool) -> Step {
     if done {
         Step::go("done")
     } else {
-        Step::Wait { until: None }
+        Step::Wait {
+            until: None,
+            ends: None,
+        }
     }
 }
 
@@ -52,7 +55,10 @@ impl Behaviour for UntilPods {
         }
         let carried = cx.view().pods.map(|pods| i64::from(pods.weight));
         Ok(match toward(cx, &resume, carried) {
-            Toward::Moving { judged_by } => Step::Wait { until: Some(judged_by) },
+            Toward::Moving { judged_by } => Step::Wait {
+                until: Some(judged_by),
+                ends: Some(judged_by),
+            },
             Toward::Stalled => Step::Failed(STALLED.to_owned()),
         })
     }

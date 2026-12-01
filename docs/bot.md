@@ -217,6 +217,12 @@ flowchart LR
   blueprint, running, waiting (disconnected, or a fight played by hand), paused, finished and still connected, or
   blocked with its reason; green running, amber waiting, red blocked. The Characters view marks each running,
   waiting or blocked character with a dot of the same colour. A refused command is said in a notification.
+- **The status line is a contract** (B9, the owner's mock-up of 2026-12-01, `docs/lessons.md`): while a run is at
+  work, a second line under the first says the node at work by its sentence, as its blueprint's graph says it, since
+  when, and until when at the latest it waits; the first names the blueprint the run keeps its copy of. The actor
+  tells the node with each status, its time starting again when the flow reaches another node, at Play after a pause,
+  and after an absence or a fight. B9 goes on with the History, a view of the panel kept 7 days on disk (B9b), and a
+  bug report saved to a file with its last 24 hours (B9c).
 - **A finished or blocked run notifies** (R2b; B6): the front end, hearing a run turn finished or blocked from
   another state, shows a system notification naming the character, its body the run's line, whether D3B is in front
   or not; never for a pause, nor for a state read at start. View's "Notify when a run finishes or blocks", saved in

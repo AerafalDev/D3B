@@ -98,6 +98,10 @@ pub(crate) struct Run {
     random: Random,
     /// The id of the blueprint it runs, whose memory it keeps for the character.
     blueprint: String,
+    /// When the node at work ends on its own at the latest, as its last wait said.
+    ends: Option<Instant>,
+    /// How many times the flow entered a node: the same node entered again starts its time again (B9).
+    entered: u64,
 }
 
 /// What the run does after a step.
@@ -145,6 +149,8 @@ impl Run {
             kept: HashMap::new(),
             random: Random::fresh(),
             blueprint: String::new(),
+            ends: None,
+            entered: 0,
         }
     }
 
@@ -165,6 +171,18 @@ impl Run {
     )]
     pub(crate) fn seed(&self) -> u64 {
         self.random.seed()
+    }
+
+    /// The graph and node at work, by their ids, and how many times the flow entered a node so far.
+    pub(crate) fn at_work(&self) -> (String, String, u64) {
+        let (graph, node) = self.at();
+        let code = &self.program.graphs[graph];
+        (code.id.0.clone(), code.nodes[node].id.0.clone(), self.entered)
+    }
+
+    /// When the node at work ends on its own at the latest, if its last wait said.
+    pub(crate) fn ends(&self) -> Option<Instant> {
+        self.ends
     }
 
     /// The id of the blueprint it runs.
@@ -338,7 +356,11 @@ impl Run {
                     return Then::Stops;
                 };
                 match next {
-                    Some((to, input)) => call.chains.push(Chain::new(Some(node), body, to, input)),
+                    Some((to, input)) => {
+                        call.chains.push(Chain::new(Some(node), body, to, input));
+                        self.entered += 1;
+                        self.ends = None;
+                    }
                     // A body wired to nothing ends at once.
                     None => {
                         if let Some(chain) = call.chains.last_mut() {
@@ -348,8 +370,9 @@ impl Run {
                 }
                 Then::Runs
             }
-            Step::Wait { until } => {
+            Step::Wait { until, ends } => {
                 self.wake = until;
+                self.ends = ends;
                 Then::Stops
             }
             Step::Return { exit, outputs } => self.returned(exit, outputs),
@@ -373,6 +396,8 @@ impl Run {
             .map(|(to, input)| (to, input.to_owned()))
         {
             Some((to, input)) => {
+                self.entered += 1;
+                self.ends = None;
                 if let Some(chain) = self.chain() {
                     *chain = Chain::new(chain.owner, chain.body, to, input);
                 }
@@ -400,6 +425,8 @@ impl Run {
             return Then::Stops;
         };
         let owned = call.chains.last().is_some_and(|chain| chain.owner.is_some());
+        // The node that waited is no longer at work: its end with it.
+        self.ends = None;
         if owned {
             call.chains.pop();
             if let Some(chain) = call.chains.last_mut() {
@@ -436,6 +463,8 @@ impl Run {
             .map(|it| (it.id.0.clone(), it.default.clone()))
             .collect();
         flow.push(call);
+        self.entered += 1;
+        self.ends = None;
         Then::Runs
     }
 

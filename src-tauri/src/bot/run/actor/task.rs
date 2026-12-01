@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use super::{Actor, Command, Status};
+use super::{Actor, Command, Doing, Status};
 use crate::bot::run::Knows;
 use crate::game::View;
 
@@ -19,19 +19,19 @@ const SOONEST: std::time::Duration = std::time::Duration::from_millis(1);
 
 /// Runs a character's actor on `runtime` until its commands' sender is dropped, which is how it is cancelled. Its views
 /// come from `views`, `None` while the character is away; each change of its status goes to `told`, the first one
-/// included, and each change of its run's memory to `remembered`, with the blueprint's id.
+/// included, with what it does when it runs (the node at work, since and until when), and each change of its run's memory to `remembered`, with the blueprint's id.
 pub(crate) fn spawn(
     runtime: &tokio::runtime::Handle,
     knows: Arc<dyn Knows + Send + Sync>,
     mut commands: mpsc::Receiver<Command>,
     mut views: watch::Receiver<Option<View>>,
-    mut told: impl FnMut(&Status) + Send + 'static,
+    mut told: impl FnMut(&Status, Option<&Doing>) + Send + 'static,
     mut remembered: impl FnMut(&str, &BTreeMap<String, Value>) + Send + 'static,
 ) -> JoinHandle<()> {
     runtime.spawn(async move {
         let mut actor = Actor::default();
-        let mut said = actor.status();
-        told(&said);
+        let mut said = (actor.status(), actor.doing());
+        told(&said.0, said.1.as_ref());
         let mut watching = true;
         actor.seen(views.borrow_and_update().clone(), &*knows, now());
         loop {
@@ -52,10 +52,10 @@ pub(crate) fn spawn(
             if let Some((blueprint, memory)) = actor.remembered() {
                 remembered(&blueprint, &memory);
             }
-            let status = actor.status();
-            if status != said {
-                told(&status);
-                said = status;
+            let now = (actor.status(), actor.doing());
+            if now != said {
+                told(&now.0, now.1.as_ref());
+                said = now;
             }
         }
     })

@@ -26,6 +26,9 @@ R2 gives the tab Play, Pause and Stop as its actions, the run's line under the n
 (`src/run/`; the owner's mock-up of 2026-12-01, variant A); R2b adds B6's notification, sent by the front end at
 each run turning finished or blocked, and its setting in View, on by default (the owner, 2026-12-01).
 
+B9 is three PRs (the owner, 2026-12-01): B9a, the status line's second line (the node at work, since and until
+when); B9b, the History in a view of the panel, kept 7 days and 250 MB on disk; B9c, a bug report saved to a file.
+
 ## Next
 
 - R1 to R9: Récolte automatique playing on Windows; its measure, a 30-minute loop unblocked.
