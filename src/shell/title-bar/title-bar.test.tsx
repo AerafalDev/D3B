@@ -191,4 +191,32 @@ describe("the title bar", () => {
     expect(useAppSettings.getState()).toMatchObject({ advancedTools: false, notifyRuns: false });
     await vi.waitFor(() => expect(saved.settings).toEqual([{ advancedTools: false, notifyRuns: false }]));
   });
+
+  it("gives every app setting its own row in View, so that none is set only by hand (ADR 0060)", async () => {
+    useAppSettings.setState({ advancedTools: false, notifyRuns: true });
+    renderBar();
+    openMenu("View");
+    const parts = Object.keys(shown).map((part) => i18next.t(`shell.parts.${part}` as never));
+    const rows = screen
+      .getAllByRole("menuitemcheckbox")
+      .map((row) => row.textContent ?? "")
+      .filter((name) => !parts.some((part) => name.startsWith(part)));
+    // The file holds every setting: a first save says which there are.
+    openMenu("View");
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: rows[0] ?? "" }));
+    await vi.waitFor(() => expect(saved.settings.length).toBeGreaterThan(0));
+    const settings = Object.keys(saved.settings[0] as object);
+    const flipped: string[] = [];
+    for (const row of rows) {
+      const before = { ...useAppSettings.getState() };
+      openMenu("View");
+      fireEvent.click(screen.getByRole("menuitemcheckbox", { name: row }));
+      const after = useAppSettings.getState();
+      const changed = settings.filter((key) => before[key as never] !== after[key as never]);
+      // Each row its own setting, one only.
+      expect([row, changed.length]).toEqual([row, 1]);
+      flipped.push(...changed);
+    }
+    expect(flipped.sort()).toEqual(settings.sort());
+  });
 });

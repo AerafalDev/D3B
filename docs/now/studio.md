@@ -14,8 +14,9 @@ Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the
 
 ## Next
 
-- E1 to E3 (ADR 0060: the bank block in the catalogue, `bot::blocks`, and the tab by block, Advanced and the budget
-  done; then the retired ids, the rows of every setting, the source, the block's keys kept), E6 and E8 (U2, U4, U5, U7 and the five languages of ADR 0031
+- E1 to E3 (ADR 0060: the bank block in the catalogue, `bot::blocks`, the tab by block, Advanced, the budget, the
+  pinned meanings and the rows done; then the source, the block's keys kept), E6 and E8 (U2, U4, U5, U7 and the
+  five languages of ADR 0031
   done, the fake host in `src/host/`: the one picker and the words in [shell.md](../shell.md)); the editor's features as stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.
 - (15) functions opened in place, with their exits and the pure ones.
