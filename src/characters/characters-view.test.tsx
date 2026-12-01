@@ -58,7 +58,12 @@ const lyra = {
   name: "Lyra",
   level: 87,
   fighting: false,
-  place: { mapId: 1, at: { x: 4, y: -18 }, subArea: { fr: "Forêt", en: "Forest" }, area: null },
+  place: {
+    mapId: 1,
+    at: { x: 4, y: -18 },
+    subArea: { fr: "Forêt", en: "Forest", de: "Forest", es: "Forest", pt: "Forest" },
+    area: null,
+  },
 } as CharacterView;
 
 describe("the characters view", () => {

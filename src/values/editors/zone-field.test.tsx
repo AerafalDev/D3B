@@ -19,7 +19,7 @@ const { ZoneField } = await import("./zone-field.tsx");
 const { useWorld } = await import("@/atlas/world-store.ts");
 const { useZones } = await import("@/zone/zones-store.ts");
 
-const names = (fr: string, en = fr) => ({ fr, en });
+const names = (fr: string, en = fr) => ({ fr, en, de: en, es: en, pt: en });
 const subArea = (id: number, fr: string, level: number, drawn = true) => ({
   id,
   name: names(fr),

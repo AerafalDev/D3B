@@ -13,12 +13,18 @@ const { ItemField } = await import("./item-field.tsx");
 
 const wheat = {
   id: 289,
-  name: { fr: "Blé", en: "Wheat" },
+  name: { fr: "Blé", en: "Wheat", de: "Wheat", es: "Wheat", pt: "Wheat" },
   level: 1,
-  kind: { fr: "Céréale", en: "Cereal" },
+  kind: { fr: "Céréale", en: "Cereal", de: "Cereal", es: "Cereal", pt: "Cereal" },
   icon: "data/icons/42011.png",
 };
-const seed = { ...wheat, id: 400, name: { fr: "Graine de blé", en: "Wheat seed" }, level: 5, icon: null };
+const seed = {
+  ...wheat,
+  id: 400,
+  name: { fr: "Graine de blé", en: "Wheat seed", de: "Wheat seed", es: "Wheat seed", pt: "Wheat seed" },
+  level: 5,
+  icon: null,
+};
 
 describe("an item's field", () => {
   beforeAll(async () => {

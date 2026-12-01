@@ -15,7 +15,12 @@ describe("initials", () => {
 });
 
 describe("placeName", () => {
-  const place = { mapId: 1, at: { x: 4, y: -18 }, subArea: { fr: "Forêt", en: "Forest" }, area: null };
+  const place = {
+    mapId: 1,
+    at: { x: 4, y: -18 },
+    subArea: { fr: "Forêt", en: "Forest", de: "Forest", es: "Forest", pt: "Forest" },
+    area: null,
+  };
 
   it("names the coordinates, then the sub-area in the interface's language", () => {
     expect(placeName(place, "fr")).toBe("4, -18 · Forêt");

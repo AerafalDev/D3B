@@ -71,7 +71,7 @@ const JOBS: BlueprintSummary_Serialize = {
   name: "Jobs",
   variables: [variable("job", "job", null)],
 };
-const names = (fr: string) => ({ fr, en: fr });
+const names = (fr: string) => ({ fr, en: fr, de: fr, es: fr, pt: fr });
 const ATLAS = {
   worlds: [],
   jobs: [
