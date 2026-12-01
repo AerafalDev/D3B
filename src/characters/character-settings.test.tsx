@@ -189,9 +189,11 @@ describe("a character's blueprint and settings", () => {
 
   it("shows the blueprint's own settings, then each block's under its name", async () => {
     await shown("automatic-harvest");
-    const bank = screen.getByRole("group", { name: "Banque" });
-    expect(bank.textContent).toContain("Banque à");
-    expect(bank.textContent).not.toContain("Zone");
+    const bank = screen
+      .getAllByRole("group", { name: "Banque" })
+      .find((group) => group.querySelector("legend") !== null);
+    expect(bank?.textContent).toContain("Banque à");
+    expect(bank?.textContent).not.toContain("Zone");
     expect(screen.queryByRole("button", { name: /Avancé/ })).toBeNull();
   });
 
@@ -233,11 +235,15 @@ describe("a character's blueprint and settings", () => {
   it("says where a value the character has not set comes from, and nothing once it is its own or none is given", async () => {
     await shown("automatic-harvest", { keep: '"all"' });
     expect(screen.getAllByText("valeur de Récolte automatique")).toHaveLength(2);
-    // The Zone, which the blueprint leaves to choose, and Keep, the character's own, say no source.
-    const zone = screen.getByText("Zone", { selector: "span" }).parentElement;
-    expect(zone?.textContent).toBe("Zone");
-    const keep = screen.getByText("Garder", { selector: "span" }).parentElement;
-    expect(keep?.textContent).toBe("Garder");
+    // Its editor greyed, and described by the source for a screen reader; the Zone, which the blueprint leaves to
+    // choose, and Keep, the character's own, neither.
+    const pods = screen.getByRole("group", { name: "Banque à" });
+    expect(pods.className).toContain("opacity-70");
+    expect(pods.getAttribute("aria-describedby")).not.toBeNull();
+    for (const name of ["Zone", "Garder"]) {
+      const row = screen.getByRole("group", { name });
+      expect([row.className.includes("opacity-70"), row.getAttribute("aria-describedby")]).toEqual([false, null]);
+    }
   });
 
   it("marks the character's own value, and its reset sends none", async () => {

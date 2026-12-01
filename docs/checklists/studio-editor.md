@@ -116,6 +116,6 @@ online (2026-11-17), measured below. Not measured yet:
 
 **A character's settings by block** ([bot.md](../bot.md#in-the-app)), on Windows x64: (1) a character running
 Récolte automatique: Zone first, then « BANQUE » above Banque à, Banque and Garder, no « Avancé »; (2) switch it to
-Chasse: the same block, its values kept; (3) a screen reader names the group « Banque »; (4) Banque à, Banque and
-Garder greyed, « valeur de Récolte automatique » beside their names, the Zone none; set Banque à to 70: its source
-goes and its reset comes; (5) choose « Aucun blueprint », then Chasse again: 70 is still there.
+Chasse: the same block, its values kept; (3) a screen reader names the group « Banque »; (4) back on Récolte
+automatique, Banque à, Banque and Garder greyed, « valeur de Récolte automatique » beside their names, the Zone none; set Banque à to 70: its source
+goes and its reset comes; (5) choose « Aucun blueprint », then Chasse: 70 is still there (the block's settings kept, #565).

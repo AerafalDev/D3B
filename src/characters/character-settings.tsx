@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronRight, RotateCcw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
@@ -8,6 +8,7 @@ import { givenText } from "@/blueprint/given-text.ts";
 import { blueprintName, openBlueprint } from "@/blueprint/tab/open-blueprint.ts";
 import { type PlayedCharacter, usePlayed } from "@/characters/played/played-store.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { cn } from "@/lib/utils.ts";
 import { SettingEditor } from "@/values/editors/setting-editor.tsx";
 import { shapedText } from "@/values/value-text.ts";
 import { type SettingGroup, settingGroups } from "./setting-groups.ts";
@@ -201,6 +202,7 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
   // A value the character has not set is its blueprint's, said greyed with its source (ADR 0060); none to say while
   // the blueprint gives no default and the character must choose.
   const inherited = own === undefined && variable.default !== null;
+  const source = useId();
 
   return (
     <div className="relative flex flex-col gap-1">
@@ -213,7 +215,7 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
             {name}
           </span>
           {inherited && (
-            <span className="text-text-faint text-small truncate">
+            <span id={source} className="text-text-muted text-small truncate">
               {t("settings.source", { blueprint: blueprintName(blueprint) })}
             </span>
           )}
@@ -230,7 +232,12 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
           </button>
         )}
       </div>
-      <div className={inherited ? "text-text-muted opacity-70 focus-within:opacity-100" : undefined}>
+      {/* A group described by the source, so that a screen reader entering it hears the value is the blueprint's. */}
+      <fieldset
+        aria-label={name}
+        aria-describedby={inherited ? source : undefined}
+        className={cn("m-0 min-w-0 border-0 p-0", inherited && "opacity-70 focus-within:opacity-100")}
+      >
         <SettingEditor
           variable={variable}
           value={own ?? variable.default}
@@ -238,7 +245,7 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
           who={character.name}
           label={name}
         />
-      </div>
+      </fieldset>
     </div>
   );
 }
