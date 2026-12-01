@@ -138,17 +138,19 @@ impl From<&Why> for KeptWhy {
                 reason: error.to_string(),
             },
             Why::NotText => Self::NotText,
-            Why::NotRead(ReadError::Newer { found }) | Why::NewerCharacter { found } | Why::NewerZone { found } => {
-                Self::Newer {
-                    found: u32::try_from(*found).unwrap_or(u32::MAX),
-                }
-            }
+            Why::NotRead(ReadError::Newer { found })
+            | Why::NewerCharacter { found }
+            | Why::NewerZone { found }
+            | Why::NewerRun { found } => Self::Newer {
+                found: u32::try_from(*found).unwrap_or(u32::MAX),
+            },
             Why::NotRead(ReadError::NotABlueprint(error)) => Self::NotABlueprint {
                 detail: error.to_string(),
             },
             Why::NameIsNotId { id } => Self::NameIsNotId { id: id.0.clone() },
             Why::GivenId { id } => Self::GivenId { id: id.0.clone() },
-            Why::NotACharacter(detail) => Self::NotACharacter { detail: detail.clone() },
+            // A run's memory is a character's own file, and never listed in the Library.
+            Why::NotACharacter(detail) | Why::NotARun(detail) => Self::NotACharacter { detail: detail.clone() },
             Why::KeyIsNotId { id } => Self::NameIsNotId { id: id.to_string() },
             Why::NotAZone(detail) => Self::NotAZone { detail: detail.clone() },
         }

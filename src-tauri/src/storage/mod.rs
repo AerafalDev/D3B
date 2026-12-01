@@ -6,6 +6,7 @@
 mod atomic;
 mod history;
 pub(crate) mod played;
+pub(crate) mod runs;
 mod settings;
 mod share;
 mod share_zones;

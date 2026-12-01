@@ -96,6 +96,8 @@ pub(crate) struct Run {
     kept: HashMap<(usize, usize), Slot>,
     /// Its random source, seeded fresh, kept so that a run replays from its seed.
     random: Random,
+    /// The id of the blueprint it runs, whose memory it keeps for the character.
+    blueprint: String,
 }
 
 /// What the run does after a step.
@@ -123,7 +125,9 @@ impl Run {
     ) -> Result<Self, Refused> {
         let program = compile(blueprint)?;
         let variables = Variables::new(&blueprint.variables, settings, memory)?;
-        Ok(Self::of(program, variables))
+        let mut run = Self::of(program, variables);
+        run.blueprint.clone_from(&blueprint.id.0);
+        Ok(run)
     }
 
     fn of(program: Program, variables: Variables) -> Self {
@@ -140,6 +144,7 @@ impl Run {
             again: false,
             kept: HashMap::new(),
             random: Random::fresh(),
+            blueprint: String::new(),
         }
     }
 
@@ -160,6 +165,11 @@ impl Run {
     )]
     pub(crate) fn seed(&self) -> u64 {
         self.random.seed()
+    }
+
+    /// The id of the blueprint it runs.
+    pub(crate) fn blueprint(&self) -> &str {
+        &self.blueprint
     }
 
     pub(crate) fn state(&self) -> &State {

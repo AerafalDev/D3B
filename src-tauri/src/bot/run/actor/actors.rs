@@ -2,9 +2,10 @@
 //! the character chosen on it, and the player's commands to the actor of the character named. An actor lives as long
 //! as the app, so a reconnection of the same character, on any connection, takes its run back (`docs/play.md`).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
@@ -14,6 +15,9 @@ use crate::game::View;
 
 /// Where each change of a character's status goes: the character's id, its status.
 pub(crate) type Told = Arc<dyn Fn(i64, &Status) + Send + Sync>;
+
+/// Where each change of a character's run memory goes: the character's id, the blueprint's, the memory.
+pub(crate) type Remembered = Arc<dyn Fn(i64, &str, &BTreeMap<String, Value>) + Send + Sync>;
 
 /// How many commands may wait for an actor: the player's clicks, never many.
 const WAITING: usize = 8;
@@ -36,6 +40,7 @@ pub(crate) struct Actors {
     runtime: tokio::runtime::Handle,
     knows: Arc<dyn Knows + Send + Sync>,
     told: Told,
+    remembered: Remembered,
     by_character: HashMap<i64, Actor>,
     /// The character chosen on each game connection.
     chosen: HashMap<u32, i64>,
@@ -44,12 +49,19 @@ pub(crate) struct Actors {
 }
 
 impl Actors {
-    /// No actor yet; each one runs on `runtime`, asks `knows` and tells its changes to `told`.
-    pub(crate) fn new(runtime: tokio::runtime::Handle, knows: Arc<dyn Knows + Send + Sync>, told: Told) -> Self {
+    /// No actor yet; each one runs on `runtime`, asks `knows`, tells its status to `told` and its memory to
+    /// `remembered`.
+    pub(crate) fn new(
+        runtime: tokio::runtime::Handle,
+        knows: Arc<dyn Knows + Send + Sync>,
+        told: Told,
+        remembered: Remembered,
+    ) -> Self {
         Self {
             runtime,
             knows,
             told,
+            remembered,
             by_character: HashMap::new(),
             chosen: HashMap::new(),
             statuses: Arc::default(),
@@ -106,19 +118,18 @@ impl Actors {
             let (views, viewed) = watch::channel(None);
             let told = Arc::clone(&self.told);
             let statuses = Arc::clone(&self.statuses);
-            let task = spawn(
-                &self.runtime,
-                Arc::clone(&self.knows),
-                received,
-                viewed,
-                move |status| {
-                    statuses
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .insert(character, status.clone());
-                    told(character, status);
-                },
-            );
+            let remembered = Arc::clone(&self.remembered);
+            let tell = move |status: &Status| {
+                statuses
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .insert(character, status.clone());
+                told(character, status);
+            };
+            let remember = move |blueprint: &str, memory: &BTreeMap<String, Value>| {
+                remembered(character, blueprint, memory);
+            };
+            let task = spawn(&self.runtime, Arc::clone(&self.knows), received, viewed, tell, remember);
             Actor {
                 commands,
                 views,
@@ -178,7 +189,12 @@ mod tests {
         let telling: Told = Arc::new(move |character, status| {
             let _ = tell.send((character, status.clone()));
         });
-        let actors = Actors::new(tokio::runtime::Handle::current(), Arc::new(Nothing), telling);
+        let actors = Actors::new(
+            tokio::runtime::Handle::current(),
+            Arc::new(Nothing),
+            telling,
+            Arc::new(|_, _, _| {}),
+        );
         (actors, told)
     }
 
@@ -279,6 +295,35 @@ mod tests {
         play(&mut actors, 9);
         assert_eq!(next(&mut told).await, (9, Status::Stopped));
         assert_eq!(next(&mut told).await, (9, AWAY));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_runs_memory_is_told_with_its_character() {
+        let (keep, mut kept) = mpsc::unbounded_channel();
+        let remembered: Remembered = Arc::new(move |character, blueprint, memory| {
+            let _ = keep.send((character, blueprint.to_owned(), memory.clone()));
+        });
+        let mut actors = Actors::new(
+            tokio::runtime::Handle::current(),
+            Arc::new(Nothing),
+            Arc::new(|_, _| {}),
+            remembered,
+        );
+        actors.seen(1, Some(&of(7)));
+        let blueprint = read(
+            r#"{"schema": 1, "id": "count", "name": "Count", "version": 1,
+  "variables": [{"id": "n", "name": "N", "type": "number", "default": 0, "memory": true}],
+  "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "set", "set": "n", "inputs": {"value": 1}},
+            {"id": "it", "kind": "wait", "inputs": {"minutes": 40}}],
+  "wires": [{"from": ["start", "then"], "to": ["set", "run"]}, {"from": ["set", "then"], "to": ["it", "run"]}]}]}"#,
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
+        let run = Run::new(&blueprint, &BTreeMap::new(), &BTreeMap::new()).unwrap_or_else(|error| panic!("{error:?}"));
+        assert_eq!(actors.command(7, Command::Play(Some(Box::new(run)))), Ok(()));
+        let told = tokio::time::timeout(Duration::from_secs(1), kept.recv()).await;
+        let memory = BTreeMap::from([("n".to_owned(), serde_json::json!(1))]);
+        assert_eq!(told.ok().flatten(), Some((7, "count".to_owned(), memory)));
     }
 
     #[tokio::test(start_paused = true)]

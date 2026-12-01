@@ -9,15 +9,17 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
-use crate::bot::run::actor::{Actors, Command, Status, Told, Waiting};
+use super::memory::{self, MemoryWriter};
+use crate::bot::run::actor::{Actors, Command, Remembered, Status, Told, Waiting};
 use crate::bot::run::{Blocked, Nothing, Reason, Refused, Run};
 use crate::bot::{self, Blueprint};
 use crate::game::View;
 use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::played::key_of;
+use crate::storage::runs::Memory;
 
-/// The actors of the app, made at their first use.
-struct Running(Mutex<Actors>);
+/// The actors of the app, made at their first use, and the writer of their memory.
+struct Running(Mutex<Actors>, MemoryWriter);
 
 /// The app's actors: made the first time, each change told to the webview.
 fn running(app: &tauri::AppHandle) -> tauri::State<'_, Running> {
@@ -28,9 +30,16 @@ fn running(app: &tauri::AppHandle) -> tauri::State<'_, Running> {
             let status = RunStatus::from(status);
             let _ = RunChanged { key, status }.emit(&handle);
         });
+        let handle = app.clone();
+        let remembered: Remembered = Arc::new(move |character, blueprint, memory| {
+            if let Some(running) = handle.try_state::<Running>() {
+                running.1.put(character, blueprint, memory);
+            }
+        });
         let runtime = tauri::async_runtime::handle().inner().clone();
-        // Another thread may have made it meanwhile: `manage` then keeps the first.
-        app.manage(Running(Mutex::new(Actors::new(runtime, Arc::new(Nothing), told))));
+        let actors = Actors::new(runtime, Arc::new(Nothing), told, remembered);
+        // Another thread may have made it meanwhile: `manage` then keeps the first, and this writer ends unused.
+        app.manage(Running(Mutex::new(actors), memory::start(app)));
     }
     app.state::<Running>()
 }
@@ -214,7 +223,7 @@ fn id_of(key: &str) -> Option<i64> {
 }
 
 /// The run of the character `key`: its blueprint, D3B's or mine, compiled with its settings.
-fn compiled(files: &PlayersFiles, key: &str) -> Result<(i64, Run), PlayError> {
+fn compiled(files: &PlayersFiles, key: &str, latest: &dyn Fn(&str) -> Option<Memory>) -> Result<(i64, Run), PlayError> {
     let store = files.store().ok_or(PlayError::NoFolder)?;
     let character = store
         .played()
@@ -232,8 +241,15 @@ fn compiled(files: &PlayersFiles, key: &str) -> Result<(i64, Run), PlayError> {
             },
         })?,
     };
-    // Memory variables are kept in the run only until a next PR writes them (the owner, 2026-11-30).
-    let run = Run::new(&blueprint, &character.settings, &std::collections::BTreeMap::new())?;
+    // What the character remembers of this blueprint (the owner, 2026-12-01): the last memory told, which the writer
+    // may hold for a few seconds yet, else its runs' file.
+    let memory = match latest(id) {
+        Some(latest) => latest,
+        None => store.run_memory(key, id).map_err(|error| PlayError::NotRead {
+            reason: error.to_string(),
+        })?,
+    };
+    let run = Run::new(&blueprint, &character.settings, &memory)?;
     Ok((character.id, run))
 }
 
@@ -247,7 +263,11 @@ pub async fn play_character(app: tauri::AppHandle, key: String) -> Result<(), Pl
         None
     } else {
         let reading = app.clone();
-        let (_, run) = blocking(move || compiled(&reading.state::<PlayersFiles>(), &key)).await?;
+        let (_, run) = blocking(move || {
+            let latest = |blueprint: &str| reading.try_state::<Running>()?.1.latest(&key, blueprint);
+            compiled(&reading.state::<PlayersFiles>(), &key, &latest)
+        })
+        .await?;
         Some(Box::new(run))
     };
     with(&app, |actors| actors.command(character, Command::Play(run))).map_err(|_| PlayError::Busy)
@@ -370,7 +390,7 @@ mod tests {
     }
 
     fn refused(files: &PlayersFiles, key: &str) -> Option<PlayError> {
-        compiled(files, key).err()
+        compiled(files, key, &|_| None).err()
     }
 
     #[test]
@@ -408,8 +428,48 @@ mod tests {
         store
             .save_blueprint(&blueprint)
             .unwrap_or_else(|error| panic!("{error}"));
-        let compiled = compiled(&files, &key_of(ID));
+        let compiled = compiled(&files, &key_of(ID), &|_| None);
         assert!(matches!(compiled, Ok((ID, _))), "{:?}", compiled.err());
+    }
+
+    #[test]
+    fn play_starts_with_what_the_character_remembers_of_its_blueprint() {
+        let folder = Folder::new("play-memory");
+        let files = files(&folder, Some("mine"));
+        let blueprint = bot::read(
+            r#"{"schema": 1, "id": "mine", "name": "Mine", "version": 1,
+  "variables": [{"id": "n", "name": "N", "type": "number", "default": 0, "memory": true}],
+  "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "end", "kind": "finish"}],
+  "wires": [{"from": ["start", "then"], "to": ["end", "run"]}]}]}"#,
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
+        let store = files.store().unwrap_or_else(|| panic!("a folder"));
+        store
+            .save_blueprint(&blueprint)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let remembered = std::collections::BTreeMap::from([("n".to_owned(), serde_json::json!(7))]);
+        store
+            .save_run_memory(&key_of(ID), "mine", &remembered)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let (_, mut run) = compiled(&files, &key_of(ID), &|_| None).unwrap_or_else(|error| panic!("{error:?}"));
+        assert_eq!(run.memory().0, remembered);
+        assert_eq!(run.blueprint(), "mine");
+        // A newer memory the writer still holds wins over the file's.
+        let held = std::collections::BTreeMap::from([("n".to_owned(), serde_json::json!(8))]);
+        let latest = |blueprint: &str| (blueprint == "mine").then(|| held.clone());
+        let (_, mut run) = compiled(&files, &key_of(ID), &latest).unwrap_or_else(|error| panic!("{error:?}"));
+        assert_eq!(run.memory().0, held);
+    }
+
+    #[test]
+    fn play_refuses_a_memory_file_it_cannot_read() {
+        let folder = Folder::new("play-memory-kept");
+        let files = files(&folder, Some("automatic-harvest"));
+        std::fs::create_dir_all(folder.path().join("runs")).unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(folder.path().join(format!("runs/{}.json", key_of(ID))), "not json")
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert!(matches!(refused(&files, &key_of(ID)), Some(PlayError::NotRead { .. })));
     }
 
     #[test]
