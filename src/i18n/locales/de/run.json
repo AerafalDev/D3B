@@ -53,5 +53,13 @@
     "noFolder": "Das System nennt keinen Ordner für deine Dateien.",
     "notRead": "Der Verlauf konnte nicht gelesen werden: {{reason}}",
     "again": "Erneut versuchen"
+  },
+  "report": {
+    "save": "Fehlerbericht speichern",
+    "saved": "Fehlerbericht gespeichert: {{file}}. Hänge ihn an deine Nachricht auf Discord an.",
+    "noSuchCharacter": "Der Fehlerbericht wurde nicht gespeichert: Die Datei dieses Charakters existiert nicht mehr.",
+    "noFolder": "Der Fehlerbericht wurde nicht gespeichert: Das System nennt keinen Ordner für deine Dateien.",
+    "notSaved": "Der Fehlerbericht wurde nicht gespeichert: {{reason}}",
+    "exists": "Der Fehlerbericht wurde nicht gespeichert: {{file}} existiert bereits. Wähle einen anderen Namen."
   }
 }
