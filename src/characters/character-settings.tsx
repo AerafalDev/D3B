@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronRight, RotateCcw, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
@@ -104,7 +104,13 @@ interface GroupProps {
 function Group({ group, character, blueprint }: GroupProps) {
   const { t } = useTranslation();
   const differs = group.advanced.some((variable) => character.settings[variable.id] !== undefined);
-  const [open, setOpen] = useState(false);
+  // Unfolded while a value differs, and left so once it no longer does, so that a reset never folds the row it was in.
+  const [open, setOpen] = useState(differs);
+  useEffect(() => {
+    if (differs) {
+      setOpen(true);
+    }
+  }, [differs]);
   const shown = open || differs;
   const row = (variable: VariableView) => (
     <SettingRow key={variable.id} character={character} blueprint={blueprint} variable={variable} />
@@ -122,8 +128,9 @@ function Group({ group, character, blueprint }: GroupProps) {
         <button
           type="button"
           aria-expanded={shown}
-          disabled={differs}
-          onClick={() => setOpen(!open)}
+          // Still reached by the keyboard and read, while a value of its own holds it open.
+          aria-disabled={differs}
+          onClick={() => !differs && setOpen(!open)}
           className="text-text-muted hover:text-text focus-visible:outline-focus flex items-center gap-1 self-start rounded text-xs focus-visible:outline-1 disabled:opacity-60"
         >
           <ChevronRight aria-hidden="true" size={14} strokeWidth={1.5} className={shown ? "rotate-90" : undefined} />

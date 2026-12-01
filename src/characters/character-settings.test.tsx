@@ -174,7 +174,8 @@ describe("a character's blueprint and settings", () => {
 
   it("shows the settings set per character by their names, a bank and items waiting for step 5", async () => {
     await shown("automatic-harvest");
-    for (const name of ["Zone", "Banque à", "Garder"]) {
+    for (const name of ["Zone", "Banque à", "Banque", "Garder"]) {
+      // The setting's name, not the block's legend, which says « Banque » too.
       expect(screen.getByText(name, { selector: "span" })).toBeTruthy();
     }
     expect(screen.queryByText("goal")).toBeNull();
@@ -208,8 +209,14 @@ describe("a character's blueprint and settings", () => {
     expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
     cleanup();
     await shown("automatic-harvest", { spare: "5" });
-    expect(screen.getByRole("button", { name: "Avancé (1)" }).getAttribute("aria-expanded")).toBe("true");
+    const held = screen.getByRole("button", { name: "Avancé (1)" });
+    expect([held.getAttribute("aria-expanded"), held.getAttribute("aria-disabled")]).toEqual(["true", "true"]);
+    fireEvent.click(held);
     expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
+    // Back to the blueprint's value: the row stays where the player is.
+    await act(async () => usePlayed.setState({ played: [kalyx("automatic-harvest", {}, [])] }));
+    expect(screen.getByRole("textbox", { name: "spare" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Avancé (1)" }).getAttribute("aria-disabled")).toBe("false");
   });
 
   it("marks the character's own value, and its reset sends none", async () => {
