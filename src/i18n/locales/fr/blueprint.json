@@ -72,7 +72,7 @@
     "defaultRangesOverlap": "Deux lignes des tranches par défaut de {{subject}} partagent un niveau.",
     "wrongBounds": "Les bornes de {{subject}} ne tiennent pas.",
     "defaultOutOfBounds": "La valeur par défaut de {{subject}} sort de ses bornes.",
-    "notTheBlocks": "{{subject}} est un réglage de bloc : son type, sa valeur par défaut et ses bornes sont ceux du bloc, réglé par personnage.",
+    "notTheBlocks": "{{subject}} est un réglage partagé : son type, sa valeur par défaut et ses bornes sont fixés par D3B, par personnage.",
     "noSuchVariable": "Ce nœud lit ou écrit {{subject}}, que ce blueprint n'a pas.",
     "noSuchFunction": "Ce nœud appelle {{subject}}, que ce blueprint n'a pas.",
     "wireToNoNode": "Un fil va vers un nœud qui n'existe pas.",
