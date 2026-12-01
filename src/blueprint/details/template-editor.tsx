@@ -40,7 +40,7 @@ export function TemplateEditor({ node, onEdit }: TemplateEditorProps) {
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => event.key === "Enter" && commit()}
-        className="focus:border-focus border-input bg-bar h-[26px] rounded border px-2 text-xs text-white outline-0"
+        className="focus:border-focus border-input bg-bar h-6.5 rounded border px-2 text-xs text-white outline-0"
       />
     </div>
   );

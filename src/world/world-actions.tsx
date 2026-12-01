@@ -40,7 +40,7 @@ export function WorldActions() {
         <SelectTrigger
           size="sm"
           aria-label={t("world.worlds")}
-          className="h-6 gap-1.5 rounded-[5px] px-2 text-xs data-[size=sm]:h-6 data-[size=sm]:rounded-[5px]"
+          className="h-6 gap-1.5 rounded-md px-2 text-xs data-[size=sm]:h-6 data-[size=sm]:rounded-md"
         >
           <Icon name="globe" className="size-3.5" />
           <SelectValue />
@@ -78,7 +78,7 @@ function HintSwitches({ hints }: { hints: readonly AtlasHint_Serialize[] }) {
   const keepOpen = (event: Event) => event.preventDefault();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 border-input flex h-6 items-center gap-1.5 rounded-[5px] border px-2 text-xs outline-none focus-visible:ring-3">
+      <DropdownMenuTrigger className="dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 border-input flex h-6 items-center gap-1.5 rounded-md border px-2 text-xs outline-none focus-visible:ring-3">
         <Icon name="hints" className="size-3.5" />
         {t("world.hints")}
         <ChevronDown aria-hidden="true" className="text-muted-foreground size-4" />

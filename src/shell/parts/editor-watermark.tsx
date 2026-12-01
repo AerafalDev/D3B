@@ -22,12 +22,12 @@ export function EditorWatermark() {
   return (
     <div className="@container flex h-full flex-col items-center justify-center gap-8 overflow-hidden select-none">
       <img src={appIcon} alt="" draggable={false} className="size-32 opacity-[0.12] grayscale" />
-      <dl className="hidden grid-cols-[auto_auto] items-center gap-x-4 gap-y-2.5 text-[13px] @[480px]:grid">
+      <dl className="text-ui hidden grid-cols-[auto_auto] items-center gap-x-4 gap-y-2.5 @[480px]:grid">
         {shown.map((id) => (
           <div key={id} className="contents">
             <dt className="text-text-muted text-right whitespace-nowrap">{t(`shell.commands.${id}`)}</dt>
             <dd>
-              <Kbd className="text-text-muted bg-hover shadow-key h-5 rounded-[3px] px-1.5 font-sans text-[11px]">
+              <Kbd className="text-text-muted bg-hover shadow-key text-small h-5 rounded-sm px-1.5 font-sans">
                 {shortcut(id)}
               </Kbd>
             </dd>

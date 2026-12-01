@@ -64,7 +64,7 @@ export function MyZones({ query }: MyZonesProps) {
 
   return (
     <section>
-      <h3 className="text-text-muted mt-1 flex h-[22px] items-center pr-1 pl-3 text-[11px] font-semibold tracking-[.04em] uppercase">
+      <h3 className="text-text-muted text-small tracking-label mt-1 flex h-5.5 items-center pr-1 pl-3 font-semibold uppercase">
         <span className="flex-1">{t("zone.mine")}</span>
         <button
           type="button"
@@ -106,11 +106,11 @@ export function MyZones({ query }: MyZonesProps) {
                           setRenaming(zone.id);
                         }
                       }}
-                      className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-3 text-left focus-visible:outline-1 aria-[current=true]:text-white"
+                      className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-md pr-2 pl-3 text-left focus-visible:outline-1 aria-[current=true]:text-white"
                     >
                       <Icon name="mapPin" className="text-amber size-3.5" />
                       <span className="min-w-0 flex-1 truncate">{zone.name}</span>
-                      <span className="text-text-faint text-[11px] whitespace-nowrap">
+                      <span className="text-text-faint text-small whitespace-nowrap">
                         {t("world.maps", { count: zone.maps.length })}
                       </span>
                     </button>
@@ -162,7 +162,7 @@ function Renaming({ zone, done }: { zone: MyZone; done: () => void }) {
           done();
         }
       }}
-      className="border-focus bg-bar mx-1 h-6 w-[calc(100%-0.5rem)] rounded-[5px] border px-2 text-[13px] outline-0"
+      className="border-focus bg-bar text-ui mx-1 h-6 w-[calc(100%-0.5rem)] rounded-md border px-2 outline-0"
     />
   );
 }

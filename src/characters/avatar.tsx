@@ -13,7 +13,7 @@ interface AvatarProps {
 
 const LOOK = {
   tab: { box: "size-10", head: "rounded-lg bg-selected", initials: "bg-selected text-sm" },
-  row: { box: "size-7", head: "rounded-md bg-raised", initials: "bg-raised text-[11px]" },
+  row: { box: "size-7", head: "rounded-md bg-raised", initials: "bg-raised text-small" },
 } as const;
 
 /**

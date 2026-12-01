@@ -22,7 +22,7 @@ export function EditorArea() {
   const setApi = useEditors((store) => store.setApi);
   const setActive = useEditors((store) => store.setActive);
   return (
-    <div className="border-line h-full overflow-hidden rounded-[6px] border">
+    <div className="border-line h-full overflow-hidden rounded-lg border">
       <DockviewReact
         className="bg-editor h-full"
         theme={THEME}

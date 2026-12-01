@@ -22,7 +22,7 @@ export function InspectorTools() {
 
   return (
     <div className="flex shrink-0 items-center gap-2 text-xs">
-      <fieldset aria-label={t("inspector.sides")} className="border-border flex overflow-hidden rounded-[4px] border">
+      <fieldset aria-label={t("inspector.sides")} className="border-border flex overflow-hidden rounded-sm border">
         {SIDES.map((one) => (
           <button
             key={one}
@@ -39,7 +39,7 @@ export function InspectorTools() {
           </button>
         ))}
       </fieldset>
-      <label className="focus-within:border-focus border-border bg-frame flex h-[22px] w-[clamp(80px,15vw,190px)] items-center gap-1.5 rounded-[4px] border px-1.5">
+      <label className="focus-within:border-focus border-border bg-frame flex h-5.5 w-[clamp(80px,15vw,190px)] items-center gap-1.5 rounded-sm border px-1.5">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"

@@ -210,7 +210,7 @@ export function CharacterMap({ view }: { view: CharacterView }) {
   return (
     <section
       aria-label={t("character.map")}
-      className="border-line bg-bar flex min-h-0 flex-col justify-center gap-3 rounded-[6px] border p-3"
+      className="border-line bg-bar flex min-h-0 flex-col justify-center gap-3 rounded-lg border p-3"
     >
       {drawn ? (
         <>

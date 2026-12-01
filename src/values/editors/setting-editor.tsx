@@ -76,10 +76,10 @@ export function SettingEditor({ variable, value, onChange, who, label }: Setting
       return <JobSelect value={jobValue(value)} onChange={(job) => void onChange(JSON.stringify(job))} label={label} />;
     default:
       return (
-        <p className="flex h-[26px] items-center gap-2 text-xs">
+        <p className="flex h-6.5 items-center gap-2 text-xs">
           <span className="truncate text-white">{valueText(variable.valueType, value, i18n.language)}</span>
           {(variable.valueType === "bank" || variable.valueType === "items") && (
-            <span className="text-text-faint ml-auto text-[11px] whitespace-nowrap">
+            <span className="text-text-faint text-small ml-auto whitespace-nowrap">
               {t("blueprint.fromStep", { step: LATER })}
             </span>
           )}
@@ -117,7 +117,7 @@ function parse(json: string | null): unknown {
 }
 
 const FIELD =
-  "h-[26px] min-w-0 rounded border border-input bg-bar px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-error";
+  "h-6.5 min-w-0 rounded border border-input bg-bar px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-error";
 
 /**
  * A whole number within the setting's bounds (a percentage's 0 to 100 without them), sent when the field is left or
@@ -163,7 +163,7 @@ function NumberEditor({ variable, value, onChange, label }: Omit<SettingEditorPr
             setDraft(value ?? "");
           }
         }}
-        className={`${FIELD} w-[72px] text-right tabular-nums`}
+        className={`${FIELD} w-18 text-right tabular-nums`}
       />
       {percentage && <span className="text-text-muted">%</span>}
     </span>
@@ -203,7 +203,7 @@ function DurationEditor({ value, onChange, label }: Omit<SettingEditorProps, "wh
           setDraft(shown);
         }
       }}
-      className={`${FIELD} w-[96px] tabular-nums`}
+      className={`${FIELD} w-24 tabular-nums`}
     />
   );
 }
@@ -239,7 +239,7 @@ function TimeEditor({ value, onChange, label }: Omit<SettingEditorProps, "who" |
           setDraft(current);
         }
       }}
-      className={`${FIELD} w-[64px] tabular-nums`}
+      className={`${FIELD} w-16 tabular-nums`}
     />
   );
 }

@@ -13,7 +13,7 @@ const MODES: readonly EventMode[] = ["interruptThenResume", "waitForAction", "re
 function Timeline({ mode }: { mode: EventMode }) {
   if (mode === "parallel") {
     return (
-      <svg viewBox="0 0 220 20" className="h-[18px] w-[200px]" aria-hidden="true">
+      <svg viewBox="0 0 220 20" className="h-4.5 w-50" aria-hidden="true">
         <rect x="0" y="2" width="220" height="7" rx="2" className="fill-text-faint" />
         <rect x="70" y="12" width="50" height="7" rx="2" className="fill-error" />
       </svg>
@@ -21,7 +21,7 @@ function Timeline({ mode }: { mode: EventMode }) {
   }
   const cut = mode === "waitForAction" ? 40 : 70;
   return (
-    <svg viewBox="0 0 220 20" className="h-[18px] w-[200px]" aria-hidden="true">
+    <svg viewBox="0 0 220 20" className="h-4.5 w-50" aria-hidden="true">
       <rect x="0" y="7" width="70" height="7" rx="2" className="fill-text-faint" />
       <line x1={cut} y1="2" x2={cut} y2="19" className="stroke-text" strokeDasharray="2 2" />
       <rect x="72" y="7" width="60" height="7" rx="2" className="fill-error" />
@@ -59,7 +59,7 @@ export function EventDetails({ event }: EventDetailsProps) {
               key={mode}
               aria-current={mode === event.mode ? "true" : undefined}
               className={cn(
-                "grid grid-cols-[14px_1fr] gap-x-2 gap-y-[3px] rounded-[6px] border border-transparent px-2 py-[6px]",
+                "grid grid-cols-[14px_1fr] gap-x-2 gap-y-0.75 rounded-lg border border-transparent px-2 py-1.5",
                 mode === event.mode && "border-input bg-selected text-white",
               )}
             >

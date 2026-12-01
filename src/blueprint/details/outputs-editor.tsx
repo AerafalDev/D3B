@@ -47,7 +47,7 @@ export function OutputsEditor({ node, onEdit }: OutputsEditorProps) {
         const removal = pinRemoval(node, pin.id);
         const label = pinLabel(pin.id, node);
         return (
-          <div key={pin.id} className="flex h-[22px] items-center justify-between">
+          <div key={pin.id} className="flex h-5.5 items-center justify-between">
             <span>{label}</span>
             {removal !== null && (
               <button

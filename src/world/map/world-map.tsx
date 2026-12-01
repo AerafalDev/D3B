@@ -569,11 +569,11 @@ export function WorldMap({
       <div
         ref={tip}
         hidden
-        className="border-input bg-popover shadow-float pointer-events-none absolute top-0 left-0 rounded-[5px] border px-2 py-1 text-xs whitespace-nowrap"
+        className="border-input bg-popover shadow-float pointer-events-none absolute top-0 left-0 rounded-md border px-2 py-1 text-xs whitespace-nowrap"
       />
       <span
         ref={zoom}
-        className="text-text-muted bg-bar/80 absolute bottom-3 left-3 rounded px-1.5 py-0.5 text-[11px] tabular-nums"
+        className="text-text-muted bg-bar/80 text-small absolute bottom-3 left-3 rounded px-1.5 py-0.5 tabular-nums"
       />
       <div className="border-input bg-popover absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-md border">
         {(

@@ -55,7 +55,7 @@ export function Summary({ graphs, names, chosen, onChoose }: SummaryProps) {
     })
     .sort((a, b) => rank(a.node) - rank(b.node));
   return (
-    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-7 py-5 text-[13px]">
+    <div className="text-ui flex min-h-0 flex-col gap-4 overflow-y-auto px-7 py-5">
       {sections.map(({ graph, node, sentences }) => (
         <section key={`${graph.id}/${node.id}`}>
           <Heading node={node}>
@@ -159,7 +159,7 @@ function Sentence({ parts }: { parts: readonly SentencePart[] }) {
 
 function StepTag({ step }: { step: number }) {
   const { t } = useTranslation();
-  return <span className="text-text-faint text-[11px] whitespace-nowrap">{t("blueprint.fromStep", { step })}</span>;
+  return <span className="text-text-faint text-small whitespace-nowrap">{t("blueprint.fromStep", { step })}</span>;
 }
 
 /** The output a flow's last step goes on by, which its jump leaves through. */

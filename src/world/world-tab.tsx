@@ -231,7 +231,7 @@ export function WorldTab() {
             className="border-border bg-bar/85 pointer-events-none absolute top-3 left-3 flex max-w-[min(280px,calc(50%-4.5rem))] flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-xs"
           >
             <h2 className="truncate font-medium text-white">{open.name}</h2>
-            <p className="text-text-muted text-[11px]">
+            <p className="text-text-muted text-small">
               {[t("zone.mineOne"), t("world.maps", { count: open.maps.length })].join(" · ")}
             </p>
           </section>
@@ -239,10 +239,10 @@ export function WorldTab() {
         {subArea !== undefined && (
           <section
             aria-live="polite"
-            className="border-border bg-bar/85 pointer-events-none absolute top-3 left-3 flex max-w-[280px] flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-xs"
+            className="border-border bg-bar/85 pointer-events-none absolute top-3 left-3 flex max-w-70 flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-xs"
           >
             <h2 className="font-medium text-white">{named(subArea.name, i18n.language)}</h2>
-            <p className="text-text-muted text-[11px]">
+            <p className="text-text-muted text-small">
               {[
                 named(subArea.area.name, i18n.language),
                 t("world.level", { level: subArea.level }),

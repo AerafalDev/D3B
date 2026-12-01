@@ -120,7 +120,7 @@ export function MapField({ value, onChange, who, label }: MapFieldProps) {
         : t("values.mapAt", { x: chosen.at[0], y: chosen.at[1], subArea: named(chosen.subArea, i18n.language) ?? "" });
   return (
     <div className="flex flex-col gap-1 text-xs">
-      <span className="flex h-[22px] items-center gap-1.5 text-white">
+      <span className="flex h-5.5 items-center gap-1.5 text-white">
         <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-muted shrink-0" />
         <span className="truncate">{shown}</span>
         <button
@@ -148,7 +148,7 @@ export function MapField({ value, onChange, who, label }: MapFieldProps) {
         }}
         onBlur={typed}
         onKeyDown={(event) => event.key === "Enter" && typed()}
-        className="focus:border-focus border-input bg-bar aria-invalid:border-error h-[26px] min-w-0 rounded border px-2 text-white outline-0"
+        className="focus:border-focus border-input bg-bar aria-invalid:border-error h-6.5 min-w-0 rounded border px-2 text-white outline-0"
       />
       {standing.map((one) => (
         <button

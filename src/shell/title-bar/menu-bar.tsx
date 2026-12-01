@@ -17,9 +17,9 @@ import { type Part, useLayout } from "../layout-store.ts";
 import { useShortcut } from "../use-shortcut.ts";
 
 // VS Code's menus: 26 px rows, the row under the pointer in the accent blue.
-const TRIGGER = "text-text h-[22px] rounded-[4px] px-2 text-[13px] font-normal hover:bg-hover aria-expanded:bg-hover";
+const TRIGGER = "text-text h-5.5 rounded-sm px-2 text-ui font-normal hover:bg-hover aria-expanded:bg-hover";
 const CONTENT = "min-w-60 rounded-lg border border-overlay-edge bg-popover p-1 shadow-xl ring-0";
-const ITEM = "text-text h-[26px] rounded-[4px] pr-2 pl-7 text-[13px] focus:bg-focus focus:text-white";
+const ITEM = "text-text h-6.5 rounded-sm pr-2 pl-7 text-ui focus:bg-focus focus:text-white";
 const SHORTCUT = "text-text-muted pl-8 tracking-normal group-focus/menubar-item:text-white";
 
 const PARTS: readonly Part[] = ["primarySideBar", "panel", "secondarySideBar"];

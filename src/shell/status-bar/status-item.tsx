@@ -21,7 +21,7 @@ interface StatusItemProps {
   className?: string;
 }
 
-const ITEM = "flex h-[22px] items-center gap-[5px] rounded-[4px] px-1.5";
+const ITEM = "flex h-5.5 items-center gap-1.25 rounded-sm px-1.5";
 const FOCUSABLE = "hover:bg-hover focus-visible:outline-focus focus-visible:outline-1";
 
 /**

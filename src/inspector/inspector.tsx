@@ -60,6 +60,6 @@ export function Inspector() {
 
 function Notice({ text }: { text: string }) {
   return (
-    <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-[35px] text-center text-xs">{text}</p>
+    <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-8.75 text-center text-xs">{text}</p>
   );
 }

@@ -78,7 +78,7 @@ export function ValueNode({ data, selected }: NodeProps<ValueNodeType>) {
           <button
             type="button"
             // A click or a key adds the input and neither drags nor chooses the node.
-            className="nodrag nopan nokey text-text-muted hover:bg-hover focus-visible:outline-focus flex items-center gap-1 rounded px-1 text-[11px] hover:text-white focus-visible:outline-1"
+            className="nodrag nopan nokey text-text-muted hover:bg-hover focus-visible:outline-focus text-small flex items-center gap-1 rounded px-1 hover:text-white focus-visible:outline-1"
             onClick={(event) => {
               event.stopPropagation();
               onEdit?.(added);

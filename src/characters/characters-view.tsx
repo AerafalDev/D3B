@@ -63,7 +63,7 @@ export function CharactersView() {
 
   if (connections.length === 0 && offline.length === 0) {
     return (
-      <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-[35px] text-center text-xs">
+      <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-8.75 text-center text-xs">
         {t("characters.empty")}
       </p>
     );

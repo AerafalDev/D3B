@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { coloursIn, isChecked } from "./colours-text.ts";
+import { isChecked, writtenIn } from "./tokens-text.ts";
 
-describe("U2's colour rule", () => {
+/** The colours `writtenIn` finds, as file, line and text. */
+function colours(file: string, text: string) {
+  return writtenIn(file, text)
+    .filter((written) => written.kind === "colour")
+    .map(({ file: where, line, text: what }) => ({ file: where, line, text: what }));
+}
+
+describe("U2's rule", () => {
   it("finds a hexadecimal colour in a class, a style or a constant, with its line", () => {
     const text = 'const a = "bg-[#2a2c30] text-text";\nborder: 1px solid #333;\nconst b = "#39c5bb88";\nfill="#FFF"';
-    expect(coloursIn("src/a.tsx", text)).toEqual([
+    expect(colours("src/a.tsx", text)).toEqual([
       { file: "src/a.tsx", line: 1, text: "#2a2c30" },
       { file: "src/a.tsx", line: 2, text: "#333" },
       { file: "src/a.tsx", line: 3, text: "#39c5bb88" },
@@ -15,7 +22,7 @@ describe("U2's colour rule", () => {
   it("finds a colour function, Tailwind's arbitrary shadow among them", () => {
     const text =
       "shadow-[0_6px_20px_rgb(0_0_0/45%)]\nbox-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);\ncolor: hsl(0 0% 50%) oklch(0.5 0 0);";
-    expect(coloursIn("src/a.css", text).map((colour) => [colour.line, colour.text])).toEqual([
+    expect(colours("src/a.css", text).map((colour) => [colour.line, colour.text])).toEqual([
       [1, "rgb("],
       [2, "rgba("],
       [3, "hsl("],
@@ -25,7 +32,7 @@ describe("U2's colour rule", () => {
 
   it("finds a shade of Tailwind's default palette, the slip beside the tokens of the same names", () => {
     const text = 'className="text-teal-400 hover:bg-amber-500/50 border-zinc-950"';
-    expect(coloursIn("src/a.tsx", text).map((colour) => colour.text)).toEqual([
+    expect(colours("src/a.tsx", text).map((colour) => colour.text)).toEqual([
       "text-teal-400",
       "bg-amber-500",
       "border-zinc-950",
@@ -39,7 +46,7 @@ describe("U2's colour rule", () => {
       'href="#terminal" id="#12345" "#1{~1~2 à }#2" #region',
       "color-mix(in srgb, var(--error) 55%, var(--text-faint))",
     ].join("\n");
-    expect(coloursIn("src/a.tsx", text)).toEqual([]);
+    expect(colours("src/a.tsx", text)).toEqual([]);
   });
 
   it("reads the front end's code and styles, but the palette, the bindings and the tests", () => {
@@ -51,5 +58,30 @@ describe("U2's colour rule", () => {
     expect(isChecked("src/run/run-dot.test.tsx")).toBe(false);
     expect(isChecked("scripts/notices.ts")).toBe(false);
     expect(isChecked("src/assets/logo.svg")).toBe(false);
+  });
+
+  it("finds a Tailwind arbitrary value of one length, a size, a radius, a type size or a letter spacing", () => {
+    const text = 'className="h-[26px] rounded-[5px] data-[size=sm]:text-[11.5px] tracking-[.04em] ml-[-0.3rem]"';
+    expect(writtenIn("src/a.tsx", text).map((written) => [written.kind, written.text])).toEqual([
+      ["length", "h-[26px]"],
+      ["length", "rounded-[5px]"],
+      ["length", "text-[11.5px]"],
+      ["length", "tracking-[.04em]"],
+      ["length", "ml-[-0.3rem]"],
+    ]);
+  });
+
+  it("leaves the scales, calc(), clamp(), min(), percentages and grid templates alone", () => {
+    const text = [
+      "h-6.5 w-85 rounded-md text-small tracking-label leading-[1.55]",
+      "w-[calc(100%-0.5rem)] w-[clamp(80px,15vw,190px)] max-w-[min(280px,calc(50%-4.5rem))] max-w-[40%]",
+      "grid-cols-[64px_84px_18px_minmax(0,1fr)] grid-cols-[1fr_auto]",
+    ].join("\n");
+    expect(writtenIn("src/a.tsx", text)).toEqual([]);
+  });
+
+  it("leaves the registry's components their own lengths, not their colours", () => {
+    const text = 'className="p-[3px] h-[18.4px] bg-[#123456]"';
+    expect(writtenIn("src/components/ui/switch.tsx", text).map((written) => written.text)).toEqual(["#123456"]);
   });
 });
