@@ -5,10 +5,19 @@
 
 use std::time::Instant;
 
+use super::act::reflexes::{Latch, REFLEXES, Window};
 use super::character::{Character, Context};
 use crate::protocol::Message;
 use crate::protocol::game::context_creation_event::GameContext;
 use crate::protocol::replay::{decoded, folder};
+
+/// The window of the client's reflex after `latch`.
+fn reflex(latch: Latch) -> Window {
+    REFLEXES
+        .iter()
+        .find(|reflex| reflex.after == latch)
+        .map_or_else(|| panic!("no reflex after {latch:?}"), |reflex| reflex.window)
+}
 
 /// What the replay counted, over every connection.
 #[derive(Debug, Default)]
@@ -38,6 +47,11 @@ struct Counts {
     /// The client's walk confirmations, and those with no walk of the character shown since the last confirmation.
     confirmations: u32,
     confirmations_unshown: u32,
+    /// Those confirmations later than the client's reflex window (`game::act::reflexes`).
+    confirmations_late: u32,
+    /// The client's map information requests after a map named, and those later than the reflex window.
+    information_asked: u32,
+    information_late: u32,
 }
 
 #[test]
@@ -98,8 +112,21 @@ fn the_owners_game_captures_read_through_the_games_state() {
                 Message::MapMovementConfirmRequest(_) if view.context != Some(Context::Fight) => {
                     let moves = view.moves;
                     counts.confirmations += 1;
-                    counts.confirmations_unshown +=
-                        u32::from(!moves.shown.is_some_and(|shown| shown.heard.after(moves.confirm_asked)));
+                    let shown = moves.shown.filter(|shown| shown.heard.after(moves.confirm_asked));
+                    counts.confirmations_unshown += u32::from(shown.is_none());
+                    if let Some(shown) = shown {
+                        let steps = u32::try_from(shown.steps).unwrap_or(u32::MAX);
+                        let window = reflex(Latch::Shown).fixed + reflex(Latch::Shown).per_step * steps;
+                        counts.confirmations_late += u32::from(now.duration_since(shown.heard.at) > window);
+                    }
+                }
+                Message::MapInformationRequest(_) => {
+                    let arrival = view.arrival;
+                    if let Some(named) = arrival.named.filter(|named| named.heard.after(arrival.asked)) {
+                        counts.information_asked += 1;
+                        counts.information_late +=
+                            u32::from(now.duration_since(named.heard.at) > reflex(Latch::Named).fixed);
+                    }
                 }
                 _ => {}
             }
@@ -116,6 +143,11 @@ fn the_owners_game_captures_read_through_the_games_state() {
         counts.connections_with_a_loss += u32::from(fights.lost > 0);
     });
     eprintln!("{counts:?}");
+    assert_measured(&counts);
+}
+
+/// The measures the replay holds `counts` to.
+fn assert_measured(counts: &Counts) {
     assert!(
         counts.regenerations > 0 && counts.maps > 0 && counts.walks > 0 && counts.updates > 0,
         "nothing read: {counts:?}"
@@ -151,6 +183,16 @@ fn the_owners_game_captures_read_through_the_games_state() {
     assert!(
         counts.confirmations > 0 && counts.confirmations_unshown * 100 <= counts.confirmations,
         "confirmations: {counts:?}"
+    );
+    // The client's reflexes: its echoes come within their windows (`game::act::reflexes`), or the gate would let a
+    // request race them.
+    assert!(
+        counts.confirmations_late * 100 <= counts.confirmations,
+        "confirmations late: {counts:?}"
+    );
+    assert!(
+        counts.information_asked > 0 && counts.information_late * 100 <= counts.information_asked,
+        "information requests late: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

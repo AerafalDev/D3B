@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use super::fake::FakeGame;
 use super::{Act, AnyAct, Deadline, Interruption, Outcome, Poll, Running, Step};
-use crate::game::{Context, View};
+use crate::game::{Context, Heard, Shown, View};
 use crate::protocol::Request;
 use crate::protocol::game::MapMovementRequest;
 
@@ -235,4 +235,137 @@ fn an_erased_refusal_keeps_its_words_and_its_type() {
     assert_eq!((refused.act, refused.text.as_str()), ("walk", "held"));
     assert_eq!(refused.reason::<WalkRefused>(), Some(&WalkRefused::Held));
     assert_eq!(refused.reason::<String>(), None);
+}
+
+/// The character's walk of `steps` steps shown at `at`, the `n`th latch heard.
+fn walk_shown(view: &mut View, n: u64, at: Instant, steps: usize) {
+    view.moves.shown = Some(Shown {
+        heard: Heard { n, at },
+        from: 300,
+        to: 310,
+        steps,
+        map: Some(MAP),
+    });
+}
+
+#[test]
+fn a_request_waits_while_the_client_has_a_walk_to_confirm_and_its_deadline_starts_when_sent() {
+    let mut game = game();
+    let start = game.now();
+    // The first leg is shown at once, the client confirming it 3 s later: the second leg waits for it.
+    game.answer(is_walk, SECOND / 2, move |view| {
+        view.cell = Some(310);
+        walk_shown(view, 1, start + SECOND / 2, 10);
+    });
+    game.at(3 * SECOND + SECOND / 2, move |view| {
+        view.moves.confirm_asked = Some(Heard {
+            n: 2,
+            at: start + 3 * SECOND + SECOND / 2,
+        });
+    });
+    // The second leg answered 4 s after it is sent: within the deadline of 5 s only if counted from the send.
+    game.answer(is_walk, 4 * SECOND, |view| view.cell = Some(311));
+    assert_eq!(game.run(Walk { to: 310, legs: 2 }, SECOND / 2), Outcome::Done);
+    assert_eq!(game.sent(), [walk_to(310), walk_to(311)]);
+    assert_eq!(game.now().duration_since(start), 7 * SECOND + SECOND / 2);
+}
+
+#[test]
+fn an_act_starts_only_once_the_client_is_calm_and_says_what_it_waits_for() {
+    let mut view = on_map();
+    let now = Instant::now();
+    view.arrival.placed = Some(Heard { n: 1, at: now });
+    let (mut running, request) =
+        Running::start(Walk { to: 310, legs: 1 }, &view, now).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(request, None, "the client draws the map");
+    assert_eq!(running.awaiting(), "the client drawing the map");
+    assert_eq!(running.poll(&view, now + SECOND / 4), Step::Pending);
+    assert_eq!(running.poll(&view, now + SECOND / 2), Step::Send(walk_to(310)));
+    assert_eq!(running.awaiting(), "the walk's arrival");
+}
+
+#[test]
+fn an_act_started_once_calm_is_refused_at_that_poll() {
+    let now = Instant::now();
+    let mut view = View::default();
+    view.arrival.placed = Some(Heard { n: 1, at: now });
+    let (mut running, request) =
+        Running::start(Walk { to: 310, legs: 1 }, &view, now).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(request, None);
+    assert_eq!(
+        running.poll(&view, now + SECOND),
+        Step::Ended(Outcome::Refused(WalkRefused::NoMap))
+    );
+}
+
+#[test]
+fn a_fight_while_the_client_is_busy_interrupts_the_act_and_nothing_stale_is_sent() {
+    let mut game = game();
+    let start = game.now();
+    // The first leg is shown as a walk of 30 steps, whose confirmation the client may take 16 s to send; a fight
+    // starts at 1 s, its walks not latched, so the window runs on.
+    game.answer(is_walk, SECOND / 5, move |view| {
+        view.cell = Some(310);
+        walk_shown(view, 1, start + SECOND / 5, 30);
+    });
+    game.at(SECOND, |view| view.context = Some(Context::Fight));
+    let outcome = game.run(Walk { to: 310, legs: 2 }, SECOND / 5);
+    assert_eq!(outcome, Outcome::Interrupted(Interruption::Fight));
+    assert_eq!(game.sent(), [walk_to(310)], "the second leg never sent");
+}
+
+#[test]
+fn a_client_kept_busy_without_end_ends_the_act_with_no_answer_naming_its_reflex() {
+    let mut game = game();
+    let start = game.now();
+    // The player walks every half second: each walk shown opens a new window before the last ends.
+    for n in 1..=40_u32 {
+        let at = start + SECOND / 2 * n;
+        game.at(SECOND / 2 * n, move |view| walk_shown(view, u64::from(n), at, 2));
+    }
+    let outcome = game.run(Walk { to: 310, legs: 1 }, SECOND / 2);
+    assert_eq!(
+        outcome,
+        Outcome::NoAnswer {
+            awaited: "the client's walk confirmation",
+            waited: 5 * SECOND + SECOND / 2
+        }
+    );
+    assert_eq!(game.sent(), [walk_to(310)], "its one walk, then the client never calm");
+}
+
+#[test]
+fn the_players_move_while_the_client_is_busy_interrupts_the_act() {
+    let mut game = game();
+    let start = game.now();
+    game.answer(is_walk, SECOND / 5, move |view| {
+        view.cell = Some(310);
+        walk_shown(view, 1, start + SECOND / 5, 30);
+    });
+    // The player clicks a cell 1 s in: the client's own walk.
+    game.at(SECOND, move |view| {
+        view.moves.client_moved = Some(Heard {
+            n: 2,
+            at: start + SECOND,
+        });
+    });
+    let outcome = game.run(Walk { to: 310, legs: 2 }, SECOND / 5);
+    assert_eq!(outcome, Outcome::Interrupted(Interruption::Player));
+    assert_eq!(game.sent(), [walk_to(310)], "the second leg never sent");
+}
+
+#[test]
+fn the_players_move_before_the_act_does_not_interrupt_it() {
+    let mut view = on_map();
+    let now = Instant::now();
+    view.moves.client_moved = Some(Heard { n: 1, at: now });
+    view.arrival.placed = Some(Heard { n: 2, at: now });
+    let (mut running, _) =
+        Running::start(Walk { to: 310, legs: 1 }, &view, now).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(
+        running.poll(&view, now + SECOND / 4),
+        Step::Pending,
+        "the client draws the map"
+    );
+    assert_eq!(running.poll(&view, now + SECOND / 2), Step::Send(walk_to(310)));
 }

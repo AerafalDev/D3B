@@ -5,7 +5,8 @@
 //!
 //! An act reads only the [`View`]: the server's answers and refusals reach it as the state the protocol builds. Its
 //! deadline comes from its family's table, each value citing its measure; [`Running`] turns a wait past it into
-//! [`Outcome::NoAnswer`], so no act checks its own clock. The runtime holds acts erased ([`AnyAct`]), their refusals
+//! [`Outcome::NoAnswer`], so no act checks its own clock. [`Running`] also polls no act, nor starts one, until the
+//! client is done with what the server said ([`reflexes::calm`]), so no act races the client. The runtime holds acts erased ([`AnyAct`]), their refusals
 //! keeping their type and their words ([`Refused`]).
 #![cfg_attr(
     not(test),
@@ -17,6 +18,8 @@
 
 #[cfg(test)]
 pub(crate) mod fake;
+
+pub(crate) mod reflexes;
 
 use std::any::Any;
 use std::fmt;
@@ -40,7 +43,6 @@ pub(crate) enum Interruption {
     /// A fight started.
     Fight,
     /// The player acted through the client: a walk, a map change, a use, a talk or a reply of their own.
-    #[cfg_attr(test, expect(dead_code, reason = "the game's acts say it from step 4's F10"))]
     Player,
     /// The connection closed.
     #[cfg_attr(test, expect(dead_code, reason = "the game's acts say it from step 4's F10"))]
@@ -98,12 +100,18 @@ pub(crate) trait Act {
 /// end, which would wait for ever since its deadline starts again at each request (settled alone, ADR 0022).
 const MOST_REQUESTS: u32 = 32;
 
-/// An act under way: the last time it sent, against which its deadline counts, and how many requests it sent.
+/// An act under way: the last time it sent (or was made, before it sent), against which its deadline counts, how many
+/// requests it sent, whether it started, and the client's reflex it waits on.
 #[derive(Debug)]
 pub(crate) struct Running<A> {
     act: A,
     since: Instant,
     sent: u32,
+    started: bool,
+    /// The rank of the last latch heard when it last sent (or was made): the player's move ranked above it is since.
+    mark: u64,
+    /// The client's reflex the act waits on, while it waits.
+    gated: Option<&'static str>,
 }
 
 /// What a running act asks of its caller.
@@ -116,38 +124,87 @@ pub(crate) enum Step<R> {
 }
 
 impl<A: Act> Running<A> {
-    /// Starts `act` on `view` at `now`: its first request if it sends one, or its refusal.
-    pub(crate) fn start(mut act: A, view: &View, now: Instant) -> Result<(Self, Option<Request>), A::Refusal> {
-        let request = act.start(view, now)?;
-        let sent = u32::from(request.is_some());
-        Ok((Self { act, since: now, sent }, request))
+    /// Starts `act` on `view` at `now`: its first request if it sends one, or its refusal. While the client is busy
+    /// ([`reflexes::calm`]), it is not started yet: it starts at the first poll that finds the client calm, its
+    /// refusal then ending that poll.
+    pub(crate) fn start(act: A, view: &View, now: Instant) -> Result<(Self, Option<Request>), A::Refusal> {
+        let mut running = Self {
+            act,
+            since: now,
+            sent: 0,
+            started: false,
+            mark: reflexes::last_rank(view),
+            gated: None,
+        };
+        if running.wait(view, now) {
+            return Ok((running, None));
+        }
+        running.started = true;
+        let request = running.act.start(view, now)?;
+        running.sent = u32::from(request.is_some());
+        Ok((running, request))
     }
 
     /// Polls the act on `view` at `now`: past its deadline with nothing ended, or past its most requests, no answer.
+    ///
+    /// While the client is busy, the act is not polled at all: it neither moves on nor gives a request the view has
+    /// made stale, and once the client is calm it reads the view as it is then, a fight or the player's hand
+    /// included; the player's own move since its last request ends the wait at once. The wait counts against its
+    /// deadline, from its last request (or its making), so a client kept busy
+    /// without end (the player walking every second) ends it with no answer, naming the client's reflex.
     pub(crate) fn poll(&mut self, view: &View, now: Instant) -> Step<A::Refusal> {
+        let waited = now.saturating_duration_since(self.since);
+        if self.wait(view, now) {
+            let player = view.moves.client_moved.is_some_and(|moved| moved.n > self.mark);
+            return match self.gated {
+                _ if player => Step::Ended(Outcome::Interrupted(Interruption::Player)),
+                Some(reflex) if waited > self.act.deadline().longest => Step::Ended(Outcome::NoAnswer {
+                    awaited: reflex,
+                    waited,
+                }),
+                _ => Step::Pending,
+            };
+        }
+        if !self.started {
+            self.started = true;
+            match self.act.start(view, now) {
+                Err(refusal) => return Step::Ended(Outcome::Refused(refusal)),
+                Ok(Some(request)) => return self.send(request, view, now),
+                Ok(None) => self.since = now,
+            }
+        }
         match self.act.poll(view, now) {
             Poll::Ended(outcome) => Step::Ended(outcome),
             Poll::Send(_) if self.sent >= MOST_REQUESTS => Step::Ended(Outcome::NoAnswer {
                 awaited: self.act.awaits(),
-                waited: now.saturating_duration_since(self.since),
+                waited,
             }),
-            Poll::Send(request) => {
-                self.since = now;
-                self.sent += 1;
-                Step::Send(request)
-            }
-            Poll::Pending => {
-                let waited = now.saturating_duration_since(self.since);
-                if waited > self.act.deadline().longest {
-                    Step::Ended(Outcome::NoAnswer {
-                        awaited: self.act.awaits(),
-                        waited,
-                    })
-                } else {
-                    Step::Pending
-                }
-            }
+            Poll::Send(request) => self.send(request, view, now),
+            Poll::Pending if waited > self.act.deadline().longest => Step::Ended(Outcome::NoAnswer {
+                awaited: self.act.awaits(),
+                waited,
+            }),
+            Poll::Pending => Step::Pending,
         }
+    }
+
+    /// Whether the client is busy on `view` at `now`, noting its reflex.
+    fn wait(&mut self, view: &View, now: Instant) -> bool {
+        self.gated = reflexes::calm(view, now).err().map(|busy| busy.reflex);
+        self.gated.is_some()
+    }
+
+    /// Sends `request` on `view` at `now`: its deadline starts from it.
+    fn send(&mut self, request: Request, view: &View, now: Instant) -> Step<A::Refusal> {
+        self.since = now;
+        self.mark = reflexes::last_rank(view);
+        self.sent += 1;
+        Step::Send(request)
+    }
+
+    /// What it waits for: the client's reflex while the gate holds it, else its act's.
+    fn awaiting(&self) -> &'static str {
+        self.gated.unwrap_or_else(|| self.act.awaits())
     }
 }
 
@@ -185,7 +242,7 @@ impl<A: Act> AnyAct for Running<A> {
     }
 
     fn awaits(&self) -> &'static str {
-        self.act.awaits()
+        self.awaiting()
     }
 
     fn poll(&mut self, view: &View, now: Instant) -> Step<Refused> {

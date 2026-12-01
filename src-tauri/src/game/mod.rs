@@ -28,6 +28,9 @@ pub(crate) use life::Characteristics;
 #[cfg(test)]
 pub(crate) use life::LifeNow;
 pub(crate) use live::Live;
+pub(crate) use moves::Heard;
+#[cfg(test)]
+pub(crate) use moves::{Named, Refusal, Shown};
 
 #[cfg(test)]
 mod replay;

@@ -122,6 +122,17 @@ tick, sends its view when it changed.
   cell is always the server's last word: a walk's last cell, a refusal's, a map's information. The last walk's end
   lives as long as the selection, whatever the map (`main` D260); the latches' rank goes on across a selection. A
   fight's walks and refusals are not the map's and are not latched.
+- **The client's reflexes and the calm gate** (`game::act::reflexes`, the lessons' "The client's reflexes"): the
+  client answers what the server says within a window, each a line of data citing its measure: a walk shown is
+  confirmed within 1 s and 0.5 s a step (`main` D69), unless refused or a map named first; a map named is asked about
+  within 1.3 s (D73), unless placed first; a map placed needs half a second to be drawn (D77). `calm(view, now)` names
+  the first reflex still pending; in a fight the map's reflexes no longer hold. `act::Running` neither starts nor polls
+  an act while the client is busy, so the act never moves on nor gives a request the view has made stale, and reads the
+  view as it is once calm, a fight included; the player's own move since the act's last request ends the wait at once,
+  interrupted. The wait counts against the act's deadline from its last request, so a client kept busy without end
+  ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex. Replayed on the owner's 142 connections of
+  3.7.14.18 (2026-11-30): 4 of 270,932 confirmations and 525 of 185,731 map information requests came past their
+  window.
 - **Stale**: each part (map and around, life, pods, kamas) keeps the protocol's dropped count of its last refresh and
   is shown as stale while the connection has dropped more since. A protocol lost freezes the whole view, marked lost.
 
@@ -242,7 +253,11 @@ on the list; every refusal followed by a walk on the same map seeing it start on
 least 99% of the client's walk confirmations following a walk shown since the last: on 2026-11-30, over the owner's
 142 connections of 3.7.14.18, 776 of 776 refusals and 270,932 of 270,933 confirmations. The walks and
 arrivals: each latch, a batch's order (a walk shown, refused and confirmed at one instant stands on the refusal's
-cell), every cell back from its coordinates, a fight's walks left out, the rank kept across a selection. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
+cell), every cell back from its coordinates, a fight's walks left out, the rank kept across a selection. The reflexes:
+each window, its echo, its end, a reflex cancelled; the gate: a request held while the client confirms a walk, its
+deadline from the send, an act started once calm and refused then, a fight and the player's move during the wait, a
+client kept busy without end; the replay's windows, at least 99% of the echoes
+within each. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
 maps, 90,632 of 91,224 walks from its cell, and 67,713 of 71,882 updates on a known element. Vitest: the store per
 connection; a connection's state (lost, off, waiting, fighting, exploring); a place's name and the avatar's initials;
 a row's head in place of its initials;
