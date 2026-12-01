@@ -208,5 +208,15 @@
     "end": "Variável solta.",
     "cancel": "Arraste cancelado.",
     "instructions": "Arraste uma variável para o grafo com o mouse; o seletor do grafo também a lê e escreve pelo teclado."
+  },
+  "playOn": {
+    "label": "Jogar em…",
+    "problems_one": "{{count}} problema para corrigir antes",
+    "problems_other": "{{count}} problemas para corrigir antes",
+    "none": "Nenhum personagem jogado ainda",
+    "level": "nv. {{level}}",
+    "offline": "offline",
+    "runs": "executa {{blueprint}}",
+    "switched": "{{name}} para {{from}} e inicia {{to}}."
   }
 }
