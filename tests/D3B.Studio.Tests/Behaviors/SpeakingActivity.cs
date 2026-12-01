@@ -1,6 +1,7 @@
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
+using D3B.Engine.World;
 
 namespace D3B.Studio.Tests.Behaviors;
 
@@ -9,6 +10,7 @@ internal sealed class SpeakingActivity : BotActivity
 {
     public const int Dungeon = 5;
     public const int Race = 7;
+    public const long AvoidedMap = 9;
 
     public static readonly DateTimeOffset Until = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
@@ -31,6 +33,13 @@ internal sealed class SpeakingActivity : BotActivity
         await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
 
         return true;
+    }
+
+    public override WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        return rules with { AvoidedMaps = new HashSet<long> { AvoidedMap } };
     }
 
     public override bool Keeps(InventoryItem stack)

@@ -107,6 +107,9 @@ As of 2026-12-01, after D599 (the owner's ask for a behavior that levels five pr
   waits on nothing for 10 minutes, saying on its card that it restarts, and going on; no connection closed for inactivity
   while a harvest or a hunt runs. Left: a wait on purpose over 30 minutes, every zone growing back, still sends nothing; after
   six restarts in an hour the run ends and the character idles, saying why; the map's information is not asked again (D60).
+- The harvest's safe journeys (D599): tested on the fake game and the pathfinder's types only, reckoned on foot over the world graph
+  of 3.7.14.18 (for a character of level 83, 904 maps above its level crossed by 338 journeys fall to 29, the median journey 6
+  changes longer). To see in game: the journals' aggressions, which should come only in the place, and the travel entries' changes.
 - The automatic place counting a resource no bot saw on the sub-areas listing it (D586): tested on built packs, reckoned on the
   pack of 3.7.14.18 and the owner's 947 graphics. To see in game: the farmer of 200 in the Champs de glace, its frostiz harvested
   and its graphics in `d3b.db`'s `Graphics`; then a sub-area chosen for a resource its list names and its maps never hold.
@@ -551,6 +554,10 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (a build that
 [the open questions](decisions/open-questions.md#open-questions).
 
 ## Known debt
+
+- The harvest's safe journeys (D599): a sub-area's level stands for its monsters', since the client's data does not tell an
+  aggressive group from another; a sub-area of the character's level may still hold aggressive groups, and one above it none.
+  Which maps hold aggressive groups is to learn in game, from the groups seen, the aggressions met or the map's flag (D236).
 
 - Dungeons (D526, D527, D598): what the activity knows of a run is its own memory, so that a host restarted with the character on
   the map the boss's win leads to leaves by its NPC (D598) but does not count what that run brought; and only the loot of

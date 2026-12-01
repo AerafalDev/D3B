@@ -29,6 +29,12 @@ public sealed record WorldPathRules
     /// <summary>Gets the NPC ways the character was refused, by index in <see cref="WorldPathfinder.NpcWays"/>: none is taken again (D253).</summary>
     public IReadOnlySet<int> NoNpcWays { get; init; } = FrozenSet<int>.Empty;
 
+    /// <summary>Gets the sub-areas whose maps the path goes round, by id: one of their maps is entered only when every way crosses one, the fewest then (D599).</summary>
+    public IReadOnlySet<int> AvoidedSubAreas { get; init; } = FrozenSet<int>.Empty;
+
+    /// <summary>Gets the maps the path goes round, as <see cref="AvoidedSubAreas"/>'s (D599).</summary>
+    public IReadOnlySet<long> AvoidedMaps { get; init; } = FrozenSet<long>.Empty;
+
     /// <summary>Gets the kamas the character carries, which must cover a teleport's cost (<see cref="WorldPathfinder.TeleportCost"/>).</summary>
     public long Kamas { get; init; }
 

@@ -13,6 +13,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.World;
 using D3B.Engine.Maps;
+using D3B.Engine.World;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Harvesting;
@@ -99,6 +100,7 @@ public sealed class HarvestActivity : BotActivity
     private int? _fightItem;
     private bool _regaining;
     private bool _lengthened;
+    private (int Level, FrozenSet<int> SubAreas)? _above;
 
     private HarvestZone? Zone => _current?.Zone;
 
@@ -311,6 +313,49 @@ public sealed class HarvestActivity : BotActivity
         await GoOnAsync(context, current, cancellationToken).ConfigureAwait(false);
 
         return true;
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The owner's ask (D599): with <see cref="HarvestSettings.SafeJourneys"/>, the journeys go round the sub-areas above the
+    /// character's level, as <see cref="HarvestSettings.SafeLevel"/> keeps the place out of them, and the maps a group beat it on
+    /// (D582). The client's data does not tell an aggressive group from another (client.md), so a sub-area's level stands for its
+    /// monsters'. The sub-areas of the place harvested are the profile's own choice, gone through whatever their level.
+    /// </remarks>
+    public override WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+
+        if (!_settings.SafeJourneys)
+            return rules;
+
+        var above = AboveLevel(state.Level ?? 0);
+        var place = _rotation.SelectMany(zone => zone.Zone.SubAreas).Where(above.Contains).ToHashSet();
+
+        return rules with { AvoidedSubAreas = place.Count is 0 ? above : above.Except(place).ToFrozenSet(), AvoidedMaps = _shut.LostMaps() };
+    }
+
+    // The sub-areas above a level, none for a level unknown, kept until the level changes: journeys ask at every map change.
+    private FrozenSet<int> AboveLevel(int level)
+    {
+        if (level <= 0)
+            return FrozenSet<int>.Empty;
+
+        if (_above is { } known && known.Level == level)
+            return known.SubAreas;
+
+        var above = new HashSet<int>();
+
+        foreach (var subArea in _atlas.SubAreas.Span)
+        {
+            if (subArea.Level > level)
+                above.Add(subArea.Id);
+        }
+
+        _above = (level, above.ToFrozenSet());
+
+        return _above.Value.SubAreas;
     }
 
     /// <inheritdoc/>

@@ -428,6 +428,12 @@
   <data name="SafeLevelHelp" xml:space="preserve">
     <value>Laisse les sous-zones d'un niveau supérieur au sien, dont les monstres l'agresseraient.</value>
   </data>
+  <data name="SafeJourneys" xml:space="preserve">
+    <value>Trajets sûrs</value>
+  </data>
+  <data name="SafeJourneysHelp" xml:space="preserve">
+    <value>Ses trajets contournent les sous-zones d'un niveau supérieur au sien et les cartes où un groupe l'a battu, ne les traversant que si aucune autre voie n'y mène, hors de la place récoltée.</value>
+  </data>
   <data name="Rotation" xml:space="preserve">
     <value>Sous-zones en rotation</value>
   </data>

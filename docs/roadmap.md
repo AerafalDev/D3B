@@ -479,6 +479,11 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
+  place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
+  fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and
+  the maps lost to a group, crossing the fewest when no other way leads, a setting on by default. Left: seen in game; which maps
+  hold aggressive groups, learned in game.
 - **The equipment kept out of the bank** (D592), the owner's ask of 2026-11-30, made in code and tests: the hunt, the harvest and
   the dungeons keep the gear the character does not wear out of the bank and the guild's chest, whatever they deposit, and a group's
   followers keep theirs, as a profile's « Garder l'équipement », on by default, says; the transfer is left as it is. Left: seen in

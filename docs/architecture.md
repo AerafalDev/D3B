@@ -178,7 +178,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   on the zaaps it knows and the kamas it carries (`WorldTravel.RulesOf`, D83), none when the running activity takes no zaap
   (`BotActivity.UsesTeleports`, the profile's `UseZaaps`, D436). A teleport counts as as many map changes as
   the running activity says (`BotActivity.TeleportChanges`, `WorldPathRules.TeleportChanges`), so that a zaap is taken only
-  when it saves that many, and never on a tie with a walk (D167). A journey may also seek zones of maps, vertices of the world graph
+  when it saves that many, and never on a tie with a walk (D167). The running activity may amend the rules of all its journeys, its
+  banking's too (`BotActivity.JourneyRules`, through `BotContext.JourneyRules`), such as the harvest's safe journeys going round
+  sub-areas and maps (D599). A journey may also seek zones of maps, vertices of the world graph
   (`TravelAsync(maps, zones, ...)`, D425): the character has arrived when its vertex, found from its cell, is one of them, so another zone
   of its own map is reached by leaving the map and coming back. An activity may also end a journey on the map it is about to leave,
   asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495).
@@ -1361,7 +1363,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   also teleports, from every map the server lets it teleport from and has not refused a teleport from, to the
   zaap of every map it knows one on whose cost it carries (`TeleportCost`), one change like the others (D83). It gives
   the cells each map is left from (`ExitCells`), a door's around its element. Built once per pack and shared; a search
-  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400).
+  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400). A vertex of a
+  sub-area or a map the rules avoid (`WorldPathRules.AvoidedSubAreas`, `AvoidedMaps`) costs 100,000 more to enter, over any path
+  entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D599).
 - The rules of a fight, in `D3B.Engine.Fights` (9c, D185 to D190), pure, on the pack's catalogs (D182):
   - `Combatant`, a fighter as the rules see it: team, cell, AP, MP, range, lock, dodge, life, summons, breed or monster,
     its grade and properties, summoner, states, and the buffs it holds by the spell that gave each (`HeldBuff`, D227). `CellSet`, a set of a map's cells as 560 bits, which the rules pass around
