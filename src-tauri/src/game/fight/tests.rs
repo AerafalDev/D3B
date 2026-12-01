@@ -1,0 +1,265 @@
+use super::*;
+use crate::protocol::game::{
+    AiFighter, CompanionFighter, ContextCreationEvent, EntitiesDispositionEvent, FightActorInformation,
+    FightCharacteristics, FightFighter, FightFighterShowEvent, FightNewRoundEvent,
+    FightPlacementPossiblePositionsEvent, FightStartEvent, FightStartingEvent, FightSynchronizeEvent,
+    FightTurnEndEvent, FightTurnEntry, FightTurnEvent, FightTurnFighter, FightTurnListEvent, FighterCharacter,
+    FighterDisposition, FighterSpawn, MapMovementEvent, MonsterFighter, NamedFighter,
+};
+
+const ME: i64 = 7;
+
+fn context(context: GameContext) -> Message {
+    Message::ContextCreationEvent(ContextCreationEvent {
+        context: context as i32,
+    })
+}
+
+/// A fighter of `team` on `cell`, seen unless `visibility` says otherwise.
+fn actor(id: i64, team: i32, cell: i32, kind: fight_fighter::Kind, visibility: i32) -> FightActor {
+    FightActor {
+        id,
+        disposition: Some(FighterDisposition {
+            entity_id: None,
+            cell_id: Some(cell),
+        }),
+        information: Some(FightActorInformation {
+            fighter: Some(FightFighter {
+                kind: Some(kind),
+                stats: Some(FightCharacteristics {
+                    visibility,
+                    summoned: false,
+                    summoner_id: 0,
+                }),
+                spawn: Some(FighterSpawn { alive: true, team }),
+            }),
+        }),
+    }
+}
+
+fn character(breed: i32, level: i32) -> fight_fighter::Kind {
+    fight_fighter::Kind::Named(NamedFighter {
+        character: Some(FighterCharacter { breed_id: breed, level }),
+    })
+}
+
+fn monster(id: i32) -> fight_fighter::Kind {
+    fight_fighter::Kind::Ai(AiFighter {
+        monster: Some(MonsterFighter {
+            grade: 3,
+            level: 12,
+            monster_id: id,
+        }),
+    })
+}
+
+fn shown(actor: FightActor) -> Message {
+    Message::FightFighterShowEvent(FightFighterShowEvent { fighter: Some(actor) })
+}
+
+fn read(messages: &[Message]) -> Reading {
+    let mut reading = Reading::default();
+    for message in messages {
+        reading.apply(message, Some(ME));
+    }
+    reading
+}
+
+/// A fight of the character (team 0, cell 300) against a monster (team 1, cell 320), placed.
+fn placed() -> Vec<Message> {
+    vec![
+        context(GameContext::Fight),
+        Message::FightStartingEvent(FightStartingEvent {
+            attacker_id: ME,
+            defender_id: -20,
+            fight_id: 41,
+        }),
+        Message::FightPlacementPossiblePositionsEvent(FightPlacementPossiblePositionsEvent { cells: None, team: 0 }),
+        shown(actor(ME, 0, 300, character(9, 42), SEEN)),
+        shown(actor(-1, 1, 320, monster(98), SEEN)),
+    ]
+}
+
+fn fighter(reading: &Reading, id: i64) -> Fighter {
+    let fight = reading.view().unwrap_or_else(|| panic!("no fight"));
+    fight
+        .fighters
+        .into_iter()
+        .find(|fighter| fighter.id == id)
+        .unwrap_or_else(|| panic!("no fighter {id}"))
+}
+
+#[test]
+fn out_of_a_fight_there_is_none() {
+    assert_eq!(Reading::default().view(), None);
+    assert_eq!(read(&[context(GameContext::Roleplay)]).view(), None);
+    // A fight's message out of a fight's context is not read.
+    assert_eq!(read(&[shown(actor(ME, 0, 300, character(9, 42), SEEN))]).view(), None);
+}
+
+#[test]
+fn a_fights_context_starts_one_and_the_roleplays_ends_it() {
+    let started = read(&[context(GameContext::Fight)]);
+    assert_eq!(started.view(), Some(Fight::default()));
+    let mut messages = placed();
+    messages.push(context(GameContext::Roleplay));
+    assert_eq!(read(&messages).view(), None);
+}
+
+#[test]
+fn the_fighters_are_read_with_what_they_are_their_team_and_cell() {
+    let reading = read(&placed());
+    let fight = reading.view().unwrap_or_else(|| panic!("no fight"));
+    assert_eq!(fight.id, Some(41));
+    assert!(!fight.started);
+    assert_eq!(
+        fight.fighters,
+        [
+            Fighter {
+                id: ME,
+                kind: Kind::Character { breed: 9, level: 42 },
+                team: Team::Mine,
+                position: Position::Known(300),
+                alive: true,
+                summoner: None,
+            },
+            Fighter {
+                id: -1,
+                kind: Kind::Monster {
+                    monster: 98,
+                    grade: 3,
+                    level: 12,
+                },
+                team: Team::Theirs,
+                position: Position::Known(320),
+                alive: true,
+                summoner: None,
+            },
+        ]
+    );
+}
+
+#[test]
+fn the_characters_team_comes_from_its_fighter_without_the_placement() {
+    // Shown first, the monster's team is settled once the character's own fighter says which is its.
+    let reading = read(&[
+        context(GameContext::Fight),
+        shown(actor(-1, 0, 320, monster(98), SEEN)),
+        shown(actor(ME, 1, 300, character(9, 42), SEEN)),
+    ]);
+    assert_eq!(fighter(&reading, -1).team, Team::Theirs);
+    assert_eq!(fighter(&reading, ME).team, Team::Mine);
+}
+
+#[test]
+fn a_summon_and_a_companion_are_read_as_such() {
+    let mut summon = actor(-2, 0, 301, monster(4), SEEN);
+    if let Some(stats) = summon
+        .information
+        .as_mut()
+        .and_then(|information| information.fighter.as_mut())
+        .and_then(|fighter| fighter.stats.as_mut())
+    {
+        stats.summoned = true;
+        stats.summoner_id = ME;
+    }
+    let companion = fight_fighter::Kind::Companion(CompanionFighter { master_id: ME });
+    let mut messages = placed();
+    messages.extend([shown(summon), shown(actor(-3, 0, 302, companion, SEEN))]);
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, -2).summoner, Some(ME));
+    assert_eq!(fighter(&reading, -2).team, Team::Mine);
+    assert_eq!(fighter(&reading, -3).kind, Kind::Companion { master: ME });
+}
+
+#[test]
+fn a_fighter_not_seen_has_no_known_cell() {
+    let mut messages = placed();
+    messages.extend([
+        Message::FightNewRoundEvent(FightNewRoundEvent { round: 3 }),
+        shown(actor(-4, 1, 330, monster(98), 1)),
+    ]);
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, -4).position, Position::UnknownSince { turn: 3 });
+}
+
+#[test]
+fn a_fighter_moves_with_the_dispositions_and_its_walks() {
+    let mut messages = placed();
+    messages.extend([
+        Message::EntitiesDispositionEvent(EntitiesDispositionEvent {
+            dispositions: vec![
+                FighterDisposition {
+                    entity_id: Some(ME),
+                    cell_id: Some(310),
+                },
+                // Not one of a map's cells: left out.
+                FighterDisposition {
+                    entity_id: Some(-1),
+                    cell_id: Some(900),
+                },
+            ],
+        }),
+        Message::MapMovementEvent(MapMovementEvent {
+            cells: vec![320, 334, 348],
+            actor_id: -1,
+        }),
+    ]);
+    let reading = read(&messages);
+    assert_eq!(fighter(&reading, ME).position, Position::Known(310));
+    assert_eq!(fighter(&reading, -1).position, Position::Known(348));
+}
+
+#[test]
+fn the_turns_say_the_round_who_plays_and_who_died() {
+    let mut messages = placed();
+    messages.extend([
+        Message::FightStartEvent(FightStartEvent {}),
+        Message::FightNewRoundEvent(FightNewRoundEvent { round: 1 }),
+        Message::FightTurnEvent(FightTurnEvent {
+            duration: 300,
+            fighter_id: ME,
+            round: 1,
+        }),
+    ]);
+    let playing = read(&messages);
+    let fight = playing.view().unwrap_or_else(|| panic!("no fight"));
+    assert!(fight.started);
+    assert_eq!((fight.turn, fight.playing), (1, Some(ME)));
+
+    // Another fighter's end leaves the turn as it is; its own ends it.
+    messages.push(Message::FightTurnEndEvent(FightTurnEndEvent { fighter_id: -1 }));
+    assert_eq!(read(&messages).view().and_then(|fight| fight.playing), Some(ME));
+    messages.push(Message::FightTurnEndEvent(FightTurnEndEvent { fighter_id: ME }));
+    messages.push(Message::FightTurnListEvent(FightTurnListEvent {
+        entries: vec![
+            FightTurnEntry {
+                fighter: Some(FightTurnFighter {
+                    fighter_id: ME,
+                    dead: false,
+                }),
+            },
+            FightTurnEntry {
+                fighter: Some(FightTurnFighter {
+                    fighter_id: -1,
+                    dead: true,
+                }),
+            },
+        ],
+    }));
+    let ended = read(&messages);
+    assert_eq!(ended.view().and_then(|fight| fight.playing), None);
+    assert!(fighter(&ended, ME).alive);
+    assert!(!fighter(&ended, -1).alive);
+}
+
+#[test]
+fn the_synchronization_replaces_every_fighter() {
+    let mut messages = placed();
+    messages.push(Message::FightSynchronizeEvent(FightSynchronizeEvent {
+        fighters: vec![actor(ME, 0, 305, character(9, 42), SEEN)],
+    }));
+    let fight = read(&messages).view().unwrap_or_else(|| panic!("no fight"));
+    assert_eq!(fight.fighters.len(), 1);
+    assert_eq!(fight.fighters[0].position, Position::Known(305));
+}

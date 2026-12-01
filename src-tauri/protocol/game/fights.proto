@@ -30,3 +30,156 @@ message FightResultFighter {
   // The character's id for its own result (verified, 634 of 634).
   int64 id = 5;
 }
+
+// The fight's frame (step 6, the fight workstream; `docs/fight.md`): who fights, where, in which team, and whose turn
+// it is. Readable names, meanings and field numbers are the C# version's, measured on its captures of 3.7.12.12 to
+// 3.7.14.18 (inferred, `main:src/D3B.Protocol/Game/fights.proto` and `actors.proto`); the pins' audit checks the
+// numbers and kinds against 3.7.13.17's schema. A fighter's shapes are declared apart from a map's actor (`maps.proto`),
+// so that the fight's reading never changes the map's: the bytes are the same messages of the schema.
+
+// A fight begins: who attacked whom, and the fight's number, which a join names (`main`'s D594). Partial.
+message FightStartingEvent {
+  int64 attacker_id = 1;
+  int64 defender_id = 4;
+  int32 fight_id = 7;
+}
+
+// The placement cells of both teams, and the character's team. Partial.
+message FightPlacementPossiblePositionsEvent {
+  FightPlacementCells cells = 1;
+  // An enum of the schema, read as its number: 0 the challengers', 1 the defenders' (inferred, the C# version).
+  int32 team = 2;
+}
+
+// The placement cells: the attacking character's are the second list (inferred, the C# version's D178).
+message FightPlacementCells {
+  repeated int32 defender_cells = 1;
+  repeated int32 challenger_cells = 2;
+}
+
+// Where fighters stand: during the placement after each move, and as the fight starts. Partial.
+message EntitiesDispositionEvent {
+  repeated FighterDisposition dispositions = 2;
+}
+
+// Where a fighter stands. Partial.
+message FighterDisposition {
+  // Whose disposition it is when it comes alone; unset within a fighter.
+  optional int64 entity_id = 2;
+  optional int32 cell_id = 3;
+}
+
+// The placement ends and the fight starts. Empty.
+message FightStartEvent {
+}
+
+// A fighter comes into the fight, as the placement starts or a fighter joins. Partial.
+message FightFighterShowEvent {
+  FightActor fighter = 1;
+}
+
+// Every fighter, as the fight starts.
+message FightSynchronizeEvent {
+  repeated FightActor fighters = 1;
+}
+
+// A fighter, as a map's actor is one.
+message FightActor {
+  int64 id = 1;
+  FighterDisposition disposition = 2;
+  FightActorInformation information = 3;
+}
+
+// What a fighter is. Partial: in a oneof of the schema with the roleplay's actor (1), which never comes in a fight.
+message FightActorInformation {
+  FightFighter fighter = 4;
+}
+
+// A fighter: a character, a monster, a summon or a companion. Partial.
+message FightFighter {
+  oneof kind {
+    NamedFighter named = 5;
+    AiFighter ai = 6;
+    CompanionFighter companion = 11;
+  }
+  FightCharacteristics stats = 7;
+  FighterSpawn spawn = 8;
+}
+
+// A player's character. Partial.
+message NamedFighter {
+  FighterCharacter character = 1;
+}
+
+// Partial.
+message FighterCharacter {
+  int32 breed_id = 2;
+  int32 level = 6;
+}
+
+// A fighter the server plays. Partial.
+message AiFighter {
+  MonsterFighter monster = 3;
+}
+
+// A monster, or a monster summoned: its id in the client's table, its grade and level.
+message MonsterFighter {
+  int32 grade = 1;
+  int32 level = 2;
+  int32 monster_id = 3;
+}
+
+// A companion its master's client plays. Partial.
+message CompanionFighter {
+  int64 master_id = 2;
+}
+
+// Whether a fighter is seen and summoned. Partial: its characteristics (4) are read with the fight's actions.
+message FightCharacteristics {
+  // An enum of the schema, read as its number: 2 seen, for every fighter of the C# version's captures; 0 and 1 never
+  // captured, so their meaning is not measured.
+  int32 visibility = 1;
+  bool summoned = 2;
+  int64 summoner_id = 3;
+}
+
+// Where and in which team a fighter came into the fight, and whether it lives. Partial: the fighter itself (3).
+message FighterSpawn {
+  bool alive = 1;
+  // An enum of the schema, read as its number: 0 the challengers', 1 the defenders'.
+  int32 team = 2;
+}
+
+// The order the fighters play in, each with whether it died: as the placement starts, then after each death.
+message FightTurnListEvent {
+  repeated FightTurnEntry entries = 1;
+}
+
+// A fighter in the turns' order. Partial: in a oneof of the schema.
+message FightTurnEntry {
+  FightTurnFighter fighter = 2;
+}
+
+// Partial.
+message FightTurnFighter {
+  int64 fighter_id = 1;
+  bool dead = 2;
+}
+
+// A round begins, the first as the fight starts. Partial.
+message FightNewRoundEvent {
+  int32 round = 1;
+}
+
+// A fighter's turn begins. Partial.
+message FightTurnEvent {
+  // In tenths of a second.
+  int32 duration = 2;
+  int64 fighter_id = 3;
+  int32 round = 7;
+}
+
+// A fighter's turn ends. Partial.
+message FightTurnEndEvent {
+  int64 fighter_id = 2;
+}

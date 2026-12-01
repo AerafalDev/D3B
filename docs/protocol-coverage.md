@@ -16,8 +16,8 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 
 | Build | Pinned | Decoded | Encoded | Replayed | Measured in game |
 | --- | ---: | ---: | ---: | --- | ---: |
-| 3.7.13.17 | 24 of 141 | 24 | 2 | 2 connections, 345 frames | 15 |
-| 3.7.14.18 | 24 of 141 | 24 | 2 | 243 connections, 12,152,831 frames | 0 |
+| 3.7.13.17 | 34 of 141 | 34 | 2 | 2 connections, 345 frames | 15 |
+| 3.7.14.18 | 34 of 141 | 34 | 2 | 243 connections, 12,152,831 frames | 0 |
 
 ## Movement
 
@@ -137,12 +137,12 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | Message | Side | 3.7.13.17 | 3.7.14.18 | Lua |
 | --- | --- | --- | --- | --- |
 | AttackMonsterRequest | client | — | — | `map.fightGroup`, `map.fight` |
-| FightStartingEvent | server | — | — | `fight.isInFight` |
+| FightStartingEvent | server | `jxi`, decoded | `jxi`, decoded | `fight.isInFight` |
 | FightJoinRequest | client | — | — | — |
 | FightJoinEvent | server | — | — | `fight.isInFight` |
-| FightPlacementPossiblePositionsEvent | server | — | — | `fight.getPlacementCells` |
+| FightPlacementPossiblePositionsEvent | server | `jxk`, decoded | `jxk`, decoded | `fight.getPlacementCells` |
 | FightPlacementPositionRequest | client | — | — | `fight.placeOnCell` |
-| EntitiesDispositionEvent | server | — | — | `fight.getFighterOnCell` |
+| EntitiesDispositionEvent | server | `kjl`, decoded | `kjl`, decoded | `fight.getFighterOnCell` |
 | FightOptionToggleRequest | client | — | — | — |
 | FightOptionUpdateEvent | server | — | — | — |
 | ChallengeListEvent | server | — | — | `fight.getChallenges` |
@@ -156,16 +156,16 @@ protocol's replay writes (`D3B_CAPTURES`, [protocol.md](protocol.md#tests)); CI 
 | ChallengeBonusChoiceSelectedEvent | server | — | — | `fight.challengeBonus` |
 | FightReadyRequest | client | — | — | `fight.ready` |
 | FightHumanReadyStateEvent | server | — | — | — |
-| FightStartEvent | server | — | — | `fight.isInFight` |
-| FightFighterShowEvent | server | — | — | `fight.getAllFighters` |
-| FightSynchronizeEvent | server | — | — | `fight.getAllFighters` |
-| FightTurnListEvent | server | — | — | `fight.getTurnOrder` |
-| FightNewRoundEvent | server | — | — | `fight.getTurnNumber` |
-| FightTurnEvent | server | — | — | `fight.getCurrentFighterId` |
+| FightStartEvent | server | `jxr`, decoded | `jxr`, decoded | `fight.isInFight` |
+| FightFighterShowEvent | server | `jwj`, decoded | `jwj`, decoded | `fight.getAllFighters` |
+| FightSynchronizeEvent | server | `juo`, decoded | `juo`, decoded | `fight.getAllFighters` |
+| FightTurnListEvent | server | `jvu`, decoded | `jvu`, decoded | `fight.getTurnOrder` |
+| FightNewRoundEvent | server | `jvi`, decoded | `jvi`, decoded | `fight.getTurnNumber` |
+| FightTurnEvent | server | `jvj`, decoded | `jvj`, decoded | `fight.getCurrentFighterId` |
 | FightTurnStartPlayingEvent | server | — | — | `fight.isMyTurn` |
 | FightIsTurnReadyEvent | server | — | — | — |
 | FightTurnReadyRequest | client | — | — | — |
-| FightTurnEndEvent | server | — | — | `fight.waitForTurn` |
+| FightTurnEndEvent | server | `jup`, decoded | `jup`, decoded | `fight.waitForTurn` |
 | FightTurnFinishRequest | client | — | — | `fight.passTurn` |
 | FightRefreshCharacterStatsEvent | server | — | — | `fight.myAP`, `fight.myMP`, `fight.myHP` |
 | RefreshCooldownEvent | server | — | — | `fight.spellCooldown` |
