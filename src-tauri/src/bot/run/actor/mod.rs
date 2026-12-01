@@ -15,10 +15,10 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-pub(crate) use actors::{Actors, Remembered, Told};
+pub(crate) use actors::{Actors, Noticed, Remembered, Told};
 pub(crate) use task::spawn;
 
-use super::{Blocked, Knows, Run, State};
+use super::{Blocked, Knows, Notice, Run, State};
 use crate::game::{Context, View};
 
 /// How long a running run may send nothing to the game (ADR 0022): well before the server's idle kick at about 30
@@ -60,6 +60,15 @@ pub(crate) struct Doing {
     pub(crate) since: Instant,
     /// The latest moment it waits until, when it waits on the clock.
     pub(crate) until: Option<Instant>,
+}
+
+/// What an actor tells of its run at each change (B9): where it stands, what it does when it runs, and the blueprint it
+/// keeps its copy of, none without a run.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Report {
+    pub(crate) status: Status,
+    pub(crate) doing: Option<Doing>,
+    pub(crate) blueprint: Option<String>,
 }
 
 /// Why a running run does nothing for now.
@@ -137,6 +146,20 @@ impl Actor {
         if self.quiet_since.is_some() {
             self.quiet_since = Some(now);
         }
+    }
+
+    /// Where the run stands, what it does and its blueprint, as told at each change.
+    pub(crate) fn report(&self) -> Report {
+        Report {
+            status: self.status(),
+            doing: self.doing(),
+            blueprint: self.run.as_ref().map(|run| run.blueprint().to_owned()),
+        }
+    }
+
+    /// What the blueprint's Notify nodes told since this was last asked, oldest first.
+    pub(crate) fn notices(&mut self) -> Vec<Notice> {
+        self.run.as_mut().map(Run::notices).unwrap_or_default()
     }
 
     /// The memory of the run's blueprint, when it changed since this was last asked: its blueprint's id and its values.

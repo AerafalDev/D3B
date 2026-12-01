@@ -223,6 +223,13 @@ flowchart LR
   tells the node with each status, its time starting again when the flow reaches another node, at Play after a pause,
   and after an absence or a fight. B9 goes on with the History, a view of the panel kept 7 days on disk (B9b), and a
   bug report saved to a file with its last 24 hours (B9c).
+- **The History** (B9b; the owner, 2026-12-01, as `main`'s D504): every change of a character's run (its state, the
+  node where it stops, the blueprint it keeps its copy of) and every text its Notify nodes tell is an entry, told to
+  the webview (`HistoryAdded`, the entries of one moment in one event) and appended by a writer of its own to
+  `journal/<server>-<id>/<YYYY-MM-DD>.jsonl`, one JSON line each; the journals keep 7 days and 250 MB in all, pruned at
+  start and each hour on a deadline of their own, the oldest days first.
+  `character_history` reads the last 24 hours back; a line cut by a crash, or of a kind this version does not know, is
+  left out. The acts' outcomes join them from R3; the History view in the panel is B9b's second PR.
 - **A finished or blocked run notifies** (R2b; B6): the front end, hearing a run turn finished or blocked from
   another state, shows a system notification naming the character, its body the run's line, whether D3B is in front
   or not; never for a pause, nor for a state read at start. View's "Notify when a run finishes or blocks", saved in

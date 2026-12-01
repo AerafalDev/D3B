@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 use super::*;
 use crate::bot::read;
 use crate::bot::run::knows::Nothing;
-use crate::bot::run::{Reason, Run};
+use crate::bot::run::{Notice, Reason, Run};
 use crate::game::{Context, Fights, View, Who};
 
 /// On start → `it` of `kind` → Finish.
@@ -432,6 +432,28 @@ fn a_wait_until_with_no_longest_says_no_end_and_away_says_no_node() {
     assert_eq!(actor.doing(), None, "away");
 }
 
+/// Notify "hello" on start, then a wait of 40 minutes.
+fn notifying() -> Box<Run> {
+    of(
+        r#"{"schema": 2, "id": "say", "name": "Say", "version": 1, "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "n", "kind": "notify", "inputs": {"text": "hello"}},
+            {"id": "w", "kind": "wait", "inputs": {"duration": 2400}}],
+  "wires": [{"from": ["start", "then"], "to": ["n", "run"]}, {"from": ["n", "done"], "to": ["w", "run"]}]}]}"#,
+    )
+}
+
+#[test]
+fn a_notify_s_text_is_taken_once_and_the_report_names_the_run_s_blueprint() {
+    let at = Instant::now();
+    let mut actor = playing(notifying(), at);
+    let told: Vec<_> = actor.notices().into_iter().map(|notice| notice.text).collect();
+    assert_eq!(told, ["hello"]);
+    assert_eq!(actor.notices(), [], "taken once");
+    assert_eq!(actor.report().blueprint.as_deref(), Some("say"));
+    actor.command(Command::Stop, &Nothing, at);
+    assert_eq!(actor.report().blueprint, None, "no run, no blueprint");
+}
+
 #[test]
 fn pause_and_stop_without_a_run_do_nothing() {
     let mut actor = Actor::default();
@@ -465,10 +487,11 @@ async fn the_task_tells_each_change_and_blocks_after_10_quiet_minutes() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        move |status: &Status, _: Option<&Doing>| {
-            let _ = tell.send(status.clone());
+        move |report: &Report| {
+            let _ = tell.send(report.status.clone());
         },
         |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
+        |_: &[Notice]| {},
     );
     assert_eq!(next(&mut told).await, Status::Stopped);
 
@@ -504,10 +527,11 @@ async fn the_task_reads_the_character_away_once_its_views_end() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        move |status: &Status, _: Option<&Doing>| {
-            let _ = tell.send(status.clone());
+        move |report: &Report| {
+            let _ = tell.send(report.status.clone());
         },
         |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
+        |_: &[Notice]| {},
     );
     assert_eq!(next(&mut told).await, Status::Stopped);
     play(&commands, waits(40)).await;
@@ -531,10 +555,11 @@ async fn the_task_tells_each_memory_change_with_its_blueprint() {
         Arc::new(Nothing),
         receiver,
         viewed,
-        |_: &Status, _: Option<&Doing>| {},
+        |_: &Report| {},
         move |blueprint: &str, memory: &BTreeMap<String, serde_json::Value>| {
             let _ = keep.send((blueprint.to_owned(), memory.clone()));
         },
+        |_: &[Notice]| {},
     );
     let sent = tokio::time::timeout(Duration::from_secs(1), commands.send(Command::Play(Some(counting())))).await;
     assert!(matches!(sent, Ok(Ok(()))));
@@ -555,10 +580,11 @@ async fn the_task_tells_what_the_run_does_with_its_status_and_only_when_it_chang
         Arc::new(Nothing),
         receiver,
         viewed,
-        move |status: &Status, doing: Option<&Doing>| {
-            let _ = tell.send((status.clone(), doing.map(|it| it.node.clone())));
+        move |report: &Report| {
+            let _ = tell.send((report.status.clone(), report.doing.as_ref().map(|it| it.node.clone())));
         },
         |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
+        |_: &[Notice]| {},
     );
     let first = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
     assert_eq!(first.ok().flatten(), Some((Status::Stopped, None)));
@@ -568,4 +594,26 @@ async fn the_task_tells_what_the_run_does_with_its_status_and_only_when_it_chang
     assert_eq!(running.ok().flatten(), Some((RUNNING, Some("it".to_owned()))));
     let more = tokio::time::timeout(Duration::from_secs(1), told.recv()).await;
     assert!(more.is_err(), "nothing changed: {more:?}");
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_task_hands_each_notice_on() {
+    let (commands, receiver) = mpsc::channel(4);
+    let (_views, viewed) = watch::channel(Some(here()));
+    let (keep, mut kept) = mpsc::unbounded_channel();
+    let _task = spawn(
+        &tokio::runtime::Handle::current(),
+        Arc::new(Nothing),
+        receiver,
+        viewed,
+        |_: &Report| {},
+        |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
+        move |notices: &[Notice]| {
+            let _ = keep.send(notices.iter().map(|notice| notice.text.clone()).collect::<Vec<_>>());
+        },
+    );
+    let sent = tokio::time::timeout(Duration::from_secs(1), commands.send(Command::Play(Some(notifying())))).await;
+    assert!(matches!(sent, Ok(Ok(()))));
+    let told = tokio::time::timeout(Duration::from_secs(1), kept.recv()).await;
+    assert_eq!(told.ok().flatten(), Some(vec!["hello".to_owned()]));
 }

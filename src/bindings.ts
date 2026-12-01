@@ -120,11 +120,14 @@ export const commands = {
 	stopCharacter: (key: string) => __TAURI_INVOKE<null>("stop_character", { key }),
 	/**  Each character's run told since D3B started, for a tab opened after. */
 	characterRuns: () => __TAURI_INVOKE<CharacterRun_Serialize[]>("character_runs"),
+	/**  The character `key`'s History of the last 24 hours, oldest first, for the History view. */
+	characterHistory: (key: string) => __TAURI_INVOKE<HistoryEntry_Serialize[]>("character_history", { key }),
 };
 
 /** Events */
 export const events = {
 	characterChanged: makeEvent<CharacterChanged_Serialize, CharacterChanged_Deserialize>("character-changed"),
+	historyAdded: makeEvent<HistoryAdded_Serialize, HistoryAdded_Deserialize>("history-added"),
 	inspectorFrames: makeEvent<InspectorFrames_Serialize, InspectorFrames_Deserialize>("inspector-frames"),
 	playedChanged: makeEvent<PlayedChanged, PlayedChanged>("played-changed"),
 	relayChanged: makeEvent<RelayChanged_Serialize, RelayChanged_Deserialize>("relay-changed"),
@@ -513,12 +516,14 @@ export type CharacterRun = CharacterRun_Serialize | CharacterRun_Deserialize;
 export type CharacterRun_Deserialize = {
 	key: string,
 	status: RunStatus_Deserialize,
+	blueprint?: string | null,
 };
 
 /**  A character's run and where it stands. */
 export type CharacterRun_Serialize = {
 	key: string,
 	status: RunStatus_Serialize,
+	blueprint: string | null,
 };
 
 /**  The character's sex, which picks its breed's head. */
@@ -926,6 +931,58 @@ export type GraphsError =
 
 /**  What a hint is, in order of use to a bot (`data::HintKind`). */
 export type HintKind = "zaap" | "bank" | "dungeon" | "workshop" | "auctionHouse" | "classPlace" | "transport" | "place" | "passage";
+
+/**
+ *  Entries were added to a character's History, those of one moment together: a Notify in a fast loop is one event,
+ *  not one per text.
+ */
+export type HistoryAdded = HistoryAdded_Serialize | HistoryAdded_Deserialize;
+
+/**
+ *  Entries were added to a character's History, those of one moment together: a Notify in a fast loop is one event,
+ *  not one per text.
+ */
+export type HistoryAdded_Deserialize = {
+	/**  The character's file name, `<server>-<id>`. */
+	key: string,
+	entries: HistoryEntry_Deserialize[],
+};
+
+/**
+ *  Entries were added to a character's History, those of one moment together: a Notify in a fast loop is one event,
+ *  not one per text.
+ */
+export type HistoryAdded_Serialize = {
+	/**  The character's file name, `<server>-<id>`. */
+	key: string,
+	entries: HistoryEntry_Serialize[],
+};
+
+/**  An entry of a character's History. */
+export type HistoryEntry = HistoryEntry_Serialize | HistoryEntry_Deserialize;
+
+/**  An entry of a character's History. */
+export type HistoryEntry_Deserialize = 
+/**  The run changed: its state, the node it works on, the blueprint it keeps its copy of. */
+{ kind: "run"; 
+/**  When, in milliseconds since 1970. */
+at: number | null; status: RunStatus_Deserialize; blueprint?: string | null } | 
+/**  A Notify node told this text. */
+{ kind: "notice"; at: number | null; text: string };
+
+/**  An entry of a character's History. */
+export type HistoryEntry_Serialize = 
+/**  The run changed: its state, the node it works on, the blueprint it keeps its copy of. */
+{ kind: "run"; 
+/**  When, in milliseconds since 1970. */
+at: number | null; status: RunStatus_Serialize; blueprint: string | null } | 
+/**  A Notify node told this text. */
+{ kind: "notice"; at: number | null; text: string };
+
+/**  Why a character's History was not read. */
+export type HistoryError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | 
+/**  The system could not read a journal: its own words. */
+{ kind: "notRead"; reason: string };
 
 /**  New frames of the connection watched; `skipped` more came than one batch carries. */
 export type InspectorFrames = InspectorFrames_Serialize | InspectorFrames_Deserialize;
@@ -1465,6 +1522,8 @@ export type RunChanged_Deserialize = {
 	/**  The character's file name, `<server>-<id>`. */
 	key: string,
 	status: RunStatus_Deserialize,
+	/**  The blueprint the run keeps its copy of; none without a run. */
+	blueprint?: string | null,
 };
 
 /**  A character's run changed. */
@@ -1472,6 +1531,8 @@ export type RunChanged_Serialize = {
 	/**  The character's file name, `<server>-<id>`. */
 	key: string,
 	status: RunStatus_Serialize,
+	/**  The blueprint the run keeps its copy of; none without a run. */
+	blueprint: string | null,
 };
 
 /**  What a running run does now, which the status line's second line says (B9, the owner, 2026-12-01). */

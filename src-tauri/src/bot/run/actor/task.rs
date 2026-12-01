@@ -10,8 +10,9 @@ use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use super::{Actor, Command, Doing, Status};
+use super::{Actor, Command, Report};
 use crate::bot::run::Knows;
+use crate::bot::run::Notice;
 use crate::game::View;
 
 /// The shortest sleep between two ticks.
@@ -19,19 +20,21 @@ const SOONEST: std::time::Duration = std::time::Duration::from_millis(1);
 
 /// Runs a character's actor on `runtime` until its commands' sender is dropped, which is how it is cancelled. Its views
 /// come from `views`, `None` while the character is away; each change of its status goes to `told`, the first one
-/// included, with what it does when it runs (the node at work, since and until when), and each change of its run's memory to `remembered`, with the blueprint's id.
+/// included, with what it does when it runs and its blueprint; each change of its run's memory to `remembered`, with the
+/// blueprint's id; and each text its Notify nodes told to `noticed`.
 pub(crate) fn spawn(
     runtime: &tokio::runtime::Handle,
     knows: Arc<dyn Knows + Send + Sync>,
     mut commands: mpsc::Receiver<Command>,
     mut views: watch::Receiver<Option<View>>,
-    mut told: impl FnMut(&Status, Option<&Doing>) + Send + 'static,
+    mut told: impl FnMut(&Report) + Send + 'static,
     mut remembered: impl FnMut(&str, &BTreeMap<String, Value>) + Send + 'static,
+    mut noticed: impl FnMut(&[Notice]) + Send + 'static,
 ) -> JoinHandle<()> {
     runtime.spawn(async move {
         let mut actor = Actor::default();
-        let mut said = (actor.status(), actor.doing());
-        told(&said.0, said.1.as_ref());
+        let mut said = actor.report();
+        told(&said);
         let mut watching = true;
         actor.seen(views.borrow_and_update().clone(), &*knows, now());
         loop {
@@ -52,9 +55,14 @@ pub(crate) fn spawn(
             if let Some((blueprint, memory)) = actor.remembered() {
                 remembered(&blueprint, &memory);
             }
-            let now = (actor.status(), actor.doing());
+            // The notices of one tick together: a Notify in a fast loop tells them in one go, not one each.
+            let told_now = actor.notices();
+            if !told_now.is_empty() {
+                noticed(&told_now);
+            }
+            let now = actor.report();
             if now != said {
-                told(&now.0, now.1.as_ref());
+                told(&now);
                 said = now;
             }
         }

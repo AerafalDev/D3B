@@ -10,8 +10,9 @@ use specta::Type;
 use tauri::Manager;
 use tauri_specta::Event;
 
+use super::history::{self, HistoryEntry, JournalWriter};
 use super::memory::{self, MemoryWriter};
-use crate::bot::run::actor::{Actors, Command, Doing, Remembered, Status, Told, Waiting};
+use crate::bot::run::actor::{Actors, Command, Doing, Noticed, Remembered, Status, Told, Waiting};
 use crate::bot::run::{Blocked, Nothing, Reason, Refused, Run};
 use crate::bot::{self, Blueprint};
 use crate::game::View;
@@ -19,17 +20,41 @@ use crate::ipc::shared::{PlayersFiles, Unfinished, blocking};
 use crate::storage::played::key_of;
 use crate::storage::runs::Memory;
 
-/// The actors of the app, made at their first use, and the writer of their memory.
-struct Running(Mutex<Actors>, MemoryWriter);
+/// The actors of the app, made at their first use, and the writers of their memory and their History.
+struct Running(Mutex<Actors>, MemoryWriter, JournalWriter);
 
 /// The app's actors: made the first time, each change told to the webview.
 fn running(app: &tauri::AppHandle) -> tauri::State<'_, Running> {
     if app.try_state::<Running>().is_none() {
         let handle = app.clone();
-        let told: Told = Arc::new(move |character, status, doing| {
+        let told: Told = Arc::new(move |character, report| {
             let key = key_of(character);
-            let status = RunStatus::of(status, doing, &Clock::now());
-            let _ = RunChanged { key, status }.emit(&handle);
+            let clock = Clock::now();
+            let status = RunStatus::of(&report.status, report.doing.as_ref(), &clock);
+            let blueprint = report.blueprint.clone();
+            if let Some(running) = handle.try_state::<Running>() {
+                let entry = HistoryEntry::Run {
+                    at: clock.wall,
+                    status: status.clone(),
+                    blueprint: blueprint.clone(),
+                };
+                running.2.add(&handle, &key, vec![entry]);
+            }
+            let _ = RunChanged { key, status, blueprint }.emit(&handle);
+        });
+        let handle = app.clone();
+        let noticed: Noticed = Arc::new(move |character, notices| {
+            if let Some(running) = handle.try_state::<Running>() {
+                let clock = Clock::now();
+                let entries = notices
+                    .iter()
+                    .map(|notice| HistoryEntry::Notice {
+                        at: clock.wall(notice.at),
+                        text: notice.text.clone(),
+                    })
+                    .collect();
+                running.2.add(&handle, &key_of(character), entries);
+            }
         });
         let handle = app.clone();
         let remembered: Remembered = Arc::new(move |character, blueprint, memory| {
@@ -38,9 +63,9 @@ fn running(app: &tauri::AppHandle) -> tauri::State<'_, Running> {
             }
         });
         let runtime = tauri::async_runtime::handle().inner().clone();
-        let actors = Actors::new(runtime, Arc::new(Nothing), told, remembered);
-        // Another thread may have made it meanwhile: `manage` then keeps the first, and this writer ends unused.
-        app.manage(Running(Mutex::new(actors), memory::start(app)));
+        let actors = Actors::new(runtime, Arc::new(Nothing), told, remembered, noticed);
+        // Another thread may have made it meanwhile: `manage` then keeps the first, and these writers end unused.
+        app.manage(Running(Mutex::new(actors), memory::start(app), history::start(app)));
     }
     app.state::<Running>()
 }
@@ -62,6 +87,8 @@ pub struct RunChanged {
     /// The character's file name, `<server>-<id>`.
     pub key: String,
     pub status: RunStatus,
+    /// The blueprint the run keeps its copy of; none without a run.
+    pub blueprint: Option<String>,
 }
 
 /// A character's run and where it stands.
@@ -69,6 +96,7 @@ pub struct RunChanged {
 pub struct CharacterRun {
     pub key: String,
     pub status: RunStatus,
+    pub blueprint: Option<String>,
 }
 
 /// Where a character's run stands.
@@ -363,9 +391,10 @@ pub fn character_runs(app: tauri::AppHandle) -> Vec<CharacterRun> {
     let clock = Clock::now();
     with(&app, |actors| actors.statuses())
         .iter()
-        .map(|(character, status, doing)| CharacterRun {
+        .map(|(character, report)| CharacterRun {
             key: key_of(*character),
-            status: RunStatus::of(status, doing.as_ref(), &clock),
+            status: RunStatus::of(&report.status, report.doing.as_ref(), &clock),
+            blueprint: report.blueprint.clone(),
         })
         .collect()
 }
