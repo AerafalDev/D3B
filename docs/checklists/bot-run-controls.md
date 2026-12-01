@@ -28,4 +28,7 @@ blocks it after 10 minutes. Never paste a capture. Turn on Advanced tools first 
 10. click the line under the name: the panel opens on "Historique", beside "Protocole", listing the run's states of
     items 2 to 9 with their time, the newest at the bottom; Advanced tools off, the panel and its History stay; the
     list is still there after restarting D3B; another character picked in its header shows its own;
-11. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.
+11. the bug icon of the History's header, saved in a folder chosen: the notification names the `.d3breport`; open it
+    in a text editor: the History of items 2 to 9, the blueprint played, the app's version and Windows, and the
+    character's name nowhere;
+12. through it all, the Protocol panel's header keeps "non fiables 0" and "perdus 0": D3B sent nothing to the game.

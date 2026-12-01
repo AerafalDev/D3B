@@ -28,7 +28,8 @@ each run turning finished or blocked, and its setting in View, on by default (th
 
 B9 is three PRs (the owner, 2026-12-01): B9a, the status line's second line (merged); B9b, the History, its journal
 on disk (7 days, 250 MB; states, nodes and Notify texts; merged) then its view in the panel, tabs added to the panel
-(B9b2); B9c, a bug report saved to a file.
+(B9b2, merged); B9c, a bug report saved from the History's header, a versioned JSON with the last 24 hours, the app,
+the system and the blueprint played (the owner, 2026-12-01: no capture, no message yet).
 
 ## Next
 

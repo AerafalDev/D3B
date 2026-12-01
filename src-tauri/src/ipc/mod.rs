@@ -65,6 +65,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             bot::run::stop_character,
             bot::run::character_runs,
             bot::history::character_history,
+            bot::report::save_bug_report,
             // Fights.
         ])
         .events(collect_events![

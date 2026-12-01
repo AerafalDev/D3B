@@ -138,7 +138,7 @@ pub(super) fn start(app: &tauri::AppHandle) -> JournalWriter {
 }
 
 /// Now, in milliseconds since 1970.
-fn now() -> u64 {
+pub(super) fn now() -> u64 {
     let since = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
@@ -174,7 +174,7 @@ fn prune(app: &tauri::AppHandle) {
 }
 
 /// The character `key`'s History of the last 24 hours, oldest first.
-fn read(files: &PlayersFiles, key: &str, now: u64) -> Result<Vec<HistoryEntry>, HistoryError> {
+pub(super) fn read(files: &PlayersFiles, key: &str, now: u64) -> Result<Vec<HistoryEntry>, HistoryError> {
     let store = files.store().ok_or(HistoryError::NoFolder)?;
     let lines = store
         .read_journal(key, now.saturating_sub(READ_BACK), now)

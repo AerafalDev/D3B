@@ -130,7 +130,7 @@ fn days_in(journal: &Path) -> io::Result<Vec<(String, PathBuf, u64)>> {
 }
 
 /// The day of `at` (milliseconds since 1970) in UTC, `YYYY-MM-DD`: Howard Hinnant's days-to-civil algorithm.
-fn day(at: u64) -> String {
+pub(crate) fn day(at: u64) -> String {
     let days = i64::try_from(at / DAY_MS).unwrap_or(i64::MAX) + 719_468;
     let era = days.div_euclid(146_097);
     let of_era = days.rem_euclid(146_097);

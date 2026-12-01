@@ -53,5 +53,13 @@
     "noFolder": "Le système ne donne aucun dossier pour tes fichiers.",
     "notRead": "L'historique n'a pas pu être lu : {{reason}}",
     "again": "Réessayer"
+  },
+  "report": {
+    "save": "Enregistrer un rapport de bug",
+    "saved": "Rapport de bug enregistré : {{file}}. Joins-le à ton message sur Discord.",
+    "noSuchCharacter": "Le rapport de bug n'est pas enregistré : le fichier de ce personnage n'existe plus.",
+    "noFolder": "Le rapport de bug n'est pas enregistré : le système ne donne aucun dossier pour tes fichiers.",
+    "notSaved": "Le rapport de bug n'est pas enregistré : {{reason}}",
+    "exists": "Le rapport de bug n'est pas enregistré : {{file}} existe déjà. Choisis un autre nom."
   }
 }

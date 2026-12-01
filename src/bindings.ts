@@ -122,6 +122,11 @@ export const commands = {
 	characterRuns: () => __TAURI_INVOKE<CharacterRun_Serialize[]>("character_runs"),
 	/**  The character `key`'s History of the last 24 hours, oldest first, for the History view. */
 	characterHistory: (key: string) => __TAURI_INVOKE<HistoryEntry_Serialize[]>("character_history", { key }),
+	/**
+	 *  Saves the character `key`'s bug report where the player chooses in the system's save dialog; the file's path, or
+	 *  none when the dialog was cancelled.
+	 */
+	saveBugReport: (key: string) => __TAURI_INVOKE<string | null>("save_bug_report", { key }),
 };
 
 /** Events */
@@ -1511,6 +1516,13 @@ export type RelayStatus_Serialize = {
 	/**  What the protocol read of each game connection, in the order they opened. */
 	connections: GameConnectionStatus_Serialize[],
 };
+
+/**  Why a bug report was not saved. */
+export type ReportError = { kind: "noSuchCharacter" } | { kind: "noFolder" } | 
+/**  The system could not read the History or write the file: its own words. */
+{ kind: "notSaved"; reason: string } | 
+/**  The name typed without its extension, which D3B adds, names a file already there: the dialog asked nothing. */
+{ kind: "exists"; file: string };
 
 /**  Why the client's configuration was not put back. */
 export type RestoreError = 
