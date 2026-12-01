@@ -9,7 +9,7 @@
     },
     "client": {
       "title": "Dofus encontrado",
-      "how": "Instale o Dofus com o launcher da Ankama: o D3B lê ali a versão dele."
+      "how": "Instale o Dofus com o launcher da Ankama e reinicie o D3B: ele lê a versão do cliente ao iniciar."
     },
     "character": {
       "title": "Um primeiro personagem visto",

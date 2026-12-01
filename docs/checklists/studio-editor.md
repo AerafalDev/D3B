@@ -133,3 +133,11 @@ automatique et lance Chasse »; (3) in a copy of mine with a problem, the button
 before Dofus: « Premiers pas » under the logo, the relay and Dofus ticked, « Un premier personnage vu » saying how;
 (2) start Dofus and log in: the step ticks at once; (3) choose a blueprint for the character: the list goes and the
 shortcuts come back.
+
+## U2's tokens (2026-12-01)
+
+**The look after U2** ([shell.md](../shell.md#colours-type-and-sizes)), on Windows x64, beside a build of before
+2026-12-01 if at hand: (1) the states keep their colours: a selected row, a hovered button, a run's dot (running,
+paused, blocked), a problem's amber, an error's red; (2) the World's map colours (my zones, the sub-areas, the hints)
+and the graph's families and pin types as before; (3) the type sizes read the same: the status bar, a node, a tab's
+title; (4) nothing too tight or clipped where a size became a step of Tailwind's scale (a node's pins, the tabs).

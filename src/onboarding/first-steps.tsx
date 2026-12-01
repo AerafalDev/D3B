@@ -1,4 +1,5 @@
 import { Check, Circle } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePlayed } from "@/characters/played/played-store.ts";
@@ -22,9 +23,12 @@ export function FirstSteps() {
   const played = usePlayed((store) => store.played);
   const steps = firstSteps(relay, played);
   const next = steps.find((step) => !step.done)?.id;
+  const title = useId();
   return (
-    <section aria-label={t("onboarding.title")} className="flex w-full max-w-90 flex-col gap-2 px-4">
-      <h2 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("onboarding.title")}</h2>
+    <section aria-labelledby={title} className="flex w-full max-w-90 flex-col gap-2 px-4">
+      <h2 id={title} className="text-text-muted text-small tracking-label font-semibold uppercase">
+        {t("onboarding.title")}
+      </h2>
       <ol className="flex flex-col gap-2">
         {steps.map((step) => (
           <li key={step.id} className="flex items-start gap-2 text-xs">
