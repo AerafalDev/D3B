@@ -22,7 +22,7 @@ function Control({ label, glyph, onClick, danger }: ControlProps) {
       onClick={onClick}
       className={cn(
         "flex h-full w-[46px] items-center justify-center focus-visible:outline-none",
-        danger ? "hover:bg-[#e81123] focus-visible:bg-[#e81123]" : "hover:bg-hover focus-visible:bg-hover",
+        danger ? "hover:bg-close focus-visible:bg-close" : "hover:bg-hover focus-visible:bg-hover",
       )}
     >
       <WindowGlyph name={glyph} />

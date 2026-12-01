@@ -43,7 +43,7 @@ export const icons = {
   blueprintFunction: { icon: SquareFunction },
   close: { icon: X },
   copy: { icon: Copy },
-  error: { icon: CircleAlert, tone: "text-[#db5c5c]" },
+  error: { icon: CircleAlert, tone: "text-destructive" },
   fileExport: { icon: FileOutput },
   fileImport: { icon: FileInput },
   fileWarning: { icon: FileWarning },
@@ -58,9 +58,9 @@ export const icons = {
   panelRight: { icon: PanelRight },
   pause: { icon: Pause },
   search: { icon: Search },
-  update: { icon: CircleArrowDown, tone: "text-[#c77d55]" },
+  update: { icon: CircleArrowDown, tone: "text-notice" },
   user: { icon: User },
-  warning: { icon: TriangleAlert, tone: "text-[#f2c55c]" },
+  warning: { icon: TriangleAlert, tone: "text-warning" },
   worldView: { icon: MapIcon },
 } as const satisfies Record<string, AppIcon>;
 

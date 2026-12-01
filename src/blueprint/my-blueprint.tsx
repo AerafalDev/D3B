@@ -53,7 +53,7 @@ export function MyBlueprint({
         type="button"
         aria-current={graph.id === shown ? "true" : undefined}
         onClick={() => onShow(graph.id)}
-        className="hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+        className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
       >
         <Icon name={graph.function ? "blueprintFunction" : "blueprint"} />
         <span className="min-w-0 flex-1 truncate">{graphName(graph)}</span>
@@ -139,7 +139,7 @@ function VariableRow({ variable, name, hover, chosen, draggable, onChoose }: Var
         aria-current={chosen ? "true" : undefined}
         data-draggable={draggable ? "true" : undefined}
         onClick={onChoose}
-        className="hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+        className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
       >
         <span aria-hidden="true" className={cn("blueprint-chip-dot", `blueprint-type-${variable.valueType}`)} />
         <span className="min-w-0 flex-1 truncate">{name}</span>

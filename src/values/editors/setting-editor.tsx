@@ -117,7 +117,7 @@ function parse(json: string | null): unknown {
 }
 
 const FIELD =
-  "h-[26px] min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-[#f48771]";
+  "h-[26px] min-w-0 rounded border border-input bg-bar px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-error";
 
 /**
  * A whole number within the setting's bounds (a percentage's 0 to 100 without them), sent when the field is left or

@@ -52,7 +52,7 @@ export function ResourcesByJob({ atlas, resources }: ResourcesByJobProps) {
         </p>
         <ul aria-label={name} className="flex flex-wrap gap-1">
           {held.map((resource) => (
-            <li key={resource.id} className="flex h-6 items-center gap-1 rounded bg-[#262626] pr-1.5 pl-0.5">
+            <li key={resource.id} className="bg-surface flex h-6 items-center gap-1 rounded pr-1.5 pl-0.5">
               {resource.icon !== null && <img src={convertFileSrc(resource.icon)} alt="" className="size-5" />}
               {named(resource.name, i18n.language)}
               <span className="text-text-faint text-[11px]">{resource.level}</span>

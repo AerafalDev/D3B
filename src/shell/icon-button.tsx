@@ -38,7 +38,7 @@ export function IconButton({ label, shortcut, pressed, onClick, className, child
       <TooltipContent
         side="bottom"
         sideOffset={4}
-        className="text-text border border-[#454545] bg-[#202020] px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
+        className="text-text border-overlay-edge bg-popover border px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
       >
         {shortcut === undefined ? label : t("shell.withShortcut", { label, shortcut })}
       </TooltipContent>

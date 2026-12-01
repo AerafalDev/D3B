@@ -27,7 +27,7 @@ export function EditorWatermark() {
           <div key={id} className="contents">
             <dt className="text-text-muted text-right whitespace-nowrap">{t(`shell.commands.${id}`)}</dt>
             <dd>
-              <Kbd className="text-text-muted h-5 rounded-[3px] bg-white/[0.06] px-1.5 font-sans text-[11px] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]">
+              <Kbd className="text-text-muted bg-hover shadow-key h-5 rounded-[3px] px-1.5 font-sans text-[11px]">
                 {shortcut(id)}
               </Kbd>
             </dd>

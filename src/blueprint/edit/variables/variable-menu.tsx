@@ -67,7 +67,7 @@ export function VariableMenu({ at, name, onPick, onClose }: VariableMenuProps) {
           onClose();
         }
       }}
-      className="absolute z-10 flex flex-col gap-px rounded-md border border-[#3c3c3c] bg-[#1f1f1f] p-1 text-xs text-white shadow-lg"
+      className="border-input bg-popover absolute z-10 flex flex-col gap-px rounded-md border p-1 text-xs text-white shadow-lg"
     >
       {item("get", t("blueprint.get", { name }))}
       {item("set", t("blueprint.set", { name }))}

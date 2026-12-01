@@ -64,17 +64,20 @@ import {
   X,
 } from "lucide-react";
 
-/** The colour of a family's icon, the prototype's approved look. */
-export const FAMILY_COLOUR: Record<string, string> = {
-  event: "#f48771",
-  action: "#4daafc",
-  flow: "#a8a8a8",
-  query: "#3fb950",
-  function: "#c586c0",
-  call: "#c586c0",
+/**
+ * The colour of a family's icon, the prototype's approved look, as a class: Lucide writes a `color` into the SVG's
+ * `stroke` attribute, which reads no CSS variable, while a class sets the `currentColor` it draws with.
+ */
+export const FAMILY_TONE: Record<string, string> = {
+  event: "text-family-event",
+  action: "text-family-action",
+  flow: "text-text-muted",
+  query: "text-family-query",
+  function: "text-family-function",
+  call: "text-family-function",
   // A value is read as a query is: their green (settled alone).
-  value: "#3fb950",
-  variable: "#a8a8a8",
+  value: "text-family-query",
+  variable: "text-text-muted",
 };
 
 /** Each kind's icon, the prototype's where it had one. */

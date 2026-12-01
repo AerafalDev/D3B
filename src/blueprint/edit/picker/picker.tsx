@@ -7,7 +7,7 @@ import type { ChoiceView_Serialize } from "@/bindings.ts";
 import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
-import { FAMILY_COLOUR, nodeIcon } from "../../graph-look.ts";
+import { FAMILY_TONE, nodeIcon } from "../../graph-look.ts";
 import type { LinkEnd } from "../link-check.ts";
 import { pickerChoices } from "./picker-choices.ts";
 
@@ -93,14 +93,13 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
         onClick={() => onPick(choice)}
         onMouseEnter={() => setActive(index)}
         onFocus={() => setActive(index)}
-        className={cn("flex w-full items-start gap-2 rounded px-2 py-1 text-left", index === active && "bg-[#2a2c30]")}
+        className={cn("flex w-full items-start gap-2 rounded px-2 py-1 text-left", index === active && "bg-selected")}
       >
         <Icon
           aria-hidden="true"
           size={14}
           strokeWidth={1.5}
-          color={FAMILY_COLOUR[choice.family ?? "flow"]}
-          className="mt-0.5 shrink-0"
+          className={cn("mt-0.5 shrink-0", FAMILY_TONE[choice.family ?? "flow"])}
         />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-text">{sentence}</span>

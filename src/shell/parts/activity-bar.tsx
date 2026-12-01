@@ -25,7 +25,7 @@ export function ActivityBar() {
               aria-label={t(entry.title)}
               aria-pressed={shown && view === entry.id}
               onClick={() => showView(entry.id)}
-              className="hover:bg-hover focus-visible:outline-focus flex size-9 items-center justify-center rounded-[7px] opacity-70 hover:opacity-100 focus-visible:outline-1 aria-pressed:bg-[#262626] aria-pressed:opacity-100"
+              className="hover:bg-hover focus-visible:outline-focus aria-pressed:bg-surface flex size-9 items-center justify-center rounded-[7px] opacity-70 hover:opacity-100 focus-visible:outline-1 aria-pressed:opacity-100"
             >
               <Icon name={entry.icon} className="size-5" />
             </button>
@@ -33,7 +33,7 @@ export function ActivityBar() {
           <TooltipContent
             side="right"
             sideOffset={6}
-            className="text-text border border-[#454545] bg-[#202020] px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
+            className="text-text border-overlay-edge bg-popover border px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
           >
             {t(entry.title)}
           </TooltipContent>

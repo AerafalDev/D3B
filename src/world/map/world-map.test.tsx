@@ -96,7 +96,7 @@ describe("the World's map", () => {
     expect(await zoomSaid()).toBe("100 %");
     // The chosen map in teal, outlined.
     const [cells, outline] = [...document.querySelectorAll("path")];
-    expect([cells?.getAttribute("d"), outline?.getAttribute("stroke")]).toEqual(["M0,0H10V10H0Z", "#39c5bb"]);
+    expect([cells?.getAttribute("d"), outline?.getAttribute("class")]).toEqual(["M0,0H10V10H0Z", "stroke-teal"]);
     vi.unstubAllGlobals();
   });
 
@@ -155,7 +155,7 @@ describe("the World's map", () => {
     render(<WorldMap world={world} chosen={null} nameAt={() => null} hints={[]} mine={[[0, 0]]} paint={paint} />);
     await zoomSaid();
     const map = screen.getByRole("application");
-    const amber = () => document.querySelector('path[fill="#e2a33a"]')?.getAttribute("d")?.split("M").length;
+    const amber = () => document.querySelector("path.fill-amber")?.getAttribute("d")?.split("M").length;
     expect(amber()).toBe(2);
     // The box's 10, 10 is map 7, 7, its 30, 10 map 11, 7: one move crosses 8, 9 and 10 between.
     fireEvent.pointerDown(map, { clientX: 10, clientY: 10 });
@@ -225,7 +225,7 @@ describe("the World's map", () => {
     fireEvent.pointerCancel(map, { clientX: 10, clientY: 10 });
     fireEvent.pointerUp(map, { clientX: 10, clientY: 10 });
     expect(eraser).not.toHaveBeenCalled();
-    expect(document.querySelector('path[fill="#e2a33a"]')?.getAttribute("d")).toBe("");
+    expect(document.querySelector("path.fill-amber")?.getAttribute("d")).toBe("");
   });
 
   it("moves the map, painting nothing, by the middle button and Space held elsewhere", async () => {

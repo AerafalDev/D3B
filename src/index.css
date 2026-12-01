@@ -21,6 +21,47 @@
   --color-text-muted: var(--text-muted);
   --color-text-faint: var(--text-faint);
   --color-error: var(--error);
+  /* U2's tokens (the owner, 2026-12-01): every colour of the interface is one of these, `bun run rules` refusing a colour
+     written anywhere else. */
+  --color-selected: var(--selected);
+  --color-raised: var(--raised);
+  --color-surface: var(--surface);
+  --color-overlay-edge: var(--overlay-edge);
+  --color-active: var(--active);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-notice: var(--notice);
+  --color-close: var(--close);
+  --color-icon: var(--icon);
+  --color-sea: var(--sea);
+  --color-teal: var(--teal);
+  --color-amber: var(--amber);
+  --color-violet: var(--violet);
+  --color-map-floor: var(--map-floor);
+  --color-map-exit: var(--map-exit);
+  --color-map-harvested: var(--map-harvested);
+  --color-family-event: var(--family-event);
+  --color-family-action: var(--family-action);
+  --color-family-query: var(--family-query);
+  --color-family-function: var(--family-function);
+  --color-type-exec: var(--type-exec);
+  --color-type-zone: var(--type-zone);
+  --color-type-route: var(--type-route);
+  --color-type-number: var(--type-number);
+  --color-type-bank: var(--type-bank);
+  --color-type-items: var(--type-items);
+  --color-type-bool: var(--type-bool);
+  --color-type-job: var(--type-job);
+  --color-type-text: var(--type-text);
+  --color-type-map: var(--type-map);
+  --color-type-item: var(--type-item);
+  --color-type-duration: var(--type-duration);
+  --color-type-time: var(--type-time);
+  --color-type-npc: var(--type-npc);
+  --color-type-any: var(--type-any);
+  --shadow-float: var(--float-shadow);
+  --shadow-node: var(--node-shadow);
+  --shadow-key: var(--key-shadow);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -113,6 +154,55 @@
   --text-faint: #6e7681;
   /* VS Code's errorForeground: a problem's text on the frame, kept rare. */
   --error: #f48771;
+  /* A row chosen in a list, a tool or a mode picked, the palette's and the command lists' active item. */
+  --selected: #2a2c30;
+  --active: #04395e;
+  /* Grounds above the editor's: a node's header or a small avatar, a node's or a chip's body; a floating menu's edge. */
+  --raised: #34373d;
+  --surface: #262626;
+  --overlay-edge: #454545;
+  /* A state's colour, the same for a run's dot, a character's and an icon's (the owner, 2026-12-01: GitHub's, kept). */
+  --success: #3fb950;
+  --warning: #d29922;
+  /* The update offer, VS Code's orange; Windows' red behind the close button; an icon's own grey. */
+  --notice: #c77d55;
+  --close: #e81123;
+  --icon: #ced0d6;
+  /* The world's sea, a sub-area chosen (teal), a zone of mine (amber), another player (violet). */
+  --sea: #0d1416;
+  --teal: #39c5bb;
+  --amber: #e2a33a;
+  --violet: #a371f7;
+  /* A character's map, the owner's style "B" (2026-11-12): its ground, its exits, a resource already harvested. */
+  --map-floor: #272727;
+  --map-exit: #1f3247;
+  --map-harvested: #2d5a36;
+  /* A blueprint node's family, the prototype's approved look: an event, an action, a query or a value, a function. */
+  --family-event: #f48771;
+  --family-action: #4daafc;
+  --family-query: #3fb950;
+  --family-function: #c586c0;
+  /* Each type's colour in a blueprint (the owner's: the prototype's of 2026-11-13, Profession, Route and Text on
+     2026-11-14, v2's types on 2026-11-17): pins, dots, a pill's border and wires take it. */
+  --type-exec: #d6d6d6;
+  --type-zone: #39c5bb;
+  --type-route: #7fd6cf;
+  --type-number: #8fb8ff;
+  --type-bank: #d7ba7d;
+  --type-items: #ce9178;
+  --type-bool: #f48771;
+  --type-job: #c586c0;
+  --type-text: #cfcfcf;
+  --type-map: #5fb3a1;
+  --type-item: #e0a46b;
+  --type-duration: #b5a7ff;
+  --type-time: #d6a8ff;
+  --type-npc: #dcdcaa;
+  --type-any: #9a9a9a;
+  /* A floating toolbar's or tooltip's shadow, a node's, a key cap's. */
+  --float-shadow: 0 6px 20px rgb(0 0 0 / 45%);
+  --node-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  --key-shadow: inset 0 -1px 0 rgb(255 255 255 / 8%);
   --background: #212121;
   --foreground: #d6d6d6;
   --card: #212121;
@@ -173,22 +263,22 @@
   height: 4px;
   border: 0;
   border-radius: 2px;
-  background: #2a2a2a;
+  background: var(--surface);
 }
 .d3b-gauge::-webkit-meter-optimum-value {
   border-radius: 2px;
 }
 .d3b-gauge-life::-webkit-meter-optimum-value {
-  background: #3fb950;
+  background: var(--success);
 }
 .d3b-gauge-pods::-webkit-meter-optimum-value {
-  background: #0078d4;
+  background: var(--focus);
 }
 .d3b-gauge-experience::-webkit-meter-optimum-value {
-  background: #a371f7;
+  background: var(--violet);
 }
 .d3b-gauge-energy::-webkit-meter-optimum-value {
-  background: #d29922;
+  background: var(--warning);
 }
 
 /* VS Code's command palette dims nothing behind it. */
@@ -208,7 +298,7 @@
   --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
   --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
   --dv-tab-divider-color: transparent;
-  --dv-activegroup-visiblepanel-tab-color: #ffffff;
+  --dv-activegroup-visiblepanel-tab-color: white;
   --dv-activegroup-hiddenpanel-tab-color: var(--text-muted);
   --dv-inactivegroup-visiblepanel-tab-color: var(--text-muted);
   --dv-inactivegroup-hiddenpanel-tab-color: var(--text-muted);

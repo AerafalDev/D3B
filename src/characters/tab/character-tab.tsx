@@ -82,7 +82,7 @@ export function CharacterTab({ api, params }: IDockviewPanelProps<CharacterParam
           </div>
         </header>
         {view.key !== null && <CharacterSettings characterKey={view.key} />}
-        <div className="h-px bg-[#232323]" />
+        <div className="bg-line h-px" />
         <p className="text-text-muted text-xs">
           {place?.at == null
             ? t("character.noPlace")

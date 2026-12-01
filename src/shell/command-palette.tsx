@@ -33,7 +33,7 @@ export function CommandPalette() {
       onOpenChange={setOpen}
       title={t("shell.commands.palette")}
       description={t("shell.palette.placeholder")}
-      className="d3b-palette top-[39px] max-w-[600px] rounded-lg! border border-[#454545] bg-[#222222] shadow-2xl sm:max-w-[600px]"
+      className="d3b-palette border-overlay-edge bg-popover top-[39px] max-w-[600px] rounded-lg! border shadow-2xl sm:max-w-[600px]"
     >
       <Command className="rounded-lg! bg-transparent">
         <CommandInput placeholder={t("shell.palette.placeholder")} />
@@ -49,7 +49,7 @@ export function CommandPalette() {
                   setOpen(false);
                   command.run();
                 }}
-                className="h-[26px] rounded-[4px] text-[13px] data-selected:bg-[#04395e]"
+                className="data-selected:bg-active h-[26px] rounded-[4px] text-[13px]"
               >
                 {t(`shell.commands.${command.id}`)}
                 <CommandShortcut className="text-text-muted tracking-normal">{shortcut(command.id)}</CommandShortcut>

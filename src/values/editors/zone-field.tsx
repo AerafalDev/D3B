@@ -71,7 +71,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <div className="focus-within:border-focus flex h-[30px] items-center gap-1 rounded border border-[#3c3c3c] bg-[#181818] pr-1 text-xs">
+        <div className="focus-within:border-focus border-input bg-bar flex h-[30px] items-center gap-1 rounded border pr-1 text-xs">
           <PopoverTrigger asChild>
             <button
               type="button"
@@ -80,7 +80,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
               aria-expanded={open}
               className="flex h-full min-w-0 flex-1 items-center gap-1.5 pl-2 text-left outline-0"
             >
-              <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="shrink-0 text-[#39c5bb]" />
+              <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal shrink-0" />
               <ZoneText value={value} />
               <ChevronDown
                 aria-hidden="true"
@@ -114,9 +114,9 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
                   key={zone.id}
                   value={`zone:${zone.id}`}
                   onSelect={() => choose({ zone: zone.id })}
-                  className="h-6 text-xs data-selected:bg-[#04395e]"
+                  className="data-selected:bg-active h-6 text-xs"
                 >
-                  <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-[#e2a33a]" />
+                  <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-amber" />
                   {zone.name}
                   <span className="text-text-faint ml-auto text-[11px]">
                     {t("world.maps", { count: zone.maps.length })}
@@ -137,10 +137,10 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
                     key={subArea.id}
                     value={String(subArea.id)}
                     onSelect={() => choose({ sub_area: subArea.id })}
-                    className="h-6 text-xs data-selected:bg-[#04395e]"
+                    className="data-selected:bg-active h-6 text-xs"
                   >
                     {subArea.drawn ? (
-                      <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-[#39c5bb]" />
+                      <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal" />
                     ) : (
                       <MapPinOff aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-faint" />
                     )}
@@ -153,7 +153,7 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
               </CommandGroup>
             ))}
             <CommandGroup>
-              <CommandItem value="map" onSelect={chooseOnMap} className="h-6 text-xs data-selected:bg-[#04395e]">
+              <CommandItem value="map" onSelect={chooseOnMap} className="data-selected:bg-active h-6 text-xs">
                 <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
                 {t("zone.onMap")}
               </CommandItem>
@@ -180,7 +180,7 @@ function ZoneText({ value }: { value: ZoneValue | null }) {
     if (zone === undefined) {
       // Before my zones are read, the zone by its id: it is not yet known, rather than gone.
       return loaded ? (
-        <span className="truncate text-[#f2c55c]">{t("zone.mineMissing", { id: value.zone })}</span>
+        <span className="text-warning truncate">{t("zone.mineMissing", { id: value.zone })}</span>
       ) : (
         <span className="truncate text-white">{value.zone}</span>
       );
@@ -200,7 +200,7 @@ function ZoneText({ value }: { value: ZoneValue | null }) {
   }
   const subArea = findSubArea(read.atlas, value.sub_area);
   if (subArea === undefined) {
-    return <span className="truncate text-[#f2c55c]">{t("zone.missing", { id: value.sub_area })}</span>;
+    return <span className="text-warning truncate">{t("zone.missing", { id: value.sub_area })}</span>;
   }
   return (
     <>

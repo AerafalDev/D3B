@@ -33,7 +33,7 @@ export function WorldDetails({ atlas, subArea }: WorldDetailsProps) {
   return (
     <aside
       aria-label={t("world.details.title")}
-      className="border-line flex min-h-0 flex-col gap-3 overflow-y-auto border-l bg-[#181818] px-3 py-3 text-xs"
+      className="border-line bg-bar flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
       <h3 className="text-text-muted text-[11px] font-semibold tracking-[.04em] uppercase">
         {t("world.details.title")}

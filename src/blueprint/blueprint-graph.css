@@ -1,17 +1,17 @@
 /* A blueprint's graph, the node look the owner approved on the prototype (2026-11-13), on React Flow. */
 .blueprint-flow.react-flow {
   background: var(--editor);
-  --xy-background-pattern-color: #2c2c2c;
+  --xy-background-pattern-color: var(--border);
 }
 .blueprint-flow .react-flow__node {
   cursor: default;
 }
 .blueprint-node {
   min-width: 160px;
-  background: #262626;
-  border: 1px solid #383838;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  box-shadow: var(--node-shadow);
   font-size: 12px;
   color: var(--text);
 }
@@ -19,11 +19,11 @@
   border-color: var(--focus);
   box-shadow:
     0 0 0 1px var(--focus),
-    0 2px 8px rgb(0 0 0 / 30%);
+    var(--node-shadow);
 }
 .blueprint-node.is-unknown {
   border-style: dashed;
-  border-color: #d29922;
+  border-color: var(--warning);
 }
 .blueprint-node-head {
   position: relative;
@@ -38,7 +38,7 @@
   top: 15px;
 }
 .blueprint-node-title {
-  color: #fff;
+  color: white;
   white-space: nowrap;
 }
 .blueprint-chip {
@@ -47,8 +47,8 @@
   gap: 4px;
   margin: 0 2px;
   font-weight: 500;
-  color: #fff;
-  background: #34373d;
+  color: white;
+  background: var(--raised);
   border-radius: 3px;
   padding: 0 5px;
 }
@@ -56,7 +56,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--type, #cfcfcf);
+  background: var(--type, var(--type-text));
 }
 .blueprint-chip .blueprint-chip-dot,
 .blueprint-pill .blueprint-chip-dot {
@@ -82,14 +82,14 @@
   text-align: center;
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: white;
 }
 .blueprint-node-body {
   display: flex;
   justify-content: space-between;
   gap: 18px;
   padding: 2px 12px 6px;
-  border-top: 1px solid #303030;
+  border-top: 1px solid var(--border);
 }
 .blueprint-row {
   position: relative;
@@ -101,7 +101,7 @@
   white-space: nowrap;
 }
 .blueprint-row.is-failed {
-  color: #9a6a62;
+  color: color-mix(in srgb, var(--error) 55%, var(--text-faint));
 }
 .blueprint-row .react-flow__handle-left {
   left: -13px;
@@ -116,7 +116,7 @@
   min-width: 0;
   min-height: 0;
   border: 0;
-  background: var(--type, #cfcfcf);
+  background: var(--type, var(--type-text));
 }
 .blueprint-exec.react-flow__handle {
   border-radius: 0;
@@ -146,9 +146,9 @@
   align-items: center;
   gap: 6px;
   padding: 0 14px 0 9px;
-  border: 1px solid var(--type, #a8a8a8);
+  border: 1px solid var(--type, var(--text-muted));
   border-radius: 12px;
-  background: #262626;
+  background: var(--surface);
   font-size: 12px;
   color: var(--text);
   white-space: nowrap;
@@ -163,8 +163,8 @@
   box-shadow: none;
 }
 .blueprint-flow .react-flow__controls-button {
-  background: #262626;
-  border-color: #333;
+  background: var(--surface);
+  border-color: var(--border);
   color: var(--text);
   fill: var(--text);
 }
@@ -172,56 +172,56 @@
 /* Each type's colour (the owner's: the prototype's of 2026-11-13, Profession, Route and Text on 2026-11-14), as
    `--type`: pins, dots, a pill's border and wires take it. */
 .blueprint-type-exec {
-  --type: #d6d6d6;
+  --type: var(--type-exec);
 }
 .blueprint-type-zone {
-  --type: #39c5bb;
+  --type: var(--type-zone);
 }
 .blueprint-type-route {
-  --type: #7fd6cf;
+  --type: var(--type-route);
 }
 .blueprint-type-percentage,
 .blueprint-type-number {
-  --type: #8fb8ff;
+  --type: var(--type-number);
 }
 .blueprint-type-bank {
-  --type: #d7ba7d;
+  --type: var(--type-bank);
 }
 .blueprint-type-items {
-  --type: #ce9178;
+  --type: var(--type-items);
 }
 .blueprint-type-bool {
-  --type: #f48771;
+  --type: var(--type-bool);
 }
 .blueprint-type-job {
-  --type: #c586c0;
+  --type: var(--type-job);
 }
 .blueprint-type-text {
-  --type: #cfcfcf;
+  --type: var(--type-text);
 }
 /* v2's types, by family (the owner, 2026-11-17): a map beside the zone and the route, an item beside Items, a
    duration and a time beside the numbers they are compared with. */
 .blueprint-type-map {
-  --type: #5fb3a1;
+  --type: var(--type-map);
 }
 .blueprint-type-item {
-  --type: #e0a46b;
+  --type: var(--type-item);
 }
 .blueprint-type-duration {
-  --type: #b5a7ff;
+  --type: var(--type-duration);
 }
 .blueprint-type-time {
-  --type: #d6a8ff;
+  --type: var(--type-time);
 }
 .blueprint-type-npc {
-  --type: #dcdcaa;
+  --type: var(--type-npc);
 }
 .blueprint-type-wildcard,
 .blueprint-type-any {
-  --type: #9a9a9a;
+  --type: var(--type-any);
 }
 .blueprint-pin {
-  --type-open: #9a9a9a;
+  --type-open: var(--type-any);
 }
 .blueprint-flow .react-flow__edge[class*="blueprint-type-"] .react-flow__edge-path {
   stroke: var(--type);
@@ -241,11 +241,11 @@
 /* A node or a pill that has a problem: an amber border, solid where an unknown kind's is dashed. */
 .blueprint-node.is-faulty,
 .blueprint-pill.is-faulty {
-  border-color: #d29922;
+  border-color: var(--warning);
 }
 /* The wire being dragged, coloured by its pin's type; refused over a pin that does not take it, with why. */
 .blueprint-dragged path {
-  stroke: var(--type, #cfcfcf);
+  stroke: var(--type, var(--type-text));
   stroke-width: 1.8;
 }
 .blueprint-dragged path.is-refused {
