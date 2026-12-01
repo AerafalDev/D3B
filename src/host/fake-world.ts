@@ -73,15 +73,15 @@ function rectangle([x0, y0]: number[], [x1, y1]: number[]): [number, number][] {
 }
 
 const JOBS = [
-  { id: 28, name: names("Paysan", "Farmer"), icon: job },
-  { id: 2, name: names("Bûcheron", "Lumberjack"), icon: job },
+  { id: 901, name: names("Paysan", "Farmer"), icon: job },
+  { id: 902, name: names("Bûcheron", "Lumberjack"), icon: job },
 ];
 
 const RESOURCES = [
-  { id: 101, name: names("Blé", "Wheat"), level: 1, job: 28, kind: names("Céréale", "Cereal") },
-  { id: 102, name: names("Orge", "Barley"), level: 10, job: 28, kind: names("Céréale", "Cereal") },
-  { id: 201, name: names("Frêne", "Ash"), level: 1, job: 2, kind: names("Bois", "Wood") },
-  { id: 202, name: names("Châtaignier", "Chestnut"), level: 20, job: 2, kind: names("Bois", "Wood") },
+  { id: 101, name: names("Blé", "Wheat"), level: 1, job: 901, kind: names("Céréale", "Cereal") },
+  { id: 102, name: names("Orge", "Barley"), level: 10, job: 901, kind: names("Céréale", "Cereal") },
+  { id: 201, name: names("Frêne", "Ash"), level: 1, job: 902, kind: names("Bois", "Wood") },
+  { id: 202, name: names("Châtaignier", "Chestnut"), level: 20, job: 902, kind: names("Bois", "Wood") },
 ];
 
 /** The items the fake host finds: the resources, and a few things to keep or sell. */

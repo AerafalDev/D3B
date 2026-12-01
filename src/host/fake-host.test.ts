@@ -70,7 +70,43 @@ describe("the fake host", () => {
     expect(answer(state, "redo_zone", {})).toMatchObject({ zone: { maps: [[1, 0]] } });
     answer(state, "delete_zone", { id: "nouvelle-zone" });
     expect(state.zones.map((zone) => zone.id)).toEqual(["champs-du-moulin", "nouvelle-zone-2"]);
-    expect(() => answer(state, "rename_zone", { id: "nouvelle-zone", name: "x" })).toThrow();
+  });
+
+  it("refuses an unknown zone and an empty name with the back end's errors, and trims a name", () => {
+    const state = freshState();
+    const refused = (command: string, args: object) => {
+      try {
+        answer(state, command, args);
+      } catch (error) {
+        return error;
+      }
+      return "answered";
+    };
+    expect(refused("rename_zone", { id: "none", name: "x" })).toEqual({ kind: "noSuchZone" });
+    expect(refused("paint_zone", { id: "none", stroke: { maps: [], erase: false } })).toEqual({ kind: "noSuchZone" });
+    expect(refused("delete_zone", { id: "none" })).toEqual({ kind: "noSuchZone" });
+    expect(refused("create_zone", { name: "  ", world: WORLD })).toEqual({ kind: "emptyName" });
+    expect(answer(state, "rename_zone", { id: "champs-du-moulin", name: "  Bois  " })).toMatchObject({ name: "Bois" });
+  });
+
+  it("keeps no step for a change that changes nothing, keeps the maps in order, and forgets the redo at a change", () => {
+    const state = freshState();
+    expect(answer(state, "undo_zone", {})).toBeNull();
+    expect(answer(state, "redo_zone", {})).toBeNull();
+    answer(state, "paint_zone", { id: "champs-du-moulin", stroke: { maps: [[-5, -5]], erase: false } });
+    expect(state.zoneUndo).toEqual([]);
+    const painted = answer(state, "paint_zone", { id: "champs-du-moulin", stroke: { maps: [[-6, 1]], erase: false } });
+    expect(painted).toMatchObject({
+      maps: [
+        [-6, 1],
+        [-5, -5],
+        [-4, -5],
+        [-4, -4],
+      ],
+    });
+    answer(state, "undo_zone", {});
+    answer(state, "rename_zone", { id: "champs-du-moulin", name: "Moulin" });
+    expect(answer(state, "redo_zone", {})).toBeNull();
   });
 
   it("refuses to play a character without a blueprint, and tells a run's changes as the back end's events", async () => {
@@ -89,5 +125,34 @@ describe("the fake host", () => {
     expect(await commands.characterRuns()).toEqual([{ key, status: { state: "paused" }, blueprint: "harvest" }]);
     expect((await commands.characterHistory(key)).map((entry) => entry.kind)).toEqual(["run", "run"]);
     expect(state.characters[0]?.blueprint).toBe("harvest");
+  });
+
+  it("does nothing at Pause or Stop without a run, resumes a paused run with its blueprint, and stops it without one", () => {
+    const state = installFakeHost();
+    const key = keyOf(70_002);
+    expect(answer(state, "pause_character", { key })).toBeNull();
+    expect(answer(state, "stop_character", { key })).toBeNull();
+    expect(state.runs.size).toBe(0);
+    answer(state, "set_character_blueprint", { key, blueprint: "harvest" });
+    answer(state, "play_character", { key });
+    answer(state, "pause_character", { key });
+    answer(state, "set_character_blueprint", { key, blueprint: null });
+    answer(state, "play_character", { key });
+    expect(state.runs.get(key)).toEqual({
+      status: { state: "running", waiting: null, doing: null },
+      blueprint: "harvest",
+    });
+    answer(state, "stop_character", { key });
+    expect(state.runs.get(key)).toEqual({ status: { state: "stopped" }, blueprint: null });
+    expect(() => answer(state, "pause_character", { key: "1-1" })).toThrow();
+  });
+
+  it("keeps a character's own setting, and resets it to the blueprint's default", () => {
+    const state = installFakeHost();
+    const key = keyOf(70_001);
+    answer(state, "set_character_setting", { key, variable: "pods", value: "80" });
+    expect(state.characters[0]?.settings).toEqual({ pods: "80" });
+    answer(state, "set_character_setting", { key, variable: "pods", value: null });
+    expect(state.characters[0]?.settings).toEqual({});
   });
 });

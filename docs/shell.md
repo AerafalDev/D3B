@@ -58,8 +58,8 @@ the back end's commands and events from a small world invented by hand (one isle
 professions, a few items, three characters, one zone), so that every screen can be used without Rust or the client.
 Nothing in it comes from the client, so it is committed. What is done there (a zone painted, a character played) stays
 in memory and starts again at each reload; a run says it runs and does nothing, there being no game. The status bar
-says « Faux hôte » on the left. The shipped app never loads it: `main.tsx` imports it only in a `DEV` build outside
-Tauri. A command it does not answer yet rejects, as the back end does, saying so; the blueprints come next.
+says « Faux hôte » on the left. The shipped app never runs it: `main.tsx` imports it only in a `DEV` build outside
+Tauri, so a release holds only its status label, which says nothing there. A command it does not answer yet rejects, as the back end does, saying so; the blueprints come next.
 
 ## Layout
 

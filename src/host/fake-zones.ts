@@ -25,9 +25,15 @@ function find(state: FakeState, id: string): ZoneView {
   return zone;
 }
 
-/** Writes `zone` (or removes the zone `id` when `null`), remembering what it was so that Undo puts it back. */
+/**
+ * Writes `zone` (or removes the zone `id` when `null`), remembering what it was so that Undo puts it back; a change
+ * that changes nothing is no step, as the back end's.
+ */
 function write(state: FakeState, id: string, zone: ZoneView | null): void {
   const was = state.zones.find((one) => one.id === id) ?? null;
+  if (JSON.stringify(was) === JSON.stringify(zone)) {
+    return;
+  }
   state.zoneUndo.push({ id, was });
   state.zoneRedo = [];
   state.zones =
@@ -49,16 +55,31 @@ function step(state: FakeState, from: "zoneUndo" | "zoneRedo"): ZoneStepped_Seri
   return { id: change.id, zone: change.was };
 }
 
+/** A zone's name as the back end keeps it: trimmed, and never empty. */
+function named(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed === "") {
+    throw { kind: "emptyName" };
+  }
+  return trimmed;
+}
+
+/** A zone's maps as the back end keeps them: each once, by column then row. */
+function sorted(maps: [number, number][]): [number, number][] {
+  return [...maps].sort(([ax, ay], [bx, by]) => ax - bx || ay - by);
+}
+
 /** The zones' commands of the fake host, by name. */
 export const zoneCommands = {
   zones: (state: FakeState) => ({ zones: state.zones, kept: [] }),
   create_zone: (state: FakeState, args: { name: string; world: number }) => {
-    const zone: ZoneView = { id: idFor(state, args.name), name: args.name, world: args.world, maps: [] };
+    const name = named(args.name);
+    const zone: ZoneView = { id: idFor(state, name), name, world: args.world, maps: [] };
     write(state, zone.id, zone);
     return zone;
   },
   rename_zone: (state: FakeState, args: { id: string; name: string }) => {
-    const zone = { ...find(state, args.id), name: args.name };
+    const zone = { ...find(state, args.id), name: named(args.name) };
     write(state, zone.id, zone);
     return zone;
   },
@@ -70,7 +91,7 @@ export const zoneCommands = {
     const added = args.stroke.erase
       ? []
       : args.stroke.maps.filter((map) => !zone.maps.some((one) => key(one) === key(map)));
-    const painted = { ...zone, maps: args.stroke.erase ? kept : [...zone.maps, ...added] };
+    const painted = { ...zone, maps: sorted(args.stroke.erase ? kept : [...zone.maps, ...added]) };
     write(state, zone.id, painted);
     return painted;
   },

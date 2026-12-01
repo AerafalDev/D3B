@@ -19,7 +19,7 @@ function character(id: number, name: string, level: number, minutes: number, x: 
     key: keyOf(id),
     name,
     level,
-    breedName: { fr: "Sadida", en: "Sadida" },
+    breedName: { fr: "Essayeur", en: "Trialist" },
     head: null,
     sex: id % 2 === 0 ? "female" : "male",
     lastSeen: Date.now() - minutes * 60_000,

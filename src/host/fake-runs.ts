@@ -45,18 +45,30 @@ export const runCommands = {
     known(state, args.key).dropped = [];
     return null;
   },
-  // A run on the fake host does nothing but say it runs: there is no game to act in.
+  // A run on the fake host does nothing but say it runs: there is no game to act in. A paused run resumes with the
+  // blueprint it keeps, whatever the character's is now, as the back end's.
   play_character: (state: FakeState, args: { key: string }) => {
     const character = known(state, args.key);
+    const run = state.runs.get(args.key);
+    if (run?.status.state === "paused") {
+      return tell(state, args.key, { state: "running", waiting: null, doing: null }, run.blueprint);
+    }
     if (character.blueprint === null) {
       throw { kind: "noBlueprint" };
     }
     return tell(state, args.key, { state: "running", waiting: null, doing: null }, character.blueprint);
   },
-  pause_character: (state: FakeState, args: { key: string }) =>
-    tell(state, args.key, { state: "paused" }, known(state, args.key).blueprint),
-  stop_character: (state: FakeState, args: { key: string }) =>
-    tell(state, args.key, { state: "stopped" }, known(state, args.key).blueprint),
+  // Pause and Stop without a run under way do nothing; a stopped run keeps no blueprint.
+  pause_character: (state: FakeState, args: { key: string }) => {
+    known(state, args.key);
+    const run = state.runs.get(args.key);
+    return run?.status.state === "running" ? tell(state, args.key, { state: "paused" }, run.blueprint) : null;
+  },
+  stop_character: (state: FakeState, args: { key: string }) => {
+    known(state, args.key);
+    const now = state.runs.get(args.key)?.status.state;
+    return now === "running" || now === "paused" ? tell(state, args.key, { state: "stopped" }, null) : null;
+  },
   character_runs: (state: FakeState) => [...state.runs].map(([key, run]) => ({ key, ...run })),
   character_history: (state: FakeState, args: { key: string }) => state.history.get(args.key) ?? [],
 };
