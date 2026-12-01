@@ -68,8 +68,10 @@ day: 41,404 refreshes (19,737 of the character's, 1,289 of its summons', 5,164 o
 of 242,769 spells cast by a fighter whose cooldowns were told, 4 while the reading had the spell waiting (a count
 kept too high; a count lost is the unit tests'), and no refresh of a fighter not read yet. Buffs, the same day:
 294,159 given, each to a fighter read (225,613 of the whole fight); of 178,259 the server ended or removed (and
-23,391 it named again, a removal then its end), 8 the reading did not hold, never given; with `main`'s rules, letting
-buffs go at their time, at a death and at a throw, 31,257 went before the server's word.
+23,391 it named again, a removal then its end), 8 the reading did not hold, never given; of 1,718,249 buffs held by
+the living as turns began, 18 past their round to end (107,894 with the server's ends left out). A local probe with
+`main`'s rules, letting buffs go at their time, at a death and at a throw, found 31,257 gone before the server's
+word, which then ended each of those let go at their time or at a throw.
 
 ## The AI's settings
 

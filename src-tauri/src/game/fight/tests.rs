@@ -1088,12 +1088,13 @@ mod buffs {
         let mut messages = placed();
         messages.extend([given(-1, 1, 161, 0, None), given(-1, 2, 7, 0, None), removal(161)]);
         assert_eq!(uids(&messages, -1), [2]);
-        messages.push(removal(0));
-        assert_eq!(uids(&messages, -1), [2]);
+        // A buff of no spell named stays through a dispel: its end is the server's.
+        messages.extend([given(-1, 3, 0, 0, None), removal(0)]);
+        assert_eq!(uids(&messages, -1), [2, 3]);
     }
 
     #[test]
-    fn no_buff_goes_on_the_readings_own_as_its_time_passes_or_its_fighter_dies() {
+    fn no_buff_goes_on_the_readings_own_as_its_time_passes_its_fighter_is_thrown_or_dies() {
         let mut messages = placed();
         messages.extend([
             given(-1, 1, 161, 0, Some(1)),
@@ -1102,6 +1103,13 @@ mod buffs {
                 fighter_id: -1,
                 round: 4,
             }),
+            action(
+                ME,
+                Action::Throw(FightThrow {
+                    target_id: -1,
+                    cell_id: 301,
+                }),
+            ),
             action(ME, Action::Death(FightDeath { target_id: -1 })),
         ]);
         assert_eq!(uids(&messages, -1), [1]);

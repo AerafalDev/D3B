@@ -354,8 +354,10 @@ struct Buffs {
     ended: u32,
     ended_again: u32,
     ended_not_held: u32,
-    /// Buffs held as each turn begins, summed: what the reading keeps.
+    /// Buffs held by the living as each turn begins, summed, and those whose round to end is already past: a buff the
+    /// reading kept after the server's end shows here.
     held: u64,
+    held_past_their_round: u64,
 }
 
 #[test]
@@ -408,7 +410,10 @@ fn the_owners_fights_buffs_read_through_the_fights_reading() {
             }
             character.apply(message, now, 0);
             if let (Message::FightTurnEvent(_), Some(fight)) = (message, character.view(now, 0).fight) {
-                counts.held += fight.fighters.iter().map(|one| one.buffs.len() as u64).sum::<u64>();
+                for buff in fight.fighters.iter().filter(|one| one.alive).flat_map(|one| &one.buffs) {
+                    counts.held += 1;
+                    counts.held_past_their_round += u64::from(buff.ends.is_some_and(|ends| ends.round < fight.turn));
+                }
             }
         }
     });
@@ -421,5 +426,10 @@ fn the_owners_fights_buffs_read_through_the_fights_reading() {
     assert!(
         counts.ended_not_held * 100 <= counts.ended,
         "buffs ended not held: {counts:?}"
+    );
+    // Measured on 2026-12-01: 18 of 1,718,249, and 107,894 with the server's ends left out.
+    assert!(
+        counts.held_past_their_round * 100 <= counts.held,
+        "buffs held past their end: {counts:?}"
     );
 }
