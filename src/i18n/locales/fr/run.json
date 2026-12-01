@@ -1,15 +1,14 @@
 {
   "play": "Lancer",
-  "pause": "Pause",
   "stop": "Arrêter",
-  "chooseBlueprint": "Choisis un plan pour lancer",
+  "chooseBlueprint": "Choisis un blueprint pour lancer",
   "notifyMenu": "Notifier quand un run finit ou se bloque",
   "notice": {
     "finished": "{{name}} a fini",
     "blocked": "{{name}} est bloqué"
   },
   "line": {
-    "noBlueprint": "Choisis un plan pour lancer",
+    "noBlueprint": "Choisis un blueprint pour lancer",
     "stopped": "Arrêté · Lance pour démarrer « {{blueprint}} »",
     "running": "{{blueprint}} · en cours",
     "runningUnnamed": "En cours",
@@ -29,10 +28,10 @@
   "failed": {
     "noSuchCharacter": "{{name}} n'a pas été lancé : son fichier n'existe plus.",
     "noFolder": "{{name}} n'a pas été lancé : le système ne donne aucun dossier pour tes fichiers.",
-    "noBlueprint": "{{name}} n'a pas été lancé : choisis d'abord un plan.",
-    "noSuchBlueprint": "{{name}} n'a pas été lancé : son plan n'existe plus.",
-    "problems": "{{name}} n'a pas été lancé : son plan a {{count}} problèmes, listés dans son éditeur.",
-    "noStart": "{{name}} n'a pas été lancé : son plan n'a pas de nœud « Au lancement ».",
+    "noBlueprint": "{{name}} n'a pas été lancé : choisis d'abord un blueprint.",
+    "noSuchBlueprint": "{{name}} n'a pas été lancé : son blueprint n'existe plus.",
+    "problems": "{{name}} n'a pas été lancé : son blueprint a {{count}} problèmes, listés dans son éditeur.",
+    "noStart": "{{name}} n'a pas été lancé : son blueprint n'a pas de nœud « Au lancement ».",
     "notRunnable": "{{name}} n'a pas été lancé : cette version ne sait pas encore exécuter le nœud {{kind}}.",
     "unset": "{{name}} n'a pas été lancé : la variable {{variable}} n'a pas de valeur.",
     "busy": "Le run de {{name}} ne prend aucune commande pour l'instant. Réessaie.",

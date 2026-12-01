@@ -109,7 +109,7 @@ export function ImportPreview() {
             onClick={cancel}
             className="hover:bg-hover focus-visible:outline-focus rounded px-3 py-1 text-xs focus-visible:outline-1"
           >
-            {t("share.cancel")}
+            {t("common.cancel")}
           </button>
           <button
             type="button"

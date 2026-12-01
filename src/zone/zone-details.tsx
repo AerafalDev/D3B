@@ -52,10 +52,10 @@ export function ZoneDetails({ atlas, zone }: ZoneDetailsProps) {
 
   return (
     <aside
-      aria-label={t("world.details.title")}
+      aria-label={t("common.details")}
       className="border-line bg-bar flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
-      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("world.details.title")}</h3>
+      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("common.details")}</h3>
       <div className="flex flex-col gap-1">
         <ZoneName key={zone.id} zone={zone} />
         <p className="text-text-muted">{t("zone.details.of", { world })}</p>
@@ -87,12 +87,10 @@ export function ZoneDetails({ atlas, zone }: ZoneDetailsProps) {
           </>
         )}
       </dl>
-      <h4 className="text-text-muted text-small tracking-label font-semibold uppercase">
-        {t("world.details.resources")}
-      </h4>
+      <h4 className="text-text-muted text-small tracking-label font-semibold uppercase">{t("common.resources")}</h4>
       <ResourcesByJob atlas={atlas} resources={resources} />
       <Button variant="outline" size="xs" className="self-start" onClick={() => void remove()}>
-        {t("zone.delete")}
+        {t("common.delete")}
       </Button>
     </aside>
   );

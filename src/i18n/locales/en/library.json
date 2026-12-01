@@ -4,7 +4,6 @@
   "mine": "Mine",
   "kept": "Ignored",
   "duplicate": "Duplicate",
-  "delete": "Delete",
   "copyName": "{{name}} (copy)",
   "basedOn": "Based on {{name}} v{{version}}",
   "problems_one": "{{count}} problem",
@@ -42,7 +41,6 @@
     "minutesSeconds": "{{minutes}} min {{seconds}} s",
     "none": "to choose",
     "yes": "Yes",
-    "no": "No",
     "nearestBank": "The nearest",
     "bankOn": "The one on map {{map}}",
     "allItems": "Everything",
@@ -60,7 +58,6 @@
     "ranges_one": "{{count}} range",
     "ranges_other": "{{count}} ranges"
   },
-  "rename": "Rename",
   "name": "Blueprint name",
   "descriptionLabel": "Blueprint description",
   "describe": "Add a description"

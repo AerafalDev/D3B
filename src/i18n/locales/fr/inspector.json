@@ -1,10 +1,10 @@
 {
   "title": "Protocol",
-  "none": "Ouvrez un personnage pour suivre son protocole.",
+  "none": "Ouvre un personnage pour suivre son protocole.",
   "nothing": "Aucune trame gardée.",
   "frames": "Trames",
   "counts": {
-    "understood": "compris",
+    "understood": "$t(common.understood)",
     "read": "lus",
     "unknown": "inconnus",
     "notTrusted": "non fiables",
@@ -22,7 +22,7 @@
     "server": "Serveur"
   },
   "outcome": {
-    "understood": "compris",
+    "understood": "$t(common.understood)",
     "read": "lu",
     "unknown": "inconnu",
     "notTrusted": "non fiable",
@@ -34,7 +34,6 @@
   "all": "Tout",
   "sides": "Sens",
   "filter": "Filtrer par nom",
-  "pause": "Pause",
   "held_one": "{{formatted}} arrivée depuis la pause",
   "held_other": "{{formatted}} arrivées depuis la pause",
   "noMatch": "Aucune trame ne correspond.",

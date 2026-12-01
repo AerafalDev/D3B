@@ -37,6 +37,19 @@ monsters, NPCs, routes and cells take it as they come.
 A dialog stays for a confirmation, and a menu (`Select`) for a few fixed choices: a variable's type, a Switch's
 cases, a character's blueprint.
 
+## Words
+
+Every visible word goes through the glossary and the `common` namespace (U5, the owner, 2026-12-01), and the French
+says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
+
+- `src/i18n/glossary.json` names, for each notion, the word each language says and the words it never says: a
+  blueprint is never a « plan », a route never an « itinéraire », a « trajet » or a « parcours ».
+- A short label (three words at most, no interpolation) alike in every language is written once, in
+  `locales/<language>/common.json`, and read as `t("common.…")`; a key read at run time (`blueprint.type.${type}`)
+  points at it with i18next's nesting, `"$t(common.zone)"`. Sentences stay their context's, and the nodes' and the
+  bundled blueprints' words are data.
+- French refuses « vous », « votre », « vos », « veuillez » and the imperatives in « -ez ».
+
 ## Layout
 
 VS Code's, part for part (`src/shell/`):

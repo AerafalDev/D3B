@@ -6,7 +6,6 @@
   "missing": "Blueprint {{id}} introuvable",
   "dropped_one": "{{blueprint}} v{{version}} : ta valeur de {{settings}} ne s'applique plus.",
   "dropped_other": "{{blueprint}} v{{version}} : tes valeurs de {{settings}} ne s'appliquent plus.",
-  "droppedClose": "Fermer",
   "reset": "Revenir à la valeur du blueprint ({{value}})",
   "bounds": "De {{smallest}} à {{largest}}",
   "job": "Métier {{id}}",

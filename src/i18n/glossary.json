@@ -1,0 +1,131 @@
+[
+  {
+    "notion": "blueprint",
+    "why": "The editor's, the docs' and Unreal's word (the owner, 2026-12-01); « plan » has other senses.",
+    "words": {
+      "en": "blueprint",
+      "fr": "blueprint"
+    },
+    "forbidden": {
+      "en": [
+        "script"
+      ],
+      "fr": [
+        "plan",
+        "script"
+      ]
+    }
+  },
+  {
+    "notion": "route",
+    "why": "The maps a character walks through in order, as the code and the roadmap's (21) say (the owner, 2026-12-01).",
+    "words": {
+      "en": "route",
+      "fr": "route"
+    },
+    "forbidden": {
+      "en": [
+        "path",
+        "itinerary",
+        "trip"
+      ],
+      "fr": [
+        "itinéraire",
+        "trajet",
+        "parcours"
+      ]
+    }
+  },
+  {
+    "notion": "character",
+    "words": {
+      "en": "character",
+      "fr": "personnage"
+    },
+    "forbidden": {
+      "en": [
+        "toon"
+      ],
+      "fr": [
+        "perso"
+      ]
+    }
+  },
+  {
+    "notion": "profession",
+    "why": "The game's own word in each language.",
+    "words": {
+      "en": "profession",
+      "fr": "métier"
+    },
+    "forbidden": {
+      "en": [
+        "job"
+      ],
+      "fr": [
+        "job",
+        "profession"
+      ]
+    }
+  },
+  {
+    "notion": "item",
+    "words": {
+      "en": "item",
+      "fr": "objet"
+    },
+    "forbidden": {
+      "en": [
+        "object"
+      ],
+      "fr": [
+        "item"
+      ]
+    }
+  },
+  {
+    "notion": "sub-area",
+    "words": {
+      "en": "sub-area",
+      "fr": "sous-zone"
+    },
+    "forbidden": {
+      "en": [
+        "subarea"
+      ],
+      "fr": [
+        "sous-région"
+      ]
+    }
+  },
+  {
+    "notion": "node",
+    "words": {
+      "en": "node",
+      "fr": "nœud"
+    },
+    "forbidden": {
+      "en": [],
+      "fr": [
+        "noeud",
+        "bloc"
+      ]
+    }
+  },
+  {
+    "notion": "bank",
+    "words": {
+      "en": "bank",
+      "fr": "banque"
+    },
+    "forbidden": {
+      "en": [
+        "chest",
+        "vault"
+      ],
+      "fr": [
+        "coffre"
+      ]
+    }
+  }
+]

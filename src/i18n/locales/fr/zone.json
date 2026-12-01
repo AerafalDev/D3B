@@ -1,5 +1,4 @@
 {
-  "label": "Zone",
   "toChoose": "À choisir",
   "missing": "Sous-zone {{id}} absente des données",
   "search": "Chercher une zone",
@@ -8,11 +7,7 @@
   "subArea": "Sous-zone {{id}}",
   "mineOne": "Zone à moi",
   "none": "Aucune zone : « + » en peint une.",
-  "create": "Nouvelle zone",
-  "newName": "Nouvelle zone",
   "name": "Nom de la zone",
-  "rename": "Renommer",
-  "delete": "Supprimer",
   "unread": "Tes zones n'ont pas pu être lues : {{reason}}",
   "tools": {
     "label": "Outils de la zone",

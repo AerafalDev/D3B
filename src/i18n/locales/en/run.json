@@ -1,6 +1,5 @@
 {
   "play": "Play",
-  "pause": "Pause",
   "stop": "Stop",
   "chooseBlueprint": "Choose a blueprint to play",
   "notifyMenu": "Notify when a run finishes or blocks",

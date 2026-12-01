@@ -147,7 +147,7 @@ export function LibraryView() {
                   setRenaming(blueprint.id);
                 }}
               >
-                {t("library.rename")}
+                {t("common.rename")}
               </ContextMenuItem>
             )}
             {!blueprint.given && (
@@ -161,7 +161,7 @@ export function LibraryView() {
                   })
                 }
               >
-                {t("library.delete")}
+                {t("common.delete")}
               </ContextMenuItem>
             )}
           </ContextMenuContent>
