@@ -1,0 +1,53 @@
+// The fighters' buffs (`docs/fight.md`): names and meanings the C# version's (inferred, `main`'s
+// `fight_actions.proto`, measured on its captures), numbers audited on 3.7.13.17's schema.
+syntax = "proto3";
+
+package d3b.game;
+
+// A buff a fighter got: a characteristic changed, a state, a change to one of its spells, or an effect waiting for its
+// trigger.
+message FightEffectsEvent {
+  FightBuffGiven given = 1;
+}
+
+// A buff ended by the server with no action of its own: a state another effect removes, a spell's buffs dispelled or
+// replaced, or its time over as a turn begins.
+message FightBuffEndEvent {
+  int32 uid = 1;
+  int64 target_id = 2;
+}
+
+// The buff, its action and who gave it.
+message FightBuffGiven {
+  FightBuff buff = 1;
+  // The buff's action, by its effect's id: 950 a state, a characteristic's change otherwise (inferred).
+  int32 action_id = 2;
+  int64 source_id = 3;
+}
+
+// A buff on a fighter. Partial.
+message FightBuff {
+  // A state's id, or a spell modifier's value.
+  int32 parameter = 1;
+  // When it ends: a round of -1 for the whole fight.
+  FightMoment end = 4;
+  // Its id on its fighter, which a removal names.
+  int32 uid = 5;
+  // The spell's effect it comes from, by its uid in the client's table.
+  int32 effect_uid = 6;
+  int64 target_id = 8;
+  // A characteristic's change, or the spell a modifier changes or a triggered buff casts.
+  int32 value = 10;
+  // An enum of the schema, read as its number: 0 a characteristic changed, 2 a state, 4 a spell modifier, 7 an effect
+  // waiting for its trigger (inferred, the C# version); the others never measured there.
+  int32 kind = 11;
+  // The grade of the spell that gave it, and that spell.
+  int32 grade = 15;
+  int32 spell_id = 16;
+}
+
+// A moment of the fight: a round, and the turn in it by its fighter's place in the turns' order.
+message FightMoment {
+  int32 turn = 1;
+  int32 round = 2;
+}

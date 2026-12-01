@@ -43,7 +43,14 @@ character only hands it each message. The fight workstream pins the fight famili
   them, which it tells for every side, the enemies' included; a refresh sets the spells it names and keeps the others
   (`main`'s D480: replacing them lost a Zobal's mask's count, 166 refusals), a synchronization keeps them. The server
   lowers them itself as turns pass: nothing is counted down in the reading.
-- **Not yet** (the next PRs): buffs and states, marks (glyphs, traps, portals), invisibility turning on and
+- **Buffs and states** (`FightEffectsEvent`, `fight_buffs.proto`, `game/fight/buffs.rs`): each buff as the server
+  gives it (its uid on its fighter, kind, action, spell, grade, effect, value, parameter, who gave it, when it ends), a
+  state being a buff of the state kind; one given again under its uid replaces it. It goes as the server ends it
+  (`FightBuffEndEvent`) or removes it (an action naming its uid, or its spell; a dispel naming no spell waits for the
+  server's ends, `main`'s D486). The reading lets none go on its own: the server ends each buff itself, its time over
+  as a turn begins and those of a thrown fighter (verified), where `main` let them go before its word (D191, D193); a
+  dead fighter keeps its own.
+- **Not yet** (the next PRs): marks (glyphs, traps, portals), invisibility turning on and
   off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
@@ -59,7 +66,12 @@ probe, not the replays: they skip them), 37,872 asked, 37,697 cast, 58 refused (
 a state that prevents fighting), 117 unanswered. Cooldowns, on the 2,550 fights the owner's folder held later that
 day: 41,404 refreshes (19,737 of the character's, 1,289 of its summons', 5,164 of its allies', 15,214 of its enemies');
 of 242,769 spells cast by a fighter whose cooldowns were told, 4 while the reading had the spell waiting (a count
-kept too high; a count lost is the unit tests'), and no refresh of a fighter not read yet.
+kept too high; a count lost is the unit tests'), and no refresh of a fighter not read yet. Buffs, the same day:
+294,159 given, each to a fighter read (225,613 of the whole fight); of 178,259 the server ended or removed (and
+23,391 it named again, a removal then its end), 8 the reading did not hold, never given; of 1,718,249 buffs held by
+the living as turns began, 18 past their round to end (107,894 with the server's ends left out). A local probe with
+`main`'s rules, letting buffs go at their time, at a death and at a throw, found 31,257 gone before the server's
+word, which then ended each of those let go at their time or at a throw.
 
 ## The AI's settings
 

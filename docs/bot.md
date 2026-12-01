@@ -803,9 +803,10 @@ comes from an audit of 2026-11-23 comparing `next` with `main`'s C# bot, the pro
   `blocks.settings.<id>` (`locales/<language>/blocks.json`), rather than in each blueprint's `given.<id>`. A variable
   says its block (`VariableView.block`) only while its blueprint holds the block whole and as declared; a variable
   holding a block's id that is not that setting exactly is a problem (`NotTheBlocks`, the owner, 2026-12-01). A block's
-  settings are the character's: a value of its own the block accepts is kept across a switch of blueprint or a new
-  version, and with no blueprint, dormant while the blueprint holds no variable taking it (`bot::keeps`,
-  `bot::carried`), and never counted among the values a new version dropped.
+  setting's meaning (its type, its bounds) is pinned to its id by a test: one that changes takes a new id, the old one
+  kept retired and never used again. A block's settings are the character's: a value of its own the block accepts is
+  kept across a switch of blueprint or a new version, and with no blueprint, dormant while the blueprint holds no
+  variable taking it (`bot::keeps`, `bot::carried`), and never counted among the values a new version dropped.
 - **Banking** stays per character: D3B's blueprints name their bank settings alike (`pods`, `bank`, `keep`), the bank
   block of ADR 0060, so a character switching blueprint keeps them, set once (the C# version made them general, its
   D405; no setting outside a blueprint here).

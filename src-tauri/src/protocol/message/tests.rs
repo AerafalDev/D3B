@@ -759,3 +759,44 @@ fn reads_a_fighters_cooldowns() {
     );
     assert_eq!(decoded("RefreshCooldownEvent", &body).encode(), body);
 }
+
+#[test]
+fn reads_the_fighters_buffs_and_their_ends() {
+    let end = message(&[varint(1, 2), varint(2, 5)]);
+    let buff = message(&[
+        varint(1, 42),
+        bytes(4, &end),
+        varint(5, 9),
+        varint(6, 900),
+        varint(8, -1),
+        varint(10, -2),
+        varint(11, 2),
+        varint(15, 4),
+        varint(16, 161),
+    ]);
+    let given = message(&[bytes(1, &message(&[bytes(1, &buff), varint(2, 950), varint(3, 7)]))]);
+    let Message::FightEffectsEvent(read) = decoded("FightEffectsEvent", &given) else {
+        panic!("not a buff")
+    };
+    let read = read.given.and_then(|given| given.buff).unwrap_or_default();
+    assert_eq!(
+        (read.uid, read.kind, read.spell_id, read.end.map(|end| end.round)),
+        (9, 2, 161, Some(5))
+    );
+    let action = |member: u32, body: &[u8]| message(&[bytes(member, body), varint(22, 406), varint(36, 7)]);
+    // Each body holds only fields our `.proto` declares: one read with another number or kind would not come back.
+    for (readable, body) in [
+        ("FightEffectsEvent", given.clone()),
+        ("FightBuffEndEvent", message(&[varint(1, 9), varint(2, -1)])),
+        (
+            "GameActionFightEvent",
+            action(7, &message(&[varint(1, 161), varint(2, 1), varint(4, -1)])),
+        ),
+        (
+            "GameActionFightEvent",
+            action(31, &message(&[varint(1, 9), varint(2, -1)])),
+        ),
+    ] {
+        assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
+    }
+}

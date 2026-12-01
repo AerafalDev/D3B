@@ -122,6 +122,55 @@ mod tests {
     use super::*;
     use crate::bot::given::{given, locales};
 
+    /// Each setting's meaning as players set it, its id, type and bounds, and whether it is retired. Changing one here
+    /// means changing what a character's stored value says: the setting takes a new id instead, and the old entry stays,
+    /// retired, so that its id is never used again (ADR 0060).
+    const MEANINGS: &[(&str, ValueType, Option<[i64; 2]>, bool)] = &[
+        ("pods", ValueType::Percentage, Some([10, 100]), false),
+        ("bank", ValueType::Bank, None, false),
+        ("keep", ValueType::Items, None, false),
+    ];
+
+    /// The ids among `ids` that a retired meaning holds.
+    fn reused<'a>(meanings: &[(&str, ValueType, Option<[i64; 2]>, bool)], ids: &[&'a str]) -> Vec<&'a str> {
+        let retired = |id: &str| meanings.iter().any(|(old, _, _, gone)| *gone && *old == id);
+        ids.iter().copied().filter(|id| retired(id)).collect()
+    }
+
+    #[test]
+    fn a_settings_meaning_stays_with_its_id() {
+        let declared: Vec<_> = BLOCKS
+            .iter()
+            .flat_map(|block| block.settings)
+            .map(|setting| (setting.id, setting.value_type, setting.bounds, false))
+            .collect();
+        let live: Vec<_> = MEANINGS.iter().copied().filter(|(_, _, _, retired)| !retired).collect();
+        assert_eq!(
+            declared, live,
+            "a setting whose meaning changes takes a new id, its old one retired (ADR 0060)"
+        );
+    }
+
+    #[test]
+    fn a_retired_id_names_no_setting_again() {
+        let mut ids: Vec<&str> = BLOCKS
+            .iter()
+            .flat_map(|block| block.settings)
+            .map(|setting| setting.id)
+            .collect();
+        let given = given().unwrap_or_else(|error| panic!("{error}"));
+        ids.extend(
+            given
+                .iter()
+                .flat_map(|blueprint| &blueprint.variables)
+                .map(|variable| variable.id.0.as_str()),
+        );
+        assert_eq!(reused(MEANINGS, &ids), Vec::<&str>::new());
+        // Its failure case: a retired `pods` used again.
+        let retired = [("pods", ValueType::Percentage, Some([10, 100]), true)];
+        assert_eq!(reused(&retired, &["zone", "pods"]), ["pods"]);
+    }
+
     /// The settings a block shows unfolded, the others under « Avancé » (ADR 0060, the owner, 2026-12-01).
     const VISIBLE_PER_BLOCK: usize = 3;
     /// The settings a blueprint shows unfolded in a character's tab, its own and its blocks' together.
