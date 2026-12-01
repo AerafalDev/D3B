@@ -200,25 +200,18 @@ fn read(game: Result<Game, &Unloaded>, folder: Option<&Path>) -> Result<Atlas, A
     }
 }
 
-fn names(text: &crate::data::Text) -> Names {
-    Names {
-        fr: text.fr.clone(),
-        en: text.en.clone(),
-    }
-}
-
 /// The atlas of the game data, whose tiles and pictures are in `folder`, as the World view draws it.
 fn atlas((world, worlds, hints, items): Game, folder: &Path) -> Atlas {
     let atlas = data::atlas(world, worlds, items);
     let areas = atlas.areas.into_iter().map(|area| AtlasArea {
         id: area.area.id,
-        name: names(area.name),
+        name: Names::from(area.name),
         sub_areas: area
             .sub_areas
             .into_iter()
             .map(|listed| AtlasSubArea {
                 id: listed.sub_area.id,
-                name: names(listed.name),
+                name: Names::from(listed.name),
                 level: listed.sub_area.level,
                 maps: listed
                     .maps
@@ -246,7 +239,7 @@ fn atlas((world, worlds, hints, items): Game, folder: &Path) -> Atlas {
             .into_iter()
             .map(|job| AtlasJob {
                 id: job.id,
-                name: names(&job.name),
+                name: Names::from(&job.name),
                 icon: ItemTables::job_icon(job).map(|file| in_folder(folder, &file)),
             })
             .collect(),
@@ -255,7 +248,7 @@ fn atlas((world, worlds, hints, items): Game, folder: &Path) -> Atlas {
             .into_iter()
             .map(|(job, item)| AtlasResource {
                 id: item.id,
-                name: names(&item.name),
+                name: Names::from(&item.name),
                 level: item.level,
                 job,
                 icon: items.item_icon(item).map(|file| in_folder(folder, &file)),
@@ -268,14 +261,14 @@ fn atlas_world(world: &WorldMap, hints: &[Hint], folder: &Path) -> AtlasWorld {
     let drawn = data::hints_on(hints, world).into_iter().map(|hint| AtlasHint {
         id: hint.id,
         kind: hint.kind().into(),
-        name: names(&hint.name),
+        name: Names::from(&hint.name),
         at: [hint.x, hint.y],
         level: hint.level,
         picture: data::hint_picture(folder, hint),
     });
     AtlasWorld {
         id: world.id,
-        name: world.name.as_ref().map(names),
+        name: world.name.as_ref().map(Names::from),
         origin: [world.origin_x, world.origin_y],
         map_size: [world.map_width, world.map_height],
         size: [world.width, world.height],

@@ -29,8 +29,16 @@ character only hands it each message. The fight workstream pins the fight famili
   their number 6 minus the points spent; the actions' spending is left out, never counted twice. A mount equipped
   changes nothing in a fight: no rule of a mounted character there (the owner, 2026-12-01; the character's MP in each
   fight are its MP out of it, verified).
-- **Not yet** (the next PRs): casts and their refusals, buffs and states, marks (glyphs, traps, portals),
-  invisibility turning on and off (never captured: no frame shows it).
+- **Casts and their refusals** (`game/fight/casts.rs`): every cast of the fight in order (`GameActionFightEvent`'s
+  cast): its caster, its spell and level (none for a weapon's blow), its cell, its target, whether critical, its round,
+  what a spell's limits per turn and per target count. A cast asked (`GameActionFightCastRequest`) waits for its
+  answer: the playing fighter's cast, or an error text (`TextInformationEvent` of kind 1, `texts.proto`, declared with
+  the game workstream's agreement), which the reading lists as a refusal with the caster, spell, cell, text and round
+  (the owner, 2026-12-01: the reading pairs them, the bench counts them, the cast act reads them). An answer is owed
+  within the turn: a new ask, the turn's end or the next turn's start drop it. A summon the character controls asks
+  and casts under its own id.
+- **Not yet** (the next PRs): buffs and states, cooldowns, marks (glyphs, traps, portals), invisibility turning on and
+  off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
 character's own fighter on its team in each, none unseen, every one of 44,514 turns of a fighter read (3,085 were
@@ -38,6 +46,11 @@ summons' before the actions), 88 of 47,961 walks off the known cell (11,546 befo
 fighter's life read as the fight's turns begin, 69 of 7,054 deaths by another's blow of a fighter the reading had with
 life left (damage missed), 74 turns begun by one it had at 0 (damage counted too high); a synchronization keeps the
 life the actions left. What a refresh's life means in a fight is open: it is not read, as the C# version measured.
+Casts: 450,168 read, a weapon's blow exactly when the action's id says one (303); the server answers a cast asked 28
+ms after it. Of the 3,139 asked from the client's own frames, 3,021 cast on the cell asked, 6 refused, 112 left
+unanswered (asked again at once, or after the fight's last blow). With the C# bot's frames decoded too (a local
+probe, not the replays: they skip them), 37,872 asked, 37,697 cast, 58 refused (51 of them text 372, a weapon's blow in
+a state that prevents fighting), 117 unanswered.
 
 ## The AI's settings
 

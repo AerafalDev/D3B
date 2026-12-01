@@ -19,7 +19,14 @@ const world: AtlasWorld = {
 };
 
 function hint(id: number, kind: HintKind, x: number, y: number): AtlasHint_Serialize {
-  return { id, kind, name: { fr: `Indice ${id}`, en: `Hint ${id}` }, at: [x, y], level: 0, picture: null };
+  return {
+    id,
+    kind,
+    name: { fr: `Indice ${id}`, en: `Hint ${id}`, de: `Hint ${id}`, es: `Hint ${id}`, pt: `Hint ${id}` },
+    at: [x, y],
+    level: 0,
+    picture: null,
+  };
 }
 
 const placed = (hints: AtlasHint_Serialize[], scale: number) =>

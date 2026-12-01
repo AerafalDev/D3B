@@ -12,7 +12,7 @@ const { WorldDetails } = await import("./world-details.tsx");
 const { usePlayed } = await import("@/characters/played/played-store.ts");
 const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 
-const names = (fr: string, en = fr) => ({ fr, en });
+const names = (fr: string, en = fr) => ({ fr, en, de: en, es: en, pt: en });
 const ATLAS: Atlas_Serialize = {
   worlds: [],
   jobs: [

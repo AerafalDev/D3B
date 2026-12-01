@@ -101,6 +101,8 @@ messages! {
     FightTurnEndEvent,
     GameActionFightEvent,
     FightRefreshCharacterStatsEvent,
+    GameActionFightCastRequest,
+    TextInformationEvent,
 }
 
 #[cfg(test)]

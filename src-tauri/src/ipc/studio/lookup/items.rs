@@ -26,27 +26,14 @@ pub struct ItemView {
     pub icon: Option<String>,
 }
 
-fn names(text: &crate::data::Text) -> Names {
-    Names {
-        fr: text.fr.clone(),
-        en: text.en.clone(),
-    }
-}
-
 /// `items` as the field shows them, their icons in `folder`.
 fn views(tables: &ItemTables, items: Vec<&Item>, folder: &Path) -> Vec<ItemView> {
     let kind = |item: &Item| tables.types.iter().find(|kind| kind.id == item.type_id);
     let views = items.into_iter().map(|item| ItemView {
         id: item.id,
-        name: names(&item.name),
+        name: Names::from(&item.name),
         level: item.level,
-        kind: kind(item).map_or_else(
-            || Names {
-                fr: String::new(),
-                en: String::new(),
-            },
-            |it| names(&it.name),
-        ),
+        kind: kind(item).map_or_else(Names::default, |it| Names::from(&it.name)),
         icon: tables.item_icon(item).map(|file| in_folder(folder, &file)),
     });
     views.collect()

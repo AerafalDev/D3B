@@ -9,8 +9,9 @@ Owns `src-tauri/src/fight` (the state, rules and AI, ADR 0030), `game/fight/`, t
 ## The state
 
 Step 6 ([ROADMAP.md](../../ROADMAP.md)), ADRs 0024 and 0030. In code: the fight's frame and the actions that move,
-add or take out fighters, with their life, AP and MP, read into `fight::Fight` (`game/fight/`,
-[fight.md](../fight.md#the-fights-reading)), replayed on 3,302 captured fights; casts and refusals next. Data format
+add or take out fighters, with their life, AP and MP, the casts and their refusals, read into `fight::Fight`
+(`game/fight/`, [fight.md](../fight.md#the-fights-reading)), replayed on 3,302 captured fights; buffs, cooldowns and
+marks next. Data format
 7 (spells, effects, states, monsters) is published (#525). The AI's settings are designed
 ([fight.md](../fight.md#the-ais-settings), ADR 0070, the owner on a mockup, 2026-12-01). Below, the inventory of
 `main`'s fight and group mistakes, each with how `next` prevents it by design and the test that proves it; a test is
@@ -91,7 +92,8 @@ Bubble, and does better:
 1. The AI's settings: designed (ADR 0070); coded with the AI (4), each with its bench test.
 2. The capture plan on the owner's characters ([fight-captures](../checklists/fight-captures.md)), with what stays
    without a capture.
-3. The fight's state read from the captures (`game/fight/`): the frame, moves and life done, casts next; then the
+3. The fight's state read from the captures (`game/fight/`): the frame, moves, life and casts done, buffs,
+   cooldowns and marks next; then the
    bench of replayed fights and built situations, with its thresholds in CI: empty turns, refusals, outcomes.
 4. With format 7: spells, effects, the AI of every class, to parity with `main`'s step 9.
 5. The groups (the group as an object designed on a mockup first), then the dungeons.

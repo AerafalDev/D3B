@@ -103,7 +103,7 @@ const { WorldTab } = await import("./world-tab.tsx");
 const { WorldActions } = await import("./world-actions.tsx");
 const { useWorld } = await import("@/atlas/world-store.ts");
 
-const names = (fr: string, en = fr) => ({ fr, en });
+const names = (fr: string, en = fr) => ({ fr, en, de: en, es: en, pt: en });
 const BASE = { origin: [0, 0], mapSize: [10, 10], size: [100, 100], minScale: 0.2, maxScale: 1, startScale: 0.5 };
 const world = (id: number, fr: string) =>
   ({ ...BASE, id, name: names(fr), zooms: [], hints: [] }) as unknown as AtlasWorld;

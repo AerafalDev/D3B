@@ -27,10 +27,7 @@ fn view(world: &World, position: &MapPosition) -> MapView {
         id: position.id,
         at: [position.x, position.y],
         world: position.world_map,
-        sub_area: sub_area.map(|name| Names {
-            fr: name.fr.clone(),
-            en: name.en.clone(),
-        }),
+        sub_area: sub_area.map(Names::from),
     }
 }
 

@@ -13,7 +13,7 @@ const { useWorld } = await import("@/atlas/world-store.ts");
 const hint = (id: number, kind: HintKind, picture: string | null): AtlasHint_Serialize => ({
   id,
   kind,
-  name: { fr: "Indice", en: "Hint" },
+  name: { fr: "Indice", en: "Hint", de: "Hint", es: "Hint", pt: "Hint" },
   at: [0, 0],
   level: 0,
   picture,
@@ -25,12 +25,24 @@ const ATLAS = {
     {
       ...BASE,
       id: 1,
-      name: { fr: "Monde des Douze", en: "World of Twelve" },
+      name: {
+        fr: "Monde des Douze",
+        en: "World of Twelve",
+        de: "World of Twelve",
+        es: "World of Twelve",
+        pt: "World of Twelve",
+      },
       zooms: [],
       // The first zaap lacks its picture: the second's stands for the kind.
       hints: [hint(1, "zaap", null), hint(2, "zaap", "410.png"), hint(3, "passage", "900.png")],
     },
-    { ...BASE, id: 2, name: { fr: "Incarnam", en: "Incarnam" }, zooms: [], hints: [] },
+    {
+      ...BASE,
+      id: 2,
+      name: { fr: "Incarnam", en: "Incarnam", de: "Incarnam", es: "Incarnam", pt: "Incarnam" },
+      zooms: [],
+      hints: [],
+    },
   ],
   areas: [],
 } as unknown as Atlas_Serialize;

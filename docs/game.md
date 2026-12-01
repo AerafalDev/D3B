@@ -209,9 +209,9 @@ The step-2 interface removed on 2026-11-12, for reference, was:
 
 `CharacterChanged` carries a connection's whole view when it changed, at most five times a second, and `null` once it
 closes; `map_cells` reads a map's cells from the game data. Both name the map only when the data's build is the
-connection's, and so the event names the breed (`breedName`, French and English) and gives its head's file for the
-character's sex (`head`, a path in the data's folder, which the webview loads through the asset protocol, its scope
-`$RESOURCE/data/**`).
+connection's, and so the event names the breed (`breedName`, in the five languages of the data) and gives its head's
+file for the character's sex (`head`, a path in the data's folder, which the webview loads through the asset protocol,
+its scope `$RESOURCE/data/**`).
 
 ## Tests
 
