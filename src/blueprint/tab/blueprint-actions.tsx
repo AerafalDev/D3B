@@ -13,7 +13,7 @@ export function BlueprintActions({ tab }: { tab: string }) {
   return (
     <fieldset
       aria-label={t("blueprint.view.label")}
-      className="m-0 flex overflow-hidden rounded-[5px] border border-[#3c3c3c] p-0 text-xs"
+      className="border-input m-0 flex overflow-hidden rounded-md border p-0 text-xs"
     >
       {VIEWS.map((one) => (
         <button
@@ -23,7 +23,7 @@ export function BlueprintActions({ tab }: { tab: string }) {
           onClick={() => setView(tab, one)}
           className={cn(
             "focus-visible:outline-focus px-2.5 py-0.5 focus-visible:outline-1 focus-visible:-outline-offset-1",
-            view === one ? "bg-[#313131] text-white" : "text-text-muted hover:text-text",
+            view === one ? "bg-secondary text-white" : "text-text-muted hover:text-text",
           )}
         >
           {t(`blueprint.view.${one}`)}

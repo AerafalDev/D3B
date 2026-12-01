@@ -73,7 +73,7 @@ export function CharacterTab({ api, params }: IDockviewPanelProps<CharacterParam
         <header className="flex items-center gap-3">
           <Avatar name={name} head={view.head} size="tab" />
           <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-medium text-white">{name}</h2>
+            <h2 className="text-title truncate font-medium text-white">{name}</h2>
             <p className="text-text-muted text-xs">
               {breed === null ? t("character.level", { level }) : t("character.levelAndBreed", { level, breed })} ·{" "}
               {t(`characters.state.${state}`)}
@@ -82,7 +82,7 @@ export function CharacterTab({ api, params }: IDockviewPanelProps<CharacterParam
           </div>
         </header>
         {view.key !== null && <CharacterSettings characterKey={view.key} />}
-        <div className="h-px bg-[#232323]" />
+        <div className="bg-line h-px" />
         <p className="text-text-muted text-xs">
           {place?.at == null
             ? t("character.noPlace")

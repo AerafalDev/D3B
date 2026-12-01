@@ -18,7 +18,7 @@ export function Icon({ name, className }: IconProps) {
       aria-hidden="true"
       data-icon={name}
       strokeWidth={1.5}
-      className={cn("size-4 shrink-0 text-[#ced0d6]", entry.tone, className)}
+      className={cn("text-icon size-4 shrink-0", entry.tone, className)}
     />
   );
 }

@@ -7,6 +7,8 @@ mod around;
 
 mod character;
 
+mod fight;
+
 mod life;
 
 mod live;

@@ -20,7 +20,7 @@ export function CommandCentre() {
       aria-label={label}
       title={label}
       onClick={() => open(true)}
-      className="text-text-muted hover:text-text focus-visible:outline-focus flex h-[24px] w-[min(38vw,600px)] items-center justify-center gap-1.5 rounded-[6px] border border-white/[0.09] bg-white/[0.03] text-xs hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-1"
+      className="text-text-muted hover:text-text focus-visible:outline-focus flex h-6 w-[min(38vw,600px)] items-center justify-center gap-1.5 rounded-lg border border-white/[0.09] bg-white/[0.03] text-xs hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-1"
     >
       <Icon name="search" className="size-3.5 opacity-80" />
       <span>{t("app.name")}</span>

@@ -53,7 +53,7 @@ export function MyBlueprint({
         type="button"
         aria-current={graph.id === shown ? "true" : undefined}
         onClick={() => onShow(graph.id)}
-        className="hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+        className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-md px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
       >
         <Icon name={graph.function ? "blueprintFunction" : "blueprint"} />
         <span className="min-w-0 flex-1 truncate">{graphName(graph)}</span>
@@ -64,7 +64,7 @@ export function MyBlueprint({
   return (
     <nav
       aria-label={t("blueprint.myBlueprint")}
-      className="border-line flex min-h-0 flex-col gap-2 overflow-y-auto border-r py-2 text-[13px]"
+      className="border-line text-ui flex min-h-0 flex-col gap-2 overflow-y-auto border-r py-2"
     >
       <Section title={t("blueprint.graphs")}>{graphs.filter((graph) => !graph.function).map(graphRow)}</Section>
       <Section title={t("blueprint.functions")}>{graphs.filter((graph) => graph.function).map(graphRow)}</Section>
@@ -139,7 +139,7 @@ function VariableRow({ variable, name, hover, chosen, draggable, onChoose }: Var
         aria-current={chosen ? "true" : undefined}
         data-draggable={draggable ? "true" : undefined}
         onClick={onChoose}
-        className="hover:bg-hover focus-visible:outline-focus mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+        className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-md px-2 py-1 text-left focus-visible:outline-1 aria-[current=true]:text-white"
       >
         <span aria-hidden="true" className={cn("blueprint-chip-dot", `blueprint-type-${variable.valueType}`)} />
         <span className="min-w-0 flex-1 truncate">{name}</span>
@@ -164,8 +164,8 @@ interface SectionProps {
 function Section({ title, action, children }: SectionProps) {
   return (
     <section>
-      <div className="flex h-[22px] items-center justify-between pr-2 pl-3">
-        <h3 className="text-text-muted text-[11px] font-semibold tracking-[.04em] uppercase">{title}</h3>
+      <div className="flex h-5.5 items-center justify-between pr-2 pl-3">
+        <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">{title}</h3>
         {action}
       </div>
       <ul className="flex flex-col gap-px">{children}</ul>

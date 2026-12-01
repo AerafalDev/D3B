@@ -8,9 +8,9 @@ import { useRuns } from "./run-store.ts";
 import { type RunTone, runDetail, runLine } from "./run-text.ts";
 
 const TONE: Record<RunTone, string> = {
-  running: "text-[#3fb950]",
-  waiting: "text-[#d29922]",
-  blocked: "text-[#f85149]",
+  running: "text-success",
+  waiting: "text-warning",
+  blocked: "text-destructive",
   idle: "text-text-muted",
 };
 

@@ -30,10 +30,6 @@ import {
   zoomAbout,
 } from "./map-geometry.ts";
 
-/** The sub-area chosen's colour, mock-up 10's teal (the owner, 2026-11-15). */
-const TEAL = "#39c5bb";
-/** A zone of mine's colour, told apart from the game's sub-areas (the owner, 2026-11-16). */
-const AMBER = "#e2a33a";
 /** A notch of the wheel, a press of + or −. */
 const STEP = 1.2;
 /** An arrow key's move, in screen pixels. */
@@ -409,7 +405,7 @@ export function WorldMap({
   };
 
   return (
-    <div className="relative h-full min-h-0 overflow-hidden bg-[#0d1416]">
+    <div className="bg-sea relative h-full min-h-0 overflow-hidden">
       <div
         ref={box}
         role="application"
@@ -504,11 +500,12 @@ export function WorldMap({
             ))}
             {paths !== null && (
               <>
-                <path d={paths.cells} fill={TEAL} fillOpacity={0.28} />
+                {/* The sub-area chosen's colour, mock-up 10's teal (the owner, 2026-11-15). */}
+                <path d={paths.cells} className="fill-teal" fillOpacity={0.28} />
                 <path
                   d={paths.outline}
                   fill="none"
-                  stroke={TEAL}
+                  className="stroke-teal"
                   strokeWidth={2}
                   strokeLinecap="square"
                   vectorEffect="non-scaling-stroke"
@@ -517,11 +514,12 @@ export function WorldMap({
             )}
             {minePaths !== null && (
               <>
-                <path d={minePaths.cells} fill={AMBER} fillOpacity={0.32} />
+                {/* A zone of mine's colour, told apart from the game's sub-areas (the owner, 2026-11-16). */}
+                <path d={minePaths.cells} className="fill-amber" fillOpacity={0.32} />
                 <path
                   d={minePaths.outline}
                   fill="none"
-                  stroke={AMBER}
+                  className="stroke-amber"
                   strokeWidth={2}
                   strokeLinecap="square"
                   vectorEffect="non-scaling-stroke"
@@ -530,11 +528,11 @@ export function WorldMap({
             )}
             {hoveredPaths !== null && (
               <>
-                <path d={hoveredPaths.cells} fill="#ffffff" fillOpacity={0.08} />
+                <path d={hoveredPaths.cells} className="fill-white" fillOpacity={0.08} />
                 <path
                   d={hoveredPaths.outline}
                   fill="none"
-                  stroke="#ffffff"
+                  className="stroke-white"
                   strokeOpacity={0.85}
                   strokeWidth={1.5}
                   strokeDasharray="4 3"
@@ -551,8 +549,7 @@ export function WorldMap({
                   cx={x}
                   cy={y}
                   r={side / 5}
-                  fill="#e6e6e6"
-                  stroke="#0d1416"
+                  className="fill-text stroke-sea"
                   strokeWidth={side / 14}
                 />
               ) : (
@@ -572,13 +569,13 @@ export function WorldMap({
       <div
         ref={tip}
         hidden
-        className="pointer-events-none absolute top-0 left-0 rounded-[5px] border border-[#3c3c3c] bg-[#252526] px-2 py-1 text-xs whitespace-nowrap shadow-[0_4px_14px_rgb(0_0_0/40%)]"
+        className="border-input bg-popover shadow-float pointer-events-none absolute top-0 left-0 rounded-md border px-2 py-1 text-xs whitespace-nowrap"
       />
       <span
         ref={zoom}
-        className="text-text-muted absolute bottom-3 left-3 rounded bg-[#181818cc] px-1.5 py-0.5 text-[11px] tabular-nums"
+        className="text-text-muted bg-bar/80 text-small absolute bottom-3 left-3 rounded px-1.5 py-0.5 tabular-nums"
       />
-      <div className="absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-md border border-[#3c3c3c] bg-[#252526]">
+      <div className="border-input bg-popover absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-md border">
         {(
           [
             ["world.zoomIn", Plus, () => zoomBy(STEP)],
@@ -592,7 +589,7 @@ export function WorldMap({
             aria-label={t(label)}
             title={t(label)}
             onClick={act}
-            className="hover:bg-hover focus-visible:outline-focus flex size-7 items-center justify-center border-[#3c3c3c] not-first:border-t focus-visible:outline-1 focus-visible:-outline-offset-1"
+            className="hover:bg-hover focus-visible:outline-focus border-input flex size-7 items-center justify-center not-first:border-t focus-visible:outline-1 focus-visible:-outline-offset-1"
           >
             <Glyph aria-hidden="true" size={15} strokeWidth={1.5} />
           </button>

@@ -24,15 +24,15 @@ describe("the run's dot in the Characters view", () => {
 
   it("marks a running, waiting or blocked run, its line as its name", () => {
     dot({ state: "running", waiting: null });
-    expect(screen.getByRole("img").className).toContain("bg-[#3fb950]");
+    expect(screen.getByRole("img").className).toContain("bg-success");
     cleanup();
     dot({ state: "running", waiting: "fight" });
     expect(screen.getByRole("img", { name: "Waiting · fight under way, play it by hand" }).className).toContain(
-      "bg-[#d29922]",
+      "bg-warning",
     );
     cleanup();
     dot({ state: "blocked", reason: { kind: "died" }, graph: "events", node: "w" });
-    expect(screen.getByRole("img").className).toContain("bg-[#f85149]");
+    expect(screen.getByRole("img").className).toContain("bg-destructive");
   });
 
   it("marks nothing never played, stopped, paused or finished", () => {

@@ -4,6 +4,7 @@
 use std::time::Instant;
 
 use super::around::{Around, on_the_map};
+use super::fight::Reading;
 use super::life::{Characteristics, Life, LifeNow};
 use crate::protocol::Message;
 use crate::protocol::game::{
@@ -81,7 +82,7 @@ pub(crate) struct View {
     pub who: Option<Who>,
     pub context: Option<Context>,
     pub map_id: Option<i64>,
-    /// Its cell on the map, from 0 to 559; none in a fight, whose positions are not read yet.
+    /// Its cell on the map, from 0 to 559; none in a fight, whose positions are `fight`'s.
     pub cell: Option<i32>,
     pub life: Option<LifeNow>,
     pub characteristics: Option<Characteristics>,
@@ -90,6 +91,8 @@ pub(crate) struct View {
     pub around: Around,
     pub fights: Fights,
     pub stale: Stale,
+    /// The fight under way, read by the fight workstream (`game/fight/`); `None` out of a fight.
+    pub fight: Option<crate::fight::Fight>,
 }
 
 /// The protocol's dropped count when each part was last refreshed.
@@ -117,11 +120,13 @@ pub(crate) struct Character {
     around: Around,
     fights: Fights,
     refreshed: Refreshed,
+    fight: Reading,
 }
 
 impl Character {
     /// Reads `message`, read at `at` while the connection had dropped `dropped` frames.
     pub(crate) fn apply(&mut self, message: &Message, at: Instant, dropped: u64) {
+        self.fight.apply(message, self.who.as_ref().map(|who| who.id));
         match message {
             Message::CharacterSelectionEvent(selection) => self.select(selection),
             // Its field 1 is the new level (verified, 36 of 36 level-ups).
@@ -164,7 +169,7 @@ impl Character {
                 Ok(GameContext::Fight) => {
                     self.context = Some(Context::Fight);
                     self.cell = None;
-                    // A fight's positions are not read yet: what was around is no longer there.
+                    // The fight's positions are `fight`'s: what was around is no longer there.
                     self.around = Around::default();
                     self.life.stop(at);
                 }
@@ -284,6 +289,7 @@ impl Character {
             kamas: self.kamas,
             around: self.around.clone(),
             fights: self.fights,
+            fight: self.fight.view(),
             stale: Stale {
                 map: dropped > refreshed.map,
                 life: dropped > refreshed.life,

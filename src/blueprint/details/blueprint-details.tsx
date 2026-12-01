@@ -68,7 +68,7 @@ export function BlueprintDetails({
       aria-label={t("blueprint.details.title")}
       className="border-line flex min-h-0 flex-col gap-3 overflow-y-auto border-l px-3 py-3 text-xs"
     >
-      <h3 className="text-text-muted text-[11px] font-semibold tracking-[.04em] uppercase">
+      <h3 className="text-text-muted text-small tracking-label font-semibold uppercase">
         {t("blueprint.details.title")}
       </h3>
       {node !== undefined && graph !== undefined ? (
@@ -125,7 +125,7 @@ function Problems({ problems, names, graphs, node }: ProblemsProps) {
   }
   return (
     <DetailRow label={t("blueprint.details.problems")}>
-      <ul className="flex flex-col gap-1 text-[#d29922]">
+      <ul className="text-warning flex flex-col gap-1">
         {problems.map((problem, index) => (
           // A problem has no id of its own; the list is never reordered.
           // biome-ignore lint/suspicious/noArrayIndexKey: the problems' order is the file's

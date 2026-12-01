@@ -12,8 +12,8 @@ interface AvatarProps {
 }
 
 const LOOK = {
-  tab: { box: "size-10", head: "rounded-lg bg-[#2a2c30]", initials: "bg-[#2a2c30] text-sm" },
-  row: { box: "size-7", head: "rounded-md bg-[#34373d]", initials: "bg-[#34373d] text-[11px]" },
+  tab: { box: "size-10", head: "rounded-lg bg-selected", initials: "bg-selected text-sm" },
+  row: { box: "size-7", head: "rounded-md bg-raised", initials: "bg-raised text-small" },
 } as const;
 
 /**

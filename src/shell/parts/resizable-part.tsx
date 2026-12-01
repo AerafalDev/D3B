@@ -101,8 +101,8 @@ export function ResizablePart({ part, defaultSize, minSize, children }: Resizabl
       <div
         inert={!visible}
         className={cn(
-          "bg-bar border-line flex min-w-0 flex-1 flex-col rounded-[6px] border",
-          part === "panel" ? "min-h-[100px]" : "min-w-[170px]",
+          "bg-bar border-line flex min-w-0 flex-1 flex-col rounded-lg border",
+          part === "panel" ? "min-h-25" : "min-w-42.5",
         )}
       >
         {children}

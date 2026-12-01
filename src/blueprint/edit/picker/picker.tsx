@@ -7,7 +7,7 @@ import type { ChoiceView_Serialize } from "@/bindings.ts";
 import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
-import { FAMILY_COLOUR, nodeIcon } from "../../graph-look.ts";
+import { FAMILY_TONE, nodeIcon } from "../../graph-look.ts";
 import type { LinkEnd } from "../link-check.ts";
 import { pickerChoices } from "./picker-choices.ts";
 
@@ -93,21 +93,20 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
         onClick={() => onPick(choice)}
         onMouseEnter={() => setActive(index)}
         onFocus={() => setActive(index)}
-        className={cn("flex w-full items-start gap-2 rounded px-2 py-1 text-left", index === active && "bg-[#2a2c30]")}
+        className={cn("flex w-full items-start gap-2 rounded px-2 py-1 text-left", index === active && "bg-selected")}
       >
         <Icon
           aria-hidden="true"
           size={14}
           strokeWidth={1.5}
-          color={FAMILY_COLOUR[choice.family ?? "flow"]}
-          className="mt-0.5 shrink-0"
+          className={cn("mt-0.5 shrink-0", FAMILY_TONE[choice.family ?? "flow"])}
         />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-text">{sentence}</span>
-          {description !== "" && <span className="text-text-faint text-[11px]">{description}</span>}
+          {description !== "" && <span className="text-text-faint text-small">{description}</span>}
         </span>
         {choice.fromStep !== null && (
-          <span className="text-text-faint text-[11px]">{t("blueprint.fromStep", { step: choice.fromStep })}</span>
+          <span className="text-text-faint text-small">{t("blueprint.fromStep", { step: choice.fromStep })}</span>
         )}
       </button>
     );
@@ -119,7 +118,7 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
       ref={card}
       role="dialog"
       aria-label={t("blueprint.picker.title")}
-      className="bg-bar border-line absolute z-10 flex max-h-[min(380px,calc(100%-16px))] w-[340px] flex-col rounded-md border text-xs shadow-lg"
+      className="bg-bar border-line absolute z-10 flex max-h-[min(380px,calc(100%-16px))] w-85 flex-col rounded-md border text-xs shadow-lg"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           onClose();
@@ -152,7 +151,7 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
           className="text-text placeholder:text-text-faint min-w-0 flex-1 bg-transparent outline-none"
         />
         {dragged !== null && (
-          <span className="text-text-faint shrink-0 text-[11px]">
+          <span className="text-text-faint text-small shrink-0">
             {t("blueprint.picker.after", { pin: draggedLabel ?? pinLabel(dragged.pin.id) })}
           </span>
         )}
@@ -161,13 +160,13 @@ export function Picker({ at, choices, dragged, draggedLabel, names, onPick, onCl
         {flat.length === 0 && <p className="text-text-muted px-2 py-1">{t("blueprint.picker.none")}</p>}
         {often.length > 0 && (
           <>
-            <p className="text-text-faint px-2 pt-1 text-[11px]">{t("blueprint.picker.often")}</p>
+            <p className="text-text-faint text-small px-2 pt-1">{t("blueprint.picker.often")}</p>
             {often.map((choice) => row(choice, index++))}
           </>
         )}
         {all.map(([family, inFamily]) => (
           <div key={family} className="flex flex-col gap-0.5">
-            <p className="text-text-faint px-2 pt-1 text-[11px]">{t(`blueprint.picker.family.${family}`)}</p>
+            <p className="text-text-faint text-small px-2 pt-1">{t(`blueprint.picker.family.${family}`)}</p>
             {inFamily.map((choice) => row(choice, index++))}
           </div>
         ))}

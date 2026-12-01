@@ -18,19 +18,30 @@ import {
   marks,
 } from "./map-marks.ts";
 
-// The owner's style "B" (2026-11-12): discreet diamonds for the ground, a dot per actor.
-const FLOOR: Record<Floor, string> = { walkable: "#272727", exit: "#1f3247" };
+// The owner's style "B" (2026-11-12): discreet diamonds for the ground, a dot per actor, by the tokens of `index.css`.
+const FLOOR: Record<Floor, string> = { walkable: "--map-floor", exit: "--map-exit" };
 const DOT: Record<MarkKind, string> = {
-  me: "#0078d4",
-  player: "#a371f7",
-  monsters: "#d29922",
-  npc: "#39c5bb",
-  resource: "#3fb950",
-  harvested: "#2d5a36",
-  other: "#8a8a8a",
+  me: "--focus",
+  player: "--violet",
+  monsters: "--warning",
+  npc: "--teal",
+  resource: "--success",
+  harvested: "--map-harvested",
+  other: "--text-muted",
 };
 
-function draw(context: CanvasRenderingContext2D, cells: MapCells, view: CharacterView) {
+// A canvas paints with colours, not with variables: a token's value as the page styles `element`.
+function colourOf(element: Element): (token: string) => string {
+  const style = getComputedStyle(element);
+  return (token) => style.getPropertyValue(token).trim();
+}
+
+function draw(
+  context: CanvasRenderingContext2D,
+  cells: MapCells,
+  view: CharacterView,
+  colour: (token: string) => string,
+) {
   context.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
   for (const { cell, floor } of floors(cells)) {
     const { x, y } = cellCentre(cell);
@@ -40,7 +51,7 @@ function draw(context: CanvasRenderingContext2D, cells: MapCells, view: Characte
     context.lineTo(x, y + CELL_HEIGHT / 2 - 1);
     context.lineTo(x - CELL_WIDTH / 2 + 1.5, y);
     context.closePath();
-    context.fillStyle = FLOOR[floor];
+    context.fillStyle = colour(FLOOR[floor]);
     context.fill();
   }
   for (const { cell, kind } of marks(cells, view)) {
@@ -48,30 +59,32 @@ function draw(context: CanvasRenderingContext2D, cells: MapCells, view: Characte
     const me = kind === "me";
     context.beginPath();
     context.arc(x, y, me ? 6 : 4.5, 0, 2 * Math.PI);
-    context.fillStyle = DOT[kind];
+    context.fillStyle = colour(DOT[kind]);
     context.fill();
     context.lineWidth = 2;
-    context.strokeStyle = "#1f1f1f";
+    context.strokeStyle = colour("--editor");
     context.stroke();
     if (me) {
       context.beginPath();
       context.arc(x, y, 10, 0, 2 * Math.PI);
       context.lineWidth = 1.5;
-      context.strokeStyle = "rgb(0 120 212 / 50%)";
+      context.strokeStyle = colour("--focus");
+      context.globalAlpha = 0.5;
       context.stroke();
+      context.globalAlpha = 1;
     }
   }
 }
 
 // The legend's dots, the same colours as `DOT`, written out so Tailwind finds them.
 const LEGEND = {
-  me: "bg-[#0078d4]",
-  player: "bg-[#a371f7]",
-  monsters: "bg-[#d29922]",
-  npc: "bg-[#39c5bb]",
-  resource: "bg-[#3fb950]",
-  harvested: "bg-[#2d5a36]",
-  other: "bg-[#8a8a8a]",
+  me: "bg-focus",
+  player: "bg-violet",
+  monsters: "bg-warning",
+  npc: "bg-teal",
+  resource: "bg-success",
+  harvested: "bg-map-harvested",
+  other: "bg-text-muted",
 } as const;
 
 /**
@@ -97,7 +110,7 @@ function paint(
   const left = (size.width - MAP_WIDTH * scale) / 2;
   const top = (size.height - MAP_HEIGHT * scale) / 2;
   context.setTransform(ratio * scale, 0, 0, ratio * scale, left * ratio, top * ratio);
-  draw(context, cells, view);
+  draw(context, cells, view, colourOf(element));
 }
 
 // Why the map's cells were not read, in the back end's words.
@@ -197,7 +210,7 @@ export function CharacterMap({ view }: { view: CharacterView }) {
   return (
     <section
       aria-label={t("character.map")}
-      className="border-line flex min-h-0 flex-col justify-center gap-3 rounded-[6px] border bg-[#191919] p-3"
+      className="border-line bg-bar flex min-h-0 flex-col justify-center gap-3 rounded-lg border p-3"
     >
       {drawn ? (
         <>

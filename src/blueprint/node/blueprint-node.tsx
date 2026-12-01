@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils.ts";
 import { addedPin, NodeEdit } from "../edit/node-options.ts";
-import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
+import { FAMILY_TONE, nodeIcon } from "../graph-look.ts";
 import type { GraphNode, SentencePart } from "./node-sentence.ts";
 import { pinClass } from "./pin-class.ts";
 import { pinLabel } from "./pin-label.ts";
@@ -39,7 +39,7 @@ export function BlueprintNode({ data, selected }: NodeProps<BoxNode>) {
       <button
         type="button"
         // A click or a key adds the pin and neither drags nor chooses the node.
-        className="nodrag nopan nokey text-text-muted hover:bg-hover focus-visible:outline-focus flex items-center gap-1 rounded px-1 text-[11px] hover:text-white focus-visible:outline-1"
+        className="nodrag nopan nokey text-text-muted hover:bg-hover focus-visible:outline-focus text-small flex items-center gap-1 rounded px-1 hover:text-white focus-visible:outline-1"
         onClick={(event) => {
           event.stopPropagation();
           onEdit?.(added);
@@ -71,8 +71,7 @@ export function BlueprintNode({ data, selected }: NodeProps<BoxNode>) {
           aria-hidden="true"
           size={14}
           strokeWidth={1.5}
-          color={FAMILY_COLOUR[node.family ?? "flow"]}
-          className="shrink-0"
+          className={cn("shrink-0", FAMILY_TONE[node.family ?? "flow"])}
         />
         <span className="blueprint-node-title">
           {sentence.map((part, index) =>

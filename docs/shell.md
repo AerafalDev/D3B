@@ -3,6 +3,28 @@
 The app's interface is rebuilt from scratch in VS Code's layout, one piece at a time, each decided with the owner and
 shown to him before the next (the owner, 2026-11-12). The step-2 interface it replaces was removed (#185).
 
+## Colours, type and sizes
+
+Every colour of the interface is a token of `src/index.css`, VS Code's Dark Modern for the shell's own (the owner,
+2026-11-12), and since U2 every other colour too (the owner, 2026-12-01): grounds (`selected`, `active`, `raised`,
+`surface`, `overlay-edge`, the shell's `bar`, `editor`, `popover`, `input`), states (`success`, `warning`,
+`destructive`, `error`, GitHub's, the same for a run's dot, a character's row and an icon), `notice`, `close` and
+`icon`, the world's `sea`, `teal`, `amber` and `violet`, a character map's `map-*`, and a blueprint's `family-*` and
+`type-*`; shadows as `shadow-float`, `-node` and `-key`. Near variants were merged into one token, so a few tints
+moved slightly. A colour written anywhere else in `src/` but a test, a hexadecimal value (in a Tailwind arbitrary class
+or not), a CSS colour function or a shade of Tailwind's default palette such as `teal-400`, fails `bun run rules`
+(`scripts/tokens/`); black and white stay allowed, and a named CSS colour is left to review.
+
+Type, radii and sizes follow (the owner, 2026-12-01): three type sizes, `text-small` (11 px), `text-ui` (13 px, VS
+Code's, the body's) and `text-title` (15 px); a label's `tracking-label` (0.04 em); the theme's radii (`rounded-sm`
+to `-4xl` from `--radius`, and Tailwind's own `rounded-xs`, 2 px), the arbitrary ones brought to the nearest, within a
+pixel; and every size on Tailwind's
+spacing scale, a quarter of a rem a step (`h-6.5` is 26 px, `w-85` 340 px), the same pixels as before. A Tailwind
+arbitrary value of one length (`h-[26px]`, `rounded-[5px]`, `text-[11px]`) fails the same rule; `calc()`, `clamp()`,
+`min()`, percentages and grid templates stay, and the shadcn registry's components (`src/components/ui`) keep their
+own lengths. A canvas reads a token's value from the page
+(the character's map); an SVG icon takes a class rather than a `color`, which Lucide writes into an attribute.
+
 ## Layout
 
 VS Code's, part for part (`src/shell/`):

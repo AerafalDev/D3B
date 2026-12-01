@@ -31,8 +31,8 @@ export function FrameRow({ frame, selected, onSelect }: FrameRowProps) {
       onClick={() => onSelect(frame.number)}
       className={cn(
         COLUMNS,
-        "hover:bg-hover focus-visible:outline-focus mx-1 h-[22px] w-[calc(100%-0.5rem)] rounded-[4px] px-2 text-left text-xs whitespace-nowrap tabular-nums focus-visible:outline-1 focus-visible:-outline-offset-1",
-        selected && "bg-[#2a2c30] hover:bg-[#2a2c30]",
+        "hover:bg-hover focus-visible:outline-focus mx-1 h-5.5 w-[calc(100%-0.5rem)] rounded-sm px-2 text-left text-xs whitespace-nowrap tabular-nums focus-visible:outline-1 focus-visible:-outline-offset-1",
+        selected && "bg-selected hover:bg-selected",
       )}
     >
       <span className="text-text-muted text-right">{frame.number}</span>
@@ -42,7 +42,7 @@ export function FrameRow({ frame, selected, onSelect }: FrameRowProps) {
         <span className="sr-only">{t(`inspector.side.${side}`)}</span>
       </span>
       {frame.readable === null ? (
-        <span className="text-text-faint truncate font-mono text-[11.5px]">{frame.name ?? "—"}</span>
+        <span className="text-text-faint text-small truncate font-mono">{frame.name ?? "—"}</span>
       ) : (
         <span className="truncate">{frame.readable}</span>
       )}

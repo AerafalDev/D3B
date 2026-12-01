@@ -21,7 +21,7 @@ interface StatusItemProps {
   className?: string;
 }
 
-const ITEM = "flex h-[22px] items-center gap-[5px] rounded-[4px] px-1.5";
+const ITEM = "flex h-5.5 items-center gap-1.25 rounded-sm px-1.5";
 const FOCUSABLE = "hover:bg-hover focus-visible:outline-focus focus-visible:outline-1";
 
 /**
@@ -68,13 +68,13 @@ export function StatusItem({ lead, label, hover, onClick, disabled, className }:
       <TooltipContent
         side="top"
         sideOffset={4}
-        className="text-text max-w-sm flex-col items-stretch gap-0 border border-[#454545] bg-[#202020] px-2.5 py-2 text-xs leading-relaxed shadow-md [&>span:last-child]:hidden"
+        className="text-text border-overlay-edge bg-popover max-w-sm flex-col items-stretch gap-0 border px-2.5 py-2 text-xs leading-relaxed shadow-md [&>span:last-child]:hidden"
       >
         {hover?.map((lines, index) => (
           // A section's lines are its identity.
           <div
             key={lines.join("\n")}
-            className={cn(index > 0 && "text-text-muted mt-1.5 border-t border-[#353535] pt-1.5")}
+            className={cn(index > 0 && "text-text-muted border-border mt-1.5 border-t pt-1.5")}
           >
             {lines.map((line) => (
               <p key={line}>{line}</p>

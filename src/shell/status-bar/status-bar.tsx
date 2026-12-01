@@ -28,7 +28,7 @@ export function StatusBar() {
   }, []);
 
   return (
-    <footer className="bg-frame text-text-muted flex h-[22px] shrink-0 items-center justify-between gap-2 px-1 text-xs">
+    <footer className="bg-frame text-text-muted flex h-5.5 shrink-0 items-center justify-between gap-2 px-1 text-xs">
       <div className="flex min-w-0 items-center gap-0.5">
         <StatusItem
           lead={<span aria-hidden="true" className="bg-focus size-1.5 shrink-0 rounded-full" />}

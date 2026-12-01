@@ -75,7 +75,7 @@ export function ZoneTools() {
     <div
       role="toolbar"
       aria-label={t("zone.tools.label")}
-      className="absolute top-3 left-1/2 flex -translate-x-1/2 gap-0.5 rounded-lg border border-[#3c3c3c] bg-[#1b1c1f] p-0.5 shadow-[0_6px_20px_rgb(0_0_0/45%)]"
+      className="border-input bg-popover shadow-float absolute top-3 left-1/2 flex -translate-x-1/2 gap-0.5 rounded-lg border p-0.5"
     >
       {TOOLS.map(({ tool: one, Glyph, key }) => {
         const label = t(`zone.tools.${one}`, { key: key.toUpperCase() });
@@ -89,7 +89,7 @@ export function ZoneTools() {
             onClick={() => take(one)}
             className={cn(
               "hover:bg-hover focus-visible:outline-focus flex size-7 items-center justify-center rounded-md focus-visible:outline-1",
-              tool === one ? "bg-[#04395e] text-white" : "text-text-muted",
+              tool === one ? "bg-active text-white" : "text-text-muted",
             )}
           >
             <Glyph aria-hidden="true" size={15} strokeWidth={1.5} />

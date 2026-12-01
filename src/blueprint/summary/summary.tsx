@@ -9,7 +9,7 @@ import { type GraphNode, graphSentences, type SentencePart } from "@/blueprint/n
 import { pinLabel } from "@/blueprint/node/pin-label.ts";
 import { nodeWord } from "@/i18n/node-words.ts";
 import { cn } from "@/lib/utils.ts";
-import { FAMILY_COLOUR, nodeIcon } from "../graph-look.ts";
+import { FAMILY_TONE, nodeIcon } from "../graph-look.ts";
 import { type SummaryFlow, summaryFlow } from "./summary-flow.ts";
 import { onPin } from "./summary-pins.ts";
 
@@ -55,7 +55,7 @@ export function Summary({ graphs, names, chosen, onChoose }: SummaryProps) {
     })
     .sort((a, b) => rank(a.node) - rank(b.node));
   return (
-    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-7 py-5 text-[13px]">
+    <div className="text-ui flex min-h-0 flex-col gap-4 overflow-y-auto px-7 py-5">
       {sections.map(({ graph, node, sentences }) => (
         <section key={`${graph.id}/${node.id}`}>
           <Heading node={node}>
@@ -132,7 +132,7 @@ function Heading({ node, icon, children }: { node?: GraphNode; icon?: string; ch
   const Icon = nodeIcon(family, kind);
   return (
     <h4 className="text-text-muted m-0 mb-1.5 flex items-center gap-1.5 text-xs font-medium">
-      <Icon aria-hidden="true" size={14} strokeWidth={1.5} color={FAMILY_COLOUR[family]} />
+      <Icon aria-hidden="true" size={14} strokeWidth={1.5} className={FAMILY_TONE[family]} />
       <span>{children}</span>
     </h4>
   );
@@ -159,7 +159,7 @@ function Sentence({ parts }: { parts: readonly SentencePart[] }) {
 
 function StepTag({ step }: { step: number }) {
   const { t } = useTranslation();
-  return <span className="text-text-faint text-[11px] whitespace-nowrap">{t("blueprint.fromStep", { step })}</span>;
+  return <span className="text-text-faint text-small whitespace-nowrap">{t("blueprint.fromStep", { step })}</span>;
 }
 
 /** The output a flow's last step goes on by, which its jump leaves through. */
@@ -229,7 +229,7 @@ function Flow({ flow, sentences, chosen, onChoose }: FlowProps) {
             onClick={() => onChoose(step.node.id)}
             className={cn(
               "hover:bg-hover focus-visible:outline-focus flex items-center gap-2 rounded px-1 text-left focus-visible:outline-1",
-              step.node.id === chosen && "bg-[#2a2c30]",
+              step.node.id === chosen && "bg-selected",
             )}
           >
             {/* The spaces between the parts are said to screen readers, the gaps being only drawn. */}

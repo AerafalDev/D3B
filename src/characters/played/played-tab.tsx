@@ -59,11 +59,11 @@ function Offline({ api, params }: IDockviewPanelProps<PlayedParams>) {
   const when = character.lastSeen === null ? null : seenOn(character.lastSeen, now, i18n.language);
 
   return (
-    <div className="flex max-w-[420px] flex-col gap-3 overflow-y-auto p-4 pl-6">
+    <div className="flex max-w-105 flex-col gap-3 overflow-y-auto p-4 pl-6">
       <header className="flex items-center gap-3">
         <Avatar name={character.name} head={character.head} size="tab" />
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-medium text-white">{character.name}</h2>
+          <h2 className="text-title truncate font-medium text-white">{character.name}</h2>
           <p className="text-text-muted text-xs">
             {breed === null ? t("character.level", { level }) : t("character.levelAndBreed", { level, breed })} ·{" "}
             {t("characters.offline")}

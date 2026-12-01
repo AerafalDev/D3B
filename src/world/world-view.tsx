@@ -49,7 +49,7 @@ export function WorldView() {
           type="button"
           aria-expanded={unfolded}
           onClick={() => toggle(one.id)}
-          className="hover:bg-hover focus-visible:outline-focus mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-1 rounded-[5px] px-1.5 text-left focus-visible:outline-1"
+          className="hover:bg-hover focus-visible:outline-focus mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-1 rounded-md px-1.5 text-left focus-visible:outline-1"
         >
           {unfolded ? (
             <ChevronDown aria-hidden="true" size={14} className="shrink-0" />
@@ -57,7 +57,7 @@ export function WorldView() {
             <ChevronRight aria-hidden="true" size={14} className="shrink-0" />
           )}
           <span className="min-w-0 flex-1 truncate">{one.name}</span>
-          <span className="text-text-faint text-[11px]">{one.subAreas.length}</span>
+          <span className="text-text-faint text-small">{one.subAreas.length}</span>
         </button>
         {unfolded && (
           <ul>
@@ -71,7 +71,7 @@ export function WorldView() {
                     pick(subArea.id);
                     openWorld();
                   }}
-                  className="hover:bg-hover focus-visible:outline-focus mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-[5px] pr-2 pl-[26px] text-left focus-visible:outline-1 aria-[current=true]:bg-[#2a2c30] aria-[current=true]:text-white"
+                  className="hover:bg-hover focus-visible:outline-focus aria-[current=true]:bg-selected mx-1 flex h-6 w-[calc(100%-0.5rem)] items-center gap-2 rounded-md pr-2 pl-6.5 text-left focus-visible:outline-1 aria-[current=true]:text-white"
                 >
                   <Icon name={subArea.drawn ? "mapPin" : "mapPinOff"} className="size-3.5" />
                   <span
@@ -80,7 +80,7 @@ export function WorldView() {
                     {subArea.name}
                   </span>
                   {!subArea.drawn && <span className="sr-only">{t("world.notOnMap")}</span>}
-                  <span className="text-text-faint text-[11px] whitespace-nowrap">
+                  <span className="text-text-faint text-small whitespace-nowrap">
                     {t("world.level", { level: subArea.level })}
                   </span>
                 </button>
@@ -95,7 +95,7 @@ export function WorldView() {
   return (
     // Focusable, so that a click anywhere in the view takes its shortcuts there.
     <div ref={undoBox} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
-      <label className="focus-within:border-focus mx-2 mb-1 flex h-[26px] items-center gap-1.5 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-xs">
+      <label className="focus-within:border-focus border-input bg-bar mx-2 mb-1 flex h-6.5 items-center gap-1.5 rounded border px-2 text-xs">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"
@@ -109,9 +109,9 @@ export function WorldView() {
           className="placeholder:text-text-muted min-w-0 flex-1 bg-transparent outline-0"
         />
       </label>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-2 text-[13px]">
+      <div className="text-ui min-h-0 flex-1 overflow-y-auto pb-2">
         <MyZones query={query} />
-        <h3 className="text-text-muted mt-1 flex h-[22px] items-center px-3 text-[11px] font-semibold tracking-[.04em] uppercase">
+        <h3 className="text-text-muted text-small tracking-label mt-1 flex h-5.5 items-center px-3 font-semibold uppercase">
           {t("world.subAreas")}
         </h3>
         {read === null || read.state === "loading" ? (

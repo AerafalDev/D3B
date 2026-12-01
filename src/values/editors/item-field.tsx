@@ -87,7 +87,7 @@ export function ItemField({ value, onChange, label }: ItemFieldProps) {
   return (
     <div className="flex flex-col gap-1 text-xs">
       {id !== null && (
-        <span className="flex h-[22px] items-center gap-1.5 text-white">
+        <span className="flex h-5.5 items-center gap-1.5 text-white">
           {chosen?.icon != null && <img src={convertFileSrc(chosen.icon)} alt="" className="size-4" />}
           {chosen === null
             ? t("library.value.item", { id })
@@ -108,7 +108,7 @@ export function ItemField({ value, onChange, label }: ItemFieldProps) {
             setQuery("");
           }
         }}
-        className="focus:border-focus h-[26px] min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-white outline-0"
+        className="focus:border-focus border-input bg-bar h-6.5 min-w-0 rounded border px-2 text-white outline-0"
       />
       <span aria-live="polite" className="text-text-muted">
         {query.trim() !== "" && found !== null && t("values.found", { count: found.length })}

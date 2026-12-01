@@ -4,6 +4,27 @@ The fight domain (ADR 0030): the fight's state, its rules, the AI of every class
 and the dungeons. Its state of work is [now/fight.md](now/fight.md), the mistakes of `main` it must not repeat
 included; this page holds the design.
 
+## The fight's reading
+
+The fight's frame is read from the protocol into the domain's state (`fight::Fight`), which a character's view carries
+as `fight` (the owner, 2026-12-01: one view for the bot, the AI and the app). `game/fight/` reads it; `game`'s
+character only hands it each message. The fight workstream pins the fight families itself (the owner, 2026-12-01):
+`protocol/game/fights.proto`, a fighter's shapes declared apart from a map's actor.
+
+- **The fight**: from a fight's context to the roleplay's; its number (`FightStartingEvent`, which a join names),
+  whether its turns began, the round, and whose turn it is (`FightTurnEvent` to `FightTurnEndEvent`).
+- **Each fighter** (`FightFighterShowEvent` during the placement, `FightSynchronizeEvent` as the fight starts, which
+  replaces them all): its id, what it is (a character's breed and level, a monster's id, grade and level, a
+  companion's master), its summoner, alive or dead (the turns' order), its team as mine or theirs (from the
+  placement's team, or the character's own fighter), and its cell: known from its disposition, its walks and the
+  server's dispositions; unknown since the round when its visibility is not the one every captured fighter has.
+- **Not yet** (the next PR, the fight's actions): casts, damage, pushes and teleports, deaths as they happen,
+  invisibility turning on and off, summons, characteristics.
+
+Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
+character's own fighter on its team in each, none unseen, no frame not trusted. 3,085 of 44,514 turns are of a monster
+never shown (a summon, likely), and 11,546 of 46,391 walks start off the known cell: the fight's actions are owed both.
+
 ## The AI's settings
 
 Designed with the owner on a mockup on 2026-12-01 (ADR 0070). They sit in a character's tab, under a section

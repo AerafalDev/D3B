@@ -1,7 +1,8 @@
-//! The state of a fight as the fight workstream builds on it: its fighters, their team and where they are. A position
-//! is one of three cases from the start, so that the AI never aims at a cell it only remembers: an invisible enemy (an
-//! Sram, a monster) is unknown since a turn, or supposed where a spell or a sight placed it (the 1.x kept the last cell
-//! known and aimed at nothing; the audit of 2026-11-30, § 7).
+//! The state of a fight as the fight workstream builds on it: its fighters, what each is, its team and where it is,
+//! and whose turn it is. A position is one of three cases from the start, so that the AI never aims at a cell it only
+//! remembers: an invisible enemy (an Sram, a monster) is unknown since a turn, or supposed where a spell or a sight
+//! placed it (the 1.x kept the last cell known and aimed at nothing; the audit of 2026-11-30, § 7; A1 in
+//! `docs/now/fight.md`).
 
 /// Where a fighter is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -11,39 +12,67 @@ pub(crate) enum Position {
     /// Not known since that turn: it turned invisible.
     UnknownSince { turn: u32 },
     /// Supposed on that cell since that turn, by what a spell or a sight showed.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "the fight's actions suppose a cell, from the next PR")
+    )]
     Supposed { cell: i32, since: u32 },
 }
 
-/// Which side a fighter fights on.
+/// Which side a fighter fights on, from the character's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Team {
     Mine,
     Theirs,
 }
 
+/// What a fighter is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Kind {
+    /// A player's character: its breed's id and its level.
+    Character { breed: i32, level: i32 },
+    /// A monster, or a creature summoned: its id in the client's monster table, its grade and level.
+    Monster { monster: i32, grade: i32, level: i32 },
+    /// A companion its master's client plays.
+    Companion { master: i64 },
+    /// None of those the protocol declares.
+    Other,
+}
+
 /// A fighter of the fight.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Fighter {
-    /// The game's id of the fighter.
+    /// The game's id of the fighter: a character's own, negative for a monster or a summon.
     pub(crate) id: i64,
-    pub(crate) team: Team,
+    pub(crate) kind: Kind,
+    /// `None` while the character's own team is not known yet.
+    pub(crate) team: Option<Team>,
     pub(crate) position: Position,
     pub(crate) alive: bool,
+    /// Who summoned it, for a summon.
+    pub(crate) summoner: Option<i64>,
 }
 
 /// A fight, as the protocol has told it so far.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Fight {
-    /// The turn under way, from 1; 0 while the fighters are placed.
+    /// The fight's number, which a join names; `None` before the server gives it.
+    pub(crate) id: Option<i32>,
+    /// Whether the placement is over and the turns have begun.
+    pub(crate) started: bool,
+    /// The round under way, from 1; 0 while the fighters are placed.
     pub(crate) turn: u32,
+    /// The fighter whose turn it is, between its turn's start and end.
+    pub(crate) playing: Option<i64>,
     pub(crate) fighters: Vec<Fighter>,
 }
 
 impl Fight {
     /// The fighters of `team` alive and where they are known: those an AI may aim at without a spell that reveals.
+    #[cfg_attr(not(test), expect(dead_code, reason = "the AI reads it from step 6"))]
     pub(crate) fn seen(&self, team: Team) -> impl Iterator<Item = (&Fighter, i32)> {
         self.fighters.iter().filter_map(move |fighter| match fighter.position {
-            Position::Known(cell) if fighter.team == team && fighter.alive => Some((fighter, cell)),
+            Position::Known(cell) if fighter.team == Some(team) && fighter.alive => Some((fighter, cell)),
             _ => None,
         })
     }
@@ -56,9 +85,11 @@ mod tests {
     fn fighter(id: i64, team: Team, position: Position, alive: bool) -> Fighter {
         Fighter {
             id,
-            team,
+            kind: Kind::Other,
+            team: Some(team),
             position,
             alive,
+            summoner: None,
         }
     }
 
@@ -73,6 +104,7 @@ mod tests {
                 fighter(-3, Team::Theirs, Position::Supposed { cell: 140, since: 3 }, true),
                 fighter(-4, Team::Theirs, Position::Known(160), false),
             ],
+            ..Fight::default()
         };
         let seen: Vec<_> = fight
             .seen(Team::Theirs)

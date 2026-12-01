@@ -14,8 +14,8 @@ Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the
 
 ## Next
 
-- U2 (the colours as tokens, and their lint), U4, U5, U7, E1 to E3, E6 and E8; the editor's features as
-  stacked branches, ready to merge.
+- U4 (one picker), U5 (the glossary, the register, the `common` namespace) and U7 (a fake host), then E1 to E3, E6
+  and E8 (U2 done, [shell.md](../shell.md)); the editor's features as stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.
 - (15) functions opened in place, with their exits and the pure ones.
 - (16) events: priority, re-arming, modes, the defaults, and the events of mine declared.

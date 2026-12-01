@@ -28,7 +28,7 @@ export function IconButton({ label, shortcut, pressed, onClick, className, child
           aria-pressed={pressed}
           onClick={onClick}
           className={cn(
-            "text-text hover:bg-hover aria-pressed:bg-pressed focus-visible:outline-focus flex size-[22px] items-center justify-center rounded-[5px] focus-visible:outline-1 focus-visible:-outline-offset-1",
+            "text-text hover:bg-hover aria-pressed:bg-pressed focus-visible:outline-focus flex size-5.5 items-center justify-center rounded-md focus-visible:outline-1 focus-visible:-outline-offset-1",
             className,
           )}
         >
@@ -38,7 +38,7 @@ export function IconButton({ label, shortcut, pressed, onClick, className, child
       <TooltipContent
         side="bottom"
         sideOffset={4}
-        className="text-text border border-[#454545] bg-[#202020] px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
+        className="text-text border-overlay-edge bg-popover border px-2 py-1 text-xs shadow-md [&>span:last-child]:hidden"
       >
         {shortcut === undefined ? label : t("shell.withShortcut", { label, shortcut })}
       </TooltipContent>

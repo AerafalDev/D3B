@@ -40,7 +40,7 @@ interface VariableEditorProps {
 }
 
 const FIELD =
-  "h-[26px] min-w-0 rounded border border-[#3c3c3c] bg-[#181818] px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-[#f48771]";
+  "h-6.5 min-w-0 rounded border border-input bg-bar px-2 text-xs text-white outline-0 focus:border-focus aria-invalid:border-error";
 
 /** What `variable` becomes when one field changes. */
 function changed(variable: Variable, fields: Partial<VariableChange>): VariableChange {
@@ -83,7 +83,7 @@ export function VariableEditor({ variable, usedBy, onChange, onDelete }: Variabl
       />
       <DetailRow label={t("blueprint.details.type")}>
         <Select value={variable.valueType} onValueChange={(valueType) => void save({ valueType })}>
-          <SelectTrigger size="sm" aria-label={t("blueprint.details.type")} className="h-[26px] w-full text-xs">
+          <SelectTrigger size="sm" aria-label={t("blueprint.details.type")} className="h-6.5 w-full text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -139,7 +139,7 @@ export function VariableEditor({ variable, usedBy, onChange, onDelete }: Variabl
       <button
         type="button"
         onClick={onDelete}
-        className="hover:bg-hover focus-visible:outline-focus flex items-center gap-1.5 self-start rounded border border-[#3c3c3c] px-3 py-1 text-xs focus-visible:outline-1"
+        className="hover:bg-hover focus-visible:outline-focus border-input flex items-center gap-1.5 self-start rounded border px-3 py-1 text-xs focus-visible:outline-1"
       >
         <Trash2 aria-hidden="true" size={14} strokeWidth={1.5} />
         {t("blueprint.details.deleteVariable")}
@@ -257,7 +257,7 @@ function Bounds({ bounds, percentage, onCommit }: BoundsProps) {
           putBack();
         }
       }}
-      className={cn(FIELD, "w-[64px] text-right tabular-nums")}
+      className={cn(FIELD, "w-16 text-right tabular-nums")}
     />
   );
   return (

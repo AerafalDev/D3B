@@ -71,7 +71,7 @@ export function CasesEditor({ node, types, who, onEdit }: CasesEditorProps) {
     <div className="flex flex-col gap-1.5">
       {typed === undefined && (
         <Select value={chosen} onValueChange={setChosen}>
-          <SelectTrigger size="sm" aria-label={t("blueprint.details.casesType")} className="h-[26px] w-full text-xs">
+          <SelectTrigger size="sm" aria-label={t("blueprint.details.casesType")} className="h-6.5 w-full text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -108,7 +108,7 @@ export function CasesEditor({ node, types, who, onEdit }: CasesEditorProps) {
               <X aria-hidden="true" size={14} strokeWidth={1.5} />
             </button>
           </div>
-          {given(at) && <p className="text-[#f48771]">{t("blueprint.details.caseGiven")}</p>}
+          {given(at) && <p className="text-error">{t("blueprint.details.caseGiven")}</p>}
         </div>
       ))}
       <div className="flex items-center gap-1">

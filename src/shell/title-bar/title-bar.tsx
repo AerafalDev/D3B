@@ -18,7 +18,7 @@ export function TitleBar() {
     <header
       // "deep": a press anywhere but on a control (a button, a menu) drags; a bare attribute drags only on itself.
       data-tauri-drag-region="deep"
-      className="bg-frame grid h-[35px] shrink-0 grid-cols-[1fr_auto_1fr] items-center select-none"
+      className="bg-frame grid h-8.75 shrink-0 grid-cols-[1fr_auto_1fr] items-center select-none"
     >
       <div className="flex h-full min-w-0 items-center gap-1 pl-2.5">
         <img src={appIcon} alt={t("app.name")} draggable={false} className="mr-1 size-4" />

@@ -27,7 +27,7 @@ export function PartFrame({ part, title, header, children }: PartFrameProps) {
 
   return (
     <section aria-label={name} className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex h-[35px] shrink-0 items-center gap-2 pr-2 pl-3">
+      <div className="flex h-8.75 shrink-0 items-center gap-2 pr-2 pl-3">
         {title !== undefined && <h2 className="text-text-muted truncate text-xs">{title}</h2>}
         <div className="flex min-w-0 flex-1 items-center overflow-hidden">{header}</div>
         <IconButton label={t(`shell.hide.${part}`)} shortcut={shortcut(part)} onClick={() => toggle(part)}>
@@ -35,7 +35,7 @@ export function PartFrame({ part, title, header, children }: PartFrameProps) {
         </IconButton>
       </div>
       {children ?? (
-        <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-[35px] text-center text-xs">
+        <p className="text-text-muted flex flex-1 items-center justify-center px-6 pb-8.75 text-center text-xs">
           {t("shell.empty")}
         </p>
       )}

@@ -22,10 +22,7 @@ export function InspectorTools() {
 
   return (
     <div className="flex shrink-0 items-center gap-2 text-xs">
-      <fieldset
-        aria-label={t("inspector.sides")}
-        className="flex overflow-hidden rounded-[4px] border border-[#2b2b2b]"
-      >
+      <fieldset aria-label={t("inspector.sides")} className="border-border flex overflow-hidden rounded-sm border">
         {SIDES.map((one) => (
           <button
             key={one}
@@ -34,7 +31,7 @@ export function InspectorTools() {
             onClick={() => setSide(one)}
             className={cn(
               "text-text-muted hover:bg-hover focus-visible:outline-focus px-2 py-px whitespace-nowrap focus-visible:outline-1 focus-visible:-outline-offset-1",
-              side === one && "text-text bg-[#2a2c30] hover:bg-[#2a2c30]",
+              side === one && "text-text bg-selected hover:bg-selected",
             )}
           >
             {ARROWS[one]}
@@ -42,7 +39,7 @@ export function InspectorTools() {
           </button>
         ))}
       </fieldset>
-      <label className="focus-within:border-focus flex h-[22px] w-[clamp(80px,15vw,190px)] items-center gap-1.5 rounded-[4px] border border-[#2b2b2b] bg-[#141414] px-1.5">
+      <label className="focus-within:border-focus border-border bg-frame flex h-5.5 w-[clamp(80px,15vw,190px)] items-center gap-1.5 rounded-sm border px-1.5">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"
