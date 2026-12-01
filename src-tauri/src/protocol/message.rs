@@ -103,6 +103,7 @@ messages! {
     FightRefreshCharacterStatsEvent,
     GameActionFightCastRequest,
     TextInformationEvent,
+    RefreshCooldownEvent,
 }
 
 #[cfg(test)]

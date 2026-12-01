@@ -739,3 +739,23 @@ fn reads_the_fights_casts_and_the_servers_texts() {
         assert_eq!(decoded(readable, &body).encode(), body, "{readable}");
     }
 }
+
+#[test]
+fn reads_a_fighters_cooldowns() {
+    let cooldown = message(&[varint(2, 3), varint(3, 161)]);
+    let body = message(&[varint(2, -5), bytes(4, &cooldown), bytes(4, &message(&[varint(3, 7)]))]);
+    assert_eq!(
+        decoded("RefreshCooldownEvent", &body),
+        Message::RefreshCooldownEvent(game::RefreshCooldownEvent {
+            fighter_id: -5,
+            cooldowns: vec![
+                game::FightSpellCooldown {
+                    rounds: 3,
+                    spell_id: 161,
+                },
+                game::FightSpellCooldown { rounds: 0, spell_id: 7 },
+            ],
+        })
+    );
+    assert_eq!(decoded("RefreshCooldownEvent", &body).encode(), body);
+}

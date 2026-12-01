@@ -82,6 +82,7 @@ impl Reading {
             Message::GameActionFightEvent(action) => self.act(action),
             Message::GameActionFightCastRequest(request) => self.asked(*request),
             Message::TextInformationEvent(text) => self.told(text, me),
+            Message::RefreshCooldownEvent(refresh) => self.cooled(refresh),
             Message::FightRefreshCharacterStatsEvent(refresh) => {
                 if let (Some(read), Some(stats)) = (self.read_mut(refresh.fighter_id), &refresh.stats) {
                     read.raw.refreshed(&stats.characteristics);
@@ -180,15 +181,25 @@ impl Reading {
                 alive: spawn.alive,
                 summoner: stats.summoned.then_some(stats.summoner_id),
                 points: None,
+                cooldowns: Vec::new(),
             },
             team: spawn.team,
             raw: points::Raw::shown(&stats.characteristics),
         };
         match self.read_mut(actor.id) {
+            // Shown again, it keeps what only the actions and the refreshes told of it.
             Some(known) => {
                 let mut raw = known.raw;
                 raw.shown_again(&stats.characteristics);
-                *known = Read { raw, ..read };
+                let cooldowns = std::mem::take(&mut known.fighter.cooldowns);
+                *known = Read {
+                    raw,
+                    fighter: Fighter {
+                        cooldowns,
+                        ..read.fighter
+                    },
+                    ..read
+                };
             }
             None => self.fighters.push(read),
         }

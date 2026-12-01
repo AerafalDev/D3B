@@ -131,6 +131,7 @@ impl Reading {
                     alive: spawn.alive,
                     summoner: Some(if stats.summoned { stats.summoner_id } else { summoner }),
                     points: None,
+                    cooldowns: Vec::new(),
                 },
                 team: spawn.team,
                 raw: super::points::Raw::shown(&stats.characteristics),

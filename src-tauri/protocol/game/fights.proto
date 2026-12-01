@@ -185,3 +185,15 @@ message FightTurnEvent {
 message FightTurnEndEvent {
   int64 fighter_id = 2;
 }
+
+// A fighter's spells' cooldowns, sent to the character's client for the character and its summons. Partial.
+message RefreshCooldownEvent {
+  int64 fighter_id = 2;
+  repeated FightSpellCooldown cooldowns = 4;
+}
+
+// How many rounds a spell waits before it may be cast again: 0 once it may. Partial.
+message FightSpellCooldown {
+  int32 rounds = 2;
+  int32 spell_id = 3;
+}
