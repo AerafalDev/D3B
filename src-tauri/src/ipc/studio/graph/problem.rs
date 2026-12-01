@@ -30,6 +30,7 @@ pub enum ProblemKind {
     DefaultRangesOverlap,
     WrongBounds,
     DefaultOutOfBounds,
+    NotTheBlocks,
     NoSuchVariable,
     NoSuchFunction,
     WireToNoNode,
@@ -79,6 +80,7 @@ impl From<&Problem> for ProblemView {
             Problem::DefaultRangesOverlap { variable } => (K::DefaultRangesOverlap, None, None, None, text(variable)),
             Problem::WrongBounds { variable } => (K::WrongBounds, None, None, None, text(variable)),
             Problem::DefaultOutOfBounds { variable } => (K::DefaultOutOfBounds, None, None, None, text(variable)),
+            Problem::NotTheBlocks { variable } => (K::NotTheBlocks, None, None, None, text(variable)),
             Problem::NoSuchVariable { graph, node, variable } => {
                 (K::NoSuchVariable, text(graph), text(node), None, text(variable))
             }

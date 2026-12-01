@@ -72,6 +72,7 @@
     "defaultRangesOverlap": "Dos filas de los tramos por defecto de {{subject}} comparten un nivel.",
     "wrongBounds": "Los límites de {{subject}} no son coherentes.",
     "defaultOutOfBounds": "El valor por defecto de {{subject}} está fuera de sus límites.",
+    "notTheBlocks": "{{subject}} es un ajuste de bloque: su tipo, su valor por defecto y sus límites son los del bloque, por personaje.",
     "noSuchVariable": "Este nodo lee o escribe {{subject}}, que este blueprint no tiene.",
     "noSuchFunction": "Este nodo llama a {{subject}}, que este blueprint no tiene.",
     "wireToNoNode": "Un cable va a un nodo que no existe.",

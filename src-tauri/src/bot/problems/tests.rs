@@ -209,7 +209,27 @@ fn a_default_its_type_does_not_hold_is_a_problem() {
     let mut blueprint = harvest();
     blueprint.variables[1].default = json!("ninety");
     let problem = Problem::DefaultNotOfType { variable: id("pods") };
-    assert_eq!(problems(&blueprint), [problem]);
+    // `pods` is the bank block's: changed, it is no longer the block's either (ADR 0060).
+    assert_eq!(problems(&blueprint), [problem, not_the_blocks()]);
+}
+
+/// The bank block's `pods` changed, which is the block's no longer.
+fn not_the_blocks() -> Problem {
+    Problem::NotTheBlocks { variable: id("pods") }
+}
+
+#[test]
+fn a_block_s_setting_changed_is_a_problem_and_held_as_declared_is_none() {
+    assert_eq!(problems(&harvest()), []);
+    for change in [
+        |pods: &mut crate::bot::Variable| pods.default = json!(70),
+        |pods: &mut crate::bot::Variable| pods.bounds = Some([30, 100]),
+        |pods: &mut crate::bot::Variable| pods.per_character = false,
+    ] {
+        let mut blueprint = harvest();
+        change(&mut blueprint.variables[1]);
+        assert_eq!(problems(&blueprint), [not_the_blocks()]);
+    }
 }
 
 #[test]
@@ -239,7 +259,10 @@ fn bounds_on_a_list_of_numbers_are_wrong() {
     let mut blueprint = harvest();
     blueprint.variables[1].list = true;
     blueprint.variables[1].default = json!([90]);
-    assert_eq!(problems(&blueprint), [Problem::WrongBounds { variable: id("pods") }]);
+    assert_eq!(
+        problems(&blueprint),
+        [Problem::WrongBounds { variable: id("pods") }, not_the_blocks()]
+    );
 }
 
 #[test]
@@ -250,7 +273,11 @@ fn wrong_bounds_are_a_problem() {
         let problem = Problem::WrongBounds {
             variable: blueprint.variables[variable].id.clone(),
         };
-        assert_eq!(problems(&blueprint), [problem], "{bounds:?}");
+        let expected: Vec<_> = [problem]
+            .into_iter()
+            .chain((variable == 1).then(not_the_blocks))
+            .collect();
+        assert_eq!(problems(&blueprint), expected, "{bounds:?}");
     }
 }
 
@@ -267,6 +294,7 @@ fn a_default_out_of_its_bounds_is_a_problem_at_either_end_and_the_bounds_are_inc
         let mut blueprint = harvest();
         blueprint.variables[1].default = json!(default);
         blueprint.variables[1].bounds = Some(bounds);
+        let expected: Vec<_> = expected.into_iter().chain([not_the_blocks()]).collect();
         assert_eq!(problems(&blueprint), expected, "{default} in {bounds:?}");
     }
 }

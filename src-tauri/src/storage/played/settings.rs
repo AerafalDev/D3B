@@ -61,9 +61,9 @@ pub(crate) fn choose(store: &Store, key: &str, blueprint: Option<&str>) -> Resul
             .as_deref()
             .and_then(|id| find(&blueprints, id))
             .map(|from| from.variables.as_slice());
-        character.settings = to.map_or_else(Default::default, |to| {
-            bot::carried(&character.settings, from, &to.variables)
-        });
+        // No blueprint keeps a block's settings too, dormant (the owner, 2026-12-01): the bank is set once.
+        let to_variables = to.map_or(&[][..], |to| to.variables.as_slice());
+        character.settings = bot::carried(&character.settings, from, to_variables);
         character.blueprint = to.map(|to| to.id.0.clone());
         // Of D3B's, the version its settings are carried to (`update`); a notice of the blueprint left goes with it.
         character.blueprint_version = to.filter(|to| bot::is_given(&to.id.0)).map(|to| to.version.get());
@@ -166,7 +166,11 @@ mod tests {
         );
         assert_eq!(settings.get("pods"), Some(&json!(80)));
         assert_eq!(choose(&store, KEY, None), Ok(()));
-        assert_eq!(runs(&store), (None, BTreeMap::new()), "none, and so no settings");
+        assert_eq!(
+            runs(&store),
+            (None, BTreeMap::from([("pods".to_owned(), json!(80))])),
+            "none: the zone goes, the bank's pods stays, dormant (the owner, 2026-12-01)"
+        );
     }
 
     #[test]

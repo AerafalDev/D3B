@@ -34,6 +34,10 @@ pub(crate) enum Problem {
     WrongBounds { variable: Id },
     /// A variable's default outside its bounds.
     DefaultOutOfBounds { variable: Id },
+    /// A variable whose id names a block's setting (ADR 0060) but which is not that setting exactly: its type,
+    /// default, bounds and being set per character are the block's, since a character's value under that id is too
+    /// (the owner, 2026-12-01).
+    NotTheBlocks { variable: Id },
     /// A node that reads or writes a variable the blueprint does not have.
     NoSuchVariable { graph: Id, node: Id, variable: Id },
     /// A node that calls a function the blueprint does not have, or a graph that is no function.
@@ -112,6 +116,11 @@ pub(crate) fn problems(blueprint: &Blueprint) -> Vec<Problem> {
             });
         }
         found.extend(of_variable(variable));
+        if super::blocks::setting_of(variable).is_some_and(|(_, setting)| !super::blocks::conforms(variable, setting)) {
+            found.push(Problem::NotTheBlocks {
+                variable: variable.id.clone(),
+            });
+        }
     }
     let mut events = HashSet::new();
     for event in &blueprint.events {

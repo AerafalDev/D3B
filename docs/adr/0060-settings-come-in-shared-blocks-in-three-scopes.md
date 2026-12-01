@@ -17,16 +17,16 @@ three blueprints repeat the bank's settings (`pods`, `bank`, `keep`) word for wo
 - **Blocks, declared once in Rust** (bank, travel, care, fight conduct): each setting's id, type, default, bounds,
   whether it is advanced, its place, and its words in the five languages, in one shared locale area. A blueprint holds
   a block by declaring those variables, as today, so the format does not change (schema 2); a test holds D3B's
-  blueprints to the catalogue. A variable is its block's setting while its id, type, default and bounds are the
-  catalogue's: a copy may change one, which then is its own. A block joins with the first action that needs it; fight
+  blueprints to the catalogue. A block's ids are the block's: a variable holding one is that setting exactly, or its
+  blueprint has a problem (the owner, 2026-12-01), since a character's value under that id is the block's. A block joins with the first action that needs it; fight
   conduct is decided with the fight workstream.
 - **A budget**: at most 3 visible settings per block and 6 per blueprint, by a test; the others are Advanced
   (« Avancé »), folded, unfolded when one differs from its default. A new setting replaces one or goes under Advanced;
   a setting whose meaning changes takes a new id, the retired ones never reused. Every setting a player may change has
   a row.
 - **Three scopes, each key in one.** The app's (`AppSettings`), never in a character's tab. The character's: a block's
-  keys, which stay, dormant, while its blueprint holds no variable taking them, to come back with one that does (the
-  bank is set once), and ADR 0070's fight settings, whose source is the class profile, outside the budget. The
+  keys, which stay, dormant, while its blueprint holds no variable taking them, and with no blueprint, to come
+  back with one that does (the bank is set once), and ADR 0070's fight settings, whose source is the class profile, outside the budget. The
   blueprint's: its own keys, carried as today. A value the character has not set shows greyed with its source, and a
   set one resets in one click. No boolean only reveals other fields: a choice (ADR 0019) says the options.
 - **The ids stay** `pods`, `bank`, `keep`, as the files name them, so that no value is lost.

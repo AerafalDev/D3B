@@ -72,6 +72,7 @@
     "defaultRangesOverlap": "Zwei Zeilen der Standardbereiche von {{subject}} teilen sich eine Stufe.",
     "wrongBounds": "Die Grenzen von {{subject}} stimmen nicht.",
     "defaultOutOfBounds": "Der Standardwert von {{subject}} liegt außerhalb seiner Grenzen.",
+    "notTheBlocks": "{{subject}} ist eine Einstellung eines Blocks: Typ, Standardwert und Grenzen sind die des Blocks, pro Charakter festgelegt.",
     "noSuchVariable": "Dieser Knoten liest oder schreibt {{subject}}, aber dieser Blueprint hat keine solche Variable.",
     "noSuchFunction": "Dieser Knoten ruft {{subject}} auf, aber dieser Blueprint hat keine solche Funktion.",
     "wireToNoNode": "Eine Verbindung führt zu einem Knoten, der nicht existiert.",

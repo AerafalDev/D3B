@@ -7,7 +7,7 @@
 
 use serde_json::{Value, json};
 
-use super::variable::{ValueType, Variable};
+use super::variable::{Shape, Type, ValueType, Variable};
 
 /// One setting of a block: what a blueprint's variable of the same id must be.
 #[derive(Debug, Clone, Copy)]
@@ -102,19 +102,11 @@ pub(crate) fn keeps(id: &str, value: &Value) -> bool {
     else {
         return false;
     };
-    let declared = Variable {
-        id: super::Id(setting.id.to_owned()),
-        name: String::new(),
-        value_type: setting.value_type,
-        list: false,
-        ranges: false,
-        default: (setting.default)(),
-        bounds: setting.bounds,
-        per_character: true,
-        memory: false,
-        help: String::new(),
-    };
-    declared.accepts(value) && *value != declared.default
+    let within = setting
+        .bounds
+        .is_none_or(|[smallest, largest]| value.as_i64().is_none_or(|whole| (smallest..=largest).contains(&whole)));
+    let holds = Type::new(setting.value_type, Shape::new(false, false)).holds(value);
+    !value.is_null() && holds && within && *value != (setting.default)()
 }
 
 #[cfg(test)]
