@@ -198,6 +198,9 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
   // A variable that only borrows a block's id leaves the block's value, dormant, where it is (ADR 0060).
   const own = variable.reserved === true ? undefined : character.settings[variable.id];
   const reset = t("settings.reset", { value: shapedText(variable, variable.default, i18n.language) });
+  // A value the character has not set is its blueprint's, said greyed with its source (ADR 0060); none to say while
+  // the blueprint gives no default and the character must choose.
+  const inherited = own === undefined && variable.default !== null;
 
   return (
     <div className="relative flex flex-col gap-1">
@@ -205,8 +208,15 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
         <span aria-hidden="true" className="bg-focus absolute top-px bottom-px -left-2 w-0.5 rounded-xs" />
       )}
       <div className="flex h-4.5 items-center justify-between">
-        <span className="text-text-muted text-xs" title={help === "" ? undefined : help}>
-          {name}
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="text-text-muted text-xs" title={help === "" ? undefined : help}>
+            {name}
+          </span>
+          {inherited && (
+            <span className="text-text-faint text-small truncate">
+              {t("settings.source", { blueprint: blueprintName(blueprint) })}
+            </span>
+          )}
         </span>
         {own !== undefined && (
           <button
@@ -220,13 +230,15 @@ function SettingRow({ character, blueprint, variable }: SettingRowProps) {
           </button>
         )}
       </div>
-      <SettingEditor
-        variable={variable}
-        value={own ?? variable.default}
-        onChange={(value) => setSetting(character, variable.id, value)}
-        who={character.name}
-        label={name}
-      />
+      <div className={inherited ? "text-text-muted opacity-70 focus-within:opacity-100" : undefined}>
+        <SettingEditor
+          variable={variable}
+          value={own ?? variable.default}
+          onChange={(value) => setSetting(character, variable.id, value)}
+          who={character.name}
+          label={name}
+        />
+      </div>
     </div>
   );
 }

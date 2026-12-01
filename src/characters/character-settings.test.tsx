@@ -230,6 +230,16 @@ describe("a character's blueprint and settings", () => {
     expect(screen.queryByRole("button", { name: /Revenir/ })).toBeNull();
   });
 
+  it("says where a value the character has not set comes from, and nothing once it is its own or none is given", async () => {
+    await shown("automatic-harvest", { keep: '"all"' });
+    expect(screen.getAllByText("valeur de Récolte automatique")).toHaveLength(2);
+    // The Zone, which the blueprint leaves to choose, and Keep, the character's own, say no source.
+    const zone = screen.getByText("Zone", { selector: "span" }).parentElement;
+    expect(zone?.textContent).toBe("Zone");
+    const keep = screen.getByText("Garder", { selector: "span" }).parentElement;
+    expect(keep?.textContent).toBe("Garder");
+  });
+
   it("marks the character's own value, and its reset sends none", async () => {
     await shown("automatic-harvest", { pods: "80" });
     expect((screen.getByRole("textbox", { name: "Banque à" }) as HTMLInputElement).value).toBe("80");
