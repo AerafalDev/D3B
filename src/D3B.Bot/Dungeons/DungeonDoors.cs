@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using D3B.Bot.Characters;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
@@ -15,6 +16,10 @@ namespace D3B.Bot.Dungeons;
 /// </remarks>
 internal static class DungeonDoors
 {
+    /// <summary>The most replies of a story taken in one talk with an NPC, before the door's or the exit's reply comes (D603).</summary>
+    /// <remarks>The Château Ensablé's keeper tells eight questions of it before offering the keyring's reply.</remarks>
+    internal const int MostStoryReplies = 12;
+
     /// <summary>Gets whether a character may enter a dungeon: its level, then the keyring when the dungeon is on it, else every object it requires.</summary>
     /// <param name="state">The character.</param>
     /// <param name="dungeons">The dungeons.</param>
@@ -76,6 +81,7 @@ internal static class DungeonDoors
         var dungeons = tables.Dungeons;
         var keyring = dungeon.IsOnKeyring && DungeonActivity.Carried(context.State, DungeonCatalog.KeyringItemId) > 0;
         var key = DungeonActivity.CarriesObjects(context.State, dungeons.ObjectsOf(dungeon));
+        var told = 0;
 
         // The keyring spends nothing, a key is spent (D523): the first is chosen whenever the keeper offers it.
         int? Choose(NpcDialog dialog)
@@ -88,13 +94,15 @@ internal static class DungeonDoors
             if (key && replies.FirstOrDefault(dungeons.IsKeyReply) is > 0 and var byKey)
                 return byKey;
 
-            return replies.FirstOrDefault(dungeons.IsConfirmation) is > 0 and var confirmed ? confirmed : null;
+            return replies.FirstOrDefault(dungeons.IsConfirmation) is > 0 and var confirmed ? confirmed : Story(dungeons, replies, ref told);
         }
 
         var unanswered = false;
 
         foreach (var npcId in NpcsOf(context.State, tables))
         {
+            told = 0;
+
             var outcome = await context.TalkAsync(npcId, Choose, cancellationToken).ConfigureAwait(false);
 
             if (context.State.MapId != dungeon.EntranceMapId)
@@ -116,6 +124,7 @@ internal static class DungeonDoors
     {
         var dungeons = tables.Dungeons;
         var mapId = context.State.MapId;
+        var told = 0;
 
         int? Choose(NpcDialog dialog)
         {
@@ -124,13 +133,15 @@ internal static class DungeonDoors
             if (replies.FirstOrDefault(dungeons.IsExitReply) is > 0 and var exit)
                 return exit;
 
-            return replies.FirstOrDefault(dungeons.IsConfirmation) is > 0 and var confirmed ? confirmed : null;
+            return replies.FirstOrDefault(dungeons.IsConfirmation) is > 0 and var confirmed ? confirmed : Story(dungeons, replies, ref told);
         }
 
         var unanswered = false;
 
         foreach (var npcId in NpcsOf(context.State, tables))
         {
+            told = 0;
+
             var outcome = await context.TalkAsync(npcId, Choose, cancellationToken).ConfigureAwait(false);
 
             if (context.State.MapId != mapId)
@@ -140,6 +151,25 @@ internal static class DungeonDoors
         }
 
         return unanswered ? DoorOutcome.Unanswered : DoorOutcome.Refused;
+    }
+
+    // An NPC who tells a story first, as the Château Ensablé's Captain Igloute at its door and its exit (D603), offers one reply
+    // no list names until the question that offers the door's or the exit's: a single reply is no choice, so it is taken. Of
+    // several such replies none is, as nothing says which leads on (D600), nor a single one a list names but the character
+    // cannot use, such as a key's without the key; and a story that never ends is left, lest it hold the character for ever.
+    private static int? Story(DungeonCatalog dungeons, ImmutableArray<int> replies, ref int told)
+    {
+        if (replies is not [var sole] || IsNamed(dungeons, sole) || told >= MostStoryReplies)
+            return null;
+
+        told++;
+
+        return sole;
+    }
+
+    private static bool IsNamed(DungeonCatalog dungeons, int replyId)
+    {
+        return dungeons.IsKeyReply(replyId) || dungeons.IsKeyringReply(replyId) || dungeons.IsConfirmation(replyId) || dungeons.IsExitReply(replyId);
     }
 
     private static List<int> NpcsOf(CharacterState state, GameTables tables)

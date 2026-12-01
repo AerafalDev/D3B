@@ -325,6 +325,64 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AKeeperWhoTellsAStoryFirstIsHeardOutReplyByReplyThenTheKeyringChosen()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(13, TestPlay.KeyringId, 1));
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+
+        // Measured at the Château Ensablé (dungeon 19): Captain Igloute's questions 3281 to 3288 each offer one reply no list
+        // names, "Écouter la suite." first, then 3289 the key's, the keyring's and the group's teleport (D603).
+        for (var told = 0; told < 8; told++)
+        {
+            connection.Server(Question(3_281 + told, TestPlay.StayReplyId));
+            Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestWalks.SentAsync(_play, connection, 2 + told));
+        }
+
+        connection.Server(Question(3_289, TestPlay.KeyReplyId, TestPlay.KeyringReplyId, TestPlay.OtherReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.KeyringReplyId }, await TestWalks.SentAsync(_play, connection, 10));
+        connection.Server(Question(ConfirmQuestion, TestPlay.ConfirmReplyId, TestPlay.StayReplyId));
+
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.ConfirmReplyId }, await TestWalks.SentAsync(_play, connection, 11));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        TestWalks.Arrive(connection, TestPlay.OtherInsideMapId, 300);
+        await bot.ProcessedAsync();
+
+        Assert.Equal(TestPlay.OtherInsideMapId, bot.State.MapId);
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Fact]
+    public async Task AStoryThatNeverReachesAKeepersReplyIsLeftAfterAFewRepliesAndTheDoorShut()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(12, TestPlay.DungeonKeyId, 1));
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+
+        // A dialog that loops on its one reply would hold the character at the door for ever.
+        var sent = 2;
+
+        while (true)
+        {
+            connection.Server(Question(KeeperQuestion, TestPlay.StayReplyId));
+
+            if (await TestWalks.SentAsync(_play, connection, sent++) is DialogLeaveRequest)
+                break;
+        }
+
+        Assert.Equal(DungeonDoors.MostStoryReplies + 3, sent);
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
+        Assert.Equal("No NPC at the dungeon's door let the character in.", Said(run));
+    }
+
+    [Fact]
     public async Task OfTheProfilesDungeonsTheNextTheCharacterCanEnterIsTheOneItGoesTo()
     {
         var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(12, TestPlay.DungeonKeyId, 1));
@@ -344,11 +402,12 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(12, TestPlay.DungeonKeyId, 1));
         var run = bot.StartActivity(Activity(TestPlay.DungeonId, TestPlay.OtherDungeonId));
 
-        // The first dungeon's keeper offers no reply of a keeper: the dungeon is shut for the run (D524).
+        // The first dungeon's keeper offers no reply of a keeper: its one reply is taken, as a story's would be (D603), the dialog
+        // ends where the character stands, and the dungeon is shut for the run (D524).
         Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
         connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
         connection.Server(Question(KeeperQuestion, TestPlay.StayReplyId));
-        Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(_play, connection, 2));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestWalks.SentAsync(_play, connection, 2));
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
 
         // The next of the profile shares its door: its keeper is talked to again, and lets the character into its room.
@@ -448,6 +507,32 @@ public sealed class DungeonActivityTests : IAsyncDisposable
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
         Assert.Equal(TestPlay.InsideMapId, bot.State.MapId);
+    }
+
+    [Fact]
+    public async Task AnExitsNpcWhoAsksOnceMoreWithASingleReplyLetsTheCharacterOut()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.MapId, 300);
+
+        ShowExitNpc(connection, TestPlay.MapId);
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
+
+        Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.MapId, NpcActorId = ExitActorId }, await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.MapId, NpcActorId = ExitActorId });
+        connection.Server(Question(3_290, TestPlay.DungeonExitReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.DungeonExitReplyId }, await TestWalks.SentAsync(_play, connection, 2));
+
+        // Measured at the Château Ensablé (D603): after "Se laisser faire." Captain Igloute asks question 3291, whose one reply,
+        // "Se sauver en courant.", no list names, and the door's map comes after it.
+        connection.Server(Question(3_291, TestPlay.StayReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        TestWalks.Arrive(connection, TestPlay.InsideMapId, 300);
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.Contains("1 dungeon done", CountsOf(run));
     }
 
     [Fact]
