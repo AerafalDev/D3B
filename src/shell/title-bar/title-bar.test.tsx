@@ -201,21 +201,22 @@ describe("the title bar", () => {
       .getAllByRole("menuitemcheckbox")
       .map((row) => row.textContent ?? "")
       .filter((name) => !parts.some((part) => name.startsWith(part)));
+    // The file holds every setting: a first save says which there are.
+    openMenu("View");
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: rows[0] ?? "" }));
+    await vi.waitFor(() => expect(saved.settings.length).toBeGreaterThan(0));
+    const settings = Object.keys(saved.settings[0] as object);
     const flipped: string[] = [];
     for (const row of rows) {
       const before = { ...useAppSettings.getState() };
       openMenu("View");
       fireEvent.click(screen.getByRole("menuitemcheckbox", { name: row }));
       const after = useAppSettings.getState();
-      flipped.push(
-        ...Object.keys(before).filter(
-          (key) => key !== "changed" && key !== "touched" && before[key as never] !== after[key as never],
-        ),
-      );
+      const changed = settings.filter((key) => before[key as never] !== after[key as never]);
+      // Each row its own setting, one only.
+      expect([row, changed.length]).toEqual([row, 1]);
+      flipped.push(...changed);
     }
-    // The file holds every setting: the save says which there are.
-    await vi.waitFor(() => expect(saved.settings.length).toBeGreaterThan(0));
-    const settings = Object.keys(saved.settings[0] as object);
     expect(flipped.sort()).toEqual(settings.sort());
   });
 });
