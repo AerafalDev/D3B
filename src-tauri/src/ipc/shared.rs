@@ -76,11 +76,26 @@ impl PlayersFiles {
     }
 }
 
-/// A name in the app's two languages.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+/// A name in the five languages of the client and the interface (ADR 0008, ADR 0031).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct Names {
     pub fr: String,
     pub en: String,
+    pub de: String,
+    pub es: String,
+    pub pt: String,
+}
+
+impl From<&crate::data::Text> for Names {
+    fn from(text: &crate::data::Text) -> Self {
+        Self {
+            fr: text.fr.clone(),
+            en: text.en.clone(),
+            de: text.de.clone(),
+            es: text.es.clone(),
+            pt: text.pt.clone(),
+        }
+    }
 }
 
 /// What the game data names a view with.
@@ -110,4 +125,26 @@ where
     tauri::async_runtime::spawn_blocking(work)
         .await
         .unwrap_or_else(|error| Err(E::unfinished(error.to_string())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Names;
+    use crate::data::Text;
+
+    #[test]
+    fn a_name_keeps_the_five_languages_of_the_data() {
+        let text = Text {
+            fr: "Blé".into(),
+            en: "Wheat".into(),
+            de: "Weizen".into(),
+            es: "Trigo".into(),
+            pt: "Trigo comum".into(),
+        };
+        let names = Names::from(&text);
+        assert_eq!(
+            [names.fr, names.en, names.de, names.es, names.pt],
+            ["Blé", "Wheat", "Weizen", "Trigo", "Trigo comum"]
+        );
+    }
 }

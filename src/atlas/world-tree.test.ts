@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Atlas_Serialize } from "@/bindings.ts";
 import { worldTree } from "./world-tree.ts";
 
-const names = (fr: string, en = fr) => ({ fr, en });
+const names = (fr: string, en = fr) => ({ fr, en, de: en, es: en, pt: en });
 const subArea = (id: number, fr: string, en: string, drawn = true) => ({
   id,
   name: names(fr, en),

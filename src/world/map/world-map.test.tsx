@@ -12,7 +12,13 @@ const { WorldMap } = await import("./world-map.tsx");
 
 const world: AtlasWorld = {
   id: 1,
-  name: { fr: "Monde des Douze", en: "The World of Twelve" },
+  name: {
+    fr: "Monde des Douze",
+    en: "The World of Twelve",
+    de: "The World of Twelve",
+    es: "The World of Twelve",
+    pt: "The World of Twelve",
+  },
   origin: [0, 0],
   mapSize: [10, 10],
   size: [100, 100],
@@ -327,7 +333,7 @@ describe("the World's map", () => {
   });
 
   it("draws the hints' pictures, a dot for one without, and says a hint's name over its map's", async () => {
-    const hint = { name: { fr: "Zaap", en: "Zaap" }, level: 0 };
+    const hint = { name: { fr: "Zaap", en: "Zaap", de: "Zaap", es: "Zaap", pt: "Zaap" }, level: 0 };
     render(
       <WorldMap
         world={world}
@@ -339,7 +345,7 @@ describe("the World's map", () => {
             ...hint,
             id: 2,
             kind: "dungeon",
-            name: { fr: "Donjon", en: "Dungeon" },
+            name: { fr: "Donjon", en: "Dungeon", de: "Dungeon", es: "Dungeon", pt: "Dungeon" },
             at: [1, 1],
             level: 50,
             picture: null,

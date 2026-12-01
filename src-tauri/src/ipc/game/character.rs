@@ -316,10 +316,7 @@ pub(crate) fn breed(who: Option<&Who>, named: Option<Named<'_>>) -> (Option<Name
             .fold(folder.to_path_buf(), |path, part| path.join(part));
         path.to_string_lossy().into_owned()
     });
-    let name = Names {
-        fr: name.fr.clone(),
-        en: name.en.clone(),
-    };
+    let name = Names::from(name);
     (Some(name), head)
 }
 
@@ -348,14 +345,8 @@ pub(crate) fn place(map_id: i64, world: Option<&World>) -> Place {
             x: position.x,
             y: position.y,
         }),
-        sub_area: sub_area.and_then(|sub_area| sub_area.name.as_ref()).map(|name| Names {
-            fr: name.fr.clone(),
-            en: name.en.clone(),
-        }),
-        area: area.and_then(|area| area.name.as_ref()).map(|name| Names {
-            fr: name.fr.clone(),
-            en: name.en.clone(),
-        }),
+        sub_area: sub_area.and_then(|sub_area| sub_area.name.as_ref()).map(Names::from),
+        area: area.and_then(|area| area.name.as_ref()).map(Names::from),
     }
 }
 

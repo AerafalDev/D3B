@@ -23,7 +23,7 @@ const { useWorld } = await import("@/atlas/world-store.ts");
 const { usePlayed } = await import("@/characters/played/played-store.ts");
 const { useLibrary } = await import("@/blueprint/blueprints-store.ts");
 
-const names = (fr: string) => ({ fr, en: fr });
+const names = (fr: string) => ({ fr, en: fr, de: fr, es: fr, pt: fr });
 const subArea = (id: number, fr: string, at: [number, number][], resources: number[]) => ({
   id,
   name: names(fr),

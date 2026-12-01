@@ -1123,10 +1123,13 @@ export type MovedNode = {
 	position: [number, number],
 };
 
-/**  A name in the app's two languages. */
+/**  A name in the five languages of the client and the interface (ADR 0008, ADR 0031). */
 export type Names = {
 	fr: string,
 	en: string,
+	de: string,
+	es: string,
+	pt: string,
 };
 
 /**  What a node does. */

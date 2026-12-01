@@ -6,7 +6,8 @@ import world from "./pictures/world.svg";
 // U7's world (the owner, 2026-12-01): a small one invented by hand, nothing read from the client, so that it can be
 // committed and every screen shows the same thing on every machine.
 
-const names = (fr: string, en: string): Names => ({ fr, en });
+// The invented names are written in French and English; the other languages read the English.
+const names = (fr: string, en: string): Names => ({ fr, en, de: en, es: en, pt: en });
 
 /** The one world: maps of 100 by 70 pixels, from (-5, -5) to (4, 4). */
 export const WORLD = 1;

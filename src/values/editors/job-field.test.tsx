@@ -18,9 +18,13 @@ const ATLAS = {
   areas: [],
   resources: [],
   jobs: [
-    { id: 2, name: { fr: "Bûcheron", en: "Lumberjack" }, icon: "data/icons/jobs/1.png" },
-    { id: 28, name: { fr: "Paysan", en: "Farmer" }, icon: null },
-    { id: 24, name: { fr: "Mineur", en: "Miner" }, icon: null },
+    {
+      id: 2,
+      name: { fr: "Bûcheron", en: "Lumberjack", de: "Lumberjack", es: "Lumberjack", pt: "Lumberjack" },
+      icon: "data/icons/jobs/1.png",
+    },
+    { id: 28, name: { fr: "Paysan", en: "Farmer", de: "Farmer", es: "Farmer", pt: "Farmer" }, icon: null },
+    { id: 24, name: { fr: "Mineur", en: "Miner", de: "Miner", es: "Miner", pt: "Miner" }, icon: null },
   ],
 } as unknown as Atlas_Serialize;
 
