@@ -45,7 +45,10 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Maps | the map | `MapCurrentEvent`, `MapInformationEvent` | verified |
 | Maps | the character's cell | `MapInformationEvent`, `MapMovementEvent` | verified |
 | Maps | actors: players, NPCs, monster groups | `MapInformationEvent`, `MapActorShownEvent`, `MapActorRemovedEvent`, `MapMovementEvent` | verified |
-| Movement | a walk refused, confirmed | `MapMovementRefusedEvent`, `MapMovementConfirmResponse` | decoded (F3), held by the acts (F10) |
+| Movement | the last walk shown: its first and last cell, steps, map | `MapMovementEvent` naming the character | verified |
+| Movement | a walk refused, the cell it names | `MapMovementRefusedEvent` | verified (776 of 776) |
+| Movement | a walk over; the client's confirmation; the client's own walk, cancel or map change | `MapMovementConfirmResponse`; `MapMovementConfirmRequest`; `MapMovementRequest`, `MapMovementCancelRequest`, `MapChangeRequest` | verified |
+| Maps | an arrival: the map named, the client's information request, the character placed | `MapCurrentEvent`, `MapInformationRequest`, `MapInformationEvent` | verified |
 | Interactives | interactive and stated elements | `MapInformationEvent`, `InteractiveElementUpdatedEvent`, `StatedElementUpdatedEvent` | verified |
 | Interactives | an element in use, its end, its refusal | `InteractiveUsedEvent`, `InteractiveUseEndedEvent`, `InteractiveUseErrorEvent` | not decoded yet (F5) |
 | NPCs | a dialog's question and replies | `NpcDialogQuestionEvent`, `NpcActionErrorEvent` | not decoded yet (F5) |
@@ -106,6 +109,19 @@ tick, sends its view when it changed.
   Life changes in a fight are not read (they need messages not pinned yet: step 6): it shows the last
   characteristics', those of the fight's start, then those sent at its end; a roleplay context and its map
   information bring the rest back. Meanwhile, actors shown, others' walks and element updates are not followed.
+- **Walks and arrivals** (`game::moves`, the lessons' "A walk's outcome is the server's last word"): the view
+  latches the last of each message the walk and map change acts read, each with its rank on the connection and its
+  frame's time, so that an act reads the outcome of its own request on any later view and a batch read in one
+  millisecond keeps its order. A walk the server showed for the character (its first and last cells, its steps, its
+  map); a refusal and the cell its coordinates name, x − y being the row and y plus half the row rounded down the
+  column, which also places the character there (verified: the next walk on the map starts there, 776 of 776 on the
+  owner's 142 connections of 3.7.14.18); the server's answer to the confirmation; and the client's own requests: its
+  confirmation and its map information request are its echoes, its walk, cancel and map change the player's, since
+  the game layer never sees the bot's frames. An arrival: the map named, the client's request, the information
+  placing the character. A refusal after a walk shown means the walk is refused, confirmed or not (`main` D517). The
+  cell is always the server's last word: a walk's last cell, a refusal's, a map's information. The last walk's end
+  lives as long as the selection, whatever the map (`main` D260); the latches' rank goes on across a selection. A
+  fight's walks and refusals are not the map's and are not latched.
 - **Stale**: each part (map and around, life, pods, kamas) keeps the protocol's dropped count of its last refresh and
   is shown as stale while the connection has dropped more since. A protocol lost freezes the whole view, marked lost.
 
@@ -222,7 +238,11 @@ actor kind as "other"; a second selection, with characteristics before it; stale
 (`D3B_CAPTURES`) checks, by counts only: the life counted as each fight starts within one point of the fight's
 `LifeRegenEndEvent`, the character's cell known after every map information, each of the character's walks starting on
 its known cell in at least 99% of them, and at least 90% of the stated elements' updates out of fights naming an element
-on the list. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
+on the list; every refusal followed by a walk on the same map seeing it start on the cell the refusal names, and at
+least 99% of the client's walk confirmations following a walk shown since the last: on 2026-11-30, over the owner's
+142 connections of 3.7.14.18, 776 of 776 refusals and 270,932 of 270,933 confirmations. The walks and
+arrivals: each latch, a batch's order (a walk shown, refused and confirmed at one instant stands on the refusal's
+cell), every cell back from its coordinates, a fight's walks left out, the rank kept across a selection. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
 maps, 90,632 of 91,224 walks from its cell, and 67,713 of 71,882 updates on a known element. Vitest: the store per
 connection; a connection's state (lost, off, waiting, fighting, exploring); a place's name and the avatar's initials;
 a row's head in place of its initials;

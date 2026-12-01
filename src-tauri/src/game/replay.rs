@@ -31,6 +31,13 @@ struct Counts {
     lost: u32,
     /// Connections where the character lost a fight.
     connections_with_a_loss: u32,
+    /// Walks refused out of fights followed by a walk of the character, and those whose walk did not start on the
+    /// refusal's cell.
+    refusals: u32,
+    refusals_elsewhere: u32,
+    /// The client's walk confirmations, and those with no walk of the character shown since the last confirmation.
+    confirmations: u32,
+    confirmations_unshown: u32,
 }
 
 #[test]
@@ -43,6 +50,8 @@ fn the_owners_game_captures_read_through_the_games_state() {
         // The life counted as the last fight started, before its characteristics, sent with the life at the
         // regeneration's start, replace it.
         let mut at_the_fight = None;
+        // The cell of the last refusal, until the character's next walk or its next map.
+        let mut refused_on = None;
         for (at, message) in messages {
             let Some(message) = message else { continue };
             let now = start + *at;
@@ -74,6 +83,23 @@ fn the_owners_game_captures_read_through_the_games_state() {
                         counts.walks += 1;
                         counts.walks_elsewhere += u32::from(walk.cells.first() != Some(&cell));
                     }
+                    if let Some(refused) = refused_on.take() {
+                        counts.refusals += 1;
+                        counts.refusals_elsewhere += u32::from(walk.cells.first() != Some(&refused));
+                    }
+                }
+                // A new map, or the character placed again, says where it stands anew.
+                Message::MapCurrentEvent(_) | Message::MapInformationEvent(_) => refused_on = None,
+                Message::MapMovementRefusedEvent(_) if view.context != Some(Context::Fight) => {
+                    character.apply(message, now, 0);
+                    refused_on = character.view(now, 0).moves.refused.and_then(|refusal| refusal.cell);
+                    continue;
+                }
+                Message::MapMovementConfirmRequest(_) if view.context != Some(Context::Fight) => {
+                    let moves = view.moves;
+                    counts.confirmations += 1;
+                    counts.confirmations_unshown +=
+                        u32::from(!moves.shown.is_some_and(|shown| shown.heard.after(moves.confirm_asked)));
                 }
                 _ => {}
             }
@@ -113,6 +139,18 @@ fn the_owners_game_captures_read_through_the_games_state() {
     assert!(
         counts.walks_elsewhere * 100 <= counts.walks,
         "walks elsewhere: {counts:?}"
+    );
+    // The refusal's cell from its coordinates: on 2026-11-30, over the owner's 142 connections of 3.7.14.18, each of
+    // the 776 refusals followed by a walk on the same map saw that walk start on the cell the refusal names.
+    assert!(
+        counts.refusals > 0 && counts.refusals_elsewhere == 0,
+        "refusals: {counts:?}"
+    );
+    // The client confirms the walks the server showed it (study `map-walk`): a confirmation with none shown since the
+    // last is a walk the latches missed. On 2026-11-30: 1 of 270,933.
+    assert!(
+        counts.confirmations > 0 && counts.confirmations_unshown * 100 <= counts.confirmations,
+        "confirmations: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.

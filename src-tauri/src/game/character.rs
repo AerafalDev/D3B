@@ -6,6 +6,7 @@ use std::time::Instant;
 use super::around::{Around, on_the_map};
 use super::fight::Reading;
 use super::life::{Characteristics, Life, LifeNow};
+use super::moves::{self, Arrival, Heard, Moves, Named};
 use crate::protocol::Message;
 use crate::protocol::game::{
     CharacterLook, CharacterSelectionEvent, FightEndEvent, character_appearance::Sex as WireSex,
@@ -93,6 +94,10 @@ pub(crate) struct View {
     pub stale: Stale,
     /// The fight under way, read by the fight workstream (`game/fight/`); `None` out of a fight.
     pub fight: Option<crate::fight::Fight>,
+    /// What the game said last of the character's walks: the acts read their outcome from it.
+    pub moves: Moves,
+    /// What the game said last of the character's arrivals on a map.
+    pub arrival: Arrival,
 }
 
 /// The protocol's dropped count when each part was last refreshed.
@@ -121,12 +126,17 @@ pub(crate) struct Character {
     fights: Fights,
     refreshed: Refreshed,
     fight: Reading,
+    moves: Moves,
+    arrival: Arrival,
+    /// How many latches of [`Moves`] and [`Arrival`] were written on this connection, the rank of the next.
+    heard: u64,
 }
 
 impl Character {
     /// Reads `message`, read at `at` while the connection had dropped `dropped` frames.
     pub(crate) fn apply(&mut self, message: &Message, at: Instant, dropped: u64) {
         self.fight.apply(message, self.who.as_ref().map(|who| who.id));
+        self.latch(message, at);
         match message {
             Message::CharacterSelectionEvent(selection) => self.select(selection),
             // Its field 1 is the new level (verified, 36 of 36 level-ups).
@@ -213,6 +223,13 @@ impl Character {
                     self.around.walked(movement.actor_id, &movement.cells);
                 }
             }
+            // The server has the character on the cell its refusal names: its last word (verified, the next walk on the
+            // map starts there, 776 of 776, the owner's captures of 3.7.14.18).
+            Message::MapMovementRefusedEvent(refused) if self.context != Some(Context::Fight) => {
+                if let Some(cell) = moves::cell_at(refused.x, refused.y) {
+                    self.cell = Some(cell);
+                }
+            }
             Message::MapActorShownEvent(shown) if self.context != Some(Context::Fight) => {
                 self.around.shown(&shown.actors, self.who.as_ref().map(|who| who.id));
             }
@@ -232,6 +249,46 @@ impl Character {
         }
     }
 
+    /// Latches what `message`, heard at `at`, says of the character's walks and arrivals. A fight's walks are not the
+    /// map's: they are left out, as the cell is.
+    fn latch(&mut self, message: &Message, at: Instant) {
+        let heard = Heard { n: self.heard + 1, at };
+        let fight = self.context == Some(Context::Fight);
+        let me = self.who.as_ref().map(|who| who.id);
+        match message {
+            Message::MapMovementEvent(movement) if !fight && me == Some(movement.actor_id) => {
+                let Some(shown) = moves::shown(movement, heard, self.map_id) else {
+                    return;
+                };
+                self.moves.shown = Some(shown);
+            }
+            Message::MapMovementRefusedEvent(refused) if !fight => {
+                self.moves.refused = Some(moves::refusal(refused.x, refused.y, heard));
+            }
+            Message::MapMovementConfirmResponse(_) if !fight => self.moves.confirmed = Some(heard),
+            Message::MapMovementConfirmRequest(_) if !fight => self.moves.confirm_asked = Some(heard),
+            Message::MapMovementRequest(_) | Message::MapMovementCancelRequest(_) | Message::MapChangeRequest(_)
+                if !fight =>
+            {
+                self.moves.client_moved = Some(heard);
+            }
+            Message::MapCurrentEvent(current) => {
+                self.arrival.named = Some(Named {
+                    heard,
+                    map: current.map_id,
+                });
+            }
+            Message::MapInformationRequest(_) => self.arrival.asked = Some(heard),
+            Message::MapInformationEvent(information)
+                if me.is_some_and(|me| information.actors.iter().any(|actor| actor.id == me)) =>
+            {
+                self.arrival.placed = Some(heard);
+            }
+            _ => return,
+        }
+        self.heard = heard.n;
+    }
+
     /// A character chosen: everything is its own from now on, but the characteristics sent just before it.
     fn select(&mut self, selection: &CharacterSelectionEvent) {
         let Some(Selection::Success(success)) = &selection.result else {
@@ -245,7 +302,10 @@ impl Character {
             self.kamas,
             self.refreshed,
         ));
+        let heard = self.heard;
         *self = Self::default();
+        // The latches' rank goes on: an act started before the selection never takes an older latch for a newer.
+        self.heard = heard;
         if let Some((characteristics, life, kamas, refreshed)) = kept {
             (self.characteristics, self.life, self.kamas) = (characteristics, life, kamas);
             (self.refreshed.life, self.refreshed.kamas) = (refreshed.life, refreshed.kamas);
@@ -296,6 +356,8 @@ impl Character {
                 pods: dropped > refreshed.pods,
                 kamas: dropped > refreshed.kamas,
             },
+            moves: self.moves,
+            arrival: self.arrival,
         }
     }
 }
