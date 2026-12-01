@@ -35,14 +35,21 @@ impl Reading {
         }
     }
 
-    /// An error text while a cast asked waits for its answer refuses it; any other text is not a cast's.
-    pub(super) fn told(&mut self, text: &TextInformationEvent) {
+    /// An error text while a cast asked waits for its answer refuses it, when the fighter playing is the character
+    /// (`me`) or a summon of its; any other text is not a cast's.
+    pub(super) fn told(&mut self, text: &TextInformationEvent, me: Option<i64>) {
         if text.r#type != ERROR {
             return;
         }
         let Some((spell, cell)) = self.asked.take() else { return };
+        let Some(caster) = self.fight().playing else { return };
+        let mine = self
+            .read_mut(caster)
+            .is_some_and(|read| Some(caster) == me || (me.is_some() && read.fighter.summoner == me));
+        if !mine {
+            return;
+        }
         let fight = self.fight();
-        let Some(caster) = fight.playing else { return };
         let turn = fight.turn;
         fight.refusals.push(Refusal {
             caster,

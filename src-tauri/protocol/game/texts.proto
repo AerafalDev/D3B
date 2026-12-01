@@ -1,6 +1,6 @@
 // The server's texts (the game workstream's family, F5): declared by the fight workstream for a cast's refusal, with
-// the game workstream's agreement; F5 widens it. Names and meanings the C# version's (inferred, `main`'s
-// `texts.proto`), numbers audited on 3.7.13.17's schema.
+// the game workstream's agreement (its session, 2026-12-01); F5 widens it. Names and meanings the C# version's
+// (inferred, `main`'s `texts.proto`), numbers audited on 3.7.13.17's schema.
 syntax = "proto3";
 
 package d3b.game;

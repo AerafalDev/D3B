@@ -813,6 +813,13 @@ mod casts {
     fn every_cast_is_read_with_its_spell_cell_target_and_round() {
         let mut messages = playing(ME);
         messages.extend([cast(ME, Some(161), 320, -1), cast(-1, None, 300, 0)]);
+        if let Some(Message::GameActionFightEvent(GameActionFightEvent {
+            action: Some(Action::Cast(normal)),
+            ..
+        })) = messages.last_mut()
+        {
+            normal.critical = 0;
+        }
         let fight = view(&messages);
         assert_eq!(
             fight.casts,
@@ -830,7 +837,7 @@ mod casts {
                     spell: None,
                     cell: 300,
                     target: None,
-                    critical: true,
+                    critical: false,
                     turn: 2,
                 },
             ]
@@ -849,10 +856,32 @@ mod casts {
             turn: 2,
         };
         assert_eq!(view(&messages).refusals, [refusal]);
-        // A summon the character controls asks and is refused under its own id.
-        let mut summon = playing(-5);
-        summon.extend([ask(161, 300), text(1, 182)]);
-        assert_eq!(view(&summon).refusals[0].caster, -5);
+        // A summon of the character's asks and is refused under its own id; another fighter's turn refuses nothing.
+        let mut summon = actor(-5, 0, 301, monster(3), SEEN);
+        if let Some(stats) = summon
+            .information
+            .as_mut()
+            .and_then(|information| information.fighter.as_mut())
+            .and_then(|fighter| fighter.stats.as_mut())
+        {
+            stats.summoned = true;
+            stats.summoner_id = ME;
+        }
+        let mut summoned = placed();
+        summoned.extend([
+            shown(summon),
+            Message::FightTurnEvent(FightTurnEvent {
+                duration: 300,
+                fighter_id: -5,
+                round: 2,
+            }),
+            ask(161, 300),
+            text(1, 182),
+        ]);
+        assert_eq!(view(&summoned).refusals[0].caster, -5);
+        let mut theirs = playing(-1);
+        theirs.extend([ask(161, 300), text(1, 182)]);
+        assert_eq!(view(&theirs).refusals, []);
     }
 
     #[test]
@@ -875,8 +904,9 @@ mod casts {
 
     #[test]
     fn a_cast_asked_is_not_refused_after_its_turn_ended() {
+        // Another fighter's turn end leaves the turn playing, but no answer is owed past it.
         for end in [
-            Message::FightTurnEndEvent(FightTurnEndEvent { fighter_id: ME }),
+            Message::FightTurnEndEvent(FightTurnEndEvent { fighter_id: -1 }),
             Message::FightTurnEvent(FightTurnEvent {
                 duration: 300,
                 fighter_id: -1,

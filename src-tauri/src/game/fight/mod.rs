@@ -81,7 +81,7 @@ impl Reading {
             }
             Message::GameActionFightEvent(action) => self.act(action),
             Message::GameActionFightCastRequest(request) => self.asked(*request),
-            Message::TextInformationEvent(text) => self.told(text),
+            Message::TextInformationEvent(text) => self.told(text, me),
             Message::FightRefreshCharacterStatsEvent(refresh) => {
                 if let (Some(read), Some(stats)) = (self.read_mut(refresh.fighter_id), &refresh.stats) {
                     read.raw.refreshed(&stats.characteristics);
