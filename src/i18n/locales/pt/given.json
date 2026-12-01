@@ -1,0 +1,72 @@
+{
+  "automatic-harvest": {
+    "name": "Coleta automática",
+    "description": "Coleta o que cresce em uma zona, esvazia os pods no banco e recomeça.",
+    "variables": {
+      "zone": {
+        "name": "Zona",
+        "help": "Onde coletar."
+      },
+      "pods": {
+        "name": "Banco em",
+        "help": "A parte dos pods em que o personagem vai ao banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Onde depositar."
+      },
+      "keep": {
+        "name": "Manter",
+        "help": "O que fica na bolsa no banco."
+      }
+    }
+  },
+  "job-harvest": {
+    "name": "Coleta de profissão",
+    "description": "Coleta os recursos de uma profissão em uma zona, esvazia os pods no banco e recomeça.",
+    "variables": {
+      "job": {
+        "name": "Profissão",
+        "help": "O que ela coleta."
+      },
+      "zone": {
+        "name": "Zona",
+        "help": "Onde coletar."
+      },
+      "pods": {
+        "name": "Banco em",
+        "help": "A parte dos pods em que o personagem vai ao banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Onde depositar."
+      },
+      "keep": {
+        "name": "Manter",
+        "help": "O que fica na bolsa no banco."
+      }
+    }
+  },
+  "hunt": {
+    "name": "Caça",
+    "description": "Combate os monstros de uma zona, esvazia os pods no banco e recomeça.",
+    "variables": {
+      "zone": {
+        "name": "Zona",
+        "help": "Onde caçar."
+      },
+      "pods": {
+        "name": "Banco em",
+        "help": "A parte dos pods em que o personagem vai ao banco."
+      },
+      "bank": {
+        "name": "Banco",
+        "help": "Onde depositar."
+      },
+      "keep": {
+        "name": "Manter",
+        "help": "O que fica na bolsa no banco."
+      }
+    }
+  }
+}
