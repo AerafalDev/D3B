@@ -1200,3 +1200,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The harvest's current tier alone (D599)
 
 - [D599](decisions/d599-harvest-current-tier.md#d599-a-harvest-by-profession-may-take-only-each-professions-current-tier-and-up-its-levels-read-as-they-rise) A harvest by profession may take only each profession's current tier and up, its levels read as they rise: `HarvestSettings.CurrentTierOnly`, off by default; the tier, the highest level of the resources asked for that a profession reaches, `Base` aside; the map, the journey, the tour and the automatic place leave the outgrown ones out (2026-12-01)
+
+## The keepers' other wordings (D600)
+
+- [D600](decisions/d600-keeper-wordings.md#d600-the-extraction-knows-the-keepers-other-ways-of-entering-with-a-key-or-the-keyring-and-the-pack-of-371418-is-extracted-again) The extraction knows the keepers' other ways of entering with a key or the keyring, and the pack of 3.7.14.18 is extracted again (2026-12-01)
