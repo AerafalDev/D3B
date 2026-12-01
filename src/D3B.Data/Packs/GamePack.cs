@@ -17,9 +17,10 @@ public sealed class GamePack : IDisposable
     /// <summary>The format this version of D3B writes and reads. A pack of any other format is rejected.</summary>
     /// <remarks>
     /// It changes whenever a pack written before would be misread or lack what this version reads: a new layout, a changed
-    /// entry type, or an entry every pack must now hold, such as the texts of a new language (D554).
+    /// entry type, or an entry every pack must now hold, such as the texts of a new language (D554); and whenever an extraction
+    /// fix changes the content of a published pack, which is never replaced (D33), such as more keepers' replies (D600).
     /// </remarks>
-    public const int FormatVersion = 15;
+    public const int FormatVersion = 16;
 
     private readonly SafeFileHandle _file;
     private readonly string _path;

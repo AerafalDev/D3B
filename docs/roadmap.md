@@ -483,6 +483,11 @@ follower) on the same map, the capture of every connection on; a capture's conte
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
   before (D432). Left: seen in game.
+- **The keepers' other wordings** (D600), a user's report of 2026-11-30 (the keeper of the Cache de Kankreblath "gives an
+  error"), measured on its capture and the client's npcs table, made in the extraction: about fifteen keepers enter with a key
+  or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
+  extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
+  seen in game.
 - **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
   place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
   fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and

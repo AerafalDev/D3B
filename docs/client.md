@@ -481,8 +481,10 @@ tool never committed, and counted again by `scripts/extract.cs` as it writes the
 - **The keepers' replies.** Each reply id has a text of its own, so that no id and no text id is shared from keeper to
   keeper: "Donner la clef et entrer." is 91 reply ids on 65 NPCs, any "Donner … clef" 165 on 117, "Utiliser le trousseau de
   clefs." 117 on 96, the "Oui." of the 102 NPCs asking whether to use a key 265; the exits' "Sortir." 40 and "Sortir du
-  donjon." 9. The extraction keeps them by their French words: 167 replies giving a key, 118 using the keyring, 301 keepers'
-  "Oui.", and 399 exits reading "Sortir" or "Quitter", with Château Ensablé's and the Bworks' own measured. No table places an
+  donjon." 9. About fifteen keepers word it otherwise, such as the Cache de Kankreblath's "Utiliser la clef et monter." and
+  "Montrer le trousseau de clefs." (D600). The extraction keeps them by their French words: 182 replies giving a key, 126
+  using the keyring, 301 keepers' "Oui.", and 399 exits reading "Sortir" or "Quitter", with Château Ensablé's and the Bworks'
+  own measured. No table places an
   NPC on a map: the server shows them with it.
 
 ### Fights' tables
