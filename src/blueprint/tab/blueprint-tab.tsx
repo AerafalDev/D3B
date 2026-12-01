@@ -18,6 +18,7 @@ import type { EditorParams } from "@/shell/parts/editor-store.ts";
 import { useBlueprintView } from "./blueprint-view.ts";
 import { InPlace } from "./in-place.tsx";
 import { blueprintName, openBlueprint } from "./open-blueprint.ts";
+import { PlayOn } from "./play-on.tsx";
 
 // React Flow is heavy: the graph is loaded the first time a blueprint is opened.
 const BlueprintGraph = lazy(() =>
@@ -184,6 +185,7 @@ export function BlueprintTab({ api, params }: IDockviewPanelProps<BlueprintParam
               )}
             </p>
           </div>
+          <PlayOn blueprint={blueprint} />
           <button
             type="button"
             disabled={duplicating}

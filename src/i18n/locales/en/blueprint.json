@@ -208,5 +208,17 @@
     "end": "Variable dropped.",
     "cancel": "Drag cancelled.",
     "instructions": "Drag a variable onto the graph with the mouse; the graph’s picker also reads and writes it by keyboard."
+  },
+  "playOn": {
+    "label": "Play on…",
+    "problems_one": "{{count}} problem to fix first",
+    "problems_other": "{{count}} problems to fix first",
+    "none": "No character played yet",
+    "level": "lvl {{level}}",
+    "offline": "offline",
+    "runs": "runs {{blueprint}}",
+    "switched": "{{name}} stops {{from}} and plays {{to}}.",
+    "paused": "paused on {{blueprint}}",
+    "notStopped": "{{name}}'s run did not stop in time: nothing else changed."
   }
 }

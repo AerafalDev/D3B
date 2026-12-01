@@ -208,5 +208,17 @@
     "end": "Variable abgelegt.",
     "cancel": "Ziehen abgebrochen.",
     "instructions": "Zieh eine Variable mit der Maus auf den Graphen; die Auswahl des Graphen liest und schreibt sie auch per Tastatur."
+  },
+  "playOn": {
+    "label": "Spielen auf…",
+    "problems_one": "Zuerst {{count}} Problem beheben",
+    "problems_other": "Zuerst {{count}} Probleme beheben",
+    "none": "Noch kein Charakter gespielt",
+    "level": "Lvl. {{level}}",
+    "offline": "offline",
+    "runs": "startet {{blueprint}}",
+    "switched": "{{name}} stoppt {{from}} und startet {{to}}.",
+    "paused": "pausiert bei {{blueprint}}",
+    "notStopped": "Der Lauf von {{name}} hat nicht rechtzeitig gestoppt: sonst hat sich nichts geändert."
   }
 }

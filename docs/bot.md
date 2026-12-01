@@ -1209,6 +1209,10 @@ The shell's parts (`docs/shell.md`); no information is shown twice:
   its name (« valeur de Récolte automatique »), none while the blueprint leaves it to choose; a test holds a block to 3 settings shown and D3B's blueprints to
   6. An offline character's tab holds the same, editable. From step 4: one line saying what it does now (its step, on what, since when), a tick on
   the Pods gauge at the current step's target, and Play, Pause and Stop as the tab's editor actions.
+- **Jouer sur…** in a blueprint's header (E6, the owner, 2026-12-01): a menu of the characters played, those in the
+  game first with what they run, the others greyed; choosing one stops its run under way, switches it to this
+  blueprint (its block settings kept) and plays it from On start, a notification saying what it left. A blueprint
+  with problems greys the button, its hover saying how many to fix.
 - **Library** view: "Given by D3B", then "Mine"; a row opens the blueprint's editor. A row is its name alone, its
   description or what a copy is based on in its hover, an amber mark with how many problems it has; a right-click
   offers Duplicate and Export…, and on mine Rename (F2 too), its name edited in its row, Enter or leaving saving and

@@ -119,3 +119,10 @@ Récolte automatique: Zone first, then « BANQUE » above Banque à, Banque and 
 Chasse: the same block, its values kept; (3) a screen reader names the group « Banque »; (4) back on Récolte
 automatique, Banque à, Banque and Garder greyed, « valeur de Récolte automatique » beside their names, the Zone none; set Banque à to 70: its source
 goes and its reset comes; (5) choose « Aucun blueprint », then Chasse: 70 is still there (the block's settings kept, #565).
+
+## Play on a character from the editor (E6)
+
+**« Jouer sur… »** ([bot.md](../bot.md#in-the-app)), on Windows x64, two characters in the game: (1) open Chasse:
+« Jouer sur… » lists them first, with what they run, a closed client greyed; (2) choose one running Récolte
+automatique: it stops, switches to Chasse, its bank settings kept, and starts; a notification says « … arrête Récolte
+automatique et lance Chasse »; (3) in a copy of mine with a problem, the button is greyed, its hover saying how many.

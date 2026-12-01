@@ -208,5 +208,17 @@
     "end": "Variable lâchée.",
     "cancel": "Glisser annulé.",
     "instructions": "Glisse une variable sur le graphe à la souris ; le sélecteur du graphe la lit et l’écrit aussi au clavier."
+  },
+  "playOn": {
+    "label": "Jouer sur…",
+    "problems_one": "{{count}} problème à corriger d'abord",
+    "problems_other": "{{count}} problèmes à corriger d'abord",
+    "none": "Aucun personnage joué pour l'instant",
+    "level": "niv. {{level}}",
+    "offline": "hors ligne",
+    "runs": "lance {{blueprint}}",
+    "switched": "{{name}} arrête {{from}} et lance {{to}}.",
+    "paused": "en pause sur {{blueprint}}",
+    "notStopped": "{{name}} : le lancement ne s'est pas arrêté à temps, rien d'autre n'a changé."
   }
 }

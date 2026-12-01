@@ -208,5 +208,17 @@
     "end": "Variable soltada.",
     "cancel": "Arrastre cancelado.",
     "instructions": "Arrastra una variable al grafo con el ratón; el selector del grafo también la lee y la escribe con el teclado."
+  },
+  "playOn": {
+    "label": "Jugar en…",
+    "problems_one": "{{count}} problema que corregir antes",
+    "problems_other": "{{count}} problemas que corregir antes",
+    "none": "Ningún personaje jugado todavía",
+    "level": "nv. {{level}}",
+    "offline": "desconectado",
+    "runs": "ejecuta {{blueprint}}",
+    "switched": "{{name}} detiene {{from}} e inicia {{to}}.",
+    "paused": "en pausa en {{blueprint}}",
+    "notStopped": "La ejecución de {{name}} no se detuvo a tiempo: nada más cambió."
   }
 }
