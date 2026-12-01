@@ -147,7 +147,7 @@
     "back": "Volver a {{step}}.",
     "on": "Seguir con {{step}}.",
     "to": "{{pin}} → {{step}}",
-    "nowhere": "nada",
+    "nowhere": "ninguna parte",
     "branchOf": "Si {{pin}}:",
     "outTo": "{{pin}}: ir a {{step}}.",
     "afterLoop": "Después (completado): ir a {{step}}.",
@@ -182,8 +182,8 @@
     }
   },
   "refused": {
-    "sameNode": "Un enlace une dos nodos.",
-    "wrongWay": "Un enlace va de una salida a una entrada.",
+    "sameNode": "Un cable une dos nodos.",
+    "wrongWay": "Un cable va de una salida a una entrada.",
     "otherType": "Esta entrada no admite lo que lleva la salida."
   },
   "notSaved": "El cambio no se ha guardado: {{reason}}",

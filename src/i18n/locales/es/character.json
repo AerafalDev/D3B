@@ -39,8 +39,8 @@
   "forgotten": "Este personaje se ha olvidado.",
   "lastSeen": "Visto por última vez {{when}}.",
   "lastSeenAt": "Visto por última vez {{when}}, en {{where}} ({{x}}, {{y}}).",
-  "today": "hoy a las {{time}}",
-  "yesterday": "ayer a las {{time}}",
-  "onDate": "el {{date}} a las {{time}}",
+  "today": "hoy, {{time}}",
+  "yesterday": "ayer, {{time}}",
+  "onDate": "el {{date}}, {{time}}",
   "lastSeenIn": "Visto por última vez {{when}}, en {{where}}."
 }

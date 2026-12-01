@@ -39,7 +39,7 @@
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "minutesSeconds": "{{minutes}} min {{seconds}} s",
-    "none": "por elegir",
+    "none": "sin elegir",
     "yes": "Sí",
     "nearestBank": "Más cercano",
     "bankOn": "Del mapa {{map}}",
