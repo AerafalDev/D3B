@@ -798,9 +798,9 @@ comes from an audit of 2026-11-23 comparing `next` with `main`'s C# bot, the pro
 - **A choice** is a type whose named options live on its variable ("after a lost fight": resume once healed, pause,
   stop), listed in the variable's editor; a setting of it is a list of its options, a Switch on it takes them as
   cases, and `=` compares two. D3B's fixed choices (the resources' order, the challenges' bonus) are the same type.
-- **Banking** stays per character: D3B's eight blueprints name their bank settings with the same ids (`bank`,
-  `pods_threshold`, `items_kept`, `use_zaaps`), so a character switching blueprint keeps them by the carrying rule,
-  set once (the C# version made them general, its D405; no setting outside a blueprint here).
+- **Banking** stays per character: D3B's blueprints hold the bank block (ADR 0060), whose settings keep their ids
+  (`pods`, `bank`, `keep`, and `use_zaaps` with travel), so a character switching blueprint keeps them, set once (the
+  C# version made them general, its D405; no setting outside a blueprint here).
 - **Other players**: a whisper received is a notification in the app and a line in the History, never an event of
   the graph; a player arriving on the map stays out. Nothing answers or flees.
 - **Forced defaults outside fights**: an invitation (party, exchange, duel, guild) is an event, "Invitation
@@ -1039,7 +1039,7 @@ it another way (why said), or **never**, with the never-list's reason. The scrip
 | Lua | Blueprint | Slice |
 | --- | --- | --- |
 | `move()`, called each turn, its route of steps "on map X, do Y" | On start, then Follow a route (resumed from the map the character is on) or Harvest until on a zone | v1, (21) |
-| `bank()`, called past the pods' threshold; `PODS_THRESHOLD` | Pods above X % (or Harvest until's pods), then Go to the bank and Deposit all but; the setting `pods_threshold` | v1, 4·Play (R9), 5·Récolte |
+| `bank()`, called past the pods' threshold; `PODS_THRESHOLD` | Pods above X % (or Harvest until's pods), then Go to the bank and Deposit all but; the setting `pods` | v1, 4·Play (R9), 5·Récolte |
 | `phenix()`, the respawn | Died, or a fight ended lost ("after a lost fight") | (26), 5·Récolte |
 | `onLoad()`, the preamble | On start's first nodes; Do N times of 1 | v1, v2.3 |
 | `prefightManagement(myCells, enemyCells)`; `fightManagement()` | Placement; On my turn, in a fight blueprint, overriding the class's fight profile | 6·Combat |
@@ -1123,7 +1123,7 @@ it another way (why said), or **never**, with the never-list's reason. The scrip
 | `getAllItems`, `getItemsQuantity`, `getCategory`, `getExisting` | Withdraw, with a quantity of an item or a list of them | 5·Récolte |
 | `putKamas`, `getKamas`, `storageKamas`, `storageItems` | Deposit or withdraw kamas; the bank's content | 5·Récolte |
 | `character.havreSacChest()`; `house.openChest`, `useChest` | Deposit to the haven bag's chest; houses | 5·Récolte, on demand |
-| `config.setBankThreshold` | The setting `pods_threshold` | 5·Récolte |
+| `config.setBankThreshold` | The setting `pods` | 5·Récolte |
 | `putItemsKeeping`'s and `placeTeam`'s `delayMin/delayMax` | **never**: random pauses pass for a player | never |
 | `fight.*` (turn, me, fighters, spells, cells, marks, challenges, placement, `abandon`, `playTurn`, the action log) | The fight's queries and actions; Leave the fight; the fight profile | 6·Combat |
 | `fightSlave.*` (controlled summons) | **gap**: a summon's own turn under On my turn (step 6's design) | 6·Combat |
