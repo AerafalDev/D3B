@@ -1,11 +1,10 @@
-import { ChevronDown, Crosshair, MapPin, MapPinOff } from "lucide-react";
+import { Crosshair, MapPin, MapPinOff } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openWorld } from "@/atlas/open-world.ts";
 import { findSubArea, useWorld } from "@/atlas/world-store.ts";
 import { folded, worldTree } from "@/atlas/world-tree.ts";
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command.tsx";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
+import { Picker, type PickerGroup } from "@/components/picker/picker.tsx";
 import { named } from "@/lib/names.ts";
 import { useZones } from "@/zone/zones-store.ts";
 
@@ -21,15 +20,14 @@ interface ZoneFieldProps {
 }
 
 /**
- * A Zone setting (the owner's mock-up 12, 2026-11-15): the zone chosen with its area and level; a click unfolds a list
- * under it, searched as the World view, my zones first by name, then the game's sub-areas by
- * area and level, the arrows and Enter choosing; its target, or the list's last line, chooses on the World tab's map.
+ * A Zone setting (the owner's mock-up 12, 2026-11-15), in the one picker (U4): the zone chosen with its area and level;
+ * the list, searched as the World view, holds my zones first by name, then the game's sub-areas by area and level; its
+ * target, or the list's last line, chooses on the World tab's map.
  */
 export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
   const { t, i18n } = useTranslation();
   const read = useWorld((store) => store.read);
   const load = useWorld((store) => store.load);
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const zones = useZones((store) => store.zones);
   const zonesLoaded = useZones((store) => store.loaded);
@@ -57,112 +55,82 @@ export function ZoneField({ value, onChange, who }: ZoneFieldProps) {
     latest.current = onChange;
   }, [onChange]);
 
-  const choose = (chosen: ZoneValue) => {
-    setOpen(false);
-    setQuery("");
-    onChange(chosen);
-  };
   const chooseOnMap = () => {
-    setOpen(false);
     useWorld.getState().startChoosing(who, (subArea) => latest.current({ sub_area: subArea }));
     openWorld();
   };
 
+  const groups: PickerGroup[] = [
+    {
+      key: "mine",
+      heading: t("zone.mine"),
+      empty: zonesLoaded && zones.length === 0 && (
+        <p className="text-text-faint px-2 pb-1 text-xs">{t("zone.noneField")}</p>
+      ),
+      options: mine.map((zone) => ({
+        key: `zone:${zone.id}`,
+        label: zone.name,
+        icon: <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-amber" />,
+        detail: t("world.maps", { count: zone.maps.length }),
+        onSelect: () => onChange({ zone: zone.id }),
+      })),
+    },
+    ...tree.map((area) => ({
+      key: `area:${area.id}`,
+      heading: area.name,
+      options: area.subAreas.map((subArea) => ({
+        key: String(subArea.id),
+        label: subArea.name,
+        icon: subArea.drawn ? (
+          <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal" />
+        ) : (
+          <MapPinOff aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-faint" />
+        ),
+        detail: t("world.level", { level: subArea.level }),
+        onSelect: () => onChange({ sub_area: subArea.id }),
+      })),
+    })),
+    {
+      key: "map",
+      options: [
+        {
+          key: "map",
+          label: t("zone.onMap"),
+          icon: <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />,
+          onSelect: chooseOnMap,
+        },
+      ],
+    },
+  ];
+  const notice =
+    read?.state === "failed"
+      ? t("world.noData", { reason: read.error.reason })
+      : tree.length === 0 && query.trim() !== ""
+        ? t("world.nothingFound")
+        : undefined;
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
-        <div className="focus-within:border-focus border-input bg-bar flex h-7.5 items-center gap-1 rounded border pr-1 text-xs">
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              role="combobox"
-              aria-label={t("zone.label")}
-              aria-expanded={open}
-              className="flex h-full min-w-0 flex-1 items-center gap-1.5 pl-2 text-left outline-0"
-            >
-              <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal shrink-0" />
-              <ZoneText value={value} />
-              <ChevronDown
-                aria-hidden="true"
-                size={14}
-                strokeWidth={1.5}
-                className="text-text-muted ml-auto shrink-0"
-              />
-            </button>
-          </PopoverTrigger>
-          <button
-            type="button"
-            aria-label={t("zone.onMap")}
-            title={t("zone.onMap")}
-            onClick={chooseOnMap}
-            className="text-text-muted hover:bg-hover focus-visible:outline-focus flex size-6 shrink-0 items-center justify-center rounded hover:text-white focus-visible:outline-1"
-          >
-            <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-      </PopoverAnchor>
-      <PopoverContent align="start" className="w-(--radix-popper-anchor-width) p-1">
-        <Command shouldFilter={false} label={t("zone.search")}>
-          <CommandInput placeholder={t("zone.search")} value={query} onValueChange={setQuery} />
-          <CommandList className="max-h-75">
-            <CommandGroup heading={t("zone.mine")}>
-              {zonesLoaded && zones.length === 0 && (
-                <p className="text-text-faint px-2 pb-1 text-xs">{t("zone.noneField")}</p>
-              )}
-              {mine.map((zone) => (
-                <CommandItem
-                  key={zone.id}
-                  value={`zone:${zone.id}`}
-                  onSelect={() => choose({ zone: zone.id })}
-                  className="data-selected:bg-active h-6 text-xs"
-                >
-                  <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-amber" />
-                  {zone.name}
-                  <span className="text-text-faint text-small ml-auto">
-                    {t("world.maps", { count: zone.maps.length })}
-                  </span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-            {read?.state === "failed" && (
-              <p className="text-text-muted px-2 py-1 text-xs">{t("world.noData", { reason: read.error.reason })}</p>
-            )}
-            {tree.length === 0 && query.trim() !== "" && (
-              <p className="text-text-muted px-2 py-1 text-xs">{t("world.nothingFound")}</p>
-            )}
-            {tree.map((area) => (
-              <CommandGroup key={area.id} heading={area.name}>
-                {area.subAreas.map((subArea) => (
-                  <CommandItem
-                    key={subArea.id}
-                    value={String(subArea.id)}
-                    onSelect={() => choose({ sub_area: subArea.id })}
-                    className="data-selected:bg-active h-6 text-xs"
-                  >
-                    {subArea.drawn ? (
-                      <MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal" />
-                    ) : (
-                      <MapPinOff aria-hidden="true" size={14} strokeWidth={1.5} className="text-text-faint" />
-                    )}
-                    {subArea.name}
-                    <span className="text-text-faint text-small ml-auto">
-                      {t("world.level", { level: subArea.level })}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ))}
-            <CommandGroup>
-              <CommandItem value="map" onSelect={chooseOnMap} className="data-selected:bg-active h-6 text-xs">
-                <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
-                {t("zone.onMap")}
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-          <p className="text-text-faint border-line text-small border-t px-2 pt-1 text-right">{t("zone.keys")}</p>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <Picker
+      label={t("zone.label")}
+      chosen={<ZoneText value={value} />}
+      icon={<MapPin aria-hidden="true" size={14} strokeWidth={1.5} className="text-teal shrink-0" />}
+      search={t("zone.search")}
+      query={query}
+      onQuery={setQuery}
+      groups={groups}
+      notice={notice}
+      aside={
+        <button
+          type="button"
+          aria-label={t("zone.onMap")}
+          title={t("zone.onMap")}
+          onClick={chooseOnMap}
+          className="text-text-muted hover:bg-hover focus-visible:outline-focus flex size-6 shrink-0 items-center justify-center rounded hover:text-white focus-visible:outline-1"
+        >
+          <Crosshair aria-hidden="true" size={14} strokeWidth={1.5} />
+        </button>
+      }
+    />
   );
 }
 
