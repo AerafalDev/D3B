@@ -1200,7 +1200,10 @@ The shell's parts (`docs/shell.md`); no information is shown twice:
   left and reset by a button saying the blueprint's value; a Zone by `ZoneField`, a number or percentage in a field
   within its bounds (one out of them marked and put back), a yes or no by a switch, a text by a line, a profession by
   the game's harvesting professions with their icons; a bank and items say their value, tagged "étape 5", until the
-  step that uses them brings their editors. An offline character's tab holds the same, editable. From step 4: one line saying what it does now (its step, on what, since when), a tick on
+  step that uses them brings their editors. The settings come in groups (ADR 0060): the blueprint's own, then each
+  block it holds under its name; a block's advanced settings are folded under « Avancé (n) », unfolded while one holds
+  the character's own value and left unfolded after; a test holds a block to 3 settings shown and D3B's blueprints to
+  6. An offline character's tab holds the same, editable. From step 4: one line saying what it does now (its step, on what, since when), a tick on
   the Pods gauge at the current step's target, and Play, Pause and Stop as the tab's editor actions.
 - **Library** view: "Given by D3B", then "Mine"; a row opens the blueprint's editor. A row is its name alone, its
   description or what a copy is based on in its hover, an amber mark with how many problems it has; a right-click

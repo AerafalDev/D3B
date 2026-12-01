@@ -1,4 +1,5 @@
-import { ArrowUpRight, RotateCcw, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, RotateCcw, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VariableView_Serialize as VariableView } from "@/bindings.ts";
@@ -9,6 +10,7 @@ import { type PlayedCharacter, usePlayed } from "@/characters/played/played-stor
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { SettingEditor } from "@/values/editors/setting-editor.tsx";
 import { shapedText } from "@/values/value-text.ts";
+import { type SettingGroup, settingGroups } from "./setting-groups.ts";
 
 /** The list's value for "no blueprint": no blueprint's id holds a space. */
 const NONE = " none";
@@ -23,7 +25,8 @@ interface CharacterSettingsProps {
  * prototype's layout, the owner's choices of 2026-11-16): the blueprint in a list, none at first, an arrow opening it;
  * then each variable it sets per character, the character's own value marked by a bar and reset in one click. Above
  * them, until the player closes it, a notice of the values a new version of D3B's blueprint could not keep (the
- * owner, 2026-11-16).
+ * owner, 2026-11-16). The settings come in groups (ADR 0060): the blueprint's own, then each block under its name, its
+ * advanced settings folded under « Avancé » until one holds a value of the character's own.
  */
 export function CharacterSettings({ characterKey }: CharacterSettingsProps) {
   const { t } = useTranslation();
@@ -83,12 +86,59 @@ export function CharacterSettings({ characterKey }: CharacterSettingsProps) {
       {blueprint !== undefined && character.dropped.length > 0 && (
         <Dropped blueprint={blueprint} dropped={character.dropped} onClose={() => void dismissDropped(character)} />
       )}
-      {blueprint?.variables
-        .filter((variable) => variable.perCharacter)
-        .map((variable) => (
-          <SettingRow key={variable.id} character={character} blueprint={blueprint} variable={variable} />
+      {blueprint !== undefined &&
+        settingGroups(blueprint.variables).map((group) => (
+          <Group key={group.block ?? ""} group={group} character={character} blueprint={blueprint} />
         ))}
     </section>
+  );
+}
+
+interface GroupProps {
+  group: SettingGroup;
+  character: PlayedCharacter;
+  blueprint: BlueprintSummary;
+}
+
+/** A group of settings: a block's name above its rows, and its advanced ones folded while all hold the default. */
+function Group({ group, character, blueprint }: GroupProps) {
+  const { t } = useTranslation();
+  const differs = group.advanced.some((variable) => character.settings[variable.id] !== undefined);
+  // Unfolded while a value differs, and left so once it no longer does, so that a reset never folds the row it was in.
+  const [open, setOpen] = useState(differs);
+  useEffect(() => {
+    if (differs) {
+      setOpen(true);
+    }
+  }, [differs]);
+  const shown = open || differs;
+  const row = (variable: VariableView) => (
+    <SettingRow key={variable.id} character={character} blueprint={blueprint} variable={variable} />
+  );
+  return (
+    // A fieldset, so that its legend names the block's group for a screen reader.
+    <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
+      {group.block !== null && (
+        <legend className="text-text-faint text-small tracking-label mb-3 p-0 font-semibold uppercase">
+          {t(`blocks.${group.block}.name` as never)}
+        </legend>
+      )}
+      {group.visible.map(row)}
+      {group.advanced.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={shown}
+          // Still reached by the keyboard and read, while a value of its own holds it open.
+          aria-disabled={differs}
+          onClick={() => !differs && setOpen(!open)}
+          className="text-text-muted hover:text-text focus-visible:outline-focus flex items-center gap-1 self-start rounded text-xs focus-visible:outline-1 disabled:opacity-60"
+        >
+          <ChevronRight aria-hidden="true" size={14} strokeWidth={1.5} className={shown ? "rotate-90" : undefined} />
+          {t("settings.advanced", { count: group.advanced.length })}
+        </button>
+      )}
+      {shown && group.advanced.map(row)}
+    </fieldset>
   );
 }
 

@@ -147,6 +147,28 @@ mod tests {
         assert_eq!(reused(&retired, &["zone", "pods"]), ["pods"]);
     }
 
+    /// The settings a block shows unfolded, the others under « Avancé » (ADR 0060, the owner, 2026-12-01).
+    const VISIBLE_PER_BLOCK: usize = 3;
+    /// The settings a blueprint shows unfolded in a character's tab, its own and its blocks' together.
+    const VISIBLE_PER_BLUEPRINT: usize = 6;
+
+    #[test]
+    fn a_block_shows_at_most_its_budget_and_a_given_blueprint_at_most_its_own() {
+        for block in BLOCKS {
+            let visible = block.settings.iter().filter(|setting| !setting.advanced).count();
+            assert!(visible <= VISIBLE_PER_BLOCK, "{}: {visible} shown", block.id);
+        }
+        for blueprint in given().unwrap_or_else(|error| panic!("{error}")) {
+            let visible = blueprint
+                .variables
+                .iter()
+                .filter(|variable| variable.per_character)
+                .filter(|variable| held_in(&blueprint.variables, variable).is_none_or(|(_, setting)| !setting.advanced))
+                .count();
+            assert!(visible <= VISIBLE_PER_BLUEPRINT, "{}: {visible} shown", blueprint.id.0);
+        }
+    }
+
     #[test]
     fn a_setting_id_names_one_setting_across_every_block() {
         let ids: Vec<_> = BLOCKS
