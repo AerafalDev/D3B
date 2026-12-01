@@ -1,125 +1,165 @@
 {
   "build": "3.7.14.18",
-  "connections": 243,
-  "frames": 12152831,
+  "connections": 142,
+  "frames": 9073908,
   "messages": {
     "CharacterLevelUpEvent": {
-      "understood": 582,
+      "understood": 219,
       "read": 0,
       "notTrusted": 0
     },
     "CharacterSelectionEvent": {
       "understood": 0,
-      "read": 226,
+      "read": 130,
       "notTrusted": 0
     },
     "CharacterStatsEvent": {
       "understood": 0,
-      "read": 29272,
+      "read": 10800,
       "notTrusted": 0
     },
     "ContextCreationEvent": {
-      "understood": 17733,
+      "understood": 6579,
       "read": 0,
       "notTrusted": 0
     },
     "ContextDestroyEvent": {
-      "understood": 17733,
+      "understood": 6579,
       "read": 0,
       "notTrusted": 0
     },
     "FightEndEvent": {
       "understood": 0,
-      "read": 8751,
+      "read": 3221,
       "notTrusted": 0
     },
     "InteractiveElementUpdatedEvent": {
-      "understood": 37012,
-      "read": 39787,
+      "understood": 100497,
+      "read": 104945,
+      "notTrusted": 0
+    },
+    "InventoryContentEvent": {
+      "understood": 6,
+      "read": 357,
       "notTrusted": 0
     },
     "InventoryWeightEvent": {
-      "understood": 88314,
+      "understood": 115529,
       "read": 0,
       "notTrusted": 0
     },
     "KamasUpdateEvent": {
-      "understood": 1055,
+      "understood": 6061,
       "read": 0,
       "notTrusted": 0
     },
     "LifeRegenEndEvent": {
-      "understood": 8844,
+      "understood": 3249,
       "read": 0,
       "notTrusted": 0
     },
     "LifeRegenStartEvent": {
-      "understood": 9061,
+      "understood": 3371,
       "read": 0,
       "notTrusted": 0
     },
     "MapActorRemovedEvent": {
-      "understood": 87280,
+      "understood": 37477,
       "read": 0,
       "notTrusted": 0
     },
     "MapActorShownEvent": {
       "understood": 0,
-      "read": 122313,
+      "read": 42070,
       "notTrusted": 0
     },
     "MapChangeRequest": {
-      "understood": 3575,
+      "understood": 5123,
       "read": 0,
       "notTrusted": 0
     },
     "MapCurrentEvent": {
-      "understood": 104054,
+      "understood": 186345,
       "read": 0,
       "notTrusted": 0
     },
     "MapInformationEvent": {
       "understood": 0,
-      "read": 95929,
+      "read": 183955,
       "notTrusted": 0
     },
     "MapInformationRequest": {
-      "understood": 104051,
+      "understood": 186341,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementCancelRequest": {
-      "understood": 66,
+      "understood": 112,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementConfirmRequest": {
-      "understood": 120840,
+      "understood": 272433,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementConfirmResponse": {
-      "understood": 120840,
+      "understood": 272433,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementEvent": {
       "understood": 0,
-      "read": 372109,
+      "read": 457039,
       "notTrusted": 0
     },
     "MapMovementRefusedEvent": {
-      "understood": 1584,
+      "understood": 1434,
       "read": 0,
       "notTrusted": 0
     },
     "MapMovementRequest": {
-      "understood": 8599,
+      "understood": 16020,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ObjectAddedEvent": {
+      "understood": 6043,
+      "read": 3629,
+      "notTrusted": 0
+    },
+    "ObjectDeletedEvent": {
+      "understood": 5686,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ObjectMovementEvent": {
+      "understood": 216,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ObjectObtainedEvent": {
+      "understood": 85055,
+      "read": 0,
+      "notTrusted": 0
+    },
+    "ObjectQuantityEvent": {
+      "understood": 101380,
+      "read": 1081,
+      "notTrusted": 0
+    },
+    "ObjectsAddedEvent": {
+      "understood": 160,
+      "read": 97,
+      "notTrusted": 0
+    },
+    "ObjectsDeletedEvent": {
+      "understood": 766,
       "read": 0,
       "notTrusted": 0
     },
     "StatedElementUpdatedEvent": {
-      "understood": 76571,
+      "understood": 205273,
       "read": 0,
       "notTrusted": 0
     }

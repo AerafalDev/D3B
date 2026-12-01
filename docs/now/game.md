@@ -22,6 +22,7 @@ F2 (the bot's frames), F3 (the requests), F8 and F9 (the paths) done, and the re
   and arrivals latched (`game::moves`), G2 the client's reflexes and the calm gate in `Running`, G3 the fake game on a
   real `Character` with the client's echoes, G4 the walk (`game::act::walk`), G5 the exits and the map change
   (`game::act::change_map`), all ready.
+- F4, reading the families, one PR each on the same stack: the inventory (`game::inventory`, ready), then the jobs.
 - The real walk and map change first, so that the bot leaves the fake game early (the owner, 2026-11-30), with the
   client's reflexes and their gate, a walk's outcome on the server's last word ([lessons.md](../lessons.md#game)), and
   the fake game scripting the client's echoes; then F4 to F7, each family with its acts (use, dialog, storage, exchange, zaap,

@@ -1,0 +1,74 @@
+// The character's inventory: its stacks of objects, which the server sends on entering the game, then each change
+// (step 4's F4). Readable names and meanings are the C# version's (inferred, `main:src/D3B.Protocol/Game/inventory.proto`,
+// its decisions D221 and D565); field numbers and kinds were checked by hand against 3.7.13.17's schema, which the pins'
+// audit test checks. A message marked partial declares only the fields D3B reads.
+syntax = "proto3";
+
+package d3b.game;
+
+// Every stack the character carries, and its kamas, sent on entering the game. Partial: its field 1, a list of the
+// same shape, is empty in all 363 of the owner's captures of 3.7.14.18.
+message InventoryContentEvent {
+  repeated InventoryObject objects = 2;
+  int64 kamas = 4;
+}
+
+// A stack of objects, where it is. Partial.
+message InventoryObject {
+  ObjectItem item = 1;
+  // Where the stack is: 63 for a stack not worn; a worn one at another position, one of each.
+  int32 position = 4;
+}
+
+// A stack of objects, as the inventory, the bank and the guild's chest hold it. Partial.
+message ObjectItem {
+  int32 quantity = 3;
+  // The item's id in the game data's items.
+  int32 item_id = 4;
+  // The stack's own id, which the requests moving it name.
+  int32 uid = 5;
+}
+
+// A new stack in the inventory, as a harvest gives one. Partial.
+message ObjectAddedEvent {
+  InventoryObject object = 2;
+}
+
+// New stacks in the inventory, as a list taken out of the bank gives them.
+message ObjectsAddedEvent {
+  repeated InventoryObject objects = 1;
+}
+
+// A stack of the inventory has a new quantity, as a harvest adding to it gives. Partial.
+message ObjectQuantityEvent {
+  ObjectQuantity object = 3;
+}
+
+// A stack's new quantity. Partial.
+message ObjectQuantity {
+  int32 quantity = 1;
+  int32 uid = 3;
+}
+
+// Stacks gone from the inventory, as when they are put in the bank.
+message ObjectsDeletedEvent {
+  repeated int32 uids = 1;
+}
+
+// A stack gone from the inventory, alone: the last object of a stack used.
+message ObjectDeletedEvent {
+  int32 uid = 1;
+}
+
+// A stack worn, or taken off to 63, at a new position (`main` D221). Partial.
+message ObjectMovementEvent {
+  int32 uid = 1;
+  int32 position = 3;
+}
+
+// What the character obtained, as a harvest's resources, sent with the inventory's change. Partial.
+message ObjectObtainedEvent {
+  int32 quantity = 2;
+  // The item's id in the game data's items.
+  int32 item_id = 3;
+}

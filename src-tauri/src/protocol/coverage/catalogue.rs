@@ -124,6 +124,7 @@ pub(super) const CATALOGUE: &[Family] = &[
         messages: &[
             m("InventoryContentEvent", &["inventory.list", "inventory.count"]),
             m("ObjectAddedEvent", &["inventory.list", "inventory.countItem"]),
+            m("ObjectsAddedEvent", &["inventory.list"]),
             m("ObjectQuantityEvent", &["inventory.countItem"]),
             m("ObjectDeletedEvent", &["inventory.list"]),
             m("ObjectsDeletedEvent", &["inventory.list"]),

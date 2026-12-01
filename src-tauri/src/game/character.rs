@@ -5,6 +5,7 @@ use std::time::Instant;
 
 use super::around::{Around, on_the_map};
 use super::fight::Reading;
+use super::inventory::Inventory;
 use super::life::{Characteristics, Life, LifeNow};
 use super::moves::{self, Arrival, Heard, Moves, Named};
 use crate::protocol::Message;
@@ -75,6 +76,7 @@ pub(crate) struct Stale {
     pub life: bool,
     pub pods: bool,
     pub kamas: bool,
+    pub inventory: bool,
 }
 
 /// The character as the app shows it at one moment.
@@ -98,6 +100,8 @@ pub(crate) struct View {
     pub moves: Moves,
     /// What the game said last of the character's arrivals on a map.
     pub arrival: Arrival,
+    /// Its stacks, once entering the game listed them.
+    pub inventory: Option<Inventory>,
 }
 
 /// The protocol's dropped count when each part was last refreshed.
@@ -107,6 +111,7 @@ struct Refreshed {
     life: u64,
     pods: u64,
     kamas: u64,
+    inventory: u64,
 }
 
 /// The state of one character, fed each decoded message of its connection.
@@ -130,6 +135,7 @@ pub(crate) struct Character {
     arrival: Arrival,
     /// How many latches of [`Moves`] and [`Arrival`] were written on this connection, the rank of the next.
     heard: u64,
+    inventory: Option<Inventory>,
 }
 
 impl Character {
@@ -176,13 +182,7 @@ impl Character {
                 self.refreshed.kamas = dropped;
             }
             Message::ContextCreationEvent(created) => match GameContext::try_from(created.context) {
-                Ok(GameContext::Fight) => {
-                    self.context = Some(Context::Fight);
-                    self.cell = None;
-                    // The fight's positions are `fight`'s: what was around is no longer there.
-                    self.around = Around::default();
-                    self.life.stop(at);
-                }
+                Ok(GameContext::Fight) => self.fight_started(at),
                 Ok(GameContext::Roleplay) => self.context = Some(Context::Roleplay),
                 // A context this build's enum lacks: neither is claimed.
                 Err(_) => self.context = None,
@@ -235,6 +235,7 @@ impl Character {
             }
             Message::MapActorRemovedEvent(removed) => self.around.removed(removed.actor_id),
             Message::FightEndEvent(end) => self.ended(end),
+            message if self.inventory_message(message, dropped) => {}
             Message::InteractiveElementUpdatedEvent(updated) if self.context != Some(Context::Fight) => {
                 if let Some(element) = &updated.element {
                     self.around.interactive(element);
@@ -246,6 +247,49 @@ impl Character {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Changes the inventory, once listed: a change before the list has nothing to change (the list holds it).
+    /// Reads `message` if it is one of the inventory's, read while the connection had dropped `dropped` frames.
+    fn inventory_message(&mut self, message: &Message, dropped: u64) -> bool {
+        match message {
+            // The list on entering the game, with the kamas (inferred, the C# version's `inventory.proto`).
+            Message::InventoryContentEvent(content) => {
+                self.inventory = Some(Inventory::of(&content.objects));
+                self.kamas = Some(content.kamas);
+                self.refreshed.inventory = dropped;
+                self.refreshed.kamas = dropped;
+            }
+            Message::ObjectAddedEvent(added) => {
+                self.change_inventory(|inventory| inventory.add(added.object.as_slice()));
+            }
+            Message::ObjectsAddedEvent(added) => {
+                self.change_inventory(|inventory| inventory.add(&added.objects));
+            }
+            Message::ObjectQuantityEvent(changed) => {
+                if let Some(quantity) = &changed.object {
+                    self.change_inventory(|inventory| inventory.quantity(*quantity));
+                }
+            }
+            Message::ObjectsDeletedEvent(deleted) => {
+                self.change_inventory(|inventory| inventory.remove(&deleted.uids));
+            }
+            Message::ObjectDeletedEvent(deleted) => {
+                self.change_inventory(|inventory| inventory.remove(&[deleted.uid]));
+            }
+            Message::ObjectMovementEvent(moved) => {
+                self.change_inventory(|inventory| inventory.moved(moved.uid, moved.position));
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// A change does not refresh what a dropped frame may have changed before it: the list alone does.
+    fn change_inventory(&mut self, change: impl FnOnce(&mut Inventory)) {
+        if let Some(inventory) = &mut self.inventory {
+            change(inventory);
         }
     }
 
@@ -287,6 +331,15 @@ impl Character {
             _ => return,
         }
         self.heard = heard.n;
+    }
+
+    /// A fight started at `at`: its positions are `fight`'s, so what was around and the cell are no longer known, and
+    /// the regeneration ends.
+    fn fight_started(&mut self, at: Instant) {
+        self.context = Some(Context::Fight);
+        self.cell = None;
+        self.around = Around::default();
+        self.life.stop(at);
     }
 
     /// A character chosen: everything is its own from now on, but the characteristics sent just before it.
@@ -355,9 +408,11 @@ impl Character {
                 life: dropped > refreshed.life,
                 pods: dropped > refreshed.pods,
                 kamas: dropped > refreshed.kamas,
+                inventory: dropped > refreshed.inventory,
             },
             moves: self.moves,
             arrival: self.arrival,
+            inventory: self.inventory.clone(),
         }
     }
 }

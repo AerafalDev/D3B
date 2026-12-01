@@ -38,7 +38,7 @@ Which messages each build pins and decodes is in [protocol-coverage.md](protocol
 | Characteristics | experience: the level's floor, now, the next floor | `CharacterStatsEvent` | inferred (order verified) |
 | Characteristics | kamas | `CharacterStatsEvent`, `KamasUpdateEvent` | verified |
 | Inventory | pods, max pods | `InventoryWeightEvent` | verified |
-| Inventory | the objects by uid, their quantity, worn or not | `InventoryContentEvent`, `Object*Event` | not decoded yet (F4) |
+| Inventory | the stacks by uid: item, quantity, position (worn or not) | `InventoryContentEvent`, `ObjectAddedEvent`, `ObjectsAddedEvent`, `ObjectQuantityEvent`, `ObjectDeletedEvent`, `ObjectsDeletedEvent`, `ObjectMovementEvent` | verified (F4) |
 | Jobs | each profession's level, experience and skills | `JobDescriptionEvent`, `JobExperiencesEvent` | not decoded yet (F4) |
 | Context | roleplay or fight | `ContextCreationEvent`, `ContextDestroyEvent` | verified |
 | Context | in a dialog, at a bank | `NpcDialogCreationEvent`, `DialogLeaveEvent`, `ExchangeStarted*Event`, `ExchangeLeaveEvent` | not decoded yet (F5) |
@@ -92,6 +92,14 @@ tick, sends its view when it changed.
   read meanwhile replace the life at the start but keep its time; `LifeRegenEndEvent` sets life and max and ends it;
   an interval of 0 regenerates nothing. The estimate is computed in Rust at each tick: while it grows, the view
   changes, and is sent, at most twice a second.
+- **Inventory** (`game::inventory`, verified on the owner's captures of 3.7.14.18): `InventoryContentEvent` lists every
+  stack on entering the game, always after the selection (363 of 363), its field 2 (field 1, of the same shape, is
+  always empty), and the kamas (inferred: the next characteristics' equal them 150 times of 162, kamas gained between
+  the others); each stack an item, a quantity, a uid the requests name, and a position, 63 when not worn (39,740 of
+  44,595 stacks), the worn ones elsewhere. Then a stack added, several added (a list taken out of the bank), a new
+  quantity, a stack or several deleted, a stack moved (worn or taken off): of 124,538 such changes in 367 inventories
+  (2026-12-01), every one named a stack held, an added one a new stack. A change before the list changes nothing; the list alone refreshes the part
+  marked stale. `ObjectObtainedEvent`, what a harvest gave, is decoded and holds no state.
 - **Pods** (verified): `InventoryWeightEvent`, sent on entering the game and after every inventory change.
 - **Kamas** (verified, 480 of 480): `CharacterStatsEvent` field 6, then `KamasUpdateEvent` (`ith`) field 2.
 - **Also shown**, the owner's choice (2026-11-12): action points (characteristic 1), movement points (23), energy (29
@@ -131,9 +139,9 @@ tick, sends its view when it changed.
   view as it is once calm, a fight included; the player's own move since the act's last request ends the wait at once,
   interrupted. Once the act started, the wait counts against its deadline from its last request; before, 30 s at
   most, a reflex's window outlasting an act's deadline (a walk of 56 steps confirmed within 29 s); so a client kept
-  busy without end ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex. Replayed on the owner's 142 connections of
-  3.7.14.18 (2026-11-30): 4 of 270,932 confirmations and 525 of 185,731 map information requests came past their
-  window.
+  busy without end ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex.
+  Replayed on the owner's 142 connections of 3.7.14.18 (2026-11-30): 4 of 270,932 confirmations and 525 of 185,731
+  map information requests came past their window.
 - **The walk** (`game::act::walk`, the first real act): to the nearest of some cells of its map, going round the
   map's action cells unless one is asked (`main` D488), in two walks when it would end where the last walk shown ended
   (D260), a step aside and back when the server holds a walk (D89): the last walk the client never confirmed, or a
@@ -284,7 +292,8 @@ deadline from the send, an act started once calm and refused then, a fight and t
 client kept busy without end; the walk, on the fake game of messages: arrived, already there, held and stepped aside, held after a refusal and let go, the step
 aside off the last walk's end,
 in two legs where the last ended, shown, refused and confirmed in one batch, refused before shown, never confirmed,
-a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the map change:
+a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the inventory: the list and its kamas, each change through the character, a change before the
+list, a new selection, a stack without its item, a stack not held, a uid added again; the stale mark; the replay's changes of the stacks held, all of them; the map change:
 by a scroll from afar and from the edge, by a map action and on its cell, a map named on the way, elsewhere, ignored,
 never placed, stayed, the refusals before sending, a fight, a map action at the end of a long walk placed more than
 10 s after its request, a walk refused on the way, a change answered by a walk's refusal, the player, the map it

@@ -103,6 +103,21 @@ fn pods(weight: i32) -> Message {
     })
 }
 
+/// The inventory listed on entering the game: one stack, and 7 kamas.
+fn listed() -> Message {
+    Message::InventoryContentEvent(game::InventoryContentEvent {
+        objects: vec![game::InventoryObject {
+            item: Some(game::ObjectItem {
+                quantity: 3,
+                item_id: 289,
+                uid: 10,
+            }),
+            position: 63,
+        }],
+        kamas: 7,
+    })
+}
+
 fn kamas(kamas: i64) -> Message {
     Message::KamasUpdateEvent(game::KamasUpdateEvent { kamas })
 }
@@ -357,10 +372,11 @@ fn a_part_is_stale_while_frames_were_dropped_since_its_refresh() {
     let mut character = Character::default();
     character.apply(&stats(480, 0, 100), now, 0);
     character.apply(&current(1), now, 0);
+    character.apply(&listed(), now, 0);
 
     assert_eq!(character.view(now, 0).stale, Stale::default());
     let stale = character.view(now, 3).stale;
-    assert!(stale.map && stale.life && stale.pods && stale.kamas);
+    assert!(stale.map && stale.life && stale.pods && stale.kamas && stale.inventory);
 }
 
 #[test]
@@ -371,18 +387,22 @@ fn each_part_is_fresh_again_once_its_own_message_comes() {
         character.apply(&message, now, 3);
         character.view(now, 3).stale
     };
-    // Which parts each message refreshes: map, life, pods, kamas.
+    // Which parts each message refreshes: map, life, pods, kamas, inventory.
     for (message, fresh_parts) in [
-        (stats(480, 0, 1), [false, true, false, true]),
-        (regeneration(), [false, true, false, false]),
-        (regenerated(470), [false, true, false, false]),
-        (pods(1), [false, false, true, false]),
-        (kamas(1), [false, false, false, true]),
-        (map_information(1, &[]), [true, false, false, false]),
-        (current(1), [true, false, false, false]),
+        (stats(480, 0, 1), [false, true, false, true, false]),
+        (regeneration(), [false, true, false, false, false]),
+        (regenerated(470), [false, true, false, false, false]),
+        (pods(1), [false, false, true, false, false]),
+        (kamas(1), [false, false, false, true, false]),
+        (map_information(1, &[]), [true, false, false, false, false]),
+        (current(1), [true, false, false, false, false]),
+        (listed(), [false, false, false, true, true]),
     ] {
         let stale = fresh(message);
-        assert_eq!([!stale.map, !stale.life, !stale.pods, !stale.kamas], fresh_parts);
+        assert_eq!(
+            [!stale.map, !stale.life, !stale.pods, !stale.kamas, !stale.inventory],
+            fresh_parts
+        );
     }
 }
 

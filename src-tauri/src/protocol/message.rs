@@ -104,6 +104,14 @@ messages! {
     GameActionFightCastRequest,
     TextInformationEvent,
     RefreshCooldownEvent,
+    InventoryContentEvent,
+    ObjectAddedEvent,
+    ObjectsAddedEvent,
+    ObjectQuantityEvent,
+    ObjectsDeletedEvent,
+    ObjectDeletedEvent,
+    ObjectMovementEvent,
+    ObjectObtainedEvent,
 }
 
 #[cfg(test)]

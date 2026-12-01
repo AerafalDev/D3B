@@ -8,6 +8,7 @@ mod around;
 mod character;
 
 mod fight;
+mod inventory;
 
 mod life;
 

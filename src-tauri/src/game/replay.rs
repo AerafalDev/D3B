@@ -7,6 +7,7 @@ use std::time::Instant;
 
 use super::act::reflexes::{Latch, REFLEXES, Window};
 use super::character::{Character, Context};
+use super::inventory::Inventory;
 use crate::protocol::Message;
 use crate::protocol::game::context_creation_event::GameContext;
 use crate::protocol::replay::{decoded, folder};
@@ -17,6 +18,43 @@ fn reflex(latch: Latch) -> Window {
         .iter()
         .find(|reflex| reflex.after == latch)
         .map_or_else(|| panic!("no reflex after {latch:?}"), |reflex| reflex.window)
+}
+
+/// Counts the change of a stack `message` makes on `inventory`, and whether it names a stack the inventory lacks.
+fn count_stack_changes(counts: &mut Counts, inventory: &Inventory, message: &Message) {
+    let held = |uid: &i32| inventory.stacks.contains_key(uid);
+    let (changes, unknown) = match message {
+        Message::ObjectQuantityEvent(changed) => (
+            1,
+            usize::from(!changed.object.as_ref().is_some_and(|object| held(&object.uid))),
+        ),
+        Message::ObjectsDeletedEvent(deleted) => {
+            (deleted.uids.len(), deleted.uids.iter().filter(|uid| !held(uid)).count())
+        }
+        Message::ObjectDeletedEvent(deleted) => (1, usize::from(!held(&deleted.uid))),
+        Message::ObjectMovementEvent(moved) => (1, usize::from(!held(&moved.uid))),
+        Message::ObjectsAddedEvent(added) => (
+            added.objects.len(),
+            added
+                .objects
+                .iter()
+                .filter(|object| object.item.as_ref().is_some_and(|item| held(&item.uid)))
+                .count(),
+        ),
+        Message::ObjectAddedEvent(added) => (
+            1,
+            usize::from(
+                added
+                    .object
+                    .as_ref()
+                    .and_then(|object| object.item.as_ref())
+                    .is_some_and(|item| held(&item.uid)),
+            ),
+        ),
+        _ => (0, 0),
+    };
+    counts.stack_changes += u32::try_from(changes).unwrap_or(u32::MAX);
+    counts.stack_changes_unknown += u32::try_from(unknown).unwrap_or(u32::MAX);
 }
 
 /// What the replay counted, over every connection.
@@ -52,6 +90,11 @@ struct Counts {
     /// The client's map information requests after a map named, and those later than the reflex window.
     information_asked: u32,
     information_late: u32,
+    /// Inventories listed, the changes of a stack once listed, and those naming a stack the inventory lacks (an added
+    /// one already held).
+    inventories: u32,
+    stack_changes: u32,
+    stack_changes_unknown: u32,
 }
 
 #[test]
@@ -130,6 +173,10 @@ fn the_owners_game_captures_read_through_the_games_state() {
                 }
                 _ => {}
             }
+            if let Some(inventory) = &view.inventory {
+                count_stack_changes(&mut counts, inventory, message);
+            }
+            counts.inventories += u32::from(matches!(message, Message::InventoryContentEvent(_)));
             counts.fight_ends += u32::from(matches!(message, Message::FightEndEvent(_)));
             character.apply(message, now, 0);
             if matches!(message, Message::MapInformationEvent(_)) && me.is_some() {
@@ -193,6 +240,12 @@ fn assert_measured(counts: &Counts) {
     assert!(
         counts.information_asked > 0 && counts.information_late * 100 <= counts.information_asked,
         "information requests late: {counts:?}"
+    );
+    // The inventory: every change of a stack once listed names a stack held, an added one a new stack (on 2026-12-01,
+    // 124,538 changes of 367 inventories, the owner's captures of 3.7.14.18).
+    assert!(
+        counts.inventories > 0 && counts.stack_changes > 0 && counts.stack_changes_unknown == 0,
+        "inventory: {counts:?}"
     );
     // Measured on 2026-11-12: 4,169 of 71,882 updates name an element not on the list, likely a neighbouring map's or
     // one coming between a map change and its information (inferred); they are left out.
