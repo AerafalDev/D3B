@@ -2,6 +2,7 @@ import "i18next";
 
 import type app from "./locales/en/app.json";
 import type appSettings from "./locales/en/appSettings.json";
+import type blocks from "./locales/en/blocks.json";
 import type blueprint from "./locales/en/blueprint.json";
 import type character from "./locales/en/character.json";
 import type characters from "./locales/en/characters.json";
@@ -29,6 +30,7 @@ declare module "i18next" {
       translation: {
         app: typeof app;
         appSettings: typeof appSettings;
+        blocks: typeof blocks;
         blueprint: typeof blueprint;
         character: typeof character;
         characters: typeof characters;

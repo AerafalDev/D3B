@@ -798,6 +798,10 @@ comes from an audit of 2026-11-23 comparing `next` with `main`'s C# bot, the pro
 - **A choice** is a type whose named options live on its variable ("after a lost fight": resume once healed, pause,
   stop), listed in the variable's editor; a setting of it is a list of its options, a Switch on it takes them as
   cases, and `=` compares two. D3B's fixed choices (the resources' order, the challenges' bonus) are the same type.
+- **Blocks of settings** (ADR 0060): a block's settings are declared once, in `bot::blocks` (the bank's `pods`,
+  `bank`, `keep` first), and D3B's blueprints are held to it by a test; their words are written once too, under
+  `blocks.settings.<id>` (`locales/<language>/blocks.json`), rather than in each blueprint's `given.<id>`. A variable
+  says its block (`VariableView.block`) only while its blueprint holds the block whole and as declared.
 - **Banking** stays per character: D3B's blueprints name their bank settings alike (`pods`, `bank`, `keep`), the bank
   block of ADR 0060, so a character switching blueprint keeps them, set once (the C# version made them general, its
   D405; no setting outside a blueprint here).
