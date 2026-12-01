@@ -9,15 +9,12 @@ blueprints, the Library, the World, the zones, the values, the characters' views
 
 ## The state
 
-Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the data's format 7 is done in code,
-format 6 the one published. Finishing the blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
+Step 3 is done in code up to v2.4, the blueprint language frozen (ADR 0019); the data is in format 7, published on
+2026-12-01 for 3.7.14.18: what a fight reads ([data.md](../data.md)). Finishing the blueprints, complete and ergonomic, is a condition of the switch (ADR 0025).
 
 ## Next
 
-- **Format 7's publication**, on the owner's go: its stack of nine PRs is complete in code (#504 to #518 and this
-  last one, [data.md](../data.md)), what a fight reads; the archive of 3.7.14.18 is extracted and read by the app,
-  and waits to be added to the `client-3.7.14.18` release (the `data` skill).
-- Then U2 (the colours as tokens, and their lint), U4, U5, U7, E1 to E3, E6 and E8; the editor's features as
+- U2 (the colours as tokens, and their lint), U4, U5, U7, E1 to E3, E6 and E8; the editor's features as
   stacked branches, ready to merge.
 - (14) variables, with locals, lists and the new types' editors.
 - (15) functions opened in place, with their exits and the pure ones.
