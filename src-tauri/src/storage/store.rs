@@ -66,6 +66,12 @@ pub(crate) enum Why {
     /// It reads, but not as a zone of this version.
     #[error("not a zone: {0}")]
     NotAZone(String),
+    /// A run's memory a newer D3B wrote.
+    #[error("written by a newer D3B: schema {found}")]
+    NewerRun { found: u64 },
+    /// It reads, but not as a run's memory of this version.
+    #[error("not a run's memory: {0}")]
+    NotARun(String),
 }
 
 /// The blueprints of the player's folder, and the files kept as they are.

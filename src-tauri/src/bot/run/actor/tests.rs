@@ -284,6 +284,33 @@ fn play_after_a_finished_or_blocked_run_starts_a_fresh_one() {
     assert_eq!(actor.status(), RUNNING);
 }
 
+/// A memory variable `n`, set to 1 on start, then a wait of 40 minutes.
+fn counting() -> Box<Run> {
+    let blueprint = read(
+        r#"{"schema": 1, "id": "count", "name": "Count", "version": 1,
+  "variables": [{"id": "n", "name": "N", "type": "number", "default": 0, "memory": true}],
+  "graphs": [{"id": "events", "name": "Events",
+  "nodes": [{"id": "start", "kind": "on_start"}, {"id": "set", "set": "n", "inputs": {"value": 1}},
+            {"id": "it", "kind": "wait", "inputs": {"minutes": 40}}],
+  "wires": [{"from": ["start", "then"], "to": ["set", "run"]}, {"from": ["set", "then"], "to": ["it", "run"]}]}]}"#,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let run = Run::new(&blueprint, &BTreeMap::new(), &BTreeMap::new()).unwrap_or_else(|error| panic!("{error:?}"));
+    Box::new(run)
+}
+
+#[test]
+fn the_memory_is_told_once_per_change_with_its_blueprint() {
+    let at = Instant::now();
+    let mut actor = playing(counting(), at);
+    let memory = BTreeMap::from([("n".to_owned(), serde_json::json!(1))]);
+    assert_eq!(actor.remembered(), Some(("count".to_owned(), memory)));
+    assert_eq!(actor.remembered(), None, "told once");
+    actor.tick(&Nothing, at + Duration::from_mins(1));
+    assert_eq!(actor.remembered(), None, "nothing changed");
+    assert_eq!(Actor::default().remembered(), None, "no run");
+}
+
 #[test]
 fn pause_and_stop_without_a_run_do_nothing() {
     let mut actor = Actor::default();
@@ -320,6 +347,7 @@ async fn the_task_tells_each_change_and_blocks_after_10_quiet_minutes() {
         move |status: &Status| {
             let _ = tell.send(status.clone());
         },
+        |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
     );
     assert_eq!(next(&mut told).await, Status::Stopped);
 
@@ -358,6 +386,7 @@ async fn the_task_reads_the_character_away_once_its_views_end() {
         move |status: &Status| {
             let _ = tell.send(status.clone());
         },
+        |_: &str, _: &BTreeMap<String, serde_json::Value>| {},
     );
     assert_eq!(next(&mut told).await, Status::Stopped);
     play(&commands, waits(40)).await;
@@ -369,4 +398,28 @@ async fn the_task_reads_the_character_away_once_its_views_end() {
             waiting: Some(Waiting::Away)
         }
     );
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_task_tells_each_memory_change_with_its_blueprint() {
+    let (commands, receiver) = mpsc::channel(4);
+    let (_views, viewed) = watch::channel(Some(here()));
+    let (keep, mut kept) = mpsc::unbounded_channel();
+    let _task = spawn(
+        &tokio::runtime::Handle::current(),
+        Arc::new(Nothing),
+        receiver,
+        viewed,
+        |_: &Status| {},
+        move |blueprint: &str, memory: &BTreeMap<String, serde_json::Value>| {
+            let _ = keep.send((blueprint.to_owned(), memory.clone()));
+        },
+    );
+    let sent = tokio::time::timeout(Duration::from_secs(1), commands.send(Command::Play(Some(counting())))).await;
+    assert!(matches!(sent, Ok(Ok(()))));
+    let told = tokio::time::timeout(Duration::from_secs(1), kept.recv()).await;
+    let memory = BTreeMap::from([("n".to_owned(), serde_json::json!(1))]);
+    assert_eq!(told.ok().flatten(), Some(("count".to_owned(), memory)));
+    let more = tokio::time::timeout(Duration::from_secs(1), kept.recv()).await;
+    assert!(more.is_err(), "told once: {more:?}");
 }

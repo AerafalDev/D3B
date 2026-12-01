@@ -1,6 +1,6 @@
 //! A run's variables (`docs/bot.md`, "The concepts"): each from its memory when it keeps one, else from the
-//! character's setting, else its default; memory's changes are handed back, to be saved in the character's file at
-//! safe points (the owner, 2026-11-16).
+//! character's setting, else its default; memory's changes are handed back, which the app writes to the character's
+//! runs' file within 5 seconds, by blueprint (the owner, 2026-12-01).
 
 use std::collections::{BTreeMap, BTreeSet};
 

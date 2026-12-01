@@ -205,8 +205,12 @@ flowchart LR
   character chosen on a connection leaves the first one away, unless another connection holds it. Play reads the
   blueprint only to start a run, never to resume one under way or paused; it then refuses a character with no
   blueprint, or one whose blueprint has problems, each typed. Pause and Stop on a character never played do nothing. Until R3 a run knows nothing of the game data and the zones (the owner,
-  2026-11-30): an action asking waits, a query blocks; its memory variables live in the run until a next PR writes
-  them to the character's file.
+  2026-11-30): an action asking waits, a query blocks.
+- **A run's memory is kept** (the owner, 2026-12-01): the memory variables of each blueprint a character ran live in
+  `runs/<server>-<id>.json`, the bot's own file beside the character's, by blueprint, so that going back to a
+  blueprint finds its values again. Play starts a run with them; each change is written within 5 seconds, the last
+  value of a burst only, by a writer of its own; a few seconds of it may be lost when the app quits. A runs' file that
+  does not read keeps Play from starting, with why, and is never written over.
 - **The tab's controls** (R2, `src/run/`; the owner's mock-up of 2026-12-01, variant A): Play, Pause and Stop at the
   right of a character's tab, live or offline, as VS Code's run actions; Play with no blueprint chosen says "Choose a
   blueprint to play" and does nothing. Under the character's name, one line says what the run does: stopped with its
@@ -1321,7 +1325,8 @@ owner, 2026-11-13).
 
 ## Storage
 
-One JSON file per object in **Documents/D3B**, a schema version each, written atomically; History kept 7 days; a
+One JSON file per object in **Documents/D3B**, a schema version each, written atomically (a character's runs'
+memory in `runs/`, [The runtime](#the-runtime)); History kept 7 days; a
 `.d3b` file to share a blueprint with its zones and routes (ADR 0015). `storage` reads `blueprints/<id>.json` and
 writes it whole (a `.d3b-tmp` file beside it, then a rename); a file that does not read, of a newer schema, or whose
 name is not its id, in any case (a copy made by hand: the owner, 2026-11-14), is kept untouched, reported with why,

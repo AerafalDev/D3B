@@ -10,9 +10,12 @@ mod task;
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-pub(crate) use actors::{Actors, Told};
+use serde_json::Value;
+
+pub(crate) use actors::{Actors, Remembered, Told};
 pub(crate) use task::spawn;
 
 use super::{Blocked, Knows, Run, State};
@@ -113,6 +116,14 @@ impl Actor {
         if self.quiet_since.is_some() {
             self.quiet_since = Some(now);
         }
+    }
+
+    /// The memory of the run's blueprint, when it changed since this was last asked: its blueprint's id and its values.
+    pub(crate) fn remembered(&mut self) -> Option<(String, BTreeMap<String, Value>)> {
+        let run = self.run.as_mut()?;
+        let (memory, changed) = run.memory();
+        // A run built without a blueprint (a test's program) has no memory of its own to keep.
+        (changed && !run.blueprint().is_empty()).then(|| (run.blueprint().to_owned(), memory))
     }
 
     /// The latest moment to tick again: the node at work's, or the watchdog's.
