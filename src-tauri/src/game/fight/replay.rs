@@ -102,103 +102,45 @@ struct LifeAndPoints {
     /// Fighters as each fight's turns began, and those whose life was not read.
     fighters: u32,
     without_life: u32,
-    /// Refreshes saying a fighter's life lost, and those whose life the reading no longer had once the actions after
-    /// it were read (by the next refresh of that fighter, or the turn's end).
-    lives: u32,
-    lives_off: u32,
-    /// Refreshes saying a fighter's AP, and those whose AP spent was not the sum of the turn's AP spent (102) once the
-    /// actions after it were read.
-    action_points: u32,
-    action_points_off: u32,
+    /// Deaths by another fighter's blow, and those of a fighter the reading still had alive with life left: a damage
+    /// the reading left out, or counted short, shows here (a summon ending itself, its own death's source, is left out).
+    deaths: u32,
+    deaths_with_life: u32,
     /// Fights, and those where the character's MP differ from its own MP out of the fight (a mount equipped, but not
     /// ridden in a fight: the owner, 2026-12-01).
     fights: u32,
     movement_points_unlike: u32,
 }
 
-/// A refresh's word on one fighter, checked once the actions after it were read.
-struct Said {
-    fighter: i64,
-    life: Option<i64>,
-    spent: Option<i64>,
-}
-
 #[test]
 #[ignore = "needs the owner's captures: set D3B_CAPTURES to their folder"]
 fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
-    use crate::protocol::game::{characteristic::Kind as Characteristic, game_action_fight_event::Action};
+    use crate::protocol::game::game_action_fight_event::Action;
     let start = Instant::now();
     let mut counts = LifeAndPoints::default();
     decoded(&folder(), |messages| {
         let mut character = Character::default();
         let mut counted = false;
-        // Each fighter's AP spent in the turn under way, as the actions said, and the refreshes not checked yet.
-        let mut spent: Vec<(i64, i64)> = Vec::new();
-        let mut said: Vec<Said> = Vec::new();
         for (at, message) in messages {
             let Some(message) = message else { continue };
             let now = start + *at;
-            let view = character.view(now, 0);
-            let life = |id: i64| {
-                (view.fight.as_ref())
-                    .and_then(|fight| fight.fighters.iter().find(|fighter| fighter.id == id))
+            if let Message::GameActionFightEvent(event) = message
+                && let Some(Action::Death(death)) = &event.action
+                && event.source_id != death.target_id
+                && let Some(fight) = character.view(now, 0).fight
+                && let Some(points) = (fight.fighters.iter())
+                    .find(|fighter| fighter.id == death.target_id)
                     .and_then(|fighter| fighter.points)
-                    .map(|points| points.life)
-            };
-            // What was said is checked at the next refresh of its fighter, or as a turn begins or ends.
-            let closing = |one: &Said| match message {
-                Message::FightRefreshCharacterStatsEvent(refresh) => refresh.fighter_id == one.fighter,
-                Message::FightTurnEvent(_) | Message::FightTurnEndEvent(_) | Message::ContextCreationEvent(_) => true,
-                _ => false,
-            };
-            for one in said.extract_if(.., |one| closing(one)) {
-                if let Some(expected) = one.life {
-                    counts.lives += 1;
-                    counts.lives_off += u32::from(life(one.fighter) != Some(expected));
-                }
-                if let Some(expected) = one.spent {
-                    let summed = spent
-                        .iter()
-                        .find(|(id, _)| *id == one.fighter)
-                        .map_or(0, |(_, sum)| *sum);
-                    counts.action_points += 1;
-                    counts.action_points_off += u32::from(summed != expected);
-                }
+            {
+                counts.deaths += 1;
+                counts.deaths_with_life += u32::from(points.life > 0);
             }
-            match message {
-                Message::ContextCreationEvent(_) => (counted, spent) = (false, Vec::new()),
-                Message::FightTurnEvent(_) => spent.clear(),
-                Message::GameActionFightEvent(event) => {
-                    if let (102, Some(Action::Points(points))) = (event.action_id, &event.action) {
-                        match spent.iter_mut().find(|(id, _)| *id == points.target_id) {
-                            Some((_, sum)) => *sum -= i64::from(points.delta),
-                            None => spent.push((points.target_id, -i64::from(points.delta))),
-                        }
-                    }
-                }
-                _ => {}
+            if matches!(message, Message::ContextCreationEvent(_)) {
+                counted = false;
             }
             character.apply(message, now, 0);
-            let after = character.view(now, 0);
-            if let Message::FightRefreshCharacterStatsEvent(refresh) = message {
-                let read: Vec<_> = (refresh.stats.iter())
-                    .flat_map(|stats| stats.characteristics.iter())
-                    .collect();
-                let fighter = (after.fight.as_ref())
-                    .and_then(|fight| fight.fighters.iter().find(|fighter| fighter.id == refresh.fighter_id));
-                said.push(Said {
-                    fighter: refresh.fighter_id,
-                    life: (read.iter().any(|one| one.id == 97))
-                        .then(|| fighter.and_then(|fighter| fighter.points).map(|points| points.life))
-                        .flatten(),
-                    // A refresh saying none spent is the turn's points given back, not a spending to check.
-                    spent: read.iter().find_map(|one| match (one.id, &one.kind) {
-                        (1, Some(Characteristic::Usable(usable))) if usable.spent != 0 => Some(i64::from(usable.spent)),
-                        _ => None,
-                    }),
-                });
-            }
-            let (Message::FightTurnEvent(_), Some(fight), false) = (message, &after.fight, counted) else {
+            let view = character.view(now, 0);
+            let (Message::FightTurnEvent(_), Some(fight), false) = (message, &view.fight, counted) else {
                 continue;
             };
             counted = true;
@@ -206,23 +148,22 @@ fn the_owners_fights_life_and_points_read_through_the_fights_reading() {
             counts.fighters += u32::try_from(fight.fighters.len()).unwrap_or(u32::MAX);
             counts.without_life +=
                 u32::try_from(fight.fighters.iter().filter(|one| one.points.is_none()).count()).unwrap_or(u32::MAX);
-            let me = after.who.as_ref().map(|who| who.id);
+            let me = view.who.as_ref().map(|who| who.id);
             let mine = (fight.fighters.iter())
                 .find(|one| Some(one.id) == me)
                 .and_then(|one| one.points);
-            if let (Some(mine), Some(outside)) = (mine, after.characteristics) {
+            if let (Some(mine), Some(outside)) = (mine, view.characteristics) {
                 counts.movement_points_unlike += u32::from(mine.movement_points != outside.movement_points);
             }
         }
     });
     eprintln!("{counts:?}");
-    assert!(counts.lives > 0 && counts.action_points > 0, "nothing read: {counts:?}");
+    assert!(counts.deaths > 0 && counts.fights > 0, "nothing read: {counts:?}");
     assert_eq!(counts.without_life, 0, "fighters without life: {counts:?}");
-    // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 30 of 4,117 lives and 50 of 38,500 AP spent off.
-    assert!(counts.lives_off * 100 <= counts.lives, "lives off: {counts:?}");
+    // Measured on 2026-12-01, 3,302 fights of 3.7.14.18: 69 of 7,054 deaths of a fighter the reading had with life.
     assert!(
-        counts.action_points_off * 200 <= counts.action_points,
-        "AP off: {counts:?}"
+        counts.deaths_with_life * 50 <= counts.deaths,
+        "deaths with life: {counts:?}"
     );
     // The same day: the character's MP in each fight are its MP out of it, a mount equipped or not.
     assert_eq!(

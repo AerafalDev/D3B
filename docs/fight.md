@@ -22,19 +22,22 @@ character only hands it each message. The fight workstream pins the fight famili
   `game/fight/actions.rs`): a death, a slide (a push, a pull), a teleport, a swap (each takes the other's cell, known
   or not), a carry (the carried stands on its carrier's cell, known or not, and goes with it until moved or its
   carrier dies) and its throw, and summons (each on its spawn's team, its summoner noted, its level not given).
-- **Life, AP and MP** (`game/fight/points.rs`): each fighter's characteristics as it is shown, then those a refresh
-  changes (`FightRefreshCharacterStatsEvent`), and the damage and heals (`GameActionFightEvent`'s life lost and
-  gained, a permanent loss lowering the max). A refresh comes before the actions it counts, so the life it says lost
-  already holds their damage, never counted twice (verified); the AP and MP left are the characteristic's value, whose
-  number 6 is minus the points spent (verified). A mount equipped changes nothing in a fight: no rule of a mounted
-  character there (the owner, 2026-12-01; the character's MP in each fight are its MP out of it, verified).
+- **Life, AP and MP** (`game/fight/points.rs`), by the rule the C# version measured: the life (characteristics 0 +
+  11 + 97) read as a fighter is shown, then each loss and heal the actions say (`GameActionFightEvent`'s life lost
+  and gained, a loss's permanent part lowering the max); a refresh's life is left out, the server saying the life no
+  more. The AP and MP left are characteristics 1 and 23 as each refresh says them (`FightRefreshCharacterStatsEvent`),
+  their number 6 minus the points spent; the actions' spending is left out, never counted twice. A mount equipped
+  changes nothing in a fight: no rule of a mounted character there (the owner, 2026-12-01; the character's MP in each
+  fight are its MP out of it, verified).
 - **Not yet** (the next PRs): casts and their refusals, buffs and states, marks (glyphs, traps, portals),
   invisibility turning on and off (never captured: no frame shows it).
 
 Replayed on the owner's 146 connections of 3.7.14.18 (2026-12-01, `game/fight/replay.rs`): 3,302 fights, the
 character's own fighter on its team in each, none unseen, every one of 44,514 turns of a fighter read (3,085 were
 summons' before the actions), 88 of 47,961 walks off the known cell (11,546 before), no frame not trusted; every
-fighter's life read, 30 of 4,117 lives and 50 of 38,500 AP spent off what the server said next.
+fighter's life read, and 69 of 7,054 deaths by another's blow of a fighter the reading had with life left. A
+refresh's life does not follow the actions' losses (measured: no sum of them explains
+its change), so it is not read; what it means in a fight is open.
 
 ## The AI's settings
 

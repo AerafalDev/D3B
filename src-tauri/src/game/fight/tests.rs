@@ -608,7 +608,7 @@ mod points {
         }
     }
 
-    /// The monster of `placed`, shown again with 100 life, 6 AP and 3 MP.
+    /// The monster of `placed`, shown with 100 life, 6 AP and 3 MP.
     fn with_life() -> Vec<Message> {
         let mut monster = actor(-1, 1, 320, monster(98), SEEN);
         if let Some(stats) = (monster.information.as_mut())
@@ -695,12 +695,24 @@ mod points {
     }
 
     #[test]
-    fn the_damage_a_refresh_already_counted_is_not_counted_again() {
+    fn a_refresh_leaves_the_life_out() {
+        // The server says each loss apart and the life no more (the C# version's measure).
         let mut messages = with_life();
-        messages.extend([refreshed(vec![lost(-30)]), damage(30, 0)]);
+        messages.extend([damage(30, 0), refreshed(vec![lost(-90), detailed(0, 10)])]);
         assert_eq!(points(&messages), Some(life(70, 100, 6, 3)));
-        // Damage beyond what it counted is.
-        messages.push(damage(20, 0));
-        assert_eq!(points(&messages), Some(life(50, 100, 6, 3)));
+    }
+
+    #[test]
+    fn the_life_lacking_is_read_as_a_fighter_is_shown() {
+        let mut monster = actor(-1, 1, 320, monster(98), SEEN);
+        if let Some(stats) = (monster.information.as_mut())
+            .and_then(|information| information.fighter.as_mut())
+            .and_then(|fighter| fighter.stats.as_mut())
+        {
+            stats.characteristics = vec![detailed(0, 80), detailed(11, 20), lost(-25)];
+        }
+        let mut messages = placed();
+        messages.push(shown(monster));
+        assert_eq!(points(&messages), Some(life(75, 100, 0, 0)));
     }
 }

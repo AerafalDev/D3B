@@ -46,7 +46,7 @@ impl Reading {
                     read.raw.healed(gained.amount);
                 }
             }
-            // Read from the refresh that follows, which says the points left; the replay checks the two agree.
+            // The refresh says the points left, before or after the action: the action's are left out.
             Some(Action::Points(_)) | None => {}
             Some(Action::Summons(summons)) => {
                 let summoned = summons.fighters.as_ref().map(|fighters| fighters.summons.as_slice());
@@ -132,7 +132,7 @@ impl Reading {
                     points: None,
                 },
                 team: spawn.team,
-                raw: super::points::Raw::read_all(&stats.characteristics),
+                raw: super::points::Raw::shown(&stats.characteristics),
             };
             match self.read_mut(actor.id) {
                 Some(known) => *known = read,
