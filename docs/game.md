@@ -129,10 +129,24 @@ tick, sends its view when it changed.
   the first reflex still pending; in a fight the map's reflexes no longer hold. `act::Running` neither starts nor polls
   an act while the client is busy, so the act never moves on nor gives a request the view has made stale, and reads the
   view as it is once calm, a fight included; the player's own move since the act's last request ends the wait at once,
-  interrupted. The wait counts against the act's deadline from its last request, so a client kept busy without end
-  ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex. Replayed on the owner's 142 connections of
+  interrupted. Once the act started, the wait counts against its deadline from its last request; before, 30 s at
+  most, a reflex's window outlasting an act's deadline (a walk of 56 steps confirmed within 29 s); so a client kept
+  busy without end ends it with no answer naming the reflex; while it waits, the act says it awaits that reflex. Replayed on the owner's 142 connections of
   3.7.14.18 (2026-11-30): 4 of 270,932 confirmations and 525 of 185,731 map information requests came past their
   window.
+- **The walk** (`game::act::walk`, the first real act): to the nearest of some cells of its map, going round the
+  map's action cells unless one is asked (`main` D488), in two walks when it would end where the last walk shown ended
+  (D260), a step aside and back when the server holds a walk (D89): the last walk the client never confirmed, or a
+  refusal, which out of fights says the server may hold one (D464: a follower asked one change 213 times in 30 minutes,
+  never stepping aside), until a walk shown and answered or the character placed lets it go; the step aside not onto
+  the cell the last walk ended on, unless no other neighbour is left. Never a walk of no step. A confirmation is not
+  told from the previous walk's by its delay (D464 rejected it: measured twice, a wrong guess would make every walk
+  wait): the refusal that follows says it, and the step aside mends it. Each leg's request lists its turning points. It reads only what was heard since its request: a fight or
+  the player's own move interrupts it; a map named refuses it as changed maps; a refusal refuses it, shown first or
+  not, confirmed or not (D517); once the server answered the client's confirmation of the walk shown, it is on the
+  leg's end and goes on, or ends elsewhere, a walk the server cut. Its deadline, from its family's table: half a second
+  to be shown, then 1 s and half a second a step (D69); a walk never confirmed ends with no answer, the character on
+  its last cell and the walk held.
 - **Stale**: each part (map and around, life, pods, kamas) keeps the protocol's dropped count of its last refresh and
   is shown as stale while the connection has dropped more since. A protocol lost freezes the whole view, marked lost.
 
@@ -256,7 +270,10 @@ arrivals: each latch, a batch's order (a walk shown, refused and confirmed at on
 cell), every cell back from its coordinates, a fight's walks left out, the rank kept across a selection. The reflexes:
 each window, its echo, its end, a reflex cancelled; the gate: a request held while the client confirms a walk, its
 deadline from the send, an act started once calm and refused then, a fight and the player's move during the wait, a
-client kept busy without end; the replay's windows, at least 99% of the echoes
+client kept busy without end; the walk, on the fake game of messages: arrived, already there, held and stepped aside, held after a refusal and let go, the step
+aside off the last walk's end,
+in two legs where the last ended, shown, refused and confirmed in one batch, refused before shown, never confirmed,
+a silent server, cut, a map named, the player, a fight, the refusals before sending, its deadline; the replay's windows, at least 99% of the echoes
 within each. On 2026-11-12, over the owner's 54 connections: all 634 lives within a point, the character on all 66,166
 maps, 90,632 of 91,224 walks from its cell, and 67,713 of 71,882 updates on a known element. Vitest: the store per
 connection; a connection's state (lost, off, waiting, fighting, exploring); a place's name and the avatar's initials;

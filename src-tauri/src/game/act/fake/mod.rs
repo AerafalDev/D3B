@@ -147,6 +147,12 @@ impl FakeGame {
         self
     }
 
+    /// The client echoes as `echoes` says from now on.
+    pub(crate) fn echoes(&mut self, echoes: Echoes) -> &mut Self {
+        self.played_mut().echoes = echoes;
+        self
+    }
+
     /// Each map's information places the character on `cell` from now on, until another is said.
     pub(crate) fn lands_on(&mut self, cell: i32) -> &mut Self {
         self.played_mut().landing = cell;

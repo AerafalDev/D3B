@@ -393,3 +393,21 @@ fn on_a_game_of_messages_a_second_leg_waits_for_the_clients_confirmation() {
         "each leg waited for its confirmation"
     );
 }
+
+#[test]
+fn an_act_not_started_waits_out_a_long_reflex_beyond_its_own_deadline() {
+    // The player's walk of 30 steps was just shown: the client may confirm it within 16 s, longer than the act's 5 s.
+    let mut game = game();
+    let start = game.now();
+    game.at(SECOND / 10, move |view| walk_shown(view, 1, start + SECOND / 10, 30));
+    game.advance(SECOND / 10);
+    game.at(8 * SECOND, move |view| {
+        view.moves.confirm_asked = Some(Heard {
+            n: 2,
+            at: start + 8 * SECOND,
+        });
+    });
+    game.answer(is_walk, SECOND, |view| view.cell = Some(310));
+    assert_eq!(game.run(Walk { to: 310, legs: 1 }, SECOND / 2), Outcome::Done);
+    assert_eq!(game.sent(), [walk_to(310)]);
+}

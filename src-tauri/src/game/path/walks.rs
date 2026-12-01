@@ -43,7 +43,7 @@ pub(crate) fn walks(
 }
 
 /// A step from `from` to a neighbour other than `to` and no cell of `avoid`, then the walk from there to `to`.
-fn aside(ground: &Ground, from: u16, to: u16, avoid: &[u16]) -> Option<Vec<CellPath>> {
+pub(crate) fn aside(ground: &Ground, from: u16, to: u16, avoid: &[u16]) -> Option<Vec<CellPath>> {
     let sides = (0..DIRECTIONS).filter_map(|direction| ground.step(from, direction));
     sides
         .filter(|cell| *cell != to && !avoid.contains(cell))

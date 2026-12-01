@@ -21,6 +21,8 @@ pub(crate) mod fake;
 
 pub(crate) mod reflexes;
 
+pub(crate) mod walk;
+
 use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
@@ -100,6 +102,11 @@ pub(crate) trait Act {
 /// end, which would wait for ever since its deadline starts again at each request (settled alone, ADR 0022).
 const MOST_REQUESTS: u32 = 32;
 
+/// The longest an act not started yet waits on the client: its own deadline is its requests', and a reflex's window
+/// may be longer, a walk of 56 steps confirmed within 29 s (`reflexes`). Past it, the client kept busy without end
+/// (the player walking on and on) ends the act with no answer (settled alone, ADR 0022).
+const MOST_GATED: Duration = Duration::from_secs(30);
+
 /// An act under way: the last time it sent (or was made, before it sent), against which its deadline counts, how many
 /// requests it sent, whether it started, and the client's reflex it waits on.
 #[derive(Debug)]
@@ -149,8 +156,8 @@ impl<A: Act> Running<A> {
     ///
     /// While the client is busy, the act is not polled at all: it neither moves on nor gives a request the view has
     /// made stale, and once the client is calm it reads the view as it is then, a fight or the player's hand
-    /// included; the player's own move since its last request ends the wait at once. The wait counts against its
-    /// deadline, from its last request (or its making), so a client kept busy
+    /// included; the player's own move since its last request ends the wait at once. Once started, the wait counts
+    /// against its deadline (before, against [`MOST_GATED`]), from its last request (or its making), so a client kept busy
     /// without end (the player walking every second) ends it with no answer, naming the client's reflex.
     pub(crate) fn poll(&mut self, view: &View, now: Instant) -> Step<A::Refusal> {
         let waited = now.saturating_duration_since(self.since);
@@ -158,7 +165,7 @@ impl<A: Act> Running<A> {
             let player = view.moves.client_moved.is_some_and(|moved| moved.n > self.mark);
             return match self.gated {
                 _ if player => Step::Ended(Outcome::Interrupted(Interruption::Player)),
-                Some(reflex) if waited > self.act.deadline().longest => Step::Ended(Outcome::NoAnswer {
+                Some(reflex) if waited > self.gate_deadline() => Step::Ended(Outcome::NoAnswer {
                     awaited: reflex,
                     waited,
                 }),
@@ -185,6 +192,15 @@ impl<A: Act> Running<A> {
                 waited,
             }),
             Poll::Pending => Step::Pending,
+        }
+    }
+
+    /// How long it may wait on the client: its deadline once it started, else [`MOST_GATED`].
+    fn gate_deadline(&self) -> Duration {
+        if self.started {
+            self.act.deadline().longest
+        } else {
+            MOST_GATED
         }
     }
 
