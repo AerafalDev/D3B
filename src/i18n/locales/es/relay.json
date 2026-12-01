@@ -1,0 +1,13 @@
+{
+  "starting": "Relé iniciándose…",
+  "ready": "Relé listo · {{count}} en el juego",
+  "failed": "Relé apagado",
+  "unsupported": "Relé no medido en este sistema",
+  "stopped": "Relé detenido",
+  "client": "Cliente {{build}}",
+  "clientOther": "Cliente {{build}}, datos del juego de {{data}}",
+  "notUnderstood_one": "{{count}} conexión fue directamente a Ankama: no se entendió su elección de servidor.",
+  "notUnderstood_other": "{{count}} conexiones fueron directamente a Ankama: no se entendió su elección de servidor.",
+  "quitEnds": "Salir de D3B corta las conexiones de juego que retransmite ahora.",
+  "startAfter": "Inicia Dofus después de D3B: un cliente iniciado antes juega sin el relé."
+}

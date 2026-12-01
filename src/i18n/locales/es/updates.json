@@ -1,0 +1,5 @@
+{
+  "restart": "Reiniciar para actualizar a {{version}}",
+  "installing": "Instalando {{version}}…",
+  "endsGame": "Reiniciar corta las conexiones de juego que D3B retransmite ahora."
+}

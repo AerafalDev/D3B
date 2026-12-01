@@ -1,0 +1,23 @@
+{
+  "title": "Personajes",
+  "empty": "Inicia Dofus desde el launcher de Ankama: cada personaje que juegue aparecerá aquí.",
+  "connection": "Conexión {{number}}",
+  "level": "nv. {{level}}",
+  "state": {
+    "waiting": "Entrando en el juego…",
+    "exploring": "Explorando",
+    "fighting": "En combate",
+    "off": "Protocolo no leído",
+    "lost": "Protocolo perdido"
+  },
+  "offline": "Desconectado",
+  "seen": "Visto {{when}}",
+  "seenNow": "Visto ahora mismo",
+  "open": "Abrir",
+  "forget": "Olvidar a {{name}}",
+  "forgetFailed": {
+    "gone": "{{name}} no se ha olvidado: su archivo ya no existe.",
+    "noFolder": "{{name}} no se ha olvidado: el sistema no indica ninguna carpeta para tus archivos.",
+    "refused": "{{name}} no se ha olvidado: {{reason}}"
+  }
+}
