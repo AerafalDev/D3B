@@ -38,6 +38,10 @@ export function writtenIn(file: string, text: string): Written[] {
   ];
   const found: Written[] = [];
   text.split("\n").forEach((line, index) => {
+    // A comment's line paints nothing, and names issues as `#468`, which a colour would be.
+    if (/^\s*(?:\/\/|\/\*|\*)/.test(line)) {
+      return;
+    }
     for (const [pattern, kind] of patterns) {
       for (const match of line.matchAll(pattern)) {
         found.push({ file, line: index + 1, text: match[0], kind });
