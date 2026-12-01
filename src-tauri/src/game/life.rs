@@ -54,7 +54,7 @@ impl Characteristics {
 
 /// A characteristic's value: the sum of its numbers (verified for a detailed one, on the life; inferred for the
 /// others, the C# version), a usable one's spent points (7) left out.
-fn value(kind: &Kind) -> i64 {
+pub(super) fn value(kind: &Kind) -> i64 {
     let numbers: &[i32] = match kind {
         Kind::Usable(usable) => &[
             usable.number_1,

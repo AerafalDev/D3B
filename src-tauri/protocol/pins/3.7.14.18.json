@@ -12,6 +12,7 @@
     "FightFighterShowEvent": "jwj",
     "FightNewRoundEvent": "jvi",
     "FightPlacementPossiblePositionsEvent": "jxk",
+    "FightRefreshCharacterStatsEvent": "jtk",
     "FightStartEvent": "jxr",
     "FightStartingEvent": "jxi",
     "FightSynchronizeEvent": "juo",

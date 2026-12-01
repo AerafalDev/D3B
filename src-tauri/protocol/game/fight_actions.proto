@@ -1,13 +1,13 @@
 // The fight's actions that move fighters, add them or take them out (`docs/fight.md`): names and meanings the C#
 // version's (inferred, `main`'s `fight_actions.proto`, measured on its captures), numbers audited on 3.7.13.17's
-// schema. Casts, life, points and marks come with the next PRs.
+// schema, and the life and points they change. Casts and marks come with the next PRs.
 syntax = "proto3";
 
 package d3b.game;
 
 import "game/fights.proto";
 
-// One action of a fight. Partial: its other members (a cast, life, points, buffs, marks) are read later.
+// One action of a fight. Partial: its other members (a cast, buffs, marks) are read later.
 message GameActionFightEvent {
   oneof action {
     FightDeath death = 3;
@@ -17,9 +17,13 @@ message GameActionFightEvent {
     FightSummons summons = 12;
     FightTeleport teleport = 20;
     FightThrow throw = 27;
+    FightPointsVariation points = 13;
+    FightLifeLost life_lost = 37;
+    FightLifeGained life_gained = 39;
   }
   // The action, by its effect's id in the client's table: 103 a death, 5 a slide, 4 a teleport, 8 a swap, 50 a carry,
-  // 51 a throw, 181, 1008 and 1011 a summon (inferred, the C# version).
+  // 51 a throw, 181, 1008 and 1011 a summon, 102 AP spent, 129 MP spent, 101 AP and 127 MP lost, 120 AP won
+  // (inferred, the C# version).
   int32 action_id = 22;
   // Who did it: the caster, or the fighter whose step or turn it is.
   int64 source_id = 36;
@@ -101,4 +105,27 @@ message SummonedMonster {
   // In a oneof of the schema.
   optional int32 grade = 1;
   int32 monster_id = 5;
+}
+
+// AP or MP spent, lost or won, as the action's id says. Partial.
+message FightPointsVariation {
+  // Negative for points spent or lost.
+  int32 delta = 2;
+  int64 target_id = 3;
+}
+
+// A fighter lost life. Partial.
+message FightLifeLost {
+  // The part of the loss taken off its max life for the rest of the fight.
+  int32 permanent_loss = 1;
+  // What a shield took, beside the loss; in a oneof of the schema.
+  optional int32 shield_loss = 2;
+  int64 target_id = 5;
+  int32 loss = 6;
+}
+
+// A fighter healed. Partial.
+message FightLifeGained {
+  int64 target_id = 2;
+  int32 amount = 4;
 }

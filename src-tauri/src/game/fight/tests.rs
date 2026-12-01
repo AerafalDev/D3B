@@ -32,6 +32,7 @@ fn actor(id: i64, team: i32, cell: i32, kind: fight_fighter::Kind, visibility: i
                     visibility,
                     summoned: false,
                     summoner_id: 0,
+                    characteristics: Vec::new(),
                 }),
                 spawn: Some(FighterSpawn { alive: true, team }),
             }),
@@ -414,6 +415,7 @@ fn summons(team: i32, visibility: i32, named: bool) -> Message {
             visibility,
             summoned: named,
             summoner_id: if named { ME } else { 0 },
+            characteristics: Vec::new(),
         }),
         positions: vec![SummonSpawn {
             alive: true,
@@ -563,4 +565,142 @@ fn a_carry_ends_as_its_carrier_dies_or_its_carried_is_moved() {
         }),
     ));
     assert_eq!(fighter(&read(&messages), -1).position, Position::Known(342));
+}
+
+mod points {
+    use super::*;
+    use crate::fight::Points;
+    use crate::protocol::game::{
+        Characteristic, CharacteristicValue, DetailedCharacteristic, FightLifeGained, FightLifeLost,
+        FightRefreshCharacterStatsEvent, UsableCharacteristic, characteristic,
+    };
+
+    fn detailed(id: i32, number: i32) -> Characteristic {
+        let detailed = DetailedCharacteristic {
+            number_1: number,
+            ..DetailedCharacteristic::default()
+        };
+        Characteristic {
+            id,
+            kind: Some(characteristic::Kind::Detailed(detailed)),
+        }
+    }
+
+    fn lost(total: i64) -> Characteristic {
+        let value = CharacteristicValue { number_1: 0, total };
+        Characteristic {
+            id: 97,
+            kind: Some(characteristic::Kind::Value(value)),
+        }
+    }
+
+    /// `base` points with `spent` of them spent: number 6 holds minus the spent ones, number 7 the same.
+    fn usable(id: i32, base: i32, spent: i32) -> Characteristic {
+        let usable = UsableCharacteristic {
+            number_4: base,
+            number_6: -spent,
+            spent,
+            ..UsableCharacteristic::default()
+        };
+        Characteristic {
+            id,
+            kind: Some(characteristic::Kind::Usable(usable)),
+        }
+    }
+
+    /// The monster of `placed`, shown again with 100 life, 6 AP and 3 MP.
+    fn with_life() -> Vec<Message> {
+        let mut monster = actor(-1, 1, 320, monster(98), SEEN);
+        if let Some(stats) = (monster.information.as_mut())
+            .and_then(|information| information.fighter.as_mut())
+            .and_then(|fighter| fighter.stats.as_mut())
+        {
+            stats.characteristics = vec![detailed(0, 80), detailed(11, 20), usable(1, 6, 0), usable(23, 3, 0)];
+        }
+        let mut messages = placed();
+        messages.push(shown(monster));
+        messages
+    }
+
+    fn refreshed(characteristics: Vec<Characteristic>) -> Message {
+        let stats = FightCharacteristics {
+            visibility: SEEN,
+            summoned: false,
+            summoner_id: 0,
+            characteristics,
+        };
+        Message::FightRefreshCharacterStatsEvent(FightRefreshCharacterStatsEvent {
+            stats: Some(stats),
+            fighter_id: -1,
+        })
+    }
+
+    fn damage(loss: i32, permanent: i32) -> Message {
+        let damage = FightLifeLost {
+            permanent_loss: permanent,
+            shield_loss: None,
+            target_id: -1,
+            loss,
+        };
+        action(ME, Action::LifeLost(damage))
+    }
+
+    fn points(messages: &[Message]) -> Option<Points> {
+        fighter(&read(messages), -1).points
+    }
+
+    fn life(life: i64, max_life: i64, action_points: i64, movement_points: i64) -> Points {
+        Points {
+            life,
+            max_life,
+            action_points,
+            movement_points,
+        }
+    }
+
+    #[test]
+    fn a_fighters_life_and_points_come_with_it() {
+        assert_eq!(points(&with_life()), Some(life(100, 100, 6, 3)));
+        // A fighter shown without its characteristics has none read.
+        assert_eq!(points(&placed()), None);
+    }
+
+    #[test]
+    fn a_refresh_changes_what_it_holds_alone() {
+        let mut messages = with_life();
+        messages.push(refreshed(vec![usable(1, 6, 4)]));
+        assert_eq!(points(&messages), Some(life(100, 100, 2, 3)));
+    }
+
+    #[test]
+    fn damage_and_heals_change_the_life_never_above_its_max() {
+        let mut messages = with_life();
+        messages.push(damage(30, 0));
+        assert_eq!(points(&messages), Some(life(70, 100, 6, 3)));
+        messages.push(action(
+            ME,
+            Action::LifeGained(FightLifeGained {
+                target_id: -1,
+                amount: 50,
+            }),
+        ));
+        assert_eq!(points(&messages), Some(life(100, 100, 6, 3)));
+    }
+
+    #[test]
+    fn a_permanent_loss_lowers_the_max_life() {
+        let mut messages = with_life();
+        messages.push(damage(30, 10));
+        assert_eq!(points(&messages), Some(life(70, 90, 6, 3)));
+    }
+
+    #[test]
+    fn the_damage_a_refresh_already_counted_is_not_counted_again() {
+        let mut messages = with_life();
+        messages.extend([refreshed(vec![lost(-30)]), damage(30, 0)]);
+        assert_eq!(points(&messages), Some(life(70, 100, 6, 3)));
+        // Damage beyond what it counted is.
+        messages.push(damage(20, 0));
+        assert_eq!(points(&messages), Some(life(50, 100, 6, 3)));
+    }
 }

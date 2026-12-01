@@ -5,4 +5,4 @@
 
 mod state;
 
-pub(crate) use state::{Fight, Fighter, Kind, Position, Team};
+pub(crate) use state::{Fight, Fighter, Kind, Points, Position, Team};

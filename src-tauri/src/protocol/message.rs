@@ -100,6 +100,7 @@ messages! {
     FightTurnEvent,
     FightTurnEndEvent,
     GameActionFightEvent,
+    FightRefreshCharacterStatsEvent,
 }
 
 #[cfg(test)]
