@@ -1203,4 +1203,4 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 ## The keepers' other wordings (D600)
 
-- [D600](decisions/d600-keeper-wordings.md#d600-the-extraction-knows-the-keepers-other-ways-of-entering-with-a-key-or-the-keyring-and-the-pack-of-371418-is-extracted-again) The extraction knows the keepers' other ways of entering with a key or the keyring, and the pack of 3.7.14.18 is extracted again (2026-12-01)
+- [D600](decisions/d600-keeper-wordings.md#d600-the-extraction-knows-the-keepers-other-ways-of-entering-with-a-key-or-the-keyring-and-the-pack-of-371418-is-extracted-again-as-format-16) The extraction knows the keepers' other ways of entering with a key or the keyring, and the pack of 3.7.14.18 is extracted again as format 16 (2026-12-01)

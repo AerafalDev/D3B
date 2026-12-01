@@ -57,6 +57,9 @@ public sealed class PackFormatTests
 
         // The layout of 14: 15 adds an entry, texts/es, of a type 14 holds, which a pack of 14 lacks and a host in Spanish reads (D554).
         (15, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
+
+        // The layout of 15: 16 holds more keepers' replies, an extraction fix that changes a published pack's content (D33, D600).
+        (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
