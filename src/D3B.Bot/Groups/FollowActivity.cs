@@ -368,20 +368,23 @@ public sealed class FollowActivity : BotActivity, IDisposable
         _membership = null;
     }
 
-    // The dungeon its master is in, by its activity's word, which a room's map alone would not say: a map is a room only of a
-    // dungeon entered (D520).
+    // The dungeon its master is in. A master its bot plays: by its activity's word (D528). One the player plays by hand (D601),
+    // which no activity follows: the dungeon whose room it stands in, a room's map being reached only through its keeper in the
+    // game (D520); else, as on the map the boss's win leads to, which is no room, the dungeon the follower or the activity knew,
+    // while the master is still inside it.
     private Dungeon? DungeonOf(BotSeen master)
     {
         var dungeons = _tables.Dungeons;
         var known = master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : (Dungeon?)null;
 
-        // The player's hand took the master where its activity does not know (D601): the room it stands in names its dungeon, and the
-        // activity's only while the master is still inside it, such as on the map the boss's win leads to.
         if (!master.IsPlayedByHand)
             return known;
 
         if (master.State.MapId is { } map && dungeons.TryGetDungeonOfRoom(map, out var room))
             return room;
+
+        if (known is null && _dungeon is { } mine && dungeons.TryGetDungeon(mine, out var followed))
+            known = followed;
 
         return known is { } inside && DungeonDoors.IsInside(master.State, dungeons, inside) ? inside : null;
     }

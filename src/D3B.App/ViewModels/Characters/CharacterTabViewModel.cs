@@ -211,10 +211,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     public bool ShowsPlay => RunState is not RunState.Playing;
 
     /// <summary>Gets whether the header shows pause: the character plays.</summary>
-    public bool ShowsPause => RunState is RunState.Playing;
+    public bool ShowsPause => RunState is RunState.Playing or RunState.PlayedByHand;
 
     /// <summary>Gets whether the header shows stop: the character plays or is paused.</summary>
-    public bool ShowsStop => RunState is RunState.Playing or RunState.Paused;
+    public bool ShowsStop => RunState is RunState.Playing or RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Gets whether the character plays a profile, which its button opens.</summary>
     public bool HasProfile => ProfileId is not null;

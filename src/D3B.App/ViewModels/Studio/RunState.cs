@@ -14,4 +14,7 @@ internal enum RunState
 
     /// <summary>The character's activity waits until it is resumed: play and stop.</summary>
     Paused,
+
+    /// <summary>The player plays the character by hand, its activity waiting and its followers following it: play, pause and stop (D601).</summary>
+    PlayedByHand,
 }

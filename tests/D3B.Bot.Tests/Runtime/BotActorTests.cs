@@ -187,6 +187,25 @@ public sealed class BotActorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task APauseAfterAStepOnceResumedFromThePlayersHandIsNoPlayByHand()
+    {
+        var (connection, bot) = await _play.EnterAsync(300);
+        var wait = new KamasWait();
+        var behavior = bot.RunAsync(wait.RunAsync, TestContext.Current.CancellationToken);
+
+        await wait.ExpectingAsync(bot);
+        connection.Client(new InteractiveUseRequest { ElementId = 1, SkillInstanceId = 2 });
+        await Assert.ThrowsAsync<BotInterruptedException>(() => behavior);
+
+        bot.Resume();
+        bot.PauseAfterStep();
+        await bot.ProcessedAsync();
+
+        Assert.True(bot.IsPaused);
+        Assert.False(bot.IsPlayedByHand);
+    }
+
+    [Fact]
     public async Task TheAppsPauseIsNoPlayByHand()
     {
         var (_, bot) = await _play.EnterAsync(300);

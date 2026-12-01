@@ -15,7 +15,11 @@ setting. Refines D432 and D66.*
   cleared by the app's pause, which then holds the group, and by the resuming. A master played by hand still leads
   (`BotSeen.Leads`): its followers copy its walks, change maps after it, join its fights by request, the AI playing them,
   and go to the door of the dungeon whose room it stands in, since no activity of the master's knows it then. A master the
-  app paused, after a fight or at once, or disconnected, holds them as before.
+  app paused, after a fight or at once, or disconnected, holds them as before. On the map the boss's win leads to, which is
+  no room, the dungeon the follower is in names the master's while the master is inside it.
+- **Made: the app.** A character played by hand is in a run state of its own, `RunState.PlayedByHand`: the run block, its tab,
+  the properties and the command palette offer play, which resumes it, pause, which holds its group, and stop. Before, a
+  paused character offered no pause, and nothing in the app could hold a hand-played master's group.
 - **Not changed.** The master's own bot does nothing while the player plays it: no gate, no invitation, no fight's
   options. Its fight is the player's; a follower joins it once the server says it is open (D471), and is not waited for
   before the player says ready. The group's gate holds only the bot's own requests, never the player's. Tested on the fake

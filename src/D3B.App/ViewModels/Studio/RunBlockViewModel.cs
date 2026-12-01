@@ -90,19 +90,19 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     public bool IsChosen => Chosen is not null;
 
     /// <summary>Gets whether play shows.</summary>
-    public bool ShowsPlay => State is RunState.None or RunState.Stopped or RunState.Paused;
+    public bool ShowsPlay => State is RunState.None or RunState.Stopped or RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Gets whether pause shows.</summary>
-    public bool ShowsPause => State is RunState.Playing;
+    public bool ShowsPause => State is RunState.Playing or RunState.PlayedByHand;
 
     /// <summary>Gets whether stop shows.</summary>
-    public bool ShowsStop => State is RunState.Playing or RunState.Paused;
+    public bool ShowsStop => State is RunState.Playing or RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Gets whether the chosen character plays, the block's edge then green.</summary>
     public bool IsPlaying => State is RunState.Playing;
 
     /// <summary>Gets whether the chosen character is paused, the block's edge then amber.</summary>
-    public bool IsPaused => State is RunState.Paused;
+    public bool IsPaused => State is RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Initializes a new instance of the <see cref="RunBlockViewModel"/> class.</summary>
     /// <param name="bots">The bots, whose cards start, pause and stop them as the block does.</param>
@@ -159,7 +159,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
             RunState.Playing when chosen.Bot.State.IsFighting => _localizer["RunFighting"],
             RunState.Playing when chosen.RouteText.Length > 0 => $"{chosen.ActivityName} · {chosen.RouteText}",
             RunState.Playing => chosen.ProgressText.Length > 0 ? $"{chosen.ActivityName} · {chosen.ProgressText}" : chosen.ActivityName,
-            RunState.Paused => _localizer.Format("RunPausedDoing", chosen.ActivityName),
+            RunState.Paused or RunState.PlayedByHand => _localizer.Format("RunPausedDoing", chosen.ActivityName),
             _ when !chosen.IsConnected => _localizer["Disconnected"],
             _ => _localizer["RunStopped"],
         };
@@ -172,10 +172,11 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     internal static (RunState State, bool CanPlay, string PlayTip) Read(BotViewModel bot, Localizer localizer)
     {
         var state = !bot.IsConnected || !bot.IsActivityRunning ? RunState.Stopped
+            : bot.IsPaused && bot.Bot.IsPlayedByHand ? RunState.PlayedByHand
             : bot.IsPaused ? RunState.Paused
             : RunState.Playing;
-        var canPlay = state is RunState.Paused || (state is RunState.Stopped && bot.IsConnected && bot.StartCommand.CanExecute(null));
-        var tip = state is RunState.Paused ? localizer["RunResume"]
+        var canPlay = state is RunState.Paused or RunState.PlayedByHand || (state is RunState.Stopped && bot.IsConnected && bot.StartCommand.CanExecute(null));
+        var tip = state is RunState.Paused or RunState.PlayedByHand ? localizer["RunResume"]
             : !bot.IsConnected ? localizer["Disconnected"]
             : canPlay ? localizer.Format("RunStart", bot.SelectedActivity?.Name ?? "")
             : localizer["RunNoProfile"];
@@ -226,7 +227,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
         if (!CanPlay || Chosen is not { } chosen)
             return;
 
-        if (State is RunState.Paused)
+        if (State is RunState.Paused or RunState.PlayedByHand)
         {
             chosen.Bot.Resume();
         }
@@ -246,7 +247,8 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     [RelayCommand]
     public void Pause()
     {
-        if (State is not RunState.Playing || Chosen is not { } chosen)
+        // A character the player plays by hand is paused too, so that its group waits (D601).
+        if (State is not (RunState.Playing or RunState.PlayedByHand) || Chosen is not { } chosen)
             return;
 
         chosen.Bot.Pause();
@@ -257,7 +259,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     [RelayCommand]
     public void Stop()
     {
-        if (State is not (RunState.Playing or RunState.Paused) || Chosen is not { } chosen)
+        if (State is not (RunState.Playing or RunState.Paused or RunState.PlayedByHand) || Chosen is not { } chosen)
             return;
 
         chosen.StopCommand.Execute(null);
@@ -275,7 +277,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
             if (!canPlay)
                 continue;
 
-            if (state is RunState.Paused)
+            if (state is RunState.Paused or RunState.PlayedByHand)
             {
                 bot.Bot.Resume();
 
@@ -296,7 +298,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     [RelayCommand]
     public void PauseAll()
     {
-        foreach (var bot in _bots.Items.Where(bot => bot.IsConnected && Read(bot, _localizer).State is RunState.Playing).ToList())
+        foreach (var bot in _bots.Items.Where(bot => bot.IsConnected && Read(bot, _localizer).State is RunState.Playing or RunState.PlayedByHand).ToList())
             bot.Bot.Pause();
 
         Refresh();
@@ -306,7 +308,7 @@ internal sealed partial class RunBlockViewModel : ObservableObject
     [RelayCommand]
     public void StopAll()
     {
-        foreach (var bot in _bots.Items.Where(bot => bot.IsConnected && Read(bot, _localizer).State is RunState.Playing or RunState.Paused).ToList())
+        foreach (var bot in _bots.Items.Where(bot => bot.IsConnected && Read(bot, _localizer).State is RunState.Playing or RunState.Paused or RunState.PlayedByHand).ToList())
             bot.StopCommand.Execute(null);
 
         Refresh();

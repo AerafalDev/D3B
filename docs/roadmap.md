@@ -309,7 +309,7 @@ it grows. A client update before a session gets Q10's session first.
 - Many accounts in one host, each through its own official client (D23), a group with a master and followers.
 - Designed on 2026-11-18, every choice the owner's (D429 to D434): a follower plays a "Follow" profile naming its master
   (D430); the party is the bot's, the game's own following, joining and readiness off, a fight joined by request and
-  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432); a full member takes the
+  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432), but for a master the player plays by hand, which it follows (D601); a full member takes the
   group to the master's bank, the followers exchanging with the master (D433); the AI unchanged, then measured (D434).
 
 | Session | Content | Status |
@@ -479,6 +479,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
+  tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
+  fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
+  before (D432). Left: seen in game.
 - **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
   place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
   fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and

@@ -100,6 +100,42 @@ public sealed class FollowActivityDungeonTests
     }
 
     [Fact]
+    public async Task AFollowerStaysInTheDungeonBehindAMasterThePlayerTookToTheMapTheBosssWinLeadsTo()
+    {
+        // The master played by hand, no activity of its knows the dungeon: the one its follower is in still names it there (D601).
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.EastMapId);
+        var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.EastMapId);
+        var activity = new TestActivity();
+
+        master.StartActivity(activity);
+        await activity.SteppingAsync(master);
+        masterConnection.Client(new MapMovementRequest { MapId = TestPlay.EastMapId, KeyMovements = { 300, 301 } });
+        await TestGroup.UntilAsync(play, () => master.IsPlayedByHand, "the player's hand on the master");
+
+        var run = Follow(play, follower);
+
+        await TestGroup.UntilAsync(play, () => Doing(run) == "Follows Master", "following its master in the dungeon");
+
+        var information = TestPlay.Information(301, TestPlay.EastMapId, TestGroup.FollowerId);
+
+        information.Actors.Add(new Actor
+        {
+            Id = ExitActorId,
+            Disposition = new ActorDisposition { CellId = 302 },
+            Information = new ActorInformation { Roleplay = new RoleplayActor { Npc = new NpcActor { NpcId = ExitNpcId } } },
+        });
+        connection.Server(information);
+        await follower.ProcessedAsync();
+
+        TestGroup.Arrive(masterConnection, TestGroup.MasterId, TestPlay.MapId, 300);
+
+        Assert.IsType<MapMovementRequest>(await TestGroup.SentAsync(play, connection, 1));
+        Assert.Equal("Goes to Master", Doing(run));
+        run.Stop();
+    }
+
+    [Fact]
     public async Task AFollowerAwayFromItsMastersDungeonGoesToItsDoorRatherThanToItsMastersMap()
     {
         // A room has no way in from outside but its keeper (D520): the follower goes to the entrance, not to its master's map.

@@ -444,7 +444,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   deciding (`BotSeen`), so that no change made between the decision and the wait is missed (`GroupWaits`). A master the player
   plays by hand (`BotActor.IsPlayedByHand`, set by the player's first request and cleared by the app's pause or the resuming)
   still leads (`BotSeen.Leads`, D601): its followers copy its walks, change maps after it, join its fights and enter the
-  dungeon whose room it stands in; a master the app paused, or disconnected, holds them where they stand (D432). In a fight
+  dungeon whose room it stands in, or the follower's own on the map the boss's win leads to; a master the app paused, or
+  disconnected, holds them where they stand (D432), and the app offers that pause on a character played by hand
+  (`RunState.PlayedByHand`). In a fight
   (D440), each bot has a part too (`IFightTeam`, `BotActor.Team`, `GroupFight`), which the AI asks during the placement
   (`FightPlay`), from the fight itself: a master with followers, or whose fight the server locked to its party, refuses
   spectators only, opens a fight the server kept closed from its last (D471), each option toggled only when the fight
