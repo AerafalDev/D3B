@@ -1,0 +1,57 @@
+{
+  "play": "Starten",
+  "stop": "Stoppen",
+  "chooseBlueprint": "Wähle einen Blueprint zum Starten",
+  "notifyMenu": "Benachrichtigen, wenn ein Lauf endet oder blockiert",
+  "notice": {
+    "finished": "{{name}} ist fertig",
+    "blocked": "{{name}} ist blockiert"
+  },
+  "line": {
+    "noBlueprint": "Wähle einen Blueprint zum Starten",
+    "stopped": "Gestoppt · Starten führt „{{blueprint}}“ aus",
+    "running": "{{blueprint}} · läuft",
+    "runningUnnamed": "Läuft",
+    "away": "Wartet · Charakter getrennt",
+    "fight": "Wartet · Kampf läuft, spiel ihn von Hand",
+    "paused": "Pausiert · Starten setzt fort",
+    "finished": "Fertig · der Charakter bleibt verbunden",
+    "blocked": "Blockiert · {{reason}}"
+  },
+  "reason": {
+    "nothingSent": "seit 10 min nichts an das Spiel gesendet",
+    "died": "der Charakter ist gestorben",
+    "withoutPause": "zu viele Knoten hintereinander ohne Warten",
+    "tooDeep": "zu tief verschachtelte Aufrufe",
+    "noProgress": "seit 15 min kein Fortschritt"
+  },
+  "failed": {
+    "noSuchCharacter": "{{name}} wurde nicht gestartet: Die Datei existiert nicht mehr.",
+    "noFolder": "{{name}} wurde nicht gestartet: Das System nennt keinen Ordner für deine Dateien.",
+    "noBlueprint": "{{name}} wurde nicht gestartet: Wähle zuerst einen Blueprint.",
+    "noSuchBlueprint": "{{name}} wurde nicht gestartet: Sein Blueprint existiert nicht mehr.",
+    "problems": "{{name}} wurde nicht gestartet: Sein Blueprint hat {{count}} Probleme, aufgelistet in seinem Editor.",
+    "noStart": "{{name}} wurde nicht gestartet: Sein Blueprint hat kein „Beim Start“.",
+    "notRunnable": "{{name}} wurde nicht gestartet: Diese Version kann den Knoten {{kind}} noch nicht ausführen.",
+    "unset": "{{name}} wurde nicht gestartet: Die Variable {{variable}} hat keinen Wert.",
+    "busy": "Der Lauf von {{name}} nimmt gerade keinen Befehl an. Versuch es noch einmal.",
+    "notRead": "{{name}} wurde nicht gestartet: {{reason}}"
+  },
+  "detail": {
+    "since": "{{node}} · seit {{since}}",
+    "until": "{{node}} · seit {{since}} · höchstens bis {{until}}"
+  },
+  "history": {
+    "title": "Verlauf",
+    "show": "Verlauf dieses Laufs anzeigen",
+    "character": "Angezeigter Charakter",
+    "pick": "Charakter wählen",
+    "noCharacter": "Öffne den Tab eines Charakters oder wähle oben einen, um seinen Verlauf zu sehen.",
+    "reading": "Verlauf wird gelesen…",
+    "empty": "Nichts in den letzten 24 Stunden: Die Zustände des Laufs und die Texte von Benachrichtigen erscheinen hier.",
+    "noSuchCharacter": "Die Datei dieses Charakters existiert nicht mehr.",
+    "noFolder": "Das System nennt keinen Ordner für deine Dateien.",
+    "notRead": "Der Verlauf konnte nicht gelesen werden: {{reason}}",
+    "again": "Erneut versuchen"
+  }
+}

@@ -49,7 +49,9 @@ says « tu » (ADR 0031); `bun run rules` checks all three (`scripts/words/`):
   points at it with i18next's nesting, `"$t(common.zone)"`. Two keys alike today leave `common` the day a language
   tells them apart (Spanish's « entendidos » and « entendido »). Sentences stay their context's, and the nodes' and the
   bundled blueprints' words are data.
-- French refuses « vous », « votre », « vos », « veuillez » and the imperatives in « -ez ».
+- Every language says the informal « you » (the owner, 2026-12-01): French refuses « vous », « votre », « vos »,
+  « veuillez » and the imperatives in « -ez »; German its capitalised « Sie », « Ihr » and « Ihnen »; Spanish « usted »;
+  Portuguese (Brazil's) « o senhor », « a senhora » and « vós ».
 
 ## The fake host
 

@@ -1,0 +1,5 @@
+{
+  "restart": "Neu starten, um auf {{version}} zu aktualisieren",
+  "installing": "{{version}} wird installiert…",
+  "endsGame": "Ein Neustart beendet die Spielverbindungen, die D3B gerade weiterleitet."
+}

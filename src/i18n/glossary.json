@@ -4,7 +4,10 @@
     "why": "The editor's, the docs' and Unreal's word (the owner, 2026-12-01); « plan » has other senses.",
     "words": {
       "en": "blueprint",
-      "fr": "blueprint"
+      "fr": "blueprint",
+      "de": "Blueprint",
+      "es": "blueprint",
+      "pt": "blueprint"
     },
     "forbidden": {
       "en": [
@@ -12,6 +15,15 @@
       ],
       "fr": [
         "plan",
+        "script"
+      ],
+      "de": [
+        "Skript"
+      ],
+      "es": [
+        "script"
+      ],
+      "pt": [
         "script"
       ]
     }
@@ -21,7 +33,10 @@
     "why": "The maps a character walks through in order, as the code and the roadmap's (21) say (the owner, 2026-12-01).",
     "words": {
       "en": "route",
-      "fr": "route"
+      "fr": "route",
+      "de": "Route",
+      "es": "ruta",
+      "pt": "rota"
     },
     "forbidden": {
       "en": [
@@ -33,6 +48,22 @@
         "itinéraire",
         "trajet",
         "parcours"
+      ],
+      "de": [
+        "Pfad",
+        "Pfade",
+        "Strecke",
+        "Strecken"
+      ],
+      "es": [
+        "camino",
+        "trayecto",
+        "itinerario"
+      ],
+      "pt": [
+        "caminho",
+        "trajeto",
+        "itinerário"
       ]
     }
   },
@@ -40,7 +71,10 @@
     "notion": "character",
     "words": {
       "en": "character",
-      "fr": "personnage"
+      "fr": "personnage",
+      "de": "Charakter",
+      "es": "personaje",
+      "pt": "personagem"
     },
     "forbidden": {
       "en": [
@@ -48,6 +82,16 @@
       ],
       "fr": [
         "perso"
+      ],
+      "de": [
+        "Figur",
+        "Figuren"
+      ],
+      "es": [
+        "pj"
+      ],
+      "pt": [
+        "char"
       ]
     }
   },
@@ -56,7 +100,10 @@
     "why": "The game's own word in each language.",
     "words": {
       "en": "profession",
-      "fr": "métier"
+      "fr": "métier",
+      "de": "Beruf",
+      "es": "oficio",
+      "pt": "profissão"
     },
     "forbidden": {
       "en": [
@@ -65,6 +112,17 @@
       "fr": [
         "job",
         "profession"
+      ],
+      "de": [
+        "Job"
+      ],
+      "es": [
+        "profesión",
+        "profesiones"
+      ],
+      "pt": [
+        "ofício",
+        "ofícios"
       ]
     }
   },
@@ -72,7 +130,10 @@
     "notion": "item",
     "words": {
       "en": "item",
-      "fr": "objet"
+      "fr": "objet",
+      "de": "Gegenstand",
+      "es": "objeto",
+      "pt": "item"
     },
     "forbidden": {
       "en": [
@@ -80,6 +141,18 @@
       ],
       "fr": [
         "item"
+      ],
+      "de": [
+        "Item",
+        "Objekt",
+        "Objekte"
+      ],
+      "es": [
+        "ítem",
+        "item"
+      ],
+      "pt": [
+        "objeto"
       ]
     }
   },
@@ -87,7 +160,10 @@
     "notion": "sub-area",
     "words": {
       "en": "sub-area",
-      "fr": "sous-zone"
+      "fr": "sous-zone",
+      "de": "Unterzone",
+      "es": "subzona",
+      "pt": "subárea"
     },
     "forbidden": {
       "en": [
@@ -102,13 +178,26 @@
     "notion": "node",
     "words": {
       "en": "node",
-      "fr": "nœud"
+      "fr": "nœud",
+      "de": "Knoten",
+      "es": "nodo",
+      "pt": "nó"
     },
     "forbidden": {
       "en": [],
       "fr": [
         "noeud",
         "bloc"
+      ],
+      "de": [
+        "Block",
+        "Blöcke"
+      ],
+      "es": [
+        "bloque"
+      ],
+      "pt": [
+        "bloco"
       ]
     }
   },
@@ -116,7 +205,10 @@
     "notion": "bank",
     "words": {
       "en": "bank",
-      "fr": "banque"
+      "fr": "banque",
+      "de": "Bank",
+      "es": "banco",
+      "pt": "banco"
     },
     "forbidden": {
       "en": [
@@ -125,6 +217,17 @@
       ],
       "fr": [
         "coffre"
+      ],
+      "de": [
+        "Truhe",
+        "Truhen"
+      ],
+      "es": [
+        "cofre"
+      ],
+      "pt": [
+        "baú",
+        "baús"
       ]
     }
   }

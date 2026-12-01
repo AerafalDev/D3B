@@ -1,0 +1,20 @@
+{
+  "title": "Blueprint und Einstellungen",
+  "blueprint": "Blueprint",
+  "none": "Kein Blueprint",
+  "open": "Blueprint öffnen",
+  "missing": "Blueprint {{id}} nicht gefunden",
+  "dropped_one": "{{blueprint}} v{{version}}: Dein Wert für {{settings}} gilt nicht mehr.",
+  "dropped_other": "{{blueprint}} v{{version}}: Deine Werte für {{settings}} gelten nicht mehr.",
+  "reset": "Zurück zum Wert des Blueprints ({{value}})",
+  "bounds": "Von {{smallest}} bis {{largest}}",
+  "job": "Beruf {{id}}",
+  "failed": {
+    "noSuchCharacter": "{{name}} ist noch nicht gespeichert: Nichts wurde geändert.",
+    "noFolder": "Nichts geändert für {{name}}: Das System nennt keinen Ordner für deine Dateien.",
+    "noSuchBlueprint": "Nichts geändert für {{name}}: Dieser Blueprint existiert nicht mehr.",
+    "noSuchSetting": "Nichts geändert für {{name}}: Sein Blueprint hat diese Einstellung nicht mehr.",
+    "refused": "Nichts geändert für {{name}}: Dieser Wert ist nicht erlaubt.",
+    "notSaved": "Nichts geändert für {{name}}: {{reason}}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "starting": "Relay startet…",
+  "ready": "Relay bereit · {{count}} im Spiel",
+  "failed": "Relay aus",
+  "unsupported": "Relay auf diesem System nicht gemessen",
+  "stopped": "Relay gestoppt",
+  "client": "Client {{build}}",
+  "clientOther": "Client {{build}}, Spieldaten von {{data}}",
+  "notUnderstood_one": "{{count}} Verbindung ging direkt zu Ankama: Die Serverwahl wurde nicht verstanden.",
+  "notUnderstood_other": "{{count}} Verbindungen gingen direkt zu Ankama: Die Serverwahl wurde nicht verstanden.",
+  "quitEnds": "Wenn du D3B beendest, enden die Spielverbindungen, die es gerade weiterleitet.",
+  "startAfter": "Starte Dofus nach D3B: Ein vorher gestarteter Client spielt ohne das Relay."
+}
