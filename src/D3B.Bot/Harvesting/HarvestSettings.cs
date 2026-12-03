@@ -83,7 +83,24 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets whether the character fights as a mule in the fights the AI plays: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }
 
-    /// <summary>Gets or sets what the activity does once a fight cut one of its steps (D144).</summary>
+    /// <summary>Gets or sets the monsters, by id, of which a group must hold one for the harvest to attack it on a map it stands on anyway, of its place or of a journey of its tours, the AI playing the fight; none, the harvest attacks nothing (D603).</summary>
+    /// <remarks>Empty by default, so that a profile stored before harvests as it did; only while <see cref="AiFights"/> is on. The journeys to the bank and back stop for no group, nor does any journey go out of its way for one.</remarks>
+    public IReadOnlyList<int> AttackMonsters { get; set; } = [];
+
+    /// <summary>Gets or sets the fewest monsters a group the harvest attacks holds (D603).</summary>
+    public int AttackLeastMonsters { get; set; } = 1;
+
+    /// <summary>Gets or sets the most monsters a group the harvest attacks holds (D603).</summary>
+    public int AttackMostMonsters { get; set; } = 8;
+
+    /// <summary>Gets or sets whether the harvest attacks only the groups the AI expects the character to beat, judged by levels until the server gave its characteristics (D249, D603); on unless the profile says otherwise.</summary>
+    public bool AttackOnlyWinnable { get; set; } = true;
+
+    /// <summary>Gets or sets whether the character captures the souls of the archmonsters of the groups the harvest attacks, wearing the smallest soul stone that suffices and casting the capture in the fight, as the hunt does (D565, D603).</summary>
+    /// <remarks>On, the empty soul stones it carries stay out of every banking, whatever goes to the bank.</remarks>
+    public bool CaptureSouls { get; set; }
+
+    /// <summary>Gets or sets what the activity does once a fight cut one of its steps (D144); a fight the harvest began by its own attack goes on once won, whatever this says (D603).</summary>
     public HarvestAfterFight AfterFight { get; set; } = HarvestAfterFight.Resume;
 
     /// <summary>Gets or sets what the activity does once a fight the AI played is lost: resumed once the character regained its whole life, the owner's choice (D198, D481).</summary>
