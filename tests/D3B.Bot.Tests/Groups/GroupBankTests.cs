@@ -131,6 +131,9 @@ public sealed class GroupBankTests
 
         // The run tells the activity its group banked, as a dungeon's estimate waits on it (D529).
         await TestGroup.UntilAsync(play, () => activity.GroupUnloads is 1, "the activity told");
+
+        // Each deposit in, the bank is read as the activity's own unloading would, as a fight for items counts it (D605).
+        Assert.Equal(2, activity.BanksRead);
         leading.Stop();
         run.Stop();
     }

@@ -517,12 +517,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   profile's "The AI fights" says (D235).
   Its third mode, `Items` (D605 to D607), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
   each step counts them (`FightGoals`) in every stack of the bags and in what the account's bank held when last read
-  (`BankLedger`, one per host, which `Banking.BankAsync` tells the open bank once the stacks are in, kept in the database),
+  (`BankLedger`, one per host, which `Banking.BankAsync` tells the open bank once the stacks are in, as a master's group's bank does through
+  `BotActivity.OnBankRead`, kept in the database),
   goes to the bank first when no run read it yet and the bags alone miss a goal, and ends the activity once each is met. The
   place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met over what it
   lacks, summed, through `HuntingGround.RankBy`, the pack's drops' conditions answered by `D3B.Engine.Criteria`, one it cannot
   answer counted), drawn again as a goal is met; a goal no monster the character may face drops is set aside
-  (`DropPlanner.Unplanned`), the activity failing finally once only those are left. The journal says a goal met, set aside or
+  (`DropPlanner.Unplanned`, judged again at each level gained), the activity failing finally once only those are left. The journal says a goal met, set aside or
   dropped only under a condition the bot cannot check in an `ActivityNoteEntry`, whose `GameText` the app writes in the
   player's language. `GameReferences.ReachOf` (`DropPlanner.ReachOf`) tells the editor an item no monster drops, or drops only
   under such a condition.

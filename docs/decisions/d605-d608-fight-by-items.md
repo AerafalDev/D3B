@@ -23,7 +23,8 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Made.** `FightMode.Items` and `FightSettings.Goals`, a list of `ItemAmount` (a new setting kind, written
   `[{"Item":303,"Amount":750}]`, each item once, 1 to 100,000). `FightGoals` counts an item in every stack of the bags, worn or
   not, plus the `BankLedger`, one per host, which holds per account what its bank held when last read: `Banking.BankAsync`
-  takes a callback told the open bank once the stacks are in, before it is left. At each step the activity counts the goals,
+  takes a callback told the open bank once the stacks are in, before it is left, and a master's group's bank tells the
+  activity the same through `BotActivity.OnBankRead` after each deposit (D452). At each step the activity counts the goals,
   visits the bank first when no run read the account's yet and the bags alone miss one, and ends once each is met. The
   storage's `BankRecorder` keeps the ledger in a table `Banks` (migration `Banks`), read back before the host starts.
 - **Debt.** The bot does not know the server: an account playing on two has two banks, which the ledger counts as one. The
@@ -71,10 +72,12 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   well hold in ordinary play. Refusing such an item in the editor: the same loss, said earlier.
 - **Made.** `Criterion.IsAnswerable` says whether every code of a criterion is one D3B answers (`CriterionCodes.Knows`);
   `DropPlanner.ReachOf` says whether an item drops plainly, only under such a condition, or not at all, which the editor's
-  goals field marks; `DropPlanner.Unplanned` finds the goals to set aside. The journal says each in a new entry,
+  goals field marks; `DropPlanner.Unplanned` finds the goals to set aside, judged again at each level gained, every goal
+  included, since a met one may lack again. The journal says each in a new entry,
   `ActivityNoteEntry`, which carries a `GameText` the app writes in the player's language; the activity fails, finally (D519),
   once only set-aside goals are left.
-- **Tested.** `CriterionTests`, `DropPlannerTests`, `FightForItemsTests` and the app's `ItemAmountsFieldTests`.
+- **Tested.** `CriterionTests`, `DropPlannerTests`, `FightForItemsTests`, `GroupBankTests`, and the app's
+  `ItemAmountsFieldTests` and `LogsViewModelTests`.
 
 ## D608: Pack format 17 holds the monsters' drops, its pack of 3.7.14.18 published by the owner before the app's next release
 

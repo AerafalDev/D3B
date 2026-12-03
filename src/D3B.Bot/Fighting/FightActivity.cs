@@ -70,9 +70,11 @@ public sealed class FightActivity : BotActivity
     private readonly HashSet<int> _unusable = [];
     private readonly Dictionary<int, long> _loot = [];
     private readonly HashSet<int> _met = [];
+    private readonly HashSet<int> _said = [];
     private Dictionary<int, long> _held = [];
     private Dictionary<int, int> _lacking = [];
     private HashSet<int>? _setAside;
+    private int? _setAsideAt;
     private bool _bankRead;
     private List<FightRotationZone> _grounds = [];
     private FightRotationZone? _current;
@@ -305,6 +307,17 @@ public sealed class FightActivity : BotActivity
     }
 
     /// <inheritdoc/>
+    /// <remarks>Fighting for items, what the bank holds counts towards the goals (D605), a master's group's banking as its own.</remarks>
+    public override void OnBankRead(BotContext context, OpenStorage bank)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(bank);
+
+        if (_settings.Mode is FightMode.Items)
+            _ledger.Seen(context.State.Key.AccountId, bank, context.Time.GetUtcNow());
+    }
+
+    /// <inheritdoc/>
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
         _busy.Reset();
@@ -489,12 +502,7 @@ public sealed class FightActivity : BotActivity
 
     private Action<OpenStorage>? ReadOf(BotContext context)
     {
-        if (_settings.Mode is not FightMode.Items)
-            return null;
-
-        var account = context.State.Key.AccountId;
-
-        return bank => _ledger.Seen(account, bank, context.Time.GetUtcNow());
+        return _settings.Mode is FightMode.Items ? bank => OnBankRead(context, bank) : null;
     }
 
     // Counts the goals as each step begins: false once each is met, which ends the activity (D605). A goal met is said and the
@@ -534,7 +542,12 @@ public sealed class FightActivity : BotActivity
             return false;
         }
 
-        _setAside ??= SetAside(context, lacking);
+        // Judged again at each level gained, which may bring a goal's monsters within reach.
+        if (_setAside is null || _setAsideAt != state.Level)
+        {
+            _setAside = SetAside(context, lacking);
+            _setAsideAt = state.Level;
+        }
 
         foreach (var item in _setAside)
             lacking[item] = 0;
@@ -555,18 +568,23 @@ public sealed class FightActivity : BotActivity
         return true;
     }
 
+    // Every goal is judged, a met one too, since it may lack again; each unmet one is said once a run.
     private HashSet<int> SetAside(BotContext context, Dictionary<int, int> lacking)
     {
         var facts = WorldTravel.FactsOf(context.State, context.Time.GetUtcNow());
-        var unmet = lacking.Where(pair => pair.Value > 0).Select(pair => pair.Key).ToList();
-        var aside = DropPlanner.Unplanned(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, facts, Subscribed(context), unmet).ToHashSet();
+        var aside = DropPlanner.Unplanned(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, facts, Subscribed(context), [.. lacking.Keys]).ToHashSet();
 
-        foreach (var item in unmet)
+        foreach (var (item, count) in lacking)
         {
+            if (count is 0 || !_said.Add(item))
+                continue;
+
             if (aside.Contains(item))
                 Note(context, GameText.Of(FightTexts.Text("NoteGoalSetAside"), GameTextValue.Item(item)));
             else if (DropPlanner.ReachOf(_tables.Drops, _atlas, _tables.Monsters, item) is DropReach.Conditional)
                 Note(context, GameText.Of(FightTexts.Text("NoteGoalConditional"), GameTextValue.Item(item)));
+            else
+                _said.Remove(item);
         }
 
         return aside;

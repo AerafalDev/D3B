@@ -286,6 +286,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     }
 
     /// <inheritdoc/>
+    public override void OnBankRead(BotContext context, OpenStorage bank)
+    {
+        _visit?.Current?.OnBankRead(context, bank);
+    }
+
+    /// <inheritdoc/>
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
         return _visit?.Current?.OnInterrupted(reason) ?? InterruptionResponse.Resume;
