@@ -303,6 +303,18 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Dungeon, true, name);
     }
 
+    /// <summary>Declares items of the game, each once, with an amount each between 1 and a most, such as a fight's goals (D605).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.Goals</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <param name="maximum">The greatest amount of an item.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> ItemAmounts(Expression<Func<TSettings, IReadOnlyList<ItemAmount>>> property, LocalizedText name, int maximum)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximum);
+
+        return Add(property, SettingKind.ItemAmount, true, name, 1, maximum);
+    }
+
     /// <summary>Declares a rule the settings hold together, such as a minimum below a maximum.</summary>
     /// <param name="holds">Tells whether the settings hold it; it must be quick.</param>
     /// <param name="message">What the app says when they do not.</param>

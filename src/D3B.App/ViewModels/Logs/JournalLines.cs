@@ -74,6 +74,7 @@ internal sealed class JournalLines
             ProfileNotStartedEntry profile => (Format("JournalProfileNotStarted", profile.Profile), NotStarted(profile), Tone.Warning),
             StateEnteredEntry state => (state.State is { } name ? Format("JournalStateEntered", state.Behavior, name) : Format("JournalNoState", state.Behavior), null, Tone.Info),
             NoteEntry note => (note.Text, note.Behavior, Tone.Info),
+            ActivityNoteEntry note => (_says.Say(note.Note), note.Activity, Tone.Info),
             BotEventEntry bot => Event(bot.Event),
             FightEndEntry end => FightEnd(end),
             _ => (entry.GetType().Name, null, Tone.Neutral),

@@ -5,6 +5,7 @@ using D3B.Bot.Movement;
 using D3B.Bot.Settings;
 using D3B.Data;
 using D3B.Data.World;
+using D3B.Engine.Criteria;
 using D3B.Engine.World;
 
 namespace D3B.Bot.Fighting;
@@ -46,7 +47,7 @@ public sealed class FightPreviews
     {
         var who = string.Join(';', players.Select(player => $"{player.Name}:{player.Level}"));
 
-        return $"{settings.Mode}|{string.Join(',', settings.Monsters)}|{string.Join(',', settings.Families)}|{string.Join(',', settings.Excluded)}|{settings.Place}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{settings.IsolatedMaps}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is FightPlace.Zone)}|{who}";
+        return $"{settings.Mode}|{string.Join(',', settings.Monsters)}|{string.Join(',', settings.Families)}|{string.Join(',', settings.Excluded)}|{settings.Place}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{string.Join(',', settings.Goals)}|{settings.IsolatedMaps}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is FightPlace.Zone)}|{who}";
     }
 
     /// <summary>Reckons what settings lead to.</summary>
@@ -96,11 +97,11 @@ public sealed class FightPreviews
                     continue;
                 }
 
-                var chosen = HuntingGround.Of(settings, atlas, _world.Graph, monsters, player.Level, subscribed: true);
+                var chosen = settings.Mode is FightMode.Items ? ForGoals(settings, player.Level) : HuntingGround.Of(settings, atlas, _world.Graph, monsters, player.Level, subscribed: true);
 
                 if (chosen.SubAreas is not [var subArea] || chosen.Maps.Count is 0)
                 {
-                    notes.Add(new PreviewPlayerNote(player.Name, GameText.Of(FightTexts.Text("PlaceNone"))));
+                    notes.Add(new PreviewPlayerNote(player.Name, GameText.Of(FightTexts.Text(settings.Mode is FightMode.Items ? "PlaceNoneForGoals" : "PlaceNone"))));
 
                     continue;
                 }
@@ -126,7 +127,7 @@ public sealed class FightPreviews
                 {
                     Figures = [new PreviewFigure(GameText.Of(FightTexts.Text("FigureAutomatic")), GameText.Of(FightTexts.Text("FigureAutomaticLabel")))],
                     PlayerNotes = [.. notes],
-                    Message = GameText.Of(FightTexts.Text("MessageAutomatic")),
+                    Message = GameText.Of(FightTexts.Text(settings.Mode is FightMode.Items ? "MessageItems" : "MessageAutomatic")),
                 };
             }
         }
@@ -208,6 +209,15 @@ public sealed class FightPreviews
         }
 
         return chosen;
+    }
+
+    // The place a fight for items chooses first for a character of a level, each goal lacking whole: what it holds is not known here (D606).
+    private HuntingGround ForGoals(FightSettings settings, int level)
+    {
+        var lacking = settings.Goals.GroupBy(goal => goal.ItemId).ToDictionary(goals => goals.Key, goals => goals.Max(goal => goal.Amount));
+        var ranking = DropPlanner.Rank(settings, _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, new CriterionFacts { Level = level }, subscribed: true, lacking);
+
+        return HuntingGround.In(settings, _world.Atlas, _world.Graph, ranking is [var best, ..] ? [best.SubAreaId] : []);
     }
 
     private int? LevelOfChosen(FightSettings settings)

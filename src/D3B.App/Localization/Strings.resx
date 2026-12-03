@@ -3788,4 +3788,16 @@
   <data name="StatusVersionAbout" xml:space="preserve">
     <value>{0} · About</value>
   </data>
+  <data name="AddItem" xml:space="preserve">
+    <value>Add an item</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="GoalNotDropped" xml:space="preserve">
+    <value>No monster that lives in the world drops it: the hunt will set it aside.</value>
+  </data>
+  <data name="GoalDroppedUnderCondition" xml:space="preserve">
+    <value>It drops only under a condition the bot cannot check, such as a quest's: counted at its chance.</value>
+  </data>
 </root>

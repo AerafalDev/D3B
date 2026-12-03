@@ -4,6 +4,7 @@ using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Inventory;
+using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
@@ -29,6 +30,12 @@ namespace D3B.Bot.Fighting;
 /// A fight is the activity's own: the AI plays it (<see cref="BotActivity.FightsItsFights"/>), then the run answers it. A
 /// fight lost resumes once the character regained the share of life it heals under, pauses or stops, as the settings say;
 /// three in a row stop it (D198). Full at its share of pods, the character banks its loot, or all it does not wear.
+/// </para>
+/// <para>
+/// Fighting for items (D605 to D607), each step begins by counting the goals in the bags and in the bank as last read, the
+/// bank visited first when no run read it yet and the bags alone miss a goal. The activity is done once each goal is met; a
+/// goal met is said and the place drawn again for those left (<see cref="DropPlanner"/>); a goal no monster the character
+/// may fight drops is set aside and said, and the activity fails once only such goals are left.
 /// </para>
 /// </remarks>
 public sealed class FightActivity : BotActivity
@@ -56,11 +63,17 @@ public sealed class FightActivity : BotActivity
     private readonly Random _random;
     private readonly BankingPreferences _banking;
     private readonly IPlaceZones? _zones;
+    private readonly BankLedger _ledger;
     private readonly BusyWait _busy = new();
     private readonly RecoveryLadder _bankings = new();
     private readonly HashSet<long> _skipped = [];
     private readonly HashSet<int> _unusable = [];
     private readonly Dictionary<int, long> _loot = [];
+    private readonly HashSet<int> _met = [];
+    private Dictionary<int, long> _held = [];
+    private Dictionary<int, int> _lacking = [];
+    private HashSet<int>? _setAside;
+    private bool _bankRead;
     private List<FightRotationZone> _grounds = [];
     private FightRotationZone? _current;
     private long? _skippedOn;
@@ -137,7 +150,8 @@ public sealed class FightActivity : BotActivity
     /// <param name="random">The draw of the sub-areas the activity hunts in turn when it chooses the place (D391); the shared one when none is given.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="zones">The project's zones (D415), for a profile whose place is one; with none, such a profile fails saying its zone is not there.</param>
-    public FightActivity(FightSettings settings, GameWorld world, GameTables tables, Random? random = null, BankingPreferences? banking = null, IPlaceZones? zones = null)
+    /// <param name="ledger">What each account's bank held when last read, which a fight for items counts its goals in (D605); with none, the run's own reads alone.</param>
+    public FightActivity(FightSettings settings, GameWorld world, GameTables tables, Random? random = null, BankingPreferences? banking = null, IPlaceZones? zones = null, BankLedger? ledger = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(world);
@@ -150,6 +164,7 @@ public sealed class FightActivity : BotActivity
         _random = random ?? Random.Shared;
         _banking = banking ?? new BankingPreferences();
         _zones = zones;
+        _ledger = ledger ?? new BankLedger();
         _report = new ActivityReport { Doing = GameText.Of(FightTexts.Text("DoingStart")) };
     }
 
@@ -172,6 +187,11 @@ public sealed class FightActivity : BotActivity
         return new ActivityException(message, GameText.Of(FightTexts.Text(key))) { IsFinal = true };
     }
 
+    private static bool Subscribed(BotContext context)
+    {
+        return context.State.SubscriptionEnd is { } end && end > context.Time.GetUtcNow();
+    }
+
     /// <inheritdoc/>
     public override async Task<bool> StepAsync(BotContext context, CancellationToken cancellationToken)
     {
@@ -192,6 +212,15 @@ public sealed class FightActivity : BotActivity
 
         if (await HealAsync(context, cancellationToken).ConfigureAwait(false))
             return true;
+
+        if (_settings.Mode is FightMode.Items)
+        {
+            if (await ReadBankAsync(context, cancellationToken).ConfigureAwait(false))
+                return true;
+
+            if (!Pursue(context))
+                return false;
+        }
 
         var current = CurrentOf(context);
 
@@ -247,7 +276,7 @@ public sealed class FightActivity : BotActivity
 
         // Any banking that fails is tried again up the ladder, a journey of its own each time, as the harvest's (D518).
         var useZaaps = _banking.UseZaapsOf(_settings.OwnBanking, _settings.UseZaaps);
-        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
+        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, ReadOf(context), token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
 
         if (outcome is not BankOutcome.Done)
             return false;
@@ -391,12 +420,14 @@ public sealed class FightActivity : BotActivity
     {
         var state = context.State;
         var level = state.Level ?? 1;
-        var subscribed = state.SubscriptionEnd is { } end && end > context.Time.GetUtcNow();
+        var subscribed = Subscribed(context);
         var drawn = new List<FightRotationZone>();
 
         if (_settings.Place is FightPlace.Automatic)
         {
-            var ranking = HuntingGround.Rank(_settings, _atlas, _graph, _tables.Monsters, level, subscribed);
+            var ranking = _settings.Mode is FightMode.Items
+                ? DropPlanner.Rank(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), subscribed, _lacking)
+                : HuntingGround.Rank(_settings, _atlas, _graph, _tables.Monsters, level, subscribed);
             var ids = ranking.Count is 0
                 ? []
                 : PlaceRotation.Draw(ranking, [ranking[0].SubAreaId], _settings.Rotation, SubAreaReach.Of(context, _atlas), _random);
@@ -434,6 +465,116 @@ public sealed class FightActivity : BotActivity
 
         if (_current is null || !drawn.Contains(_current))
             _current = drawn[0];
+    }
+
+    // The bank read once before the goals are counted, when the bags alone miss one and no run read the account's yet (D605).
+    private async Task<bool> ReadBankAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+
+        if (_bankRead || _ledger.TryGet(state.Key.AccountId, out _) || FightGoals.Lacking(_settings.Goals, state, null).Values.All(lacking => lacking is 0))
+            return false;
+
+        _bankRead = true;
+        Publish(GameText.Of(FightTexts.Text("DoingReadBank")));
+
+        var useZaaps = _banking.UseZaapsOf(_settings.OwnBanking, _settings.UseZaaps);
+        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, ReadOf(context), token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
+
+        if (outcome is BankOutcome.Done)
+            _banks++;
+
+        return true;
+    }
+
+    private Action<OpenStorage>? ReadOf(BotContext context)
+    {
+        if (_settings.Mode is not FightMode.Items)
+            return null;
+
+        var account = context.State.Key.AccountId;
+
+        return bank => _ledger.Seen(account, bank, context.Time.GetUtcNow());
+    }
+
+    // Counts the goals as each step begins: false once each is met, which ends the activity (D605). A goal met is said and the
+    // place drawn again for those left (D606); one no monster the character may fight drops is set aside and said, and the
+    // activity fails once only such goals are left (D607).
+    private bool Pursue(BotContext context)
+    {
+        var state = context.State;
+        var bank = _ledger.TryGet(state.Key.AccountId, out var known) ? known : null;
+        var lacking = FightGoals.Lacking(_settings.Goals, state, bank);
+        var changed = false;
+
+        _held = _settings.Goals.Select(goal => goal.ItemId).Distinct().ToDictionary(item => item, item => FightGoals.Held(item, state, bank));
+
+        foreach (var goal in _settings.Goals)
+        {
+            if (lacking[goal.ItemId] > 0)
+            {
+                changed |= _met.Remove(goal.ItemId);
+
+                continue;
+            }
+
+            if (_met.Add(goal.ItemId))
+            {
+                changed = true;
+                Note(context, GameText.Of(FightTexts.Text("NoteGoalMet"), GameTextValue.Number(goal.Amount), GameTextValue.Item(goal.ItemId)));
+            }
+        }
+
+        Tally();
+
+        if (lacking.Values.All(count => count is 0))
+        {
+            Publish(GameText.Of(FightTexts.Text("DoingGoalsMet")));
+
+            return false;
+        }
+
+        _setAside ??= SetAside(context, lacking);
+
+        foreach (var item in _setAside)
+            lacking[item] = 0;
+
+        if (lacking.Values.All(count => count is 0))
+            throw Impossible("No monster the character may fight drops what the goals still lack.", "FailGoalsUndroppable");
+
+        _lacking = lacking;
+
+        if (changed && _current is { } before)
+        {
+            Draw(context);
+
+            if (_current is { } after && after != before)
+                Say(after);
+        }
+
+        return true;
+    }
+
+    private HashSet<int> SetAside(BotContext context, Dictionary<int, int> lacking)
+    {
+        var facts = WorldTravel.FactsOf(context.State, context.Time.GetUtcNow());
+        var unmet = lacking.Where(pair => pair.Value > 0).Select(pair => pair.Key).ToList();
+        var aside = DropPlanner.Unplanned(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, facts, Subscribed(context), unmet).ToHashSet();
+
+        foreach (var item in unmet)
+        {
+            if (aside.Contains(item))
+                Note(context, GameText.Of(FightTexts.Text("NoteGoalSetAside"), GameTextValue.Item(item)));
+            else if (DropPlanner.ReachOf(_tables.Drops, _atlas, _tables.Monsters, item) is DropReach.Conditional)
+                Note(context, GameText.Of(FightTexts.Text("NoteGoalConditional"), GameTextValue.Item(item)));
+        }
+
+        return aside;
+    }
+
+    private void Note(BotContext context, GameText note)
+    {
+        context.Actor.Journal.Add(new ActivityNoteEntry(context.Time.GetUtcNow(), Name, note));
     }
 
     private void Say(FightRotationZone zone)
@@ -743,6 +884,9 @@ public sealed class FightActivity : BotActivity
     {
         return
         [
+            .. _settings.Mode is FightMode.Items
+                ? _settings.Goals.Select(goal => new ActivityCount(GameText.Of(FightTexts.Text("CountGoal"), GameTextValue.Number(_held.GetValueOrDefault(goal.ItemId)), GameTextValue.Number(goal.Amount), GameTextValue.Item(goal.ItemId)), goal.ItemId))
+                : [],
             new ActivityCount(GameText.Counted(FightTexts.Text("CountWonOne"), FightTexts.Text("CountWonMany"), _won)),
             new ActivityCount(GameText.Counted(FightTexts.Text("CountLostOne"), FightTexts.Text("CountLostMany"), _lost)),
             .. _loot.OrderByDescending(pair => pair.Value).Select(pair => new ActivityCount(GameText.Of(FightTexts.Text("CountLoot"), GameTextValue.Number(pair.Value), GameTextValue.Item(pair.Key)), pair.Key)),

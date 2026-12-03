@@ -662,6 +662,93 @@
                     Text="{l:Tr NoGameData}" />
             </StackPanel>
         </DataTemplate>
+        <DataTemplate x:DataType="s:ItemAmountsFieldViewModel">
+            <StackPanel Spacing="6">
+                <ItemsControl IsVisible="{Binding !IsEmpty}" ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <AutoCompleteBox
+                    FilterMode="Custom"
+                    HorizontalAlignment="Left"
+                    ItemFilter="{x:Static s:OptionViewModel.Filter}"
+                    ItemsSource="{Binding Available}"
+                    MaxDropDownHeight="280"
+                    MinimumPrefixLength="0"
+                    PlaceholderText="{l:Tr AddItem}"
+                    SelectedItem="{Binding ToAdd}"
+                    Text="{Binding Search}"
+                    Width="280">
+                    <AutoCompleteBox.ItemTemplate>
+                        <DataTemplate x:DataType="s:OptionViewModel">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Image
+                                    Height="18"
+                                    IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Margin="0,0,8,0"
+                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                    Source="{Binding Icon}"
+                                    Width="18" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </AutoCompleteBox.ItemTemplate>
+                </AutoCompleteBox>
+                <TextBlock
+                    Classes="Caption Muted"
+                    IsVisible="{Binding !HasGame}"
+                    Text="{l:Tr NoGameData}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:DataType="s:ItemAmountViewModel">
+            <Border Classes="Item" Classes.Warned="{Binding HasWarning}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                    <Image
+                        Height="{Binding Option.IconSize}"
+                        IsVisible="{Binding Option.Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Margin="0,0,10,0"
+                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                        Source="{Binding Option.Icon}"
+                        Width="{Binding Option.IconSize}" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Text="{Binding Option.Name}"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+                    <c:Icon
+                        Drawing="{StaticResource Status.Warning}"
+                        Grid.Column="2"
+                        IsVisible="{Binding HasWarning}"
+                        Margin="8,0"
+                        ToolTip.Tip="{Binding Warning}"
+                        VerticalAlignment="Center" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr Amount}"
+                        FormatString="0"
+                        Grid.Column="3"
+                        Increment="1"
+                        Margin="8,0"
+                        Maximum="{Binding Maximum}"
+                        Minimum="{Binding Minimum}"
+                        Value="{Binding Amount}"
+                        Width="130" />
+                    <Button
+                        AutomationProperties.Name="{l:Tr Remove}"
+                        Classes="Tool Small"
+                        Command="{Binding RemoveCommand}"
+                        Grid.Column="4"
+                        ToolTip.Tip="{l:Tr Remove}">
+                        <c:Icon Drawing="{StaticResource General.Close}" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
         <DataTemplate x:DataType="s:GamesFieldViewModel">
             <StackPanel Spacing="6">
                 <ItemsControl IsVisible="{Binding !IsEmpty}" ItemsSource="{Binding Items}">

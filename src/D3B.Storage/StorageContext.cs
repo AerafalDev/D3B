@@ -1,4 +1,5 @@
 using D3B.Storage.Accounts;
+using D3B.Storage.Banks;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -45,6 +46,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
+
+    /// <summary>Gets what each account's bank held when a bot last read it (D605).</summary>
+    public DbSet<KeptBank> Banks => Set<KeptBank>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -124,6 +128,15 @@ public sealed class StorageContext : DbContext
             variable.ToTable("Variables");
             // No key to the characters: a rule may set one as its connection begins, before the relay's record of it is written.
             variable.HasKey(kept => new { kept.AccountId, kept.CharacterId, kept.Name });
+        });
+
+        modelBuilder.Entity<KeptBank>(bank =>
+        {
+            bank.ToTable("Banks");
+
+            // No key to the accounts: forgetting one leaves its bank's counts, which a fight for items reads again if it is back.
+            bank.HasKey(kept => kept.AccountId);
+            bank.Property(kept => kept.AccountId).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KnownCharacter>(character =>

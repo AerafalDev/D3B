@@ -1,5 +1,6 @@
 using D3B.Bot.Hosting;
 using D3B.Storage.Accounts;
+using D3B.Storage.Banks;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage;
 
-/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the runs and the characters' variables (D100, D138, D145, D146, D275, D298, D383).</summary>
+/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the runs, the characters' variables and the banks last read (D100, D138, D145, D146, D275, D298, D383, D605).</summary>
 /// <remarks>
 /// The migration that drops the profiles, presets and runs (D304) is preceded once by a copy of the database beside it,
 /// <c>d3b.before-studio.db</c>, the owner's choice: nothing it drops is lost for good.
@@ -35,9 +36,10 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly NpcRecorder _npcs;
     private readonly RunBook _runs;
     private readonly VariableRecorder _variables;
+    private readonly BankRecorder _banks;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -49,6 +51,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _npcs = npcs;
         _runs = runs;
         _variables = variables;
+        _banks = banks;
         _log = log;
     }
 
@@ -79,9 +82,10 @@ internal sealed class StoragePreparation : IHostPreparation
             var (npcs, questions, outcomes) = await _npcs.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
+            var banks = await _banks.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
-            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables);
+            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);
 
             return null;
         }

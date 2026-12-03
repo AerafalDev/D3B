@@ -1,10 +1,12 @@
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Banks;
 using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Fighting;
 
@@ -15,6 +17,9 @@ public sealed class FightingModule : IModule
     /// <summary>The activity's id in the host's catalogue, which profiles name.</summary>
     public const string ActivityId = "fight";
 
+    // As many as a character gathers in weeks of fights: a typo of a zero more is still caught.
+    private const int MostOfAGoal = 100_000;
+
     /// <summary>Registers what the module brings, for a host that builds its services apart, such as a test's.</summary>
     /// <param name="services">The host's services, which hold the installed build's world and tables.</param>
     public static void Register(IServiceCollection services)
@@ -22,6 +27,7 @@ public sealed class FightingModule : IModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<FightPreviews>();
+        services.TryAddSingleton<BankLedger>();
         services.AddActivity<FightActivity, FightSettings>(ActivityId, FightTexts.Text("Name"), Describe);
     }
 
@@ -35,6 +41,9 @@ public sealed class FightingModule : IModule
         settings.MonsterFamilies(s => s.Families, FightTexts.Text("Families"))
             .Help(FightTexts.Text("FamiliesHelp"))
             .VisibleWhen(s => s.Mode is FightMode.Chosen);
+        settings.ItemAmounts(s => s.Goals, FightTexts.Text("Goals"), MostOfAGoal)
+            .Help(FightTexts.Text("GoalsHelp"))
+            .VisibleWhen(s => s.Mode is FightMode.Items);
         settings.Monsters(s => s.Excluded, FightTexts.Text("Excluded"))
             .Excluding()
             .Help(FightTexts.Text("ExcludedHelp"))
@@ -104,6 +113,7 @@ public sealed class FightingModule : IModule
         settings.Flag(s => s.RestartAfterFailure, FightTexts.Text("RestartAfterFailure")).Help(FightTexts.Text("RestartAfterFailureHelp")).Advanced();
 
         settings.Rule(s => s.Mode is not FightMode.Chosen || ChosenMonsters.Any(s), FightTexts.Text("RuleMonsters"));
+        settings.Rule(s => s.Mode is not FightMode.Items || s.Goals.Count > 0, FightTexts.Text("RuleGoals"));
         settings.Rule(s => s.Place is not FightPlace.Chosen || s.Area is not null || s.SubAreas.Count > 0, FightTexts.Text("RuleWhere"));
         settings.Rule(s => s.Place is not FightPlace.Zone || s.Zone.Length > 0, FightTexts.Text("RuleZone"));
         settings.Rule(s => s.LeastMonsters <= s.MostMonsters, FightTexts.Text("RuleSize"));

@@ -125,6 +125,17 @@ public sealed class CriterionTests
     }
 
     [Fact]
+    public void ACriterionIsAnswerableWhenEachOfItsConditionsAsksWhatABotKnows()
+    {
+        // Measured on 3.7.14.18's drops (D607): a level bracket a bot answers, a quest or a server's code it cannot.
+        Assert.True(Criterion.Parse("PL>9&PL<111").IsAnswerable);
+        Assert.True(Criterion.Parse("(Pm=1|Pm=2)&PO!10664").IsAnswerable);
+        Assert.False(Criterion.Parse("Qa=385&PO<2269,10").IsAnswerable);
+        Assert.False(Criterion.Parse("Ms=0&Mt=1").IsAnswerable);
+        Assert.False(Criterion.Parse("PL>(").IsAnswerable);
+    }
+
+    [Fact]
     public void AStatesCriterionAsksTheFightersStates()
     {
         var states = new CriterionFacts { States = [7, 135] };

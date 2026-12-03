@@ -448,6 +448,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 Array.Empty<MonsterRatio>(),
                 Array.Empty<MonsterRace>(),
                 Array.Empty<MonsterRace>()));
+            writer.Add(DropCatalog.EntryName, new DropCatalog(new[] { new MonsterDrop { MonsterId = LarvaId, ItemId = Ash, Grade1 = 40, Grade2 = 60 } }, new[] { string.Empty }));
             writer.Add(BreedCatalog.EntryName, new BreedCatalog(Array.Empty<Breed>(), Array.Empty<int>(), Array.Empty<BreedRole>(), Array.Empty<BreedRoleValue>(), Array.Empty<BreedStatCost>()));
             writer.Add(JobCatalog.EntryName, new JobCatalog(
                 new[] { new Job(Job.Base, 0, Job.NoIcon), new Job(Lumberjack, 202, LumberjackIconId) },

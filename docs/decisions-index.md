@@ -1212,3 +1212,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.4.0 (D602)
 
 - [D602](decisions/d602-release-1-4-0.md#d602-the-apps-release-after-130-is-140-mains-last-holding-the-dungeons-rooms-attacked-again-the-harvests-safe-journeys-and-current-tier-the-keepers-other-wordings-and-a-master-played-by-hand-still-leading-its-pack-of-format-16-published-first) The app's release after 1.3.0 is 1.4.0, main's last, holding the dungeon's rooms attacked again, the harvest's safe journeys and current tier, the keepers' other wordings and a master played by hand still leading, its pack of format 16 published first (2026-12-01)
+
+## Fighting by items (D605 to D608)
+
+- [D605](decisions/d605-d608-fight-by-items.md#d605-a-fight-profile-may-fight-for-items-goals-of-an-amount-each-counted-in-the-bags-and-the-bank-the-bank-read-when-the-activity-banks-and-remembered-per-account) A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account (2026-12-03)
+- [D606](decisions/d605-d608-fight-by-items.md#d606-the-place-of-a-fight-for-items-is-the-sub-area-that-brings-the-most-progress-per-fight-summed-over-the-goals-still-unmet) The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet (2026-12-03)
+- [D607](decisions/d605-d608-fight-by-items.md#d607-a-drops-condition-is-kept-and-answered-when-a-bot-can-one-it-cannot-answer-counts-at-its-chance-and-is-said-a-goal-nothing-can-drop-is-set-aside) A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside (2026-12-03)
+- [D608](decisions/d605-d608-fight-by-items.md#d608-pack-format-17-holds-the-monsters-drops-its-pack-of-371418-published-by-the-owner-before-the-apps-next-release) Pack format 17 holds the monsters' drops, its pack of 3.7.14.18 published by the owner before the app's next release (2026-12-03)

@@ -479,6 +479,12 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **Fighting for items** (D605 to D608), the owner's ask of 2026-12-03 (« fight until the character holds 50 of X, 750 of Y
+  and 1225 of Z »), measured on the client's drops, made in code and tests: a fight profile's third mode names items and an
+  amount of each, counted in the bags and the bank, the bank read at each banking and kept per account; the hunt goes where the
+  monsters drop the most of what the goals still lack, ranked again as each is met, and stops once each is; the editor marks
+  an item no monster drops or drops only under a condition D3B cannot check, and the journal says it. Pack format 17 holds
+  the drops. Left: `data-17.pack` published on `client-3.7.14.18` before the app's next release; seen in game.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as

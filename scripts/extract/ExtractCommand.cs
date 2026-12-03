@@ -140,7 +140,7 @@ internal static class ExtractCommand
         var characteristics = CharacteristicsExtractor.Read(client, TextsExtractor.Held(client));
         var spells = SpellsExtractor.Read(client, effects);
         var states = StatesExtractor.Read(client, spells);
-        var (monsters, monsterSubAreas) = MonstersExtractor.Read(client, spells);
+        var (monsters, drops, monsterSubAreas) = MonstersExtractor.Read(client, spells, items);
         var breeds = BreedsExtractor.Read(client, spells, characteristics);
         var atlas = WorldExtractor.ReadAtlas(client, items, jobs, monsters, monsterSubAreas);
         var interactives = InteractivesExtractor.Read(client);
@@ -195,6 +195,7 @@ internal static class ExtractCommand
             writer.Add(SpellStateCatalog.EntryName, states);
             writer.Add(EffectCatalog.EntryName, effects);
             writer.Add(MonsterCatalog.EntryName, monsters);
+            writer.Add(DropCatalog.EntryName, drops);
             writer.Add(BreedCatalog.EntryName, breeds);
             writer.Add(CharacteristicCatalog.EntryName, characteristics);
             writer.Add(WorldMapCatalog.EntryName, worldMaps);

@@ -120,7 +120,8 @@ public sealed class BotsModule : IModule
                 services.GetRequiredService<GraphicPlaces>(),
                 services.GetRequiredService<GraphicSkills>(),
                 tables.Monsters,
-                tables.Dungeons);
+                tables.Dungeons,
+                () => tables.Drops);
         });
     }
 }

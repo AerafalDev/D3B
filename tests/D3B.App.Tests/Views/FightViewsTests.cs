@@ -198,4 +198,43 @@ public sealed class FightViewsTests : IAsyncDisposable
         Assert.Contains("Character", accountTexts);
         Assert.DoesNotContain("Stratégie", accountTexts);
     }
+
+    [Fact]
+    public async Task AFightForItemsShowsEachGoalWithItsAmountInPlaceOfTheMonstersChosen()
+    {
+        using var host = await HostAsync();
+        var ct = TestContext.Current.CancellationToken;
+
+        await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("Ashes", FightingModule.ActivityId, $$"""{"Mode":"Items","Goals":[{"Item":{{TestPlay.Ash}},"Amount":750}]}""", ct);
+
+        var runner = await TestHosts.RunningAsync(host);
+        var (texts, amounts) = await OnTheUIThreadAsync(() =>
+        {
+            var localizer = Localizer.Instance;
+
+            localizer.Use(Localizer.English);
+
+            var main = new MainViewModel(runner, localizer);
+            var window = new MainWindow { DataContext = main, Width = 1280, Height = 1800 };
+
+            main.Refresh();
+            window.Show();
+            main.Refresh();
+            main.OpenProfile(main.Profiles.Items.Single(profile => profile.Name == "Ashes").Id);
+            Dispatcher.UIThread.RunJobs();
+
+            var texts = Texts(window);
+            var amounts = window.GetVisualDescendants().OfType<NumericUpDown>().Where(box => box.IsEffectivelyVisible).Select(box => box.Value).ToList();
+
+            Drawings.Draw(window, "fight-items-en");
+            window.Close();
+
+            return (texts, amounts);
+        });
+
+        Assert.Contains("Items to gather", texts);
+        Assert.Contains("Add an item", texts);
+        Assert.DoesNotContain("Monsters to fight", texts);
+        Assert.Contains(750m, amounts);
+    }
 }

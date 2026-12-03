@@ -60,6 +60,8 @@ public sealed class PackFormatTests
 
         // The layout of 15: 16 holds more keepers' replies, an extraction fix that changes a published pack's content (D33, D600).
         (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
+        // A new entry, monsters/drops, of a new type: the drops (D608).
+        (17, "f3dba4fe194f29e8e87ebdca5af17471d637ac7c33daeef21760b2268e31a172"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -93,6 +95,7 @@ public sealed class PackFormatTests
     private static readonly int[] _keyringReplies = [276];
     private static readonly int[] _confirmations = [277];
     private static readonly int[] _exitReplies = [278];
+    private static readonly string[] _dropCriteria = ["", "c286"];
 
     [Fact]
     public void TheLastRecordedFormatIsTheCurrentOne()
@@ -261,6 +264,7 @@ public sealed class PackFormatTests
         Append(hash, new HintCatalog(new Hint[] { new(241, 242, 243, 244, 245, 246, -247, -248, 249) }, new HintCategory[] { new(250, 251) }, new IconTable(2, _hintIcons, Pixels(252, 2))));
         Append(hash, new ChallengeCatalog(new Challenge[] { new(253, 254, 255, 256, 257, 258, 0, 1) }, _incompatibles, _completions, _activations));
         Append(hash, new DungeonCatalog(new Dungeon[] { new(264, 265, 266, 267, 268, 269, true, 0, 1, 0, 1, 0, 1, 0, 1) }, _dungeonRooms, new DungeonObject[] { new(270, 272) }, _dungeonBosses, _dungeonSubAreas, _keyReplies, _keyringReplies, _confirmations, _exitReplies));
+        Append(hash, new DropCatalog(new MonsterDrop[] { new() { MonsterId = 279, ItemId = 280, Grade1 = 281.5f, Grade2 = 282.5f, Grade3 = 283.5f, Grade4 = 284.5f, Grade5 = 285.5f, Criterion = 1 } }, _dropCriteria));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

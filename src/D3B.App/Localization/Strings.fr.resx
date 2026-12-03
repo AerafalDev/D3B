@@ -3788,4 +3788,16 @@
   <data name="StatusVersionAbout" xml:space="preserve">
     <value>{0} · À propos</value>
   </data>
+  <data name="AddItem" xml:space="preserve">
+    <value>Ajouter un objet</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="GoalNotDropped" xml:space="preserve">
+    <value>Aucun monstre du monde ne le lâche : la chasse le mettra de côté.</value>
+  </data>
+  <data name="GoalDroppedUnderCondition" xml:space="preserve">
+    <value>Il ne tombe que sous une condition que le bot ne peut pas vérifier, comme celle d'une quête : compté à sa chance.</value>
+  </data>
 </root>

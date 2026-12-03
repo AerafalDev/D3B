@@ -20,6 +20,14 @@ internal static class TestTables
     /// <summary>A Rogue's bomb, as client 3.7.12.12 numbers it.</summary>
     public const int Bomb = 3112;
 
+    /// <summary>An item monsters 31 and 64 drop.</summary>
+    public const int Hide = 2_000;
+
+    /// <summary>An item monster 31 drops only under a quest's condition.</summary>
+    public const int QuestPaw = 2_001;
+
+    private static readonly string[] _dropCriteria = ["", "Qa=10"];
+
     private static readonly int[] _replies = [259, 5422, 63_535];
     private static readonly string[] _weaponZones = ["P", "X1,0,10,1"];
     private static readonly int[] _itemIcons = [34_009, 38_017];
@@ -213,6 +221,22 @@ internal static class TestTables
             new(96, 9001, 0, '\0', 2, 3, 0, 0, 0, 0, EffectProperties.UseDice | EffectProperties.UseInFight),
             new(181, 9002, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.None),
         });
+    }
+
+    /// <summary>
+    /// Monster 31 drops <see cref="Hide"/> at 10 % at grade 1 and 20 % at grade 2, and <see cref="QuestPaw"/> under a quest's
+    /// condition; monster 64 drops <see cref="Hide"/> at 50 %.
+    /// </summary>
+    public static DropCatalog Drops()
+    {
+        return new DropCatalog(
+            new MonsterDrop[]
+            {
+                new() { MonsterId = 31, ItemId = Hide, Grade1 = 10, Grade2 = 20 },
+                new() { MonsterId = 31, ItemId = QuestPaw, Grade1 = 100, Grade2 = 100, Criterion = 1 },
+                new() { MonsterId = 64, ItemId = Hide, Grade1 = 50, Grade2 = 50, Grade3 = 50 },
+            },
+            _dropCriteria);
     }
 
     /// <summary>
