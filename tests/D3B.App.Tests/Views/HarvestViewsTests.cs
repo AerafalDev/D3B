@@ -143,7 +143,7 @@ public sealed class HarvestViewsTests : IAsyncDisposable
             // Its dialogs, over the editor: resources chosen several at once, a question, a new profile.
             var editing = main.Profiles.Editing!;
 
-            editing.Editor!.Sections.SelectMany(section => section.Fields).OfType<PickedGamesFieldViewModel>().Single(field => field.IsVisible).ChooseCommand.Execute(null);
+            editing.Editor!.Sections.SelectMany(section => section.Fields).OfType<PickedGamesFieldViewModel>().Single(field => field.IsVisible && field.Definition.Key != nameof(HarvestSettings.AttackMonsters)).ChooseCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             dialogs.Add(window.GetVisualDescendants().OfType<GamePickerView>().Any(view => view.IsEffectivelyVisible));
             Drawings.Draw(window, "picker-fr");
@@ -291,7 +291,7 @@ public sealed class HarvestViewsTests : IAsyncDisposable
             var french = Texts(window);
 
             Drawings.Draw(window, "profession-fr");
-            editor.Sections.SelectMany(section => section.Fields).OfType<PickedGamesFieldViewModel>().Single(field => field.IsVisible).ChooseCommand.Execute(null);
+            editor.Sections.SelectMany(section => section.Fields).OfType<PickedGamesFieldViewModel>().Single(field => field.IsVisible && field.Definition.Key != nameof(HarvestSettings.AttackMonsters)).ChooseCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
             var picker = Texts(window);
