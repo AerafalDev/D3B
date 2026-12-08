@@ -95,7 +95,7 @@ public sealed class RecoveryLadderTests : IAsyncDisposable
 
         Assert.Equal(TestPlay.OtherActionCell, await TestWalks.WalkedAsync(_play, connection, 1, new MapCurrentEvent { MapId = TestPlay.MapId }));
 
-        connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         connection.Server(TestPlay.Information(TestPlay.DoorCell, TestPlay.MapId));
 
         Assert.Equal(MapChangeOutcome.Changed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, leaving));

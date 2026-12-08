@@ -16,12 +16,12 @@ message TextInformationEvent {
   // The text's id: 46 told the kamas a teleport cost, 24 a zaap learnt; 474 refused a teleport during a dialog or a walk,
   // 1759 one to a map the character knows no zaap on, 416 one from a map the server lets no one teleport from, and 471
   // the haven bag on a map it does not open on.
-  int32 text_id = 2;
+  int32 text_id = 4;
 
-  TextInformationType type = 3;
+  TextInformationType type = 5;
 
   // Substitutions for the numbered placeholders of the localized information message.
-  repeated string parameters = 4;
+  repeated string parameters = 3;
 }
 
 // What kind of text. Thirteen values in this build, 0 to 13 but 9: 0 informed, and 1 refused, in the captures; the others

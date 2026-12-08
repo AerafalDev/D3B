@@ -16,7 +16,7 @@ message CharacterListRequest {
 message CharacterListEvent {
   option (d3b.readable.partial) = true;
 
-  repeated Character characters = 2;
+  repeated Character characters = 1;
 }
 
 // Chooses the character to play.
@@ -35,7 +35,7 @@ message CharacterSelectionEvent {
   message Success {
     option (d3b.readable.partial) = true;
 
-    Character character = 1;
+    Character character = 2;
   }
 
   message Error {
@@ -47,10 +47,10 @@ message Character {
   option (d3b.readable.partial) = true;
 
   // The character's id, which the selection names.
-  int64 id = 3;
+  int64 id = 1;
 
   oneof details {
-    CharacterBasics basics = 4;
+    CharacterBasics basics = 2;
   }
 }
 
@@ -58,8 +58,8 @@ message Character {
 message CharacterBasics {
   option (d3b.readable.partial) = true;
 
-  optional int32 level = 3;
-  string name = 6;
+  optional int32 level = 1;
+  string name = 2;
 
   oneof kind {
     CharacterLook look = 5;
@@ -71,18 +71,18 @@ message CharacterLook {
   option (d3b.readable.partial) = true;
 
   oneof kind {
-    CharacterSex sex = 1;
+    CharacterSex sex = 5;
   }
 
   // The breed's id in the client's table, 1 to 20.
-  int32 breed_id = 3;
+  int32 breed_id = 6;
 }
 
 // A character's sex, in a message of its own on the wire.
 message CharacterSex {
   option (d3b.readable.partial) = true;
 
-  Gender gender = 4;
+  Gender gender = 5;
 }
 
 // A character's sex, as the client's heads number it: Head_<breed><gender>.

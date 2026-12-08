@@ -507,7 +507,6 @@ public sealed class FightEventsTests
                     EffectUid = 400_000 + uid,
                     Value = value,
                     Parameter = parameter,
-                    Triggers = "I",
                     End = new FightMoment { Turn = endTurn, Round = endRound },
                 },
             },

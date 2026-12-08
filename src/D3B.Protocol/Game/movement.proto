@@ -14,12 +14,12 @@ message MapMovementRequest {
   // The path's turning points: its first and last cells, and every cell where it turns, each with the direction the
   // character leaves it in, the last with the one it arrives in: the direction times 4096, plus the cell. Directions run
   // from 0, east, clockwise to 7 (D27). Measured on paths D3B sent, which the server walked (D60).
-  repeated int32 key_movements = 1;
+  repeated int32 key_movements = 3;
 
   int64 map_id = 2;
 
   // No capture sets it.
-  bool flag_3 = 3;
+  bool flag_3 = 1;
 }
 
 // The server does not walk the path asked for: measured on three paths D3B sent that did not start where the character
@@ -32,7 +32,7 @@ message MapMovementRefusedEvent {
   // The cell the character stands on, as map coordinates, the first cell of a walk in progress: measured as the cell
   // the character stood on, each time.
   int32 x = 2;
-  int32 y = 3;
+  int32 y = 1;
 }
 
 // The character stops walking before its path's end: the client sends it when the player gives a new path during a
@@ -49,29 +49,13 @@ message MapMovementEvent {
   // Every cell of the path, from the first, without directions: measured on paths D3B sent, whose turning points the
   // server filled in (D60). A group of monsters' path is only its first cell, where the group stood, and its last, 1 to 4
   // apart: measured on the 585 walks of groups the 80 game connections captured hold.
-  repeated int32 cells = 1;
+  repeated int32 cells = 6;
 
-  int64 actor_id = 4;
+  int64 actor_id = 3;
 }
 
 // The character arrived where its path led: the client sends it once the walk is over, before anything else it asks.
 message MapMovementConfirmRequest {
-  // Nine values in this build; no capture sets this field, nor the next.
-  Value value_1 = 1;
-
-  int32 number_2 = 2;
-
-  enum Value {
-    VALUE_VALUE_0 = 0;
-    VALUE_VALUE_1 = 1;
-    VALUE_VALUE_2 = 2;
-    VALUE_VALUE_3 = 3;
-    VALUE_VALUE_4 = 4;
-    VALUE_VALUE_5 = 5;
-    VALUE_VALUE_6 = 6;
-    VALUE_VALUE_7 = 7;
-    VALUE_VALUE_8 = 8;
-  }
 }
 
 // The server's answer to the confirmation: a response, where almost everything the server sends is an event.

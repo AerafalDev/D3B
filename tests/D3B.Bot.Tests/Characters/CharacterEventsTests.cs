@@ -69,7 +69,7 @@ public sealed class CharacterEventsTests
             Server(new ContextDestroyEvent()),
             Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay }),
             Server(new MapCurrentEvent { MapId = TestPlay.MapId }),
-            Client(new MapInformationRequest { MapId = TestPlay.MapId }),
+            Client(new MapInformationRequest { MapId = (int)TestPlay.MapId }),
             Server(TestPlay.Information(300)),
         ];
     }
