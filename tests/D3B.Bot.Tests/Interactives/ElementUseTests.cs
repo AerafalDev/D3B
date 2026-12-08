@@ -4,6 +4,7 @@ using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Engine.Maps;
 using D3B.Protocol.Game;
+using Google.Protobuf;
 
 namespace D3B.Bot.Tests.Interactives;
 
@@ -19,6 +20,24 @@ public sealed class ElementUseTests
     private static InteractiveUseEndedEvent Ended()
     {
         return new InteractiveUseEndedEvent { ElementId = TestPlay.TreeElementId, SkillId = TestPlay.TreeSkillId };
+    }
+
+    // The end's bytes as client 3.8.2.5's server sends them, measured on the captures of reports D3B-Z4CE-7C and
+    // D3B-WCHQ-YF: the skill on field 1, the element on field 3, nothing on field 2. Built from the numbers, not from the
+    // readable message, so that a wrong number in the .proto fails here.
+    private static InteractiveUseEndedEvent EndedOnTheWire()
+    {
+        using var stream = new MemoryStream();
+
+        using (var output = new CodedOutputStream(stream, leaveOpen: true))
+        {
+            output.WriteTag(1, WireFormat.WireType.Varint);
+            output.WriteInt32(TestPlay.TreeSkillId);
+            output.WriteTag(3, WireFormat.WireType.Varint);
+            output.WriteInt32(TestPlay.TreeElementId);
+        }
+
+        return InteractiveUseEndedEvent.Parser.ParseFrom(stream.ToArray());
     }
 
     [Fact]
@@ -49,6 +68,25 @@ public sealed class ElementUseTests
         await bot.ProcessedAsync();
         Assert.False(bot.State.IsUsing);
         Assert.Equal(2, connection.Sent.Count);
+    }
+
+    [Fact]
+    public async Task TheEndAsClient3825sServerWordsItEndsTheUse()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(190);
+        var use = bot.UseAsync(TestPlay.TreeElementId, TestPlay.TreeSkillId, TestContext.Current.CancellationToken);
+
+        Assert.Equal(_treeUse, await connection.SentAsync(1));
+        connection.Server(Started());
+        await bot.ProcessedAsync();
+
+        connection.Server(EndedOnTheWire());
+
+        // The bot's clock stands still, so an end it does not recognize leaves the use waiting: the real-time bound fails it.
+        Assert.Equal(UseOutcome.Used, await use.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        await bot.ProcessedAsync();
+        Assert.False(bot.State.IsUsing);
     }
 
     [Fact]
