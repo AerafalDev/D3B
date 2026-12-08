@@ -188,13 +188,15 @@ public sealed class FollowActivityDungeonTests
         var leading = master.StartActivity(new DungeonMasterActivity { Inside = TestPlay.DungeonId });
         var run = Follow(play, follower);
 
-        // The keeper offers no reply that enters, such as for a key the server takes not.
+        // The keeper offers no reply that enters, such as for a key the server takes not: its one reply is taken, as a story's
+        // would be (D603), and the dialog ends where the follower stands.
         Assert.IsType<NpcActionRequest>(await TestGroup.SentAsync(play, connection, 1));
         connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
         connection.Server(Question(KeeperQuestion, TestPlay.StayReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestGroup.SentAsync(play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
 
         await TestGroup.UntilAsync(play, () => Doing(run) == "Waits at the door: the keeper turned it away from the dungeon behind Master", "waiting, turned away");
-        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
 
         // Its master leaves the dungeon out of the group's turn from then on, as a keeper turning it away does (D524, D528).
         Assert.Contains(TestPlay.DungeonId, Assert.IsType<FollowActivity>(run.Activity).TurnedAwayFrom);

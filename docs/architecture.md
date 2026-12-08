@@ -531,14 +531,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   in the run left out (D524) until a restart, the run ending when none is left, a restart changing nothing of a level or a
   key; it travels to that dungeon's entrance map; on it, it talks to each NPC the server shows there, bankers aside, until
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
-  key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
+  key's, then the keeper's confirmation, else a story's single reply no list names, 12 a talk at most (D603). In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
   win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, its groups
   attacked again up to 3 times when no fight began, a held walk let go of first, the last room's then failing the run (D598); from
   a won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
   the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, which an activity
   begun there knows by an NPC shown (D598), it talks to the NPCs there until one lets it out by a reply of the pack's exits,
-  and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
+  a story's single replies taken as at the door (D603), and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
   of its followers connected and not left behind cannot enter, its level, or its key when its own spare keys, beyond what its
