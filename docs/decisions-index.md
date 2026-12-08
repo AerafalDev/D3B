@@ -1243,3 +1243,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.5.1 (D612)
 
 - [D612](decisions/d612-release-1-5-1.md#d612-the-apps-release-after-150-is-151-the-harvests-end-read-again-its-mapping-of-format-30-published-first) The app's release after 1.5.0 is 1.5.1, the harvest's end read again, its mapping of format 30 published first (2026-12-08)
+
+## The fight's guessed fields on client 3.8.2.5 (D613)
+
+- [D613](decisions/d613-fight-guessed-fields.md#d613-a-sequences-author-is-field-4-the-regenerations-end-gives-the-life-on-2-and-the-most-on-4-a-tackles-list-is-field-2-and-the-ap-and-mp-sum-holds-measured-on-a-players-fights-mapping-format-31) A sequence's author is field 4, the regeneration's end gives the life on 2 and the most on 4, a tackle's list is field 2, and the AP and MP sum holds, measured on a player's fights; mapping format 31 (2026-12-08)
+
+## The app's 1.5.2 (D614)
+
+- [D614](decisions/d614-release-1-5-2.md#d614-the-apps-release-after-151-is-152-the-fights-casts-counted-again-its-mapping-of-format-31-published-first) The app's release after 1.5.1 is 1.5.2, the fight's casts counted again, its mapping of format 31 published first (2026-12-08)
