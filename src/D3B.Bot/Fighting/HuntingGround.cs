@@ -164,7 +164,7 @@ public sealed class HuntingGround
         });
     }
 
-    /// <summary>Ranks the sub-areas a character may enter by a score of their own, the highest first (D391, D614).</summary>
+    /// <summary>Ranks the sub-areas a character may enter by a score of their own, the highest first (D391, D616).</summary>
     /// <param name="atlas">The world's sub-areas and maps.</param>
     /// <param name="graph">The world graph, which says the maps a character travels to.</param>
     /// <param name="level">The character's level: a sub-area above it is left out.</param>

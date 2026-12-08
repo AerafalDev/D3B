@@ -32,7 +32,7 @@ namespace D3B.Bot.Fighting;
 /// three in a row stop it (D198). Full at its share of pods, the character banks its loot, or all it does not wear.
 /// </para>
 /// <para>
-/// Fighting for items (D613 to D615), each step begins by counting the goals in the bags and in the bank as last read, the
+/// Fighting for items (D615 to D617), each step begins by counting the goals in the bags and in the bank as last read, the
 /// bank visited first when no run read it yet and the bags alone miss a goal. The activity is done once each goal is met; a
 /// goal met is said and the place drawn again for those left (<see cref="DropPlanner"/>); a goal no monster the character
 /// may fight drops is set aside and said, and the activity fails once only such goals are left.
@@ -152,7 +152,7 @@ public sealed class FightActivity : BotActivity
     /// <param name="random">The draw of the sub-areas the activity hunts in turn when it chooses the place (D391); the shared one when none is given.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="zones">The project's zones (D415), for a profile whose place is one; with none, such a profile fails saying its zone is not there.</param>
-    /// <param name="ledger">What each account's bank held when last read, which a fight for items counts its goals in (D613); with none, the run's own reads alone.</param>
+    /// <param name="ledger">What each account's bank held when last read, which a fight for items counts its goals in (D615); with none, the run's own reads alone.</param>
     public FightActivity(FightSettings settings, GameWorld world, GameTables tables, Random? random = null, BankingPreferences? banking = null, IPlaceZones? zones = null, BankLedger? ledger = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -307,7 +307,7 @@ public sealed class FightActivity : BotActivity
     }
 
     /// <inheritdoc/>
-    /// <remarks>Fighting for items, what the bank holds counts towards the goals (D613), a master's group's banking as its own.</remarks>
+    /// <remarks>Fighting for items, what the bank holds counts towards the goals (D615), a master's group's banking as its own.</remarks>
     public override void OnBankRead(BotContext context, OpenStorage bank)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -480,7 +480,7 @@ public sealed class FightActivity : BotActivity
             _current = drawn[0];
     }
 
-    // The bank read once before the goals are counted, when the bags alone miss one and no run read the account's yet (D613).
+    // The bank read once before the goals are counted, when the bags alone miss one and no run read the account's yet (D615).
     private async Task<bool> ReadBankAsync(BotContext context, CancellationToken cancellationToken)
     {
         var state = context.State;
@@ -505,9 +505,9 @@ public sealed class FightActivity : BotActivity
         return _settings.Mode is FightMode.Items ? bank => OnBankRead(context, bank) : null;
     }
 
-    // Counts the goals as each step begins: false once each is met, which ends the activity (D613). A goal met is said and the
-    // place drawn again for those left (D614); one no monster the character may fight drops is set aside and said, and the
-    // activity fails once only such goals are left (D615).
+    // Counts the goals as each step begins: false once each is met, which ends the activity (D615). A goal met is said and the
+    // place drawn again for those left (D616); one no monster the character may fight drops is set aside and said, and the
+    // activity fails once only such goals are left (D617).
     private bool Pursue(BotContext context)
     {
         var state = context.State;

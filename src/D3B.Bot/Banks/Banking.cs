@@ -82,7 +82,7 @@ public static class Banking
     /// <param name="stacks">Tells the stacks to put in, among those the character carries and does not wear.</param>
     /// <param name="kamas">How many kamas to put in, at most what the character carries once the bank is open.</param>
     /// <param name="useZaaps">Whether the journey to the bank may teleport to a zaap; else the character walks (D405).</param>
-    /// <param name="read">Told what the bank holds once the stacks are in, before the character leaves it, such as a fight for items' goals count it (D613); none, nothing is told.</param>
+    /// <param name="read">Told what the bank holds once the stacks are in, before the character leaves it, such as a fight for items' goals count it (D615); none, nothing is told.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How banking ended: the first step that did not end <see cref="BankOutcome.Done"/>, the bank being left whatever the deposit's outcome.</returns>
     public static async Task<BankOutcome> BankAsync(this BotContext context, Func<InventoryItem, bool> stacks, long kamas, bool useZaaps, Action<OpenStorage>? read, CancellationToken cancellationToken)

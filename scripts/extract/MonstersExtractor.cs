@@ -14,7 +14,7 @@ namespace D3B.Scripts.Extract;
 /// and starting spells the pack lacks are counted, not relied on yet (client.md).
 /// </para>
 /// <para>
-/// A drop keeps its item, its chance at each grade the client lists and its condition's text (D616); its <c>count</c>, its
+/// A drop keeps its item, its chance at each grade the client lists and its condition's text (D618); its <c>count</c>, its
 /// coefficients by server type and its flags, the global and temporis drops, looks, animations, achievements, idols and the
 /// aggression's immunity criteria are left out. A monster's <c>subareas</c> are not kept: the atlas keeps the sub-areas' own
 /// lists, which the extraction holds against them (<see cref="WorldExtractor"/>).

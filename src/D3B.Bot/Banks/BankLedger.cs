@@ -5,7 +5,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Banks;
 
-/// <summary>What each account's bank held of each item, as a bot last read it: one per host, which every bot shares (D613).</summary>
+/// <summary>What each account's bank held of each item, as a bot last read it: one per host, which every bot shares (D615).</summary>
 /// <remarks>
 /// <para>
 /// A fight for items counts its goals in the bags and the bank. The bank is read only while it is open: what it held the

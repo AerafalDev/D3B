@@ -161,7 +161,7 @@ public abstract class BotActivity
     {
     }
 
-    /// <summary>Tells the activity what its character's bank holds, read while open once a deposit of its master's group's bank is in (D613).</summary>
+    /// <summary>Tells the activity what its character's bank holds, read while open once a deposit of its master's group's bank is in (D615).</summary>
     /// <param name="context">The behavior's context.</param>
     /// <param name="bank">The bank, open.</param>
     /// <remarks>Its own unloading reads the bank as it banks: see <see cref="Banks.Banking.BankAsync(BotContext, Func{InventoryItem, bool}, long, bool, Action{OpenStorage}?, CancellationToken)"/>.</remarks>

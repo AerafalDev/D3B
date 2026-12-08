@@ -26,7 +26,7 @@ public sealed class Criterion
     /// <summary>Gets whether the text could be read: one that cannot always answers <see cref="CriterionAnswer.Unknown"/>.</summary>
     public bool IsRead => _root is not null;
 
-    /// <summary>Gets whether every condition asks what a bot may know (<see cref="CriterionCodes"/>), so that a bot that knows it answers: one that cannot be read, or that asks a quest or the server's codes, is always unknown (D615).</summary>
+    /// <summary>Gets whether every condition asks what a bot may know (<see cref="CriterionCodes"/>), so that a bot that knows it answers: one that cannot be read, or that asks a quest or the server's codes, is always unknown (D617).</summary>
     public bool IsAnswerable => _root?.IsAnswerable ?? false;
 
     private Criterion(string text, Node? root)

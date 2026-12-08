@@ -211,7 +211,7 @@ public sealed class FightPreviews
         return chosen;
     }
 
-    // The place a fight for items chooses first for a character of a level, each goal lacking whole: what it holds is not known here (D614).
+    // The place a fight for items chooses first for a character of a level, each goal lacking whole: what it holds is not known here (D616).
     private HuntingGround ForGoals(FightSettings settings, int level)
     {
         var lacking = settings.Goals.GroupBy(goal => goal.ItemId).ToDictionary(goals => goals.Key, goals => goals.Max(goal => goal.Amount));

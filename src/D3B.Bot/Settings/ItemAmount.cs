@@ -1,6 +1,6 @@
 namespace D3B.Bot.Settings;
 
-/// <summary>An item of the game and an amount of it, such as a goal of a fight for items (D613).</summary>
+/// <summary>An item of the game and an amount of it, such as a goal of a fight for items (D615).</summary>
 public readonly record struct ItemAmount
 {
     /// <summary>Gets the item, by its id.</summary>

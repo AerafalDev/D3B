@@ -188,4 +188,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The app's 1.5.0 (D610)](d610-release-1-5-0.md): 1 decision, 2 KB.
 - [The end of a use on client 3.8.2.5 (D611)](d611-harvest-use-end.md): 1 decision, 3 KB.
 - [The app's 1.5.1 (D612)](d612-release-1-5-1.md): 1 decision, 2 KB.
-- [Fighting by items (D613 to D616)](d613-d616-fight-by-items.md): 4 decisions, 9 KB.
+- [Fighting by items (D615 to D618)](d615-d618-fight-by-items.md): 4 decisions, 9 KB.

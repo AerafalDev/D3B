@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace D3B.Data.Monsters;
 
-/// <summary>An item a monster drops, from the client's <c>MonstersDataRoot</c>: its chance at each of the monster's grades, and the condition it drops under (D616).</summary>
+/// <summary>An item a monster drops, from the client's <c>MonstersDataRoot</c>: its chance at each of the monster's grades, and the condition it drops under (D618).</summary>
 /// <remarks>
 /// <para>
 /// A chance is a percent. Client 3.8.2.5 lists one per grade, for monsters of 1 to 20 grades, and on 772 of 13,899 drops more

@@ -18,7 +18,7 @@ public sealed class GamePack : IDisposable
     /// <remarks>
     /// It changes whenever a pack written before would be misread or lack what this version reads: a new layout, a changed
     /// entry type, or an entry every pack must now hold, such as the texts of a new language (D554) or the monsters' drops
-    /// (D616); and whenever an extraction fix changes the content of a published pack, which is never replaced (D33), such as
+    /// (D618); and whenever an extraction fix changes the content of a published pack, which is never replaced (D33), such as
     /// more keepers' replies (D600).
     /// </remarks>
     public const int FormatVersion = 18;

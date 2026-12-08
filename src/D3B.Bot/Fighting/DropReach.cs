@@ -1,6 +1,6 @@
 namespace D3B.Bot.Fighting;
 
-/// <summary>How a monster living in the world drops an item, which the profile editor and the journal say of a goal (D615).</summary>
+/// <summary>How a monster living in the world drops an item, which the profile editor and the journal say of a goal (D617).</summary>
 public enum DropReach
 {
     /// <summary>No monster that lives in a sub-area drops it, or only at no chance.</summary>

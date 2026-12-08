@@ -66,7 +66,7 @@ public sealed class PackFormatTests
         (17, "2bfd6f216a861176797b3b09f2680d9e8b39e0de357f8fdcd59abed422cf1b21"),
 
         // A new entry, monsters/drops, of a new type: the drops, their chances as many as the client lists grades for, before any
-        // pack of the format was published (D616).
+        // pack of the format was published (D618).
         (18, "a9c4a8b379d70d0aa6f1479b14adaadafe25e171c7c9a2825685f692340ab0ee"),
     ];
 

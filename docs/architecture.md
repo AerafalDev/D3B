@@ -522,7 +522,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   settings lead to: the ground's mini-map, its maps, monsters and their levels, the nearest bank (`NearestBank`, shared
   with harvesting's) and isolated maps, and the place for each character (D246). Harvesting's fights are the AI's as its
   profile's "The AI fights" says (D235).
-  Its third mode, `Items` (D613 to D615), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
+  Its third mode, `Items` (D615 to D617), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
   each step counts them (`FightGoals`) in every stack of the bags and in what the account's bank held when last read
   (`BankLedger`, one per host, which `Banking.BankAsync` tells the open bank once the stacks are in, as a master's group's bank does through
   `BotActivity.OnBankRead`, kept in the database),
@@ -775,7 +775,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D616):
+- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D618):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -817,7 +817,7 @@ Built at step 2 (D24 to D33):
     keyring opens them, their rooms, the objects they require, their bosses and the sub-areas that name them, and the replies of
     their keepers and exits the extraction finds by their French words, a key's, the keyring's, a keeper's "Oui." and the exits'
     (`DungeonCatalog`, `GameTables.Dungeons`);
-  - the monsters' drops, from format 18 (D616): each drop's monster, item, chance in percent at each grade the client lists
+  - the monsters' drops, from format 18 (D618): each drop's monster, item, chance in percent at each grade the client lists
     (`DropCatalog.Chances`, from the drop's `FirstChance`) and the index of its condition's text, sorted by monster then item, and the texts (`DropCatalog`, `GameTables.Drops`, the entry
     `monsters/drops`), looked up by monster or by item; the global drops and the server types' coefficients are left out;
   - in French, English and Spanish, from format 15 (D554), the texts these name (`GameTexts`), the app's language taking
@@ -1101,7 +1101,7 @@ bottom panel and the Details hidden until needed.
   several at once in a dialog (`GamePickerViewModel`, D236, D246); professions are tiles, sub-areas tokens with the
   suggested ones below (D245), shares sliders, short choices segments; items with an amount each, a fight for items' goals,
   rows of the item and its amount added from a search box, one no monster drops or drops only under a condition D3B cannot
-  check marked (`ItemAmountsFieldViewModel`, D613, D615). The pack's icons are drawn as bitmaps once per
+  check marked (`ItemAmountsFieldViewModel`, D615, D617). The pack's icons are drawn as bitmaps once per
   pack (`GameIcons`).
 - **The bottom panel** (D327, D353, `BottomPanelViewModel` in `D3B.App.ViewModels.Bottom`, `BottomPanelView`): its tabs,
   each with a toolbar; only the one shown reads the host, while the panel is open. The journal (`LogsViewModel`, D111 to
@@ -1200,7 +1200,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **What each map holds** (`SightingRecorder`, D584): `HarvestSightings` by map, its elements that gather a resource as JSON
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
-- **The banks last read** (`BankRecorder`, D613): `BankLedger` by account, how many of each item its bank held as JSON and when a
+- **The banks last read** (`BankRecorder`, D615): `BankLedger` by account, how many of each item its bank held as JSON and when a
   bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for
   items counts its goals in the bank from its start.
 - **The fights' placement cells** (`PlacementRecorder`, D275): `FightPlacements`, taught by `FightPlacementLearner` from

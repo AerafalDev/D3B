@@ -127,7 +127,7 @@ public sealed class CriterionTests
     [Fact]
     public void ACriterionIsAnswerableWhenEachOfItsConditionsAsksWhatABotKnows()
     {
-        // Measured on 3.7.14.18's drops (D615): a level bracket a bot answers, a quest or a server's code it cannot.
+        // Measured on 3.7.14.18's drops (D617): a level bracket a bot answers, a quest or a server's code it cannot.
         Assert.True(Criterion.Parse("PL>9&PL<111").IsAnswerable);
         Assert.True(Criterion.Parse("(Pm=1|Pm=2)&PO!10664").IsAnswerable);
         Assert.False(Criterion.Parse("Qa=385&PO<2269,10").IsAnswerable);

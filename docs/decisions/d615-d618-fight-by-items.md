@@ -1,11 +1,11 @@
-# Fighting by items (D613 to D616)
+# Fighting by items (D615 to D618)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The fighting activity it
 grows is [D236](d209-d252-step-9.md), its automatic place [D166](d126-d175-step-6.md), [D245](d209-d252-step-9.md) and
 [D391](d390-d392-step-9.md), the pack's formats [D25](d024-d033-step-2.md) and [D139](d126-d175-step-6.md), the criteria a bot
 answers [D71](d064-d090-step-4.md).
 
-## D613: A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account
+## D615: A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account
 
 *2026-12-03, outside the roadmap's steps, asked by the owner (« fight until the character holds 50 of X, 750 of Y and 1225 of
 Z »), in a session started by the lead's; the owner chose among three options. Builds on D236 and D405.*
@@ -32,7 +32,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Tested.** `FightForItemsTests` on the fake game (the bank read first, then the run done once bags and bank hold the goal;
   the attack with the bank known; the counts), `BankRecorderTests` (the next run knows the last read).
 
-## D614: The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet
+## D616: The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet
 
 *2026-12-03, the same session, the owner's choice among three options. Refines D166, D245 and D391.*
 
@@ -54,7 +54,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Tested.** `DropPlannerTests` (the most per fight, the weight of what each goal lacks, a monster above the level or left
   out, the reranking once a goal is met) and `FightPreviewsTests`.
 
-## D615: A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside
+## D617: A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D71.*
 
@@ -83,7 +83,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Tested.** `CriterionTests`, `DropPlannerTests`, `FightForItemsTests`, `GroupBankTests`, and the app's
   `ItemAmountsFieldTests` and `LogsViewModelTests`.
 
-## D616: Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release
+## D618: Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D25, D33 and D139.*
 

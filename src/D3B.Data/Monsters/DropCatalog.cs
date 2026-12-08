@@ -3,11 +3,11 @@ using MemoryPack;
 
 namespace D3B.Data.Monsters;
 
-/// <summary>The items the monsters drop, and the conditions they drop under, in the pack since format 18 (D616).</summary>
+/// <summary>The items the monsters drop, and the conditions they drop under, in the pack since format 18 (D618).</summary>
 /// <remarks>
 /// The drops are sorted by monster then item and found by binary search, an item a monster lists under two conditions
 /// twice; an item's drops are indexed once, when first asked for. A condition is kept as the client writes it, answered by
-/// the bot that reads it (D615). The global drops are left out. Loaded once and shared: nothing in it changes.
+/// the bot that reads it (D617). The global drops are left out. Loaded once and shared: nothing in it changes.
 /// </remarks>
 [MemoryPackable]
 public sealed partial class DropCatalog

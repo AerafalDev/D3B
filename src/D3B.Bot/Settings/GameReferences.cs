@@ -67,7 +67,7 @@ public sealed class GameReferences
     /// <param name="graphics">What the host learned of the graphics, with <paramref name="places"/>.</param>
     /// <param name="monsters">The monsters and their races; without them, no monster is offered.</param>
     /// <param name="dungeons">The dungeons; without them, none is offered.</param>
-    /// <param name="drops">Reads the monsters' drops, once a goal of a fight for items asks how its item drops (D615); without them, none is said to.</param>
+    /// <param name="drops">Reads the monsters' drops, once a goal of a fight for items asks how its item drops (D617); without them, none is said to.</param>
     public GameReferences(
         WorldAtlas atlas,
         JobCatalog jobs,
@@ -248,7 +248,7 @@ public sealed class GameReferences
         };
     }
 
-    /// <summary>Tells how the monsters that live in the world drop an item, which the profile editor marks a fight for items' goal with (D615).</summary>
+    /// <summary>Tells how the monsters that live in the world drop an item, which the profile editor marks a fight for items' goal with (D617).</summary>
     /// <param name="itemId">The item.</param>
     /// <returns>Whether some drop of it is plain, only under a condition a bot cannot answer, or none; none known without the monsters and their drops.</returns>
     public DropReach? ReachOf(int itemId)

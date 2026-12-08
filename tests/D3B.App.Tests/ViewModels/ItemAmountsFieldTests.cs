@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.Tests.ViewModels;
 
-/// <summary>The field of a fight for items' goals (D613): each item with its amount, and a mark on one no monster drops plainly (D615).</summary>
+/// <summary>The field of a fight for items' goals (D615): each item with its amount, and a mark on one no monster drops plainly (D617).</summary>
 [UiThread]
 public sealed class ItemAmountsFieldTests
 {

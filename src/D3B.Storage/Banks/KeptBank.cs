@@ -1,6 +1,6 @@
 namespace D3B.Storage.Banks;
 
-/// <summary>What an account's bank held when a bot last read it, which a fight for items counts its goals in (D613).</summary>
+/// <summary>What an account's bank held when a bot last read it, which a fight for items counts its goals in (D615).</summary>
 public sealed class KeptBank
 {
     /// <summary>Gets the account.</summary>

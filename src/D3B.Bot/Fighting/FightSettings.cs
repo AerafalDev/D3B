@@ -16,7 +16,7 @@ public sealed class FightSettings
     /// <summary>Gets or sets the families a group is attacked for a monster of, by their race's id, when they are chosen (D247).</summary>
     public IReadOnlyList<int> Families { get; set; } = [];
 
-    /// <summary>Gets or sets the items to gather and how many of each, counted in the bags and the bank, when <see cref="Mode"/> is <see cref="FightMode.Items"/> (D613).</summary>
+    /// <summary>Gets or sets the items to gather and how many of each, counted in the bags and the bank, when <see cref="Mode"/> is <see cref="FightMode.Items"/> (D615).</summary>
     public IReadOnlyList<ItemAmount> Goals { get; set; } = [];
 
     /// <summary>Gets or sets the monsters a group is never attacked with, by id.</summary>
