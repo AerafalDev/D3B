@@ -1216,3 +1216,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The keepers who tell a story (D603)
 
 - [D603](decisions/d603-keeper-stories.md#d603-a-keeper-or-an-exits-npc-who-tells-a-story-first-is-heard-out-by-its-single-replies-at-most-12-a-talk) A keeper or an exit's NPC who tells a story first is heard out by its single replies, at most 12 a talk (2026-12-01)
+
+## The harvest attacks on its way (D604)
+
+- [D604](decisions/d604-harvest-attacks-on-the-way.md#d604-a-harvest-may-attack-on-the-maps-it-stands-on-anyway-the-groups-holding-a-monster-its-profile-names-then-go-on-where-its-tour-was) A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was: `HarvestSettings.AttackMonsters`, empty by default, with `AttackLeastMonsters`, `AttackMostMonsters`, `AttackOnlyWinnable` and `CaptureSouls`; a journey of the tours stops for such a group as for a resource, none goes out of its way, the bank's stops nowhere; the fight won goes on whatever `AfterFight` says, one lost shuts no map (2026-12-03)

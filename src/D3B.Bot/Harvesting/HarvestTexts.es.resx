@@ -575,6 +575,48 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
   </data>
+  <data name="AttackMonsters" xml:space="preserve">
+    <value>Monstruos que atacar por el camino</value>
+  </data>
+  <data name="AttackMonstersHelp" xml:space="preserve">
+    <value>En un mapa por el que la recolección pasa de todos modos, de su zona o de un trayecto entre sus mapas, se ataca a un grupo que contenga uno de ellos antes de recolectar, la IA jugando el combate; luego la recolección sigue donde estaba. Ningún trayecto se desvía por un grupo, ni se detiene por uno camino del banco. Sin ninguno elegido, no se ataca a ningún grupo.</value>
+  </data>
+  <data name="AttackLeastMonsters" xml:space="preserve">
+    <value>Monstruos por grupo atacado, como mínimo</value>
+  </data>
+  <data name="AttackMostMonsters" xml:space="preserve">
+    <value>Monstruos por grupo atacado, como máximo</value>
+  </data>
+  <data name="AttackMonstersUnit" xml:space="preserve">
+    <value>monstruos</value>
+  </data>
+  <data name="AttackOnlyWinnable" xml:space="preserve">
+    <value>Solo los grupos que la IA espera vencer</value>
+  </data>
+  <data name="AttackOnlyWinnableHelp" xml:space="preserve">
+    <value>La IA imagina el combate a partir de las características del personaje y deja un grupo que le quitaría la vida demasiado rápido; antes de que el servidor las dé, se deja un grupo con un monstruo por encima del nivel del personaje.</value>
+  </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capturar almas de archimonstruos</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Antes de atacar a un grupo que contenga un archimonstruo, el personaje equipa en la ranura de consumible de combate la piedra de alma más pequeña que lleve que capture el nivel más alto del grupo, y luego lanza Captura de almas siempre que pueda durante el combate. Las piedras de alma vacías no van al banco.</value>
+  </data>
+  <data name="DoingAttackOne" xml:space="preserve">
+    <value>Atacando a un grupo de {0} monstruo</value>
+  </data>
+  <data name="DoingAttackMany" xml:space="preserve">
+    <value>Atacando a un grupo de {0} monstruos</value>
+  </data>
+  <data name="DoingFightAttack" xml:space="preserve">
+    <value>Grupo atacado: esperando el final del combate</value>
+  </data>
+  <data name="NoteAttack" xml:space="preserve">
+    <value>un grupo que la recolección atacó por el camino</value>
+  </data>
+  <data name="RuleAttackSize" xml:space="preserve">
+    <value>El mínimo de monstruos de un grupo atacado no debe superar el máximo.</value>
+  </data>
   <data name="FailRefusedFull" xml:space="preserve">
     <value>Lleno, {0} de {1} pods: el servidor rechaza las recolecciones. Elige un cofre donde depositar en el perfil.</value>
   </data>

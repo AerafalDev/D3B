@@ -181,3 +181,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [A master played by hand still leads (D601)](d601-follow-hand-played-master.md): 1 decision, 3 KB.
 - [The app's 1.4.0 (D602)](d602-release-1-4-0.md): 1 decision, 3 KB.
 - [The keepers who tell a story (D603)](d603-keeper-stories.md): 1 decision, 3 KB.
+- [The harvest attacks on its way (D604)](d604-harvest-attacks-on-the-way.md): 1 decision, 5 KB.

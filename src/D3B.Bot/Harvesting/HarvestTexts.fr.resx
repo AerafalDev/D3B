@@ -575,6 +575,48 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le perso se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de ses alliés ne compte pas sur lui.</value>
   </data>
+  <data name="AttackMonsters" xml:space="preserve">
+    <value>Monstres à attaquer en chemin</value>
+  </data>
+  <data name="AttackMonstersHelp" xml:space="preserve">
+    <value>Sur une map où la récolte passe de toute façon, de sa zone ou d'un trajet entre ses maps, un groupe qui contient l'un d'eux est attaqué avant de récolter, l'IA jouant le combat ; puis la récolte reprend là où elle en était. Aucun trajet ne fait de détour pour un groupe, ni ne s'arrête pour un groupe en allant à la banque. Aucun choisi, aucun groupe n'est attaqué.</value>
+  </data>
+  <data name="AttackLeastMonsters" xml:space="preserve">
+    <value>Monstres par groupe attaqué, au moins</value>
+  </data>
+  <data name="AttackMostMonsters" xml:space="preserve">
+    <value>Monstres par groupe attaqué, au plus</value>
+  </data>
+  <data name="AttackMonstersUnit" xml:space="preserve">
+    <value>monstres</value>
+  </data>
+  <data name="AttackOnlyWinnable" xml:space="preserve">
+    <value>Seulement les groupes que l'IA pense battre</value>
+  </data>
+  <data name="AttackOnlyWinnableHelp" xml:space="preserve">
+    <value>L'IA imagine le combat à partir des caractéristiques du perso et laisse un groupe qui lui prendrait sa vie trop vite ; avant que le serveur les donne, un groupe avec un monstre au-dessus du niveau du perso est laissé.</value>
+  </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capturer les âmes d'archimonstres</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Avant d'attaquer un groupe qui contient un archimonstre, le perso équipe dans l'emplacement consommable de combat la plus petite pierre d'âme qu'il porte qui capture le niveau le plus haut du groupe, puis lance Capture d'âmes dès qu'il le peut pendant le combat. Les pierres d'âme vides ne vont pas à la banque.</value>
+  </data>
+  <data name="DoingAttackOne" xml:space="preserve">
+    <value>Attaque un groupe de {0} monstre</value>
+  </data>
+  <data name="DoingAttackMany" xml:space="preserve">
+    <value>Attaque un groupe de {0} monstres</value>
+  </data>
+  <data name="DoingFightAttack" xml:space="preserve">
+    <value>Groupe attaqué : attend la fin du combat</value>
+  </data>
+  <data name="NoteAttack" xml:space="preserve">
+    <value>un groupe que la récolte a attaqué en chemin</value>
+  </data>
+  <data name="RuleAttackSize" xml:space="preserve">
+    <value>Le minimum de monstres d'un groupe attaqué ne doit pas dépasser le maximum.</value>
+  </data>
   <data name="FailRefusedFull" xml:space="preserve">
     <value>Plein, {0} pods sur {1} : le serveur refuse les récoltes. Choisis un coffre où déposer dans le profil.</value>
   </data>
