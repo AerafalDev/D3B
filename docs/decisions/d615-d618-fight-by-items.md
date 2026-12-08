@@ -120,3 +120,27 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   lists of doubles, which it skipped; `PackFormatTests` pins format 18's layout. The pack of 3.8.2.5 in format 18: 118,248,137
   bytes, 772 drops listing more grades than their monster has.
 - **Tested.** `DropCatalogTests`, `GameTablesTests` and `PackFormatTests`.
+
+## D619: Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it
+
+*2026-12-09, the same branch's review, the owner's choice over keeping it as a debt. Supersedes D615's bank read only by a
+fight for items as it banks; builds on D452 and D560.*
+
+- **Found.** The review of the branch: only a fight for items read the bank into `BankLedger`, and once a run had read an
+  account's bank the next ones did not visit it first. A transfer taking the goal items from the bank to the guild's chest
+  (D560), another profile's deposits or the player's hand left the count stale, and a new run could end at once on goals
+  the bank no longer held.
+- **Decided.** The bot records the account's bank as it holds it when the bank closes, whoever opened it: any activity, a
+  group's master (D452), a behavior, or the player's own hand on a client D3B plays through. What went in or out while it
+  was open is in by then. The guild's chest is not the bank and is never recorded.
+- **Made.** `BotActor` tells `Bots.Ledger`, the host's one `BankLedger`, as its state's `Storage` goes from an open bank to
+  none; `BotContext.Ledger` gives it to the activities, and `FightActivity` reads it there instead of taking one of its own.
+  `BotsModule` registers the ledger, which the storage keeps (D615). The branch's activity route is gone: `Banking.BankAsync`'s
+  `read` callback, `BotActivity.OnBankRead` and its relay through `GroupBank` and `BehaviorActivity`.
+- **Rejected.** Feeding the ledger from each activity that banks: every new activity that opens the bank would have to
+  remember it, and the player's hand would still be missed. An `IGameObserver` reading the storage frames on the relay:
+  it would rebuild the storage the bot's state already holds.
+- **Left.** What changes the bank through no connection D3B plays (another computer, a session without D3B) is not seen
+  until a bot next leaves the bank; an account on two servers still has its two banks counted as one.
+- **Tested.** `BankingTests` (the bank left recorded with what went in, not while open), `GuildChestTests` (the chest never
+  recorded), `FightForItemsTests` on the host's ledger.

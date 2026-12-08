@@ -5,13 +5,13 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Banks;
 
-/// <summary>What each account's bank held of each item, as a bot last read it: one per host, which every bot shares (D615).</summary>
+/// <summary>What each account's bank held of each item, as a bot last left it: one per host, which every bot shares (D615, D619).</summary>
 /// <remarks>
 /// <para>
-/// A fight for items counts its goals in the bags and the bank. The bank is read only while it is open: what it held the
-/// last time a bot banked stands for it until the next, the player's own moves in between unseen. D3B's database keeps it
-/// from one run of the host to the next, so that a run whose bags alone miss a goal visits the bank once only for an
-/// account no run read yet.
+/// A fight for items counts its goals in the bags and the bank. The bank is known only while it is open: each bot tells what it
+/// held as it closes, whatever opened it, and that stands for it until a bot next leaves it, what changes it through no
+/// connection D3B plays unseen in between. D3B's database keeps it from one run of the host to the next, so that a run whose
+/// bags alone miss a goal visits the bank once only for an account no bot left the bank of yet.
 /// </para>
 /// <para>
 /// The bank is the account's, not the character's. An account playing on two servers has two banks, which the bot cannot

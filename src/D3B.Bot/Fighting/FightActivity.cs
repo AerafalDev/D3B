@@ -63,7 +63,6 @@ public sealed class FightActivity : BotActivity
     private readonly Random _random;
     private readonly BankingPreferences _banking;
     private readonly IPlaceZones? _zones;
-    private readonly BankLedger _ledger;
     private readonly BusyWait _busy = new();
     private readonly RecoveryLadder _bankings = new();
     private readonly HashSet<long> _skipped = [];
@@ -152,8 +151,7 @@ public sealed class FightActivity : BotActivity
     /// <param name="random">The draw of the sub-areas the activity hunts in turn when it chooses the place (D391); the shared one when none is given.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="zones">The project's zones (D415), for a profile whose place is one; with none, such a profile fails saying its zone is not there.</param>
-    /// <param name="ledger">What each account's bank held when last read, which a fight for items counts its goals in (D615); with none, the run's own reads alone.</param>
-    public FightActivity(FightSettings settings, GameWorld world, GameTables tables, Random? random = null, BankingPreferences? banking = null, IPlaceZones? zones = null, BankLedger? ledger = null)
+    public FightActivity(FightSettings settings, GameWorld world, GameTables tables, Random? random = null, BankingPreferences? banking = null, IPlaceZones? zones = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(world);
@@ -166,7 +164,6 @@ public sealed class FightActivity : BotActivity
         _random = random ?? Random.Shared;
         _banking = banking ?? new BankingPreferences();
         _zones = zones;
-        _ledger = ledger ?? new BankLedger();
         _report = new ActivityReport { Doing = GameText.Of(FightTexts.Text("DoingStart")) };
     }
 
@@ -278,7 +275,7 @@ public sealed class FightActivity : BotActivity
 
         // Any banking that fails is tried again up the ladder, a journey of its own each time, as the harvest's (D518).
         var useZaaps = _banking.UseZaapsOf(_settings.OwnBanking, _settings.UseZaaps);
-        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, ReadOf(context), token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
+        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
 
         if (outcome is not BankOutcome.Done)
             return false;
@@ -304,17 +301,6 @@ public sealed class FightActivity : BotActivity
         Publish(GameText.Of(FightTexts.Text("DoingReturn")));
 
         return true;
-    }
-
-    /// <inheritdoc/>
-    /// <remarks>Fighting for items, what the bank holds counts towards the goals (D615), a master's group's banking as its own.</remarks>
-    public override void OnBankRead(BotContext context, OpenStorage bank)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(bank);
-
-        if (_settings.Mode is FightMode.Items)
-            _ledger.Seen(context.State.Key.AccountId, bank, context.Time.GetUtcNow());
     }
 
     /// <inheritdoc/>
@@ -485,24 +471,19 @@ public sealed class FightActivity : BotActivity
     {
         var state = context.State;
 
-        if (_bankRead || _ledger.TryGet(state.Key.AccountId, out _) || FightGoals.Lacking(_settings.Goals, state, null).Values.All(lacking => lacking is 0))
+        if (_bankRead || context.Ledger.TryGet(state.Key.AccountId, out _) || FightGoals.Lacking(_settings.Goals, state, null).Values.All(lacking => lacking is 0))
             return false;
 
         _bankRead = true;
         Publish(GameText.Of(FightTexts.Text("DoingReadBank")));
 
         var useZaaps = _banking.UseZaapsOf(_settings.OwnBanking, _settings.UseZaaps);
-        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, ReadOf(context), token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
+        var outcome = await _bankings.TryAsync(context, "the bank", token => context.BankAsync(Deposits, 0, useZaaps, token), banked => banked is BankOutcome.Done, cancellationToken).ConfigureAwait(false);
 
         if (outcome is BankOutcome.Done)
             _banks++;
 
         return true;
-    }
-
-    private Action<OpenStorage>? ReadOf(BotContext context)
-    {
-        return _settings.Mode is FightMode.Items ? bank => OnBankRead(context, bank) : null;
     }
 
     // Counts the goals as each step begins: false once each is met, which ends the activity (D615). A goal met is said and the
@@ -511,7 +492,7 @@ public sealed class FightActivity : BotActivity
     private bool Pursue(BotContext context)
     {
         var state = context.State;
-        var bank = _ledger.TryGet(state.Key.AccountId, out var known) ? known : null;
+        var bank = context.Ledger.TryGet(state.Key.AccountId, out var known) ? known : null;
         var lacking = FightGoals.Lacking(_settings.Goals, state, bank);
         var changed = false;
 

@@ -23,7 +23,8 @@ public sealed class FightForItemsTests : IAsyncDisposable
     private static readonly CultureInfo _english = CultureInfo.GetCultureInfo("en");
 
     private readonly TestPlay _play = new();
-    private readonly BankLedger _ledger = new();
+
+    private BankLedger Ledger => _play.Bots.Ledger;
 
     public ValueTask DisposeAsync()
     {
@@ -52,12 +53,12 @@ public sealed class FightForItemsTests : IAsyncDisposable
 
     private FightActivity Activity(params ItemAmount[] goals)
     {
-        return new FightActivity(new FightSettings { Mode = FightMode.Items, Goals = goals, Heal = false }, _play.World, _play.Tables, ledger: _ledger);
+        return new FightActivity(new FightSettings { Mode = FightMode.Items, Goals = goals, Heal = false }, _play.World, _play.Tables);
     }
 
     private void BankRead(params (int ItemId, long Count)[] items)
     {
-        _ledger.Remember(TestPlay.Key.AccountId, items.ToDictionary(item => item.ItemId, item => item.Count), DateTimeOffset.UnixEpoch);
+        Ledger.Remember(TestPlay.Key.AccountId, items.ToDictionary(item => item.ItemId, item => item.Count), DateTimeOffset.UnixEpoch);
     }
 
     [Fact]
@@ -84,7 +85,7 @@ public sealed class FightForItemsTests : IAsyncDisposable
         connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
-        Assert.True(_ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
         Assert.Equal(6, bank.Items[TestPlay.Ash]);
         Assert.Equal("10 303 gathered", Said(Assert.Single(bot.Journal.All().OfType<ActivityNoteEntry>()).Note));
     }
@@ -97,7 +98,7 @@ public sealed class FightForItemsTests : IAsyncDisposable
         connection.Server(new ObjectAddedEvent { Object = Carried(12, TestPlay.Ash, 4) });
         await bot.ProcessedAsync();
 
-        var activity = new FightActivity(new FightSettings { Mode = FightMode.Items, Goals = [new ItemAmount(TestPlay.Ash, 10)], Heal = false, Deposit = FightDeposit.AllButWorn }, _play.World, _play.Tables, ledger: _ledger);
+        var activity = new FightActivity(new FightSettings { Mode = FightMode.Items, Goals = [new ItemAmount(TestPlay.Ash, 10)], Heal = false, Deposit = FightDeposit.AllButWorn }, _play.World, _play.Tables);
         var run = bot.StartActivity(activity);
 
         Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId }, await TestWalks.SentAsync(_play, connection, 1));
@@ -117,7 +118,7 @@ public sealed class FightForItemsTests : IAsyncDisposable
         connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
-        Assert.True(_ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
         Assert.Equal(10, bank.Items[TestPlay.Ash]);
     }
 

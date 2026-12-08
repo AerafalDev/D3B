@@ -54,7 +54,6 @@ internal sealed class GroupBank : IGroupBank
     // unloading begins.
     private bool _food;
     private Func<InventoryItem, bool>? _kept;
-    private Action<BotContext, OpenStorage>? _read;
 
     public GroupBank(BotActor bot, GroupDirectory groups, GroupGate gate, GameTables tables)
     {
@@ -113,7 +112,6 @@ internal sealed class GroupBank : IGroupBank
         _refused.Clear();
         _food = activity.DepositsAll;
         _kept = activity.Keeps;
-        _read = activity.OnBankRead;
 
         if (!await ToBankerAsync(context, activity, cancellationToken).ConfigureAwait(false))
             return false;
@@ -205,11 +203,6 @@ internal sealed class GroupBank : IGroupBank
             return outcome;
 
         var deposit = await context.DepositAsync(uids, 0, cancellationToken).ConfigureAwait(false);
-
-        // What the bank holds once the deposit is in, such as a fight for items' goals count it (D615).
-        if (context.State.Storage is { IsGuildChest: false } bank)
-            _read?.Invoke(context, bank);
-
         var left = await context.LeaveBankAsync(cancellationToken).ConfigureAwait(false);
 
         if (deposit is BankOutcome.Done or BankOutcome.Refused)

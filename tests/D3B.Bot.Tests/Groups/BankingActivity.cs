@@ -23,9 +23,6 @@ internal sealed class BankingActivity : BotActivity
     /// <summary>Gets the number of times the group's bank told it it banked.</summary>
     public int GroupUnloads { get; private set; }
 
-    /// <summary>Gets the number of times the group's bank told it what the bank holds.</summary>
-    public int BanksRead { get; private set; }
-
     public override ImmutableArray<ActivityWatch> Watches => [new ActivityWatch(WatchedGauge.Pods, FullAt, WatchAction.Bank)];
 
     public override bool DepositsAll => All;
@@ -43,11 +40,6 @@ internal sealed class BankingActivity : BotActivity
     public override void OnGroupUnloaded()
     {
         GroupUnloads++;
-    }
-
-    public override void OnBankRead(BotContext context, OpenStorage bank)
-    {
-        BanksRead++;
     }
 
     public override Task<bool> UnloadAsync(BotContext context, CancellationToken cancellationToken)

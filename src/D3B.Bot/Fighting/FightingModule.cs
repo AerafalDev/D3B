@@ -1,12 +1,10 @@
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
-using D3B.Bot.Banks;
 using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Fighting;
 
@@ -27,7 +25,6 @@ public sealed class FightingModule : IModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<FightPreviews>();
-        services.TryAddSingleton<BankLedger>();
         services.AddActivity<FightActivity, FightSettings>(ActivityId, FightTexts.Text("Name"), Describe);
     }
 

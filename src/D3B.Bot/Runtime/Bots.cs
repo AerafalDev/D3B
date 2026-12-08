@@ -59,6 +59,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets the host's groups: which bot follows which master (D430, D437).</summary>
     public GroupDirectory Groups { get; } = new();
 
+    /// <summary>Gets what each account's bank held when one of the host's bots last left it, whatever it was doing (D615, D619).</summary>
+    public BankLedger Ledger { get; init; } = new();
+
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
     {
@@ -199,7 +202,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

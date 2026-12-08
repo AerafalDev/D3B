@@ -524,8 +524,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   profile's "The AI fights" says (D235).
   Its third mode, `Items` (D615 to D617), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
   each step counts them (`FightGoals`) in every stack of the bags and in what the account's bank held when last read
-  (`BankLedger`, one per host, which `Banking.BankAsync` tells the open bank once the stacks are in, as a master's group's bank does through
-  `BotActivity.OnBankRead`, kept in the database),
+  (`BankLedger`, one per host, `Bots.Ledger` and `BotContext.Ledger`, which each `BotActor` tells what the bank held as it
+  closes, whatever opened it, D619, kept in the database),
   goes to the bank first when no run read it yet and the bags alone miss a goal, and ends the activity once each is met. The
   place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met over what it
   lacks, summed, through `HuntingGround.RankBy`, the pack's drops' conditions answered by `D3B.Engine.Criteria`, one it cannot
