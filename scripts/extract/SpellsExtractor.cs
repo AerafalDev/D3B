@@ -84,7 +84,12 @@ internal static class SpellsExtractor
             }
 
             var spellIds = spells.Select(spell => spell.Id).ToHashSet();
-            var variants = UnityDataTable.ReadById(client, "spellvariants").Select(record => Variant(record, spellIds)).OrderBy(variant => variant.Id).ToArray();
+            var groups = new List<int>();
+            var variants = UnityDataTable.ReadById(client, "spellvariants")
+                .Select(record => Variant(record, spellIds, groups))
+                .OfType<SpellVariant>()
+                .OrderBy(variant => variant.Id)
+                .ToArray();
             var bombs = UnityDataTable.ReadById(client, "spellbombs").Select(record => new SpellBomb(
                 record.Int32("id"),
                 record.Int32("chainReactionSpellId"),
@@ -111,7 +116,7 @@ internal static class SpellsExtractor
 
             Console.WriteLine($"Spells: {catalog.Spells.Length:N0}, {catalog.Levels.Length:N0} levels, {effectCount:N0} effects, {critical:N0} of them critical, {catalog.PreviewZones.Length:N0} preview zones, "
                 + $"{catalog.ZoneCells.Length:N0} cells listed by zones, {catalog.Strings.Length:N0} masks, triggers and criteria; levels of no spell, left out: {orphans:N0}");
-            Console.WriteLine($"Spell variants: {variants.Length:N0}; bombs: {bombs.Length:N0}, {bombsWithout:N0} naming an explosion or a wall the client lacks; walls: {walls.Length:N0}, {wallsWithout:N0} naming a spell the client lacks");
+            Console.WriteLine($"Spell variants: {variants.Length:N0}, and {groups.Count:N0} of more than two spells, left out ({string.Join(", ", groups.Order())}); bombs: {bombs.Length:N0}, {bombsWithout:N0} naming an explosion or a wall the client lacks; walls: {walls.Length:N0}, {wallsWithout:N0} naming a spell the client lacks");
 
             return catalog;
         }
@@ -121,14 +126,10 @@ internal static class SpellsExtractor
         }
     }
 
-    private static SpellVariant Variant(UnityFields record, HashSet<int> spells)
+    private static SpellVariant? Variant(UnityFields record, HashSet<int> spells, List<int> groups)
     {
         var id = record.Int32("id");
         var pair = record.Int32Array("spellIds");
-
-        // Every variant of client 3.7.12.12 pairs two spells the client holds; a character uses one or the other.
-        if (pair.Length is not 2)
-            throw new InvalidDataException($"Spell variant {id} holds {pair.Length} spells, where the extractor measured 2.");
 
         foreach (var spell in pair)
         {
@@ -136,7 +137,17 @@ internal static class SpellsExtractor
                 throw new InvalidDataException($"Spell variant {id} names spell {spell}, which the client does not hold.");
         }
 
-        return new SpellVariant(id, record.Int32("breedId"), pair[0], pair[1]);
+        // Every variant of client 3.7.12.12 pairs two spells; a character uses one or the other. Client 3.8.2.5 adds
+        // variant 743, six spells of no breed, whose use is not read yet: left out of the pack, which holds pairs only.
+        if (pair.Length is 2)
+            return new SpellVariant(id, record.Int32("breedId"), pair[0], pair[1]);
+
+        if (pair.Length < 2)
+            throw new InvalidDataException($"Spell variant {id} holds {pair.Length} spells, where the extractor measured 2 or more.");
+
+        groups.Add(id);
+
+        return null;
     }
 
     /// <summary>Rejects flags with a bit the client's code gives no meaning measured.</summary>
@@ -246,7 +257,7 @@ internal static class SpellsExtractor
                 IncludesCarried = record.Boolean("includeCarried"),
                 OnlyInLineOfSight = record.Boolean("onlyAffectIfInSightLine"),
                 FirstCell = _cells.Count,
-                CellCount = checked((byte)cells.Length),
+                CellCount = checked((ushort)cells.Length),
             };
 
             _cells.AddRange(cells);
