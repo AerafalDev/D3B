@@ -79,7 +79,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Tested.** `CriterionTests`, `DropPlannerTests`, `FightForItemsTests`, `GroupBankTests`, and the app's
   `ItemAmountsFieldTests` and `LogsViewModelTests`.
 
-## D616: Pack format 17 holds the monsters' drops, its pack of 3.7.14.18 published by the owner before the app's next release
+## D616: Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D25, D33 and D139.*
 
@@ -89,13 +89,14 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   No field is a prospecting threshold. `temporisDrops` is empty in this build and the items' `dropMonsterIds` empty on every
   item, so the monsters' lists are the one source. `globalDrops` holds 14,249 drops of 1,013 items, two of them on every
   monster under the season's conditions, the rest at 0.03 to 1 % on a few monsters.
-- **Decided.** Format 17 adds the entry `monsters/drops`, a `DropCatalog`: each drop's monster, item, chances by grade and
+- **Decided.** Format 18 adds the entry `monsters/drops`, a `DropCatalog`: each drop's monster, item, chances by grade and
   the index of its condition's text, sorted by monster then item, and the texts. The global drops and the server types'
-  coefficients are left out. The pack of 3.7.14.18 is extracted again as format 17; before the app's next release the owner
-  publishes `data-17.pack` on the release `client-3.7.14.18`, as format 16 was (D600).
-- **Rejected.** Adding the global drops: event and season items few goals will name, for a third more data. Keeping format 16
+  coefficients are left out. The pack of 3.8.2.5 is extracted again as format 18; before the app's next release the owner
+  publishes `data-18.pack` on the release `client-3.8.2.5`, as format 16 was on 3.7.14.18's (D600). Format 17 was the
+  branch's first choice, taken on main by the 3.8 migration's Relative zones (D606) while the branch was open.
+- **Rejected.** Adding the global drops: event and season items few goals will name, for a third more data. Keeping the format
   with an entry the host may lack: a published pack never changes what it holds (D33), and a host could not tell an old pack
   from one with no drops.
 - **Made.** `MonsterDrop`, `DropCatalog` (looked up by monster, and by item through an index built once asked) and
-  `GameTables.Drops`; `scripts/extract` writes the entry; `PackFormatTests` pins format 17's layout.
+  `GameTables.Drops`; `scripts/extract` writes the entry; `PackFormatTests` pins format 18's layout.
 - **Tested.** `DropCatalogTests`, `GameTablesTests` and `PackFormatTests`.
