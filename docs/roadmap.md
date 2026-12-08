@@ -493,6 +493,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
   extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
   seen in game.
+- **Linux and macOS** (D605), issue #576 (an outside contributor's Linux port on top of v1.4.0), the owner's choice, macOS
+  added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
+  and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
+  every step; nothing of the macOS client measured.
 - **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;

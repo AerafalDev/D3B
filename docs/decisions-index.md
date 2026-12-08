@@ -1220,3 +1220,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The harvest attacks on its way (D604)
 
 - [D604](decisions/d604-harvest-attacks-on-the-way.md#d604-a-harvest-may-attack-on-the-maps-it-stands-on-anyway-the-groups-holding-a-monster-its-profile-names-then-go-on-where-its-tour-was) A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was: `HarvestSettings.AttackMonsters`, empty by default, with `AttackLeastMonsters`, `AttackMostMonsters`, `AttackOnlyWinnable` and `CaptureSouls`; a journey of the tours stops for such a group as for a resource, none goes out of its way, the bank's stops nowhere; the fight won goes on whatever `AfterFight` says, one lost shuts no map (2026-12-03)
+
+## Linux and macOS (D605)
+
+- [D605](decisions/d605-linux-macos.md#d605-d3b-runs-on-linux-and-macos-too-windows-unchanged-ported-in-steps-the-core-and-a-ci-job-first-then-the-packaging-by-velopack-on-the-three-systems) D3B runs on Linux and macOS too, Windows unchanged, ported in steps: the core and a CI job first, then the packaging by Velopack on the three systems (2026-12-08)
