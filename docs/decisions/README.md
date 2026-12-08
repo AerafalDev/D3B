@@ -180,3 +180,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The keepers' other wordings (D600)](d600-keeper-wordings.md): 1 decision, 3 KB.
 - [A master played by hand still leads (D601)](d601-follow-hand-played-master.md): 1 decision, 3 KB.
 - [The app's 1.4.0 (D602)](d602-release-1-4-0.md): 1 decision, 3 KB.
+- [The keepers who tell a story (D603)](d603-keeper-stories.md): 1 decision, 3 KB.

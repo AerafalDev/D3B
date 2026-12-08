@@ -479,6 +479,11 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **The keepers who tell a story** (D603), the owner's report of 2026-12-01 (the bot failed to enter the Château Ensablé),
+  measured on their journal and `d3b.db`, made in code and tests: Captain Igloute's questions offer one reply no list names
+  before the door's or the exit's, so the bot left the dialog at the door and at the exit; such a single reply is now taken,
+  12 a talk at most, the owner's choice over the first reply. Left: seen in game; with a key carried his first question
+  offers two unknown replies and still shuts the door.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
