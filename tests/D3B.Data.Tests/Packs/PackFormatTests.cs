@@ -61,8 +61,9 @@ public sealed class PackFormatTests
         // The layout of 15: 16 holds more keepers' replies, an extraction fix that changes a published pack's content (D33, D600).
         (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
 
-        // A zone's cell count takes two bytes: a Relative zone of client 3.8.2.5 lists up to 494 entries (D606).
-        (17, "8e8282da8040d7f8957ef76f7cd221ba9cb1a92f1da2d733e54737e42d66c067"),
+        // A zone's cell count takes two bytes: a Relative zone of client 3.8.2.5 lists up to 494 entries (D606); the breeds'
+        // lineages, before any pack of the format was published (D608).
+        (17, "2bfd6f216a861176797b3b09f2680d9e8b39e0de357f8fdcd59abed422cf1b21"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -258,7 +259,9 @@ public sealed class PackFormatTests
             _breedSpells,
             new BreedRole[] { new(179, 180) },
             new BreedRoleValue[] { new(181, 182, 183) },
-            new BreedStatCost[] { new(184, 188, 189) }));
+            new BreedStatCost[] { new(184, 188, 189) },
+            new BreedLineage[] { new() { Id = 274, BreedId = 275, NameId = 276, FirstSpell = 0, SpellCount = 1 } },
+            new BreedLineageSpell[] { new() { SpellId = 277, SpellLevelId = 278, LineageLevel = 3, IsStartingSpell = true, KeptForHigherLevels = true } }));
         Append(hash, new CharacteristicCatalog(new Characteristic[] { new(190, 191, 192, 193, 194, true, false) }, _keywords, _formulaIds, _formulas));
         Append(hash, new WorldMapCatalog(new WorldMap[] { new(217, 218, 219, 220, 221.5f, 222.5f, 0.2f, 1.5f, 0.6f, 223, 224, true, 0, 2) }, new WorldMapLevel[] { new(100, 225, 226), new(75, 227, 228) }));
         Append(hash, new HintCatalog(new Hint[] { new(241, 242, 243, 244, 245, 246, -247, -248, 249) }, new HintCategory[] { new(250, 251) }, new IconTable(2, _hintIcons, Pixels(252, 2))));

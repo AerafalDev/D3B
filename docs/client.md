@@ -851,13 +851,11 @@ committed that prints a pack's counts. Nothing was captured on this build; the p
   and so misses the codecs of its `map<bool, string>`; `schema.cs` takes a map's key or value of a type protobuf writes
   one way only, `bool` or `string` here, without its codec, and only `kxt`'s map needs it.
 - **A new zone shape**, `Relative`, `c` (99), which the client's `SpellZoneShape` names and no shape behavior class
-  implements. Its zones list up to 494 entries, signed numbers from -24 to 12, no cell of the map: perhaps offsets,
-  their meaning not read. A zone's count of listed cells takes two bytes from pack format 17; zones list 58,075 entries
-  against 19,822. `SpellZones` gives a `Relative` zone no cell until its geometry is read, the 3.8 migration's gameplay
-  step.
+  implements. Its zones list up to 494 entries, signed numbers from -24 to 12, no cell of the map. A zone's count of
+  listed cells takes two bytes from pack format 17; zones list 58,075 entries against 19,822. Its geometry is read below.
 - **A variant of six spells**, 743, of no breed (19), where every other variant pairs two spells: left out of the pack,
   which holds pairs, and named in the extraction's summary. The breeds' variants are 22 each for breeds 1 to 18, 20 and
-  the new 21; 14 of no breed.
+  the new 21; 14 of no breed. Its six spells are the Bellaphone's lineages' (below).
 - **The pack**, format 17: 118,163,316 bytes, extracted in 42 s. The rest, table by table:
 
 | Table | 3.7.14.18 | 3.8.2.5 | Note |
@@ -883,8 +881,53 @@ committed that prints a pack's counts. Nothing was captured on this build; the p
 | Icons: items, spells, monsters | 11,764, 862, 1,099 | 11,901, 906, 1,129 | |
 | Worlds, zooms, tiles | 40, 161, 1,250 | 42, 169, 1,296 | |
 
-- **Not compared:** the cells and elements of the maps both builds hold, the content of the tables beyond their counts,
-  and the table `BreedLineages`, which the extraction does not read.
+- **Not compared:** the cells and elements of the maps both builds hold, and the content of the tables beyond their
+  counts.
+
+### The gameplay of 3.8.2.5
+
+Read on 2026-12-08 (D608), the migration's third step, in the client's code (the Dofus repository's `ca`, read only) and
+in the pack of 3.8.2.5; nothing was captured or fought on this build.
+
+- **The `Relative` zone.** `SpellZoneDescr` of shape 99 builds class `dzl` (no hand name), not a shape behavior; the zone
+  then carries shape `;`, custom, so its damage decreases no step (`dzm` with no size). Its listed entries are pairs of
+  coordinates, (x, y) on the map's coordinates from the cell cast on; a last entry without its pair is not read, a cell
+  off the map is dropped. The zone's forced direction is not the cast's, as on other shapes, but the direction its pairs
+  are written for: when it has one (0 to 7) and the cast has one, the pairs turn by quarters, each (x, y) to (-y, x),
+  as many as `Convert.ToInt32(Vector2.SignedAngle(forced, cast) / 90)` modulo 4, rounding half to even; that is, by
+  how many eighths clockwise the cast lies from the forced direction, 0 to 7: 0, 0, 3, 2, 2, 2, 1, 0 quarters. The
+  cast's direction is `of.pdc` from the caster's cell to the cell cast on: along an axis or exactly along a diagonal,
+  east on the same cell, else none, and then the pairs do not turn. `og.pdh` and `og.pdq` are D3B's `MapGeometry`.
+  43 spells' effects use it, 136 distinct zones, none of a breed's spell: monsters' spells (Broyage, Fouettage, Ouragan,
+  Rupture, Dard d'Ivoire...); 7 zones, of three spells, force a direction (1, 2, 5 or 7). Not measured in a fight.
+- **The Bellaphone**, breed 21: 22 spells in 22 pairs, none with a relative zone; of their effects at their last grade,
+  12 ids the engine does not foresee (89, 403, 432, 433, 1075, 1092, 1100, 1106, 1159, 1406, 3793, 4073). Its colour in
+  the studio is new; its 40 heads are the pack's.
+- **The lineages**, `BreedLineages`, 6, ids 4 to 9, all of breed 21. Each gives six spells' levels by its own level, 1 to
+  6 (experience formula 118): at 1 a spell of one grade, its Bellaura (Émeraude, Pourpre, Turquoise, Ocre, Ivoire, Ébène,
+  spells 33262 to 33267, 0 AP, a state and an aura of 2 cells), kept at the levels above; at 2 to 6 the grades 1 to 5 of
+  one spell, the six of variant 743 (33202, 33220, 33214, 33208, 33227, 33233), 6 AP at grade 1 and 4 at grade 5. Every grade of
+  these spells asks the character's level 1 alone. Each lineage's `subEntityLook` (`15@0={9894|…}`) is the Bellaura that
+  follows the character: a look, no fighter. The pack holds the lineages from format 17 (D608).
+- **The Source's dungeons**, 208 to 225, new: Pinacle du Temple, Puits des Ombrâmes, Arène Vitrifiée, Cachette du Vent
+  Voyageur, Archives d'Écorce, Ordalie des Justes, Échos Hiératiques, each twice, at level 190 and in an adventure mode
+  at level 10 (« (Aventure) »), with its own rooms, 1 to 4, and five adventure variants of the Pinacle of one room each.
+  None requires an object or is on the keyring; no field of `DungeonData` names the mode. Their keepers offer no key's
+  reply but « Entrer dans le Puits. », « Entrer dans le Puits (mode aventure). », « Entrer sans tarder dans… » and
+  « Reprendre le Puits où vous l'avez quitté. », which the extraction recognises as no keeper's. The other dungeons'
+  keys are unchanged: 128 dungeons with a key.
+- **Zaaps and banks.** The cost of a teleport is the server's, listed with the destinations; the client's data holds
+  none, and its zaap list no longer sorts by cost (`SortCriteria`: spawn, area, sub-area, coordinates, level). That the
+  taxes are gone is not in the data: D3B's estimate of a teleport's cost (D167) is unchanged until a capture shows it.
+- **The ids D3B hard-codes**, checked one by one in the pack and the texts of 3.8.2.5, every one naming what it named:
+  the nets 32521 to 32530, the taming spells 32260 and 32270 to 32278, race 21, 155 and 183, profession 79 (Éleveur) and
+  state 7109 (`MountCapture`); the food types 12, 33, 37, 42, 49, 69, 79 and 339 (`Food`) and the resource bag's 100;
+  `NpcWays`' maps 153880835, 192416776, 68422145 and 173277701, NPCs 4398 (Portail vers Astrub) and 3464 (Capitaine
+  Nérée) and replies 36977, 36979, 36980, 36982 and 30858; summons 181 and 1011 (`CastRules`); the Forgelance's lance,
+  monster 7139, states 3360, 3361 and 3590, spell 24591; state 3579 (Vertige); effects 50, 51, 1181 and 1183; spell 413;
+  the keyring 10207; the guild chest's interactive 388 and skill 184; the information messages 225 and 1665 (of type 0),
+  266, 267, 268, 285, 356, 654, 655, 656 and 661 (of type 1), each with its 3.7 meaning. The guild chest's graphics
+  70671 was not checked.
 
 ### Client 3.8.2.5's protocol
 
