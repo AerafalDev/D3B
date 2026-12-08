@@ -185,3 +185,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Linux and macOS (D605)](d605-linux-macos.md): 1 decision, 3 KB.
 - [The 3.8 migration's tools and data (D606)](d606-migration-3-8-data.md): 1 decision, 3 KB.
 - [The 3.8 migration's gameplay and release (D608, D609)](d608-migration-3-8-gameplay.md): 2 decisions, 5 KB.
+- [The app's 1.5.0 (D610)](d610-release-1-5-0.md): 1 decision, 2 KB.

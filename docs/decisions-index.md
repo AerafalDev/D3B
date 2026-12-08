@@ -1231,3 +1231,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D607](decisions/d606-migration-3-8-data.md#d607-the-readable-protocol-takes-client-3825s-numbers-pinned-by-the-clients-code-and-its-mapping-holds-without-captures) The readable protocol takes client 3.8.2.5's numbers, pinned by the client's code, and its mapping holds without captures (2026-12-08)
 - [D608](decisions/d608-migration-3-8-gameplay.md#d608-a-relative-zone-turns-its-pairs-of-coordinates-towards-the-cast-the-lineages-go-into-the-pack-and-the-hard-coded-ids-stand) A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand (2026-12-08)
 - [D609](decisions/d608-migration-3-8-gameplay.md#d609-client-3825-is-released-with-its-guessed-pairs-and-unseen-requests-left-to-correct-when-they-fail) Client 3.8.2.5 is released with its guessed pairs and unseen requests left to correct when they fail (2026-12-08)
+
+## The app's 1.5.0 (D610)
+
+- [D610](decisions/d610-release-1-5-0.md#d610-the-apps-release-after-140-is-150-playing-client-3825-its-files-published-first) The app's release after 1.4.0 is 1.5.0, playing client 3.8.2.5, its files published first (2026-12-08)
