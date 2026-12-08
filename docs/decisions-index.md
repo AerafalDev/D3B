@@ -1213,6 +1213,37 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D602](decisions/d602-release-1-4-0.md#d602-the-apps-release-after-130-is-140-mains-last-holding-the-dungeons-rooms-attacked-again-the-harvests-safe-journeys-and-current-tier-the-keepers-other-wordings-and-a-master-played-by-hand-still-leading-its-pack-of-format-16-published-first) The app's release after 1.3.0 is 1.4.0, main's last, holding the dungeon's rooms attacked again, the harvest's safe journeys and current tier, the keepers' other wordings and a master played by hand still leading, its pack of format 16 published first (2026-12-01)
 
+## The keepers who tell a story (D603)
+
+- [D603](decisions/d603-keeper-stories.md#d603-a-keeper-or-an-exits-npc-who-tells-a-story-first-is-heard-out-by-its-single-replies-at-most-12-a-talk) A keeper or an exit's NPC who tells a story first is heard out by its single replies, at most 12 a talk (2026-12-01)
+
+## The harvest attacks on its way (D604)
+
+- [D604](decisions/d604-harvest-attacks-on-the-way.md#d604-a-harvest-may-attack-on-the-maps-it-stands-on-anyway-the-groups-holding-a-monster-its-profile-names-then-go-on-where-its-tour-was) A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was: `HarvestSettings.AttackMonsters`, empty by default, with `AttackLeastMonsters`, `AttackMostMonsters`, `AttackOnlyWinnable` and `CaptureSouls`; a journey of the tours stops for such a group as for a resource, none goes out of its way, the bank's stops nowhere; the fight won goes on whatever `AfterFight` says, one lost shuts no map (2026-12-03)
+
+## Linux and macOS (D605)
+
+- [D605](decisions/d605-linux-macos.md#d605-d3b-runs-on-linux-and-macos-too-windows-unchanged-ported-in-steps-the-core-and-a-ci-job-first-then-the-packaging-by-velopack-on-the-three-systems) D3B runs on Linux and macOS too, Windows unchanged, ported in steps: the core and a CI job first, then the packaging by Velopack on the three systems (2026-12-08)
+
+## The 3.8 migration (D606 to D609)
+
+- [D606](decisions/d606-migration-3-8-data.md#d606-the-tools-read-client-3825-its-pack-goes-to-format-17-for-the-relative-zones-and-a-variant-of-six-spells-is-left-out) The tools read client 3.8.2.5, its pack goes to format 17 for the Relative zones, and a variant of six spells is left out (2026-12-08)
+- [D607](decisions/d606-migration-3-8-data.md#d607-the-readable-protocol-takes-client-3825s-numbers-pinned-by-the-clients-code-and-its-mapping-holds-without-captures) The readable protocol takes client 3.8.2.5's numbers, pinned by the client's code, and its mapping holds without captures (2026-12-08)
+- [D608](decisions/d608-migration-3-8-gameplay.md#d608-a-relative-zone-turns-its-pairs-of-coordinates-towards-the-cast-the-lineages-go-into-the-pack-and-the-hard-coded-ids-stand) A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand (2026-12-08)
+- [D609](decisions/d608-migration-3-8-gameplay.md#d609-client-3825-is-released-with-its-guessed-pairs-and-unseen-requests-left-to-correct-when-they-fail) Client 3.8.2.5 is released with its guessed pairs and unseen requests left to correct when they fail (2026-12-08)
+
+## The app's 1.5.0 (D610)
+
+- [D610](decisions/d610-release-1-5-0.md#d610-the-apps-release-after-140-is-150-playing-client-3825-its-files-published-first) The app's release after 1.4.0 is 1.5.0, playing client 3.8.2.5, its files published first (2026-12-08)
+
+## The end of a use on client 3.8.2.5 (D611)
+
+- [D611](decisions/d611-harvest-use-end.md#d611-the-end-of-a-use-carries-its-skill-on-field-1-and-its-element-on-field-3-measured-on-the-players-reports-and-the-mapping-goes-to-format-30) The end of a use carries its skill on field 1 and its element on field 3, measured on the players' reports, and the mapping goes to format 30 (2026-12-08)
+
+## The app's 1.5.1 (D612)
+
+- [D612](decisions/d612-release-1-5-1.md#d612-the-apps-release-after-150-is-151-the-harvests-end-read-again-its-mapping-of-format-30-published-first) The app's release after 1.5.0 is 1.5.1, the harvest's end read again, its mapping of format 30 published first (2026-12-08)
+
 ## Fighting by items (D613 to D616)
 
 - [D613](decisions/d613-d616-fight-by-items.md#d613-a-fight-profile-may-fight-for-items-goals-of-an-amount-each-counted-in-the-bags-and-the-bank-the-bank-read-when-the-activity-banks-and-remembered-per-account) A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account (2026-12-03)

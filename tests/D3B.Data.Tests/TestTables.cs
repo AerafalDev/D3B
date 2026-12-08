@@ -264,7 +264,10 @@ internal static class TestTables
             new MonsterRace[] { new(2, MonsterRace.NoSuperRace, 11_002) });
     }
 
-    /// <summary>Breed 1, with spells 100 and 200, a role, and strength costing 1 a point up to 100, then 2.</summary>
+    /// <summary>
+    /// Breed 1, with spells 100 and 200, a role, and strength costing 1 a point up to 100, then 2; its lineage 4, giving spell
+    /// 300 from its start and spell 400 at its level 2.
+    /// </summary>
     public static BreedCatalog Breeds()
     {
         return new BreedCatalog(
@@ -272,7 +275,9 @@ internal static class TestTables
             _breedSpells,
             new BreedRole[] { new(1, 12_002) },
             new BreedRoleValue[] { new(1, 3, 0) },
-            new BreedStatCost[] { new(10, 0, 1), new(10, 100, 2) });
+            new BreedStatCost[] { new(10, 0, 1), new(10, 100, 2) },
+            new BreedLineage[] { new() { Id = 4, BreedId = 1, NameId = 12_003, FirstSpell = 0, SpellCount = 2 } },
+            new BreedLineageSpell[] { new() { SpellId = 300, SpellLevelId = 3_001, LineageLevel = 1, IsStartingSpell = true, KeptForHigherLevels = true }, new() { SpellId = 400, SpellLevelId = 4_001, LineageLevel = 2 } });
     }
 
     /// <summary>Three characteristics, the life scaled by formula 4.</summary>

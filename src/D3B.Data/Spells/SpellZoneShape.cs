@@ -88,6 +88,13 @@ public enum SpellZoneShape : byte
     /// <summary>The whole map, the client's <c>WholeMap</c>: <c>a</c>.</summary>
     WholeMap = (byte)'a',
 
+    /// <summary>The client's <c>Relative</c>: <c>c</c>, new in 3.8.</summary>
+    /// <remarks>
+    /// Its listed entries are pairs of coordinates from the cell cast on, written for the zone's forced direction and turned
+    /// towards the cast's; the client 3.8.2.5 builds it as a custom zone otherwise (D608).
+    /// </remarks>
+    Relative = (byte)'c',
+
     /// <summary>The client's <c>LineFromCaster</c>: <c>l</c>.</summary>
     LineFromCaster = (byte)'l',
 }

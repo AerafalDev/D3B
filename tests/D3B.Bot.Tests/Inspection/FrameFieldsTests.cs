@@ -17,7 +17,7 @@ public sealed class FrameFieldsTests
     {
         var fields = FrameFields.Of(new AuthenticationRequest { Ticket = "0123456789abcdef0123456789abcdef", Language = "fr" });
 
-        Assert.Equal([new FrameField(0, "ticket", FrameFields.Hidden, true), new FrameField(0, "language", "\"fr\"", false)], fields);
+        Assert.Equal([new FrameField(0, "language", "\"fr\"", false), new FrameField(0, "ticket", FrameFields.Hidden, true)], fields);
         Assert.DoesNotContain(fields, field => field.Value?.Contains("0123", StringComparison.Ordinal) ?? false);
     }
 
@@ -32,8 +32,8 @@ public sealed class FrameFieldsTests
 
         var fields = FrameFields.Of(information);
 
-        Assert.Equal(new FrameField(0, "actors[0]", null, false), fields[0]);
-        Assert.Equal(new FrameField(0, "mapId", "191104002", false), fields[^1]);
+        Assert.Equal(new FrameField(0, "mapId", "191104002", false), fields[0]);
+        Assert.Contains(new FrameField(0, "actors[0]", null, false), fields);
         Assert.Contains(new FrameField(1, "id", "70001", false), fields);
         Assert.Contains(new FrameField(1, "disposition", null, false), fields);
         Assert.Contains(new FrameField(2, "cellId", "300", false), fields);

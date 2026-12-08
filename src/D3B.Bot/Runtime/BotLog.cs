@@ -85,6 +85,12 @@ internal static partial class BotLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: stays on map {Map}, where a wanted resource grew back as it was leaving")]
     public static partial void StayedForRegrowth(ILogger logger, long character, long map);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: attacks group {Group} of {Size} monsters on map {Map}, as its harvest asks of the maps it stands on")]
+    public static partial void GroupAttackedOnTheWay(ILogger logger, long character, long map, long group, int size);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: leaves group {Group} on map {Map}, which the AI does not expect it to beat")]
+    public static partial void GroupTurnedAway(ILogger logger, long character, long map, long group);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Bot {Character}: the tour will go to zone {Zone} of map {Map}, {Changes} map changes away, for a resource the zone it stands in cannot reach")]
     public static partial void ZoneWanted(ILogger logger, long character, long map, int zone, int changes);
 

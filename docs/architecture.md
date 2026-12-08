@@ -341,6 +341,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `HarvestTour.Cross`, apart from the maps gone through, so the tour's progress and `HasHarvested` stay the zone's. The journey to the bank stops nowhere. Any journey
   of the tour stays on the map it is about to leave where a wanted element it can reach is offered that was not as it came
   (`MapHarvest.Regrown`), and harvests it there, crossed already or not (D495).
+  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on that
+  holds one, within the sizes asked (`MapFight.Allows`) and, unless the profile says otherwise, that the AI expects to beat
+  (`GroupJudge.Beats`, its own `FightTactics` built at the first judgement): the step attacks it after the upkeep and before any
+  harvest, out of the haven bag and the maps an aggression was lost on, through the route's `MapFight.AttackAsync`, the soul stone
+  worn first when it captures souls (`SoulCapture.StoneFor`); the journeys of the tours stop for one as for a resource. The fight
+  is `FightKind.Attack`: won, it resumes whatever `AfterFight` says; lost, `AfterLostFight` answers it and the map's groups are left
+  alone, the map itself kept in the tours. The empty soul stones stay out of the bank (`Keeps`).
   A use whose walk the server cut by moving the character to another map, as a map action's cell does, leaves the map it
   began on gone through, or crossed out of the zone (D488). The step's state is read once, and the server's map may reach it
   after the use ended, a walk's refusal coming first: a use whose walk did not arrive leaves its map (`_unarrivedOn`) for the
@@ -400,7 +407,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
   D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
-  it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
+  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
   empty. A character whose profile fights as a mule (`BotActivity.FightsAsMule`, D579: a flag `Mule` in the follow's, the
@@ -536,14 +543,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   in the run left out (D524) until a restart, the run ending when none is left, a restart changing nothing of a level or a
   key; it travels to that dungeon's entrance map; on it, it talks to each NPC the server shows there, bankers aside, until
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
-  key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
+  key's, then the keeper's confirmation, else a story's single reply no list names, 12 a talk at most (D603). In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
   win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, its groups
   attacked again up to 3 times when no fight began, a held walk let go of first, the last room's then failing the run (D598); from
   a won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
   the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, which an activity
   begun there knows by an NPC shown (D598), it talks to the NPCs there until one lets it out by a reply of the pack's exits,
-  and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
+  a story's single replies taken as at the door (D603), and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
   of its followers connected and not left behind cannot enter, its level, or its key when its own spare keys, beyond what its
@@ -671,9 +678,9 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   and with their time, `--mapping` naming the readable ones (D178).
 - The readable protocol, built in session 3d for the connection phase (D42) and in session 3g for the game's first
   messages (D55, D56): `.proto` files of our own in `src/D3B.Protocol/Connection/` and `src/D3B.Protocol/Game/`, which
-  Grpc.Tools compiles into Google.Protobuf classes at build. Their numbers are the wire's of 3.7.12.12, 3.7.13.17 and
-  3.7.14.18, whose schemas are the same bytes (D361, D428); a build that changes its schema may shuffle the game's, which that build
-  measures (Q17). `ReadableProtocol` lists them. A game event marked
+  Grpc.Tools compiles into Google.Protobuf classes at build. Their numbers are the wire's of 3.8.2.5 (D607): a build that
+  changes its schema renumbers the game's fields, so the files follow one build, and 3.7's numbers are gone (Q17, settled
+  in part by D607). `ReadableProtocol` lists them. A game event marked
   `(d3b.readable.partial)` declares only the fields bot code reads; a request is whole.
 - The mapping, built in session 3d (D43 to D45), in `D3B.Protocol.Mapping`. `scripts/mapping.cs` loads the build's
   schema (`ProtocolSchema`) and pins (`src/D3B.Protocol/Pins/<version>.json`), measures anchors in the build's captures
@@ -768,7 +775,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 17 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D616):
+- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D616):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -792,10 +799,12 @@ Built at step 2 (D24 to D33):
     1,250 tiles, a JPEG of at most 1,024 pixels square, an entry of its own that `WorldMapTiles` reads alone, so that a
     view loads only the tiles it shows; where a map stands on an image is `WorldMap.PixelOf` (client.md);
   - what fights need, each read once by `GameTables`: the spells, their levels with every field and their effects, each
-    with its zone, target mask and triggers as the client writes them, the spells' variants, and the Rogue's bombs and
-    walls (`SpellCatalog`, in `D3B.Data.Spells`); the states (`SpellStateCatalog`); the effects, by the id spells name and
+    with its zone, target mask and triggers as the client writes them, a zone's count of listed cells on two bytes from
+    format 17 (D606), the spells' variants of two spells, and the Rogue's bombs and walls (`SpellCatalog`, in
+    `D3B.Data.Spells`); the states (`SpellStateCatalog`); the effects, by the id spells name and
     the server announces (`EffectCatalog`); the monsters, their grades, spells by grade, characteristic ratios and races
-    (`MonsterCatalog`); the breeds, their spells, roles and costs (`BreedCatalog`); the characteristics and the Lua
+    (`MonsterCatalog`); the breeds, their spells, roles and costs, and the lineages of 3.8, the spells' levels each gives by
+    its level (`BreedCatalog`, D608); the characteristics and the Lua
     formulas scaling a monster's, kept and not run (`CharacteristicCatalog`). Their flags have the bits the client's code
     gives them, in D3B's own enums (D183). A cast names its level by id, a monster fighter its monster and grade (D184);
   - the NPCs, with the text naming each, and the questions they ask and the replies they offer with the text each reads, from format 11
@@ -1399,7 +1408,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     caster's range. `LineOfSight`: the cells between two cells, a corner touching only, none blocking by its data or a
     fighter, the same both ways.
   - `SpellZones`: the cells each of the 26 shapes covers, centred on the cell cast on and directed from the caster, a fork
-    a row past its size (D473). `TargetMask`: an effect's mask parsed once, answering on three values whether it selects a fighter; `C` names the
+    a row past its size (D473); a relative zone, new in 3.8, its pairs of coordinates from the cell cast on, turned by
+    quarters from its forced direction towards the cast's, as the client's code does (D608), never kept by `ZoneCells` and
+    aimed by `FightTactics` at the cells a fighter's cell less each pair lands on. `TargetMask`: an effect's mask parsed once, answering on three values whether it selects a fighter; `C` names the
     caster wherever it stands, `c` in the zone only (D226); `R` asks a cast through a portal and `r` a cast through none,
     which every cast tells (D468); `K` names the fighter the caster carries, or throws as the throw's own effects land (D474); `CasterAllows` reads the conditions on the caster alone, which an effect on a free cell, such as a summon, asks (D489).
   - `CastRules`, built once per pack: whether a fighter may cast a level on a cell, the refusal named (`CastRefusal`)

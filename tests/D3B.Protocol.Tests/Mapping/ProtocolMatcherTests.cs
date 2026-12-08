@@ -44,7 +44,7 @@ public sealed class ProtocolMatcherTests
         Assert.Empty(result.Conflicts);
         Assert.Empty(result.Unpaired);
         Assert.Equal(37, result.Messages.Count);
-        Assert.Equal(9, result.Enums.Count);
+        Assert.Equal(8, result.Enums.Count);
         Assert.All(result.Messages, match => Assert.Equal(obfuscation.Of(match.Readable.FullName), match.Obfuscated.FullName));
         Assert.All(result.Enums, match => Assert.Equal(obfuscation.Of(match.Readable.FullName), match.Obfuscated.FullName));
         Assert.All(result.Messages, match => Assert.All(match.Fields, field => Assert.Equal(field.Readable, field.Obfuscated)));

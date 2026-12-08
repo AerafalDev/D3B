@@ -226,12 +226,7 @@ public sealed class ProtocolTranslationTests
         [
             new ObjectUseRequest { Uid = 2752363 },
             new ObjectUseMultipleRequest { Uid = 2752342, Quantity = 266 },
-            new ObjectUseMultipleRequest
-            {
-                Uid = 2752342,
-                Message2 = new ObjectUseMultipleRequest.Types.Unmeasured { Map1 = { [true] = "a" }, Numbers2 = { 3 } },
-                Quantity = 266,
-            },
+            new HavenBagEnterRequest { OwnerId = 2752342, Map2 = { ["a"] = 3 } },
             new ExchangeObjectMoveRequest { Uid = 1443864, Quantity = -15 },
         ];
 
@@ -251,15 +246,15 @@ public sealed class ProtocolTranslationTests
         {
             Characteristics =
             {
-                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Number7 = 505 } },
-                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Number5 = 1016 } },
-                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Number7 = -760 } },
+                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Additional = 505 } },
+                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Base = 1016 } },
+                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Additional = -760 } },
             },
         };
 
-        // Field 2 of the characteristics, a varint, as the build sets: the readable message leaves it out on purpose.
-        byte[] inner = [.. stats.ToByteArray(), 0x10, 0x05];
-        var decoded = Translate().DecodeGame(GameEventFrame(new CharacterStatsEvent(), extra: [0x0A, (byte)inner.Length, .. inner]));
+        // Field 1 of the characteristics, a varint, as the build sets: the readable message leaves it out on purpose.
+        byte[] inner = [.. stats.ToByteArray(), 0x08, 0x05];
+        var decoded = Translate().DecodeGame(GameEventFrame(new CharacterStatsEvent(), extra: [0x1A, (byte)inner.Length, .. inner]));
 
         Assert.True(decoded.IsRead);
         Assert.False(decoded.IsUnderstood);
@@ -269,8 +264,8 @@ public sealed class ProtocolTranslationTests
     [Fact]
     public void TheGuildChestsOpeningIsReadByItsType()
     {
-        // Fields 2 and 3, varints of 1 and 100 as the build sets them, are not measured: the readable message leaves them out.
-        var decoded = Translate().DecodeGame(GameEventFrame(new ExchangeStartedWithTabbedStorageEvent { Type = ExchangeType.GuildChest }, extra: [0x10, 0x01, 0x18, 0x64]));
+        // Fields 1 and 4, varints of 1 and 100 as 3.7's build set them, are not measured: the readable message leaves them out.
+        var decoded = Translate().DecodeGame(GameEventFrame(new ExchangeStartedWithTabbedStorageEvent { Type = ExchangeType.GuildChest }, extra: [0x08, 0x01, 0x20, 0x64]));
 
         Assert.True(decoded.IsRead);
         Assert.Equal(ExchangeType.GuildChest, Assert.IsType<ExchangeStartedWithTabbedStorageEvent>(decoded.Content).Type);
@@ -291,6 +286,6 @@ public sealed class ProtocolTranslationTests
 
         Assert.Throws<ArgumentException>(() => translation.EncodeGameRequest(new GameRequest()));
         Assert.Throws<ArgumentException>(() => translation.EncodeGameRequest(new Ping()));
-        Assert.Throws<ArgumentException>(() => translation.EncodeGameRequest(new ExchangeKamasRequest.Types.Unmeasured()));
+        Assert.Throws<ArgumentException>(() => translation.EncodeGameRequest(new PlayerSearch.Types.ByName()));
     }
 }

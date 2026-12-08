@@ -9,7 +9,8 @@ namespace D3B.Scripts.Extract;
 /// <summary>Reads the breeds, their spells, roles and the cost of their characteristics.</summary>
 /// <remarks>
 /// A breed's spells must be spells the client holds, each in a variant of the breed's, since a character plays one of a
-/// variant's two (client.md): the extraction fails otherwise.
+/// variant's two (client.md): the extraction fails otherwise. A lineage's spells, new in 3.8, must be spells' levels the
+/// client holds, and are not a breed's (D608).
 /// </remarks>
 internal static class BreedsExtractor
 {
@@ -24,7 +25,7 @@ internal static class BreedsExtractor
         ("statsPointsForWisdom", "wisdom"),
     ];
 
-    private static readonly string[] _tables = ["breeds", "breedroles"];
+    private static readonly string[] _tables = ["breeds", "breedroles", "breedlineages"];
 
     public static IReadOnlyList<string> Inputs(ClientInstall client)
     {
@@ -93,10 +94,11 @@ internal static class BreedsExtractor
             }
 
             var catalogRoles = UnityDataTable.ReadById(client, "breedroles").Select(record => new BreedRole(record.Int32("id"), record.Int32("nameId"))).OrderBy(role => role.Id).ToArray();
-            var catalog = new BreedCatalog(breeds.ToArray(), breedSpells.ToArray(), catalogRoles, breedRoles.ToArray(), costs.ToArray());
+            var (lineages, lineageSpells) = ReadLineages(client, spells);
+            var catalog = new BreedCatalog(breeds.ToArray(), breedSpells.ToArray(), catalogRoles, breedRoles.ToArray(), costs.ToArray(), lineages, lineageSpells);
             var unknownRoles = breedRoles.Count(role => Array.FindIndex(catalogRoles, known => known.Id == role.RoleId) < 0);
 
-            Console.WriteLine($"Breeds: {breeds.Count:N0}, {breedSpells.Count:N0} spells, {catalogRoles.Length:N0} roles, {costs.Count:N0} costs; roles the client lacks: {unknownRoles:N0}");
+            Console.WriteLine($"Breeds: {breeds.Count:N0}, {breedSpells.Count:N0} spells, {catalogRoles.Length:N0} roles, {costs.Count:N0} costs, {lineages.Length:N0} lineages of {lineageSpells.Length:N0} spells; roles the client lacks: {unknownRoles:N0}");
 
             return catalog;
         }
@@ -104,5 +106,45 @@ internal static class BreedsExtractor
         {
             throw new InvalidDataException($"The breeds' tables do not fit what the extractor measured: {exception.Message}", exception);
         }
+    }
+
+    private static (BreedLineage[] Lineages, BreedLineageSpell[] Spells) ReadLineages(ClientInstall client, SpellCatalog spells)
+    {
+        var lineages = new List<BreedLineage>();
+        var lineageSpells = new List<BreedLineageSpell>();
+
+        foreach (var record in UnityDataTable.ReadById(client, "breedlineages").OrderBy(record => record.Int32("id")))
+        {
+            var id = record.Int32("id");
+            var first = lineageSpells.Count;
+
+            foreach (var spell in record.Items("lineageSpells").OrderBy(spell => spell.Integer("lineageLevel")))
+            {
+                var levelId = spell.Int32("spellLevelId");
+
+                if (!spells.TryGetLevel(levelId, out var level))
+                    throw new InvalidDataException($"Lineage {id} gives spell level {levelId}, which the client does not hold.");
+
+                lineageSpells.Add(new BreedLineageSpell
+                {
+                    SpellId = level.SpellId,
+                    SpellLevelId = levelId,
+                    LineageLevel = checked((byte)spell.Integer("lineageLevel")),
+                    IsStartingSpell = spell.Boolean("isStartingSpell"),
+                    KeptForHigherLevels = spell.Boolean("keptForHigherLevels"),
+                });
+            }
+
+            lineages.Add(new BreedLineage
+            {
+                Id = id,
+                BreedId = record.Int32("breedId"),
+                NameId = record.Int32("nameId"),
+                FirstSpell = first,
+                SpellCount = checked((byte)(lineageSpells.Count - first)),
+            });
+        }
+
+        return ([.. lineages], [.. lineageSpells]);
     }
 }

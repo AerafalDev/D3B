@@ -253,7 +253,7 @@ public sealed class WorldTravelTests
         connection.Server(new MapCurrentEvent { MapId = TestPlay.EastMapId });
         connection.Server(new KamasUpdateEvent { Kamas = 490 });
         connection.Server(new DialogLeaveEvent { Type = DialogType.Teleport });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.EastMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.EastMapId });
         connection.Server(TestPlay.Information(253, TestPlay.EastMapId));
 
         Assert.Equal(TravelOutcome.Arrived, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
@@ -436,7 +436,7 @@ public sealed class WorldTravelTests
         connection.Server(new NpcDialogQuestionEvent { MessageId = 30_636 });
         connection.Client(new DialogLeaveRequest());
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.NorthMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.NorthMapId });
         connection.Server(TestPlay.Information(300, TestPlay.NorthMapId));
 
         Assert.Equal(TravelOutcome.Arrived, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
@@ -456,7 +456,7 @@ public sealed class WorldTravelTests
         connection.Server(new MapCurrentEvent { MapId = TestPlay.NorthMapId });
         connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.NorthMapId, NpcActorId = -20_005 });
         connection.Server(new NpcDialogQuestionEvent { MessageId = 30_636 });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.NorthMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.NorthMapId });
         connection.Server(TestPlay.Information(300, TestPlay.NorthMapId));
 
         Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(play, connection, 2));

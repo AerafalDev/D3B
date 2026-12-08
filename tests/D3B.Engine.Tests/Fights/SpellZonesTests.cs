@@ -16,6 +16,36 @@ public sealed class SpellZonesTests
     }
 
     [Fact]
+    public void ARelativeZoneListsPairsOfCoordinatesFromTheCellCastOn()
+    {
+        // An entry off the map is dropped, and a last entry without its pair is not read.
+        var cells = SpellZones.Cells(Zone(SpellZoneShape.Relative), [1, 0, 0, 2, 99, 0, 5], Open(), default, Middle, _centre);
+
+        Assert.Equal(CellSet.Of(Off(3, 0), Off(2, 2)), cells);
+    }
+
+    [Fact]
+    public void ARelativeZoneWithADirectionTurnsFromItTowardsTheCast()
+    {
+        // Written for direction 5, west: cast east it turns half round, cast north a quarter, and along a diagonal 135
+        // degrees, which the client rounds to half round.
+        var zone = Zone(SpellZoneShape.Relative, forced: 5);
+        int[] west = [-1, 0, -2, 0];
+
+        Assert.Equal(CellSet.Of(Off(3, 0), Off(4, 0)), SpellZones.Cells(zone, west, Open(), default, Middle, _centre));
+        Assert.Equal(CellSet.Of(Off(2, -1), Off(2, -2)), SpellZones.Cells(zone, west, Open(), default, Off(2, 3), _centre));
+        Assert.Equal(CellSet.Of(Off(3, 0), Off(4, 0)), SpellZones.Cells(zone, west, Open(), default, Off(0, -2), _centre));
+    }
+
+    [Fact]
+    public void ARelativeZoneCastOffEveryLineAndDiagonalDoesNotTurn()
+    {
+        var zone = Zone(SpellZoneShape.Relative, forced: 5);
+
+        Assert.Equal(CellSet.Of(Off(1, 0), Off(0, 0)), SpellZones.Cells(zone, [-1, 0, -2, 0], Open(), default, Off(0, -1), _centre));
+    }
+
+    [Fact]
     public void ACircleIsADiamondBetweenItsSizes()
     {
         Assert.Equal(1 + 4 + 8, Cells(Zone(SpellZoneShape.Circle, 2)).Count);

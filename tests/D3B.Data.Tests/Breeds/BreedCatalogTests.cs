@@ -17,10 +17,29 @@ public sealed class BreedCatalogTests
     }
 
     [Fact]
+    public void ALineageGivesItsSpellsByItsLevel()
+    {
+        var catalog = TestTables.Breeds();
+        var lineage = Assert.Single(catalog.Lineages.ToArray());
+
+        Assert.Equal([(300, 1, true), (400, 2, false)], catalog.SpellsOf(lineage).ToArray().Select(spell => (spell.SpellId, (int)spell.LineageLevel, spell.IsStartingSpell)));
+        Assert.True(catalog.IsLineageSpell(400));
+        Assert.False(catalog.IsLineageSpell(100));
+    }
+
+    [Fact]
+    public void LineageSpellsThatDoNotFollowTheirLineagesAreRejected()
+    {
+        var catalog = TestTables.Breeds();
+
+        Assert.Throws<ArgumentException>(() => new BreedCatalog(catalog.Breeds, catalog.Spells, catalog.Roles, catalog.BreedRoles, catalog.StatCosts, catalog.Lineages, catalog.LineageSpells[..1]));
+    }
+
+    [Fact]
     public void SpellsThatDoNotFollowTheirBreedsAreRejected()
     {
         var catalog = TestTables.Breeds();
 
-        Assert.Throws<ArgumentException>(() => new BreedCatalog(catalog.Breeds, catalog.Spells[..1], catalog.Roles, catalog.BreedRoles, catalog.StatCosts));
+        Assert.Throws<ArgumentException>(() => new BreedCatalog(catalog.Breeds, catalog.Spells[..1], catalog.Roles, catalog.BreedRoles, catalog.StatCosts, catalog.Lineages, catalog.LineageSpells));
     }
 }

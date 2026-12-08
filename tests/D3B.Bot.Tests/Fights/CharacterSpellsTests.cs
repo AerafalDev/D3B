@@ -18,6 +18,7 @@ public sealed class CharacterSpellsTests
     private const int Paired = 2;
     private const int Variant = 3;
     private const int Late = 4;
+    private const int Lineage = 5;
     private const int WeaponBlow = 0;
     private const int Sword = 6751;
 
@@ -38,11 +39,14 @@ public sealed class CharacterSpellsTests
         new[] { Raised, Paired, Variant, Late },
         ReadOnlyMemory<BreedRole>.Empty,
         ReadOnlyMemory<BreedRoleValue>.Empty,
-        ReadOnlyMemory<BreedStatCost>.Empty);
+        ReadOnlyMemory<BreedStatCost>.Empty,
+        new[] { new BreedLineage { Id = 4, BreedId = Breed, FirstSpell = 0, SpellCount = 2 } },
+        new[] { new BreedLineageSpell { SpellId = Lineage, SpellLevelId = 51, LineageLevel = 2 }, new BreedLineageSpell { SpellId = Lineage, SpellLevelId = 52, LineageLevel = 3 } });
 
     /// <summary>
     /// Spell 1 at grade 1 from level 1 and grade 2 from level 20; spell 2 from level 10, paired with spell 3; spell 4 from level
-    /// 50; spell 0, a weapon's blow, its own level the punch.
+    /// 50; spell 5, a lineage's, at grades 1 and 2 from level 1, as the Bellaphone's are in client 3.8.2.5; spell 0, a weapon's
+    /// blow, its own level the punch.
     /// </summary>
     private static SpellCatalog Spells()
     {
@@ -51,7 +55,7 @@ public sealed class CharacterSpellsTests
             return new SpellLevel { Id = id, SpellId = spell, Grade = (byte)grade, MinPlayerLevel = (short)least, StatesCriterion = SpellLevel.NoCriterion, FirstEffect = id is 1 ? 0 : 1 };
         }
 
-        SpellLevel[] levels = [Level(1, WeaponBlow, 1, 1) with { EffectCount = 1 }, Level(11, Raised, 1, 1), Level(12, Raised, 2, 20), Level(21, Paired, 1, 10), Level(31, Variant, 1, 10), Level(41, Late, 1, 50)];
+        SpellLevel[] levels = [Level(1, WeaponBlow, 1, 1) with { EffectCount = 1 }, Level(11, Raised, 1, 1), Level(12, Raised, 2, 20), Level(21, Paired, 1, 10), Level(31, Variant, 1, 10), Level(41, Late, 1, 50), Level(51, Lineage, 1, 1), Level(52, Lineage, 2, 1)];
         Spell[] spells =
         [
             new Spell { Id = WeaponBlow, FirstLevel = 0, LevelCount = 1 },
@@ -59,6 +63,7 @@ public sealed class CharacterSpellsTests
             new Spell { Id = Paired, FirstLevel = 3, LevelCount = 1 },
             new Spell { Id = Variant, FirstLevel = 4, LevelCount = 1 },
             new Spell { Id = Late, FirstLevel = 5, LevelCount = 1 },
+            new Spell { Id = Lineage, FirstLevel = 6, LevelCount = 2 },
         ];
 
         return new SpellCatalog(spells, levels, levels.Select(level => level.Id).ToArray(), new[] { new SpellEffect { EffectId = 100, TargetMask = 0, Triggers = 1, DiceNum = 6, DiceSide = 7 } }, Array.Empty<SpellPreviewZone>(), Array.Empty<int>(), _strings,
@@ -68,6 +73,15 @@ public sealed class CharacterSpellsTests
     private static int[] Of(ImmutableArray<SpellLevel> levels)
     {
         return [.. levels.Select(level => level.Id)];
+    }
+
+    [Fact]
+    public void ALineagesSpellIsCastAtTheGradeTheServerListedWhateverTheLevel()
+    {
+        var levels = CharacterSpells.Of(new Dictionary<int, int> { [Lineage] = 1 }, Breed, 200, _spells, _breeds);
+
+        Assert.Contains(51, Of(levels));
+        Assert.DoesNotContain(52, Of(levels));
     }
 
     [Fact]

@@ -180,4 +180,12 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The keepers' other wordings (D600)](d600-keeper-wordings.md): 1 decision, 3 KB.
 - [A master played by hand still leads (D601)](d601-follow-hand-played-master.md): 1 decision, 3 KB.
 - [The app's 1.4.0 (D602)](d602-release-1-4-0.md): 1 decision, 3 KB.
+- [The keepers who tell a story (D603)](d603-keeper-stories.md): 1 decision, 3 KB.
+- [The harvest attacks on its way (D604)](d604-harvest-attacks-on-the-way.md): 1 decision, 5 KB.
+- [Linux and macOS (D605)](d605-linux-macos.md): 1 decision, 3 KB.
+- [The 3.8 migration's tools and data (D606)](d606-migration-3-8-data.md): 1 decision, 3 KB.
+- [The 3.8 migration's gameplay and release (D608, D609)](d608-migration-3-8-gameplay.md): 2 decisions, 5 KB.
+- [The app's 1.5.0 (D610)](d610-release-1-5-0.md): 1 decision, 2 KB.
+- [The end of a use on client 3.8.2.5 (D611)](d611-harvest-use-end.md): 1 decision, 3 KB.
+- [The app's 1.5.1 (D612)](d612-release-1-5-1.md): 1 decision, 2 KB.
 - [Fighting by items (D613 to D616)](d613-d616-fight-by-items.md): 4 decisions, 9 KB.

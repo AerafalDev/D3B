@@ -27,7 +27,7 @@ message FightSpellsContextEvent {
   // The character whose client plays the fighter: the character's own id on all 182 lists captured, a summon's too.
   optional int64 character_id = 4;
 
-  repeated SpellItem spells = 5;
+  repeated SpellItem spells = 1;
 
   // The fighter the spells are of: the character, or the summon it controls, such as a Roublabot, on 15 of the 182 (9f4).
   int64 fighter_id = 6;
@@ -37,8 +37,8 @@ message FightSpellsContextEvent {
 message SpellItem {
   option (d3b.readable.partial) = true;
 
-  int32 spell_id = 2;
+  int32 spell_id = 3;
 
   // The spell's grade, from 1: the level of the spell the character's casts named, measured.
-  int32 grade = 4;
+  int32 grade = 5;
 }

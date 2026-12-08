@@ -90,8 +90,17 @@ public static class MapFight
             .FirstOrDefault();
     }
 
-    private static async Task<bool> AttackAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
+    /// <summary>Walks onto a group's cell, following it as it walks, and attacks it, as the client does (9g).</summary>
+    /// <param name="context">The bot's context.</param>
+    /// <param name="group">The group of the map the character stands on.</param>
+    /// <param name="cancellationToken">The step's token: a fight that begins cuts it.</param>
+    /// <returns>Whether a fight began; false when the group left the map, could not be reached, or the server answered nothing.</returns>
+    /// <remarks>A harvest attacks so the groups it is asked to on its way (D604).</remarks>
+    public static async Task<bool> AttackAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(group);
+
         // A master's group with it before the walk to the group of monsters, which leaves its cell meanwhile (D447).
         await context.GatherAsync(cancellationToken).ConfigureAwait(false);
 

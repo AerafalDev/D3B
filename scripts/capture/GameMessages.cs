@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Text;
 using D3B.Network.Captures;
 using D3B.Network.Framing;
+using D3B.Protocol.Game;
 
 namespace D3B.Scripts.Capture;
 
@@ -80,8 +81,8 @@ internal static class GameMessages
         }
     }
 
-    // The envelope's members, by the numbers mapping 1 measured (D56): a response, an event or a request, each holding
-    // its Any at its own number.
+    // The envelope's members, by the readable protocol's numbers, which follow one build (D607): a response, an event or
+    // a request, each holding its Any at its own number.
     private static (string Member, string? Name, byte[] Content) Content(byte[] frame)
     {
         if (!ProtobufShape.TryFields(frame, out var members))
@@ -91,9 +92,9 @@ internal static class GameMessages
         {
             var (member, anyNumber) = number switch
             {
-                1 => ("response", 2),
-                3 => ("event", 1),
-                4 => ("request", 2),
+                GameMessage.ResponseFieldNumber => ("response", GameResponse.ContentFieldNumber),
+                GameMessage.EventFieldNumber => ("event", GameEvent.ContentFieldNumber),
+                GameMessage.RequestFieldNumber => ("request", GameRequest.ContentFieldNumber),
                 _ => (string.Empty, 0),
             };
 
