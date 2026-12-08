@@ -31,10 +31,11 @@ release); the lead's choices within it. Builds on D11, D27, D33, D187.*
 ## D607: The readable protocol takes client 3.8.2.5's numbers, pinned by the client's code, and its mapping holds without captures
 
 *2026-12-08, roadmap session 3k (b), the owner's plan of four sessions for Ankama's 3.8. Supersedes D42 and D43 where
-they hold that the obfuscation keeps every field's number; builds on D11, D47, D54, D55, D60, D606; settles Q17.*
+they hold that the obfuscation keeps every field's number; builds on D11, D47, D54, D55, D60, D606; answers Q17's
+first half and leaves it the rest.*
 
 - **Measured.** 3.8.2.5 renames every obfuscated type and reshuffles every message's field numbers, the beta 3.8.7.16's
-  too, adding and removing fields: Q17's answer is that a build changing its schema renumbers the game's fields. The
+  too, adding and removing fields: the answer to Q17's first half is that a build changing its schema renumbers the game's fields. The
   envelope's oneof is now response 1, request 2, event 3, and its other fields are gone. The connection phase keeps its
   numbers; its character's breed becomes an int32. Ankama adds decoy fields, 200 in this build, which `ca` marks.
 - **Made.** The readable `.proto` files carry 3.8.2.5's numbers. A request's field that 3.8 drops is removed, with the
@@ -54,6 +55,6 @@ they hold that the obfuscation keeps every field's number; builds on D11, D47, D
   (D428), the host may run with the static mapping only for those captures, with every bot idle.
 - **Rejected.** Keeping 3.7's numbers and pinning each field's 3.8 number, then rewriting numbers on the wire for every
   frame (the translation's own remark, D47). That is the right model if every build reshuffles, as Q17 now says, but it is
-  a new translation layer and not this session's step. The decision is left to the owner, before the next update.
+  a new translation layer and not this session's step. The decision is left to the owner, before the next update: Q17 keeps that part.
   Trusting `ca names carry` for protocol messages was also rejected: on the 818 pairs it could check, it put events on
   requests.
