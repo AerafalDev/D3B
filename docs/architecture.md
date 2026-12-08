@@ -341,6 +341,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `HarvestTour.Cross`, apart from the maps gone through, so the tour's progress and `HasHarvested` stay the zone's. The journey to the bank stops nowhere. Any journey
   of the tour stays on the map it is about to leave where a wanted element it can reach is offered that was not as it came
   (`MapHarvest.Regrown`), and harvests it there, crossed already or not (D495).
+  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on that
+  holds one, within the sizes asked (`MapFight.Allows`) and, unless the profile says otherwise, that the AI expects to beat
+  (`GroupJudge.Beats`, its own `FightTactics` built at the first judgement): the step attacks it after the upkeep and before any
+  harvest, out of the haven bag and the maps an aggression was lost on, through the route's `MapFight.AttackAsync`, the soul stone
+  worn first when it captures souls (`SoulCapture.StoneFor`); the journeys of the tours stop for one as for a resource. The fight
+  is `FightKind.Attack`: won, it resumes whatever `AfterFight` says; lost, `AfterLostFight` answers it and the map's groups are left
+  alone, the map itself kept in the tours. The empty soul stones stay out of the bank (`Keeps`).
   A use whose walk the server cut by moving the character to another map, as a map action's cell does, leaves the map it
   began on gone through, or crossed out of the zone (D488). The step's state is read once, and the server's map may reach it
   after the use ended, a walk's refusal coming first: a use whose walk did not arrive leaves its map (`_unarrivedOn`) for the
@@ -524,14 +531,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   in the run left out (D524) until a restart, the run ending when none is left, a restart changing nothing of a level or a
   key; it travels to that dungeon's entrance map; on it, it talks to each NPC the server shows there, bankers aside, until
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
-  key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
+  key's, then the keeper's confirmation, else a story's single reply no list names, 12 a talk at most (D603). In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
   win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, its groups
   attacked again up to 3 times when no fight began, a held walk let go of first, the last room's then failing the run (D598); from
   a won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
   the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, which an activity
   begun there knows by an NPC shown (D598), it talks to the NPCs there until one lets it out by a reply of the pack's exits,
-  and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
+  a story's single replies taken as at the door (D603), and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
   of its followers connected and not left behind cannot enter, its level, or its key when its own spare keys, beyond what its

@@ -337,6 +337,13 @@ internal sealed class HarvestTour
         _harvests++;
     }
 
+    /// <summary>Marks a group the harvest attacked on its way: something done for <see cref="Arrived"/>, nothing of the zone's (D604).</summary>
+    /// <remarks>A journey may stop on a map the tour crossed already for a group to attack: crossing it again adds nothing to the tour, so the attack must.</remarks>
+    public void Attacked()
+    {
+        _harvests++;
+    }
+
     /// <summary>Counts a journey of the tour that arrived.</summary>
     /// <returns>Whether the tour goes round: <see cref="MostRounds"/> journeys in a row arrived with nothing done since the one before.</returns>
     /// <remarks>

@@ -1213,6 +1213,18 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D602](decisions/d602-release-1-4-0.md#d602-the-apps-release-after-130-is-140-mains-last-holding-the-dungeons-rooms-attacked-again-the-harvests-safe-journeys-and-current-tier-the-keepers-other-wordings-and-a-master-played-by-hand-still-leading-its-pack-of-format-16-published-first) The app's release after 1.3.0 is 1.4.0, main's last, holding the dungeon's rooms attacked again, the harvest's safe journeys and current tier, the keepers' other wordings and a master played by hand still leading, its pack of format 16 published first (2026-12-01)
 
+## The keepers who tell a story (D603)
+
+- [D603](decisions/d603-keeper-stories.md#d603-a-keeper-or-an-exits-npc-who-tells-a-story-first-is-heard-out-by-its-single-replies-at-most-12-a-talk) A keeper or an exit's NPC who tells a story first is heard out by its single replies, at most 12 a talk (2026-12-01)
+
+## The harvest attacks on its way (D604)
+
+- [D604](decisions/d604-harvest-attacks-on-the-way.md#d604-a-harvest-may-attack-on-the-maps-it-stands-on-anyway-the-groups-holding-a-monster-its-profile-names-then-go-on-where-its-tour-was) A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was: `HarvestSettings.AttackMonsters`, empty by default, with `AttackLeastMonsters`, `AttackMostMonsters`, `AttackOnlyWinnable` and `CaptureSouls`; a journey of the tours stops for such a group as for a resource, none goes out of its way, the bank's stops nowhere; the fight won goes on whatever `AfterFight` says, one lost shuts no map (2026-12-03)
+
+## Linux and macOS (D605)
+
+- [D605](decisions/d605-linux-macos.md#d605-d3b-runs-on-linux-and-macos-too-windows-unchanged-ported-in-steps-the-core-and-a-ci-job-first-then-the-packaging-by-velopack-on-the-three-systems) D3B runs on Linux and macOS too, Windows unchanged, ported in steps: the core and a CI job first, then the packaging by Velopack on the three systems (2026-12-08)
+
 ## The 3.8 migration (D606)
 
 - [D606](decisions/d606-migration-3-8-data.md#d606-the-tools-read-client-3825-its-pack-goes-to-format-17-for-the-relative-zones-and-a-variant-of-six-spells-is-left-out) The tools read client 3.8.2.5, its pack goes to format 17 for the Relative zones, and a variant of six spells is left out (2026-12-08)

@@ -55,7 +55,7 @@ public sealed class HarvestingModuleTests
         var settings = Harvest().Settings.All;
 
         Assert.Equal(
-            ["AfterFight", "AfterLostFight", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
+            ["AfterFight", "AfterLostFight", "AttackLeastMonsters", "AttackMonsters", "AttackMostMonsters", "AttackOnlyWinnable", "CaptureSouls", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
             ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "KeepEquipment", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
@@ -73,6 +73,25 @@ public sealed class HarvestingModuleTests
         Assert.True(tiered.CurrentTierOnly);
         Assert.Contains("\"CurrentTierOnly\":true", settings.Write(tiered).Replace(" ", ""));
         Assert.Contains(settings.All, setting => setting.Key == nameof(HarvestSettings.CurrentTierOnly) && setting.Section?.In(CultureInfo.InvariantCulture) == "What");
+    }
+
+    [Fact]
+    public void AProfileOfBeforeAttacksNothingAndTheAttacksOnTheWayAreStoredUnderTheirNames()
+    {
+        var settings = Harvest().Settings;
+        var before = Assert.IsType<HarvestSettings>(settings.Read("""{"Resources":[312],"SubAreas":[7]}""").Settings);
+        var reading = settings.Read("""{"Resources":[312],"SubAreas":[7],"AttackMonsters":[2852,2853],"AttackLeastMonsters":2,"AttackMostMonsters":5,"AttackOnlyWinnable":false,"CaptureSouls":true}""");
+        var attacking = Assert.IsType<HarvestSettings>(reading.Settings);
+
+        // Stored before D604, the harvest attacks no group and captures nothing.
+        Assert.Empty(before.AttackMonsters);
+        Assert.Equal((1, 8, true, false), (before.AttackLeastMonsters, before.AttackMostMonsters, before.AttackOnlyWinnable, before.CaptureSouls));
+        Assert.Empty(reading.Reset);
+        Assert.Equal([2852, 2853], attacking.AttackMonsters);
+        Assert.Equal((2, 5, false, true), (attacking.AttackLeastMonsters, attacking.AttackMostMonsters, attacking.AttackOnlyWinnable, attacking.CaptureSouls));
+        Assert.Contains("\"AttackMonsters\":[2852,2853]", settings.Write(attacking).Replace(" ", "").Replace("\n", "").Replace("\r", ""));
+        Assert.Empty(settings.Check(attacking));
+        Assert.NotEmpty(settings.Check(new HarvestSettings { Resources = [312], SubAreas = [7], AttackLeastMonsters = 4, AttackMostMonsters = 3 }));
     }
 
     [Fact]

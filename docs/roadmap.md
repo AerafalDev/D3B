@@ -480,6 +480,11 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **The keepers who tell a story** (D603), the owner's report of 2026-12-01 (the bot failed to enter the Château Ensablé),
+  measured on their journal and `d3b.db`, made in code and tests: Captain Igloute's questions offer one reply no list names
+  before the door's or the exit's, so the bot left the dialog at the door and at the exit; such a single reply is now taken,
+  12 a talk at most, the owner's choice over the first reply. Left: seen in game; with a key carried his first question
+  offers two unknown replies and still shuts the door.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
@@ -489,6 +494,14 @@ follower) on the same map, the capture of every connection on; a capture's conte
   or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
   extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
   seen in game.
+- **Linux and macOS** (D605), issue #576 (an outside contributor's Linux port on top of v1.4.0), the owner's choice, macOS
+  added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
+  and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
+  every step; nothing of the macOS client measured.
+- **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
+  happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
+  one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;
+  the harvest goes on from that map with its tour as it was. Left: seen in game.
 - **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
   place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
   fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and

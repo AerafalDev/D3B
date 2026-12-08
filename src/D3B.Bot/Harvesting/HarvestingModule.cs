@@ -143,6 +143,28 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("ChallengesHelp"))
             .VisibleWhen(s => s.AiFights);
         settings.Flag(s => s.Mule, HarvestTexts.Text("Mule")).Help(HarvestTexts.Text("MuleHelp")).VisibleWhen(s => s.AiFights);
+
+        // The groups attacked on the way (D604): the AI's fights alone, so shown only while it plays them.
+        settings.Monsters(s => s.AttackMonsters, HarvestTexts.Text("AttackMonsters"))
+            .Help(HarvestTexts.Text("AttackMonstersHelp"))
+            .Advanced()
+            .VisibleWhen(s => s.AiFights);
+        settings.Number(s => s.AttackLeastMonsters, HarvestTexts.Text("AttackLeastMonsters"), 1, 8)
+            .Unit(HarvestTexts.Text("AttackMonstersUnit"))
+            .Advanced()
+            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+        settings.Number(s => s.AttackMostMonsters, HarvestTexts.Text("AttackMostMonsters"), 1, 8)
+            .Unit(HarvestTexts.Text("AttackMonstersUnit"))
+            .Advanced()
+            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+        settings.Flag(s => s.AttackOnlyWinnable, HarvestTexts.Text("AttackOnlyWinnable"))
+            .Help(HarvestTexts.Text("AttackOnlyWinnableHelp"))
+            .Advanced()
+            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+        settings.Flag(s => s.CaptureSouls, HarvestTexts.Text("CaptureSouls"))
+            .Help(HarvestTexts.Text("CaptureSoulsHelp"))
+            .Advanced()
+            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
         settings.Choice(s => s.AfterFight, HarvestTexts.Text("AfterFight"), after => HarvestTexts.Text($"AfterFight{after}"))
             .Help(HarvestTexts.Text("AfterFightHelp"))
             .Advanced();
@@ -156,6 +178,7 @@ public sealed class HarvestingModule : IModule
         settings.Rule(s => s.Mode is not HarvestMode.List || s.Resources.Count > 0, HarvestTexts.Text("RuleWhat"));
         settings.Rule(s => s.Place is not HarvestPlace.Chosen || s.Area is not null || s.SubAreas.Count > 0, HarvestTexts.Text("RuleWhere"));
         settings.Rule(s => s.Place is not HarvestPlace.Zone || s.Zone.Length > 0, HarvestTexts.Text("RuleZone"));
+        settings.Rule(s => s.AttackLeastMonsters <= s.AttackMostMonsters, HarvestTexts.Text("RuleAttackSize"));
         settings.Preview((s, services, players) => services.GetRequiredService<HarvestPreviews>().Of(s, players));
         settings.ReadsEarlier(ReadEarlier);
 

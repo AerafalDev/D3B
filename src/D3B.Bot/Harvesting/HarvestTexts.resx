@@ -575,6 +575,48 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
   </data>
+  <data name="AttackMonsters" xml:space="preserve">
+    <value>Monsters to attack on the way</value>
+  </data>
+  <data name="AttackMonstersHelp" xml:space="preserve">
+    <value>On a map the harvest stands on anyway, of its place or of a journey between its maps, a group holding one of them is attacked before anything is harvested there, the AI playing the fight; then the harvest goes on where it was. No journey goes out of its way for one, nor stops for one on the way to the bank. None chosen, no group is attacked.</value>
+  </data>
+  <data name="AttackLeastMonsters" xml:space="preserve">
+    <value>Monsters in a group attacked, at least</value>
+  </data>
+  <data name="AttackMostMonsters" xml:space="preserve">
+    <value>Monsters in a group attacked, at most</value>
+  </data>
+  <data name="AttackMonstersUnit" xml:space="preserve">
+    <value>monsters</value>
+  </data>
+  <data name="AttackOnlyWinnable" xml:space="preserve">
+    <value>Only the groups the AI expects to beat</value>
+  </data>
+  <data name="AttackOnlyWinnableHelp" xml:space="preserve">
+    <value>The AI imagines the fight from the character's characteristics and leaves a group that would take its life too fast; before the server gave them, a group with a monster above the character's level is left.</value>
+  </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capture archmonsters' souls</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Before attacking a group holding an archmonster, the character wears in the fight consumable slot the smallest soul stone it carries that captures the group's highest level, then casts Soul Capture whenever it can during the fight. The empty soul stones stay out of the bank.</value>
+  </data>
+  <data name="DoingAttackOne" xml:space="preserve">
+    <value>Attacking a group of {0} monster</value>
+  </data>
+  <data name="DoingAttackMany" xml:space="preserve">
+    <value>Attacking a group of {0} monsters</value>
+  </data>
+  <data name="DoingFightAttack" xml:space="preserve">
+    <value>Attacked a group: waiting for the fight's end</value>
+  </data>
+  <data name="NoteAttack" xml:space="preserve">
+    <value>a group the harvest attacked on its way</value>
+  </data>
+  <data name="RuleAttackSize" xml:space="preserve">
+    <value>The fewest monsters of a group attacked must not exceed the most.</value>
+  </data>
   <data name="FailRefusedFull" xml:space="preserve">
     <value>Full, {0} of {1} pods: the server refuses the harvests. Choose a chest to bank in, in the profile.</value>
   </data>

@@ -1693,8 +1693,16 @@ every request the player's client's.
   left by a reply with no final map.
 - **The challenges.** The server proposes challenges at about every dungeon fight (296 proposals inside, 123 elsewhere), the
   client choosing (317 choices).
-- **Not measured.** A character alone, a lost fight inside, the dungeon's save ("Reprendre …", "Retourner dans cette salle."),
-  a refusal for the level or the party's size, and the keyring's weekly charge.
+- **A keeper's story** (measured on 2026-12-01 for D603 on the owner's journal and the `NpcQuestions` and `NpcOutcomes` of their
+  `d3b.db`, a character alone with the keyring). Ensablé's keeper, NPC 798, asked question 3281 with the single reply 2936
+  "Écouter la suite.", then 3282 to 3288 one reply each, then 3289 offering 2944, 6617 and 11177; 6617 led to 17038, "Oui."
+  20328, and the first room. Carrying a key, 3281 offered 2936 and 38230 "Préciser que vous voulez entrer dans le Château
+  Ensablé.", leading to 31634 (the key's 38235, the teleport's 38239), then 31636 ("Oui." 38233) and the first room. At the
+  exit, map 193730560, 3290 offered 2945 alone, then 3291 offered 2946 "Se sauver en courant." alone, which led to the door's
+  map. On 21 November the same NPC offered 2944 and 2945 at once: what makes it tell the story is not measured.
+- **Not measured.** A character alone at another dungeon than the Château Ensablé, a lost fight inside, the dungeon's
+  save ("Reprendre …", "Retourner dans cette salle."), a refusal for the level or the party's size, and the keyring's weekly
+  charge.
 
 ## The game, transferred
 
