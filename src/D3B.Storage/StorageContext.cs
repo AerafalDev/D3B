@@ -47,7 +47,7 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
 
-    /// <summary>Gets what each account's bank held when a bot last read it (D605).</summary>
+    /// <summary>Gets what each account's bank held when a bot last read it (D613).</summary>
     public DbSet<KeptBank> Banks => Set<KeptBank>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>

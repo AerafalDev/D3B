@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace D3B.Data.Monsters;
 
-/// <summary>An item a monster drops, from the client's <c>MonstersDataRoot</c>: its chance at each of the monster's grades, and the condition it drops under (D608).</summary>
+/// <summary>An item a monster drops, from the client's <c>MonstersDataRoot</c>: its chance at each of the monster's grades, and the condition it drops under (D616).</summary>
 /// <remarks>
 /// <para>
 /// A chance is a percent, measured on 3.7.14.18: 100 on a quarter of the drops, 1 on a tenth, 0 on 707; a monster has at most

@@ -5,7 +5,7 @@ using D3B.Bot.Settings;
 
 namespace D3B.App.ViewModels.Settings;
 
-/// <summary>Items, each with how many of it, such as a fight for items' goals (D605): added from a box that searches them by name, each amount typed, removed; an item no monster drops, or drops only under a condition, marked (D607).</summary>
+/// <summary>Items, each with how many of it, such as a fight for items' goals (D613): added from a box that searches them by name, each amount typed, removed; an item no monster drops, or drops only under a condition, marked (D615).</summary>
 internal sealed partial class ItemAmountsFieldViewModel : SettingFieldViewModel
 {
     private IReadOnlyList<OptionViewModel> _options;
@@ -97,7 +97,7 @@ internal sealed partial class ItemAmountsFieldViewModel : SettingFieldViewModel
         return _options.FirstOrDefault(option => (int)option.Value == itemId) ?? Editor.OptionOf(Definition, itemId);
     }
 
-    // What the editor says of a goal whose item no monster living in the world drops, or drops only under a condition (D607).
+    // What the editor says of a goal whose item no monster living in the world drops, or drops only under a condition (D615).
     private string? WarningOf(int itemId)
     {
         return Editor.Game?.ReachOf(itemId) switch

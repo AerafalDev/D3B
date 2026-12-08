@@ -60,7 +60,7 @@ public sealed class PackFormatTests
 
         // The layout of 15: 16 holds more keepers' replies, an extraction fix that changes a published pack's content (D33, D600).
         (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
-        // A new entry, monsters/drops, of a new type: the drops (D608).
+        // A new entry, monsters/drops, of a new type: the drops (D616).
         (17, "f3dba4fe194f29e8e87ebdca5af17471d637ac7c33daeef21760b2268e31a172"),
     ];
 

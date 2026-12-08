@@ -5,7 +5,7 @@ using D3B.Engine.Criteria;
 
 namespace D3B.Bot.Fighting;
 
-/// <summary>Where a fight for items hunts: the sub-areas whose monsters bring the most progress per fight towards the goals still unmet (D606).</summary>
+/// <summary>Where a fight for items hunts: the sub-areas whose monsters bring the most progress per fight towards the goals still unmet (D614).</summary>
 /// <remarks>
 /// <para>
 /// A monster met in a sub-area is any of those it lists, as often as each other: how often each is met is not in the
@@ -15,7 +15,7 @@ namespace D3B.Bot.Fighting;
 /// over what the goal lacks, summed: a place serving several goals, or the goal closest to its end, comes first.
 /// </para>
 /// <para>
-/// A drop's condition (D607) is answered on what the bot knows of the character and of the sub-area: one that fails leaves
+/// A drop's condition (D615) is answered on what the bot knows of the character and of the sub-area: one that fails leaves
 /// the drop out; one that holds, or asks what the bot cannot know, such as a quest, counts it at its chance. The character's
 /// prospecting and the challenges' bonus scale every place alike, and are left out.
 /// </para>
@@ -66,7 +66,7 @@ public static class DropPlanner
         });
     }
 
-    /// <summary>Gets the goals no monster the character may face drops, which the activity sets aside (D607).</summary>
+    /// <summary>Gets the goals no monster the character may face drops, which the activity sets aside (D615).</summary>
     /// <param name="settings">The activity's settings: the monsters it leaves out.</param>
     /// <param name="atlas">The world's sub-areas and maps.</param>
     /// <param name="graph">The world graph, which says the maps a character travels to.</param>

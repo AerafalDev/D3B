@@ -206,7 +206,7 @@ internal sealed class GroupBank : IGroupBank
 
         var deposit = await context.DepositAsync(uids, 0, cancellationToken).ConfigureAwait(false);
 
-        // What the bank holds once the deposit is in, such as a fight for items' goals count it (D605).
+        // What the bank holds once the deposit is in, such as a fight for items' goals count it (D613).
         if (context.State.Storage is { IsGuildChest: false } bank)
             _read?.Invoke(context, bank);
 

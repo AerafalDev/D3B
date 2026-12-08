@@ -6,7 +6,7 @@ using D3B.Engine.Criteria;
 
 namespace D3B.Bot.Tests.Fighting;
 
-/// <summary>The place of a fight for items (D606) and what its conditions leave of a drop (D607).</summary>
+/// <summary>The place of a fight for items (D614) and what its conditions leave of a drop (D615).</summary>
 public sealed class DropPlannerTests
 {
     private const int Larva = 489;

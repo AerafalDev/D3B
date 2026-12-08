@@ -14,7 +14,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Fighting;
 
-/// <summary>The fight for items (D605 to D607): its goals counted in the bags and the bank, the bank read first, a goal no monster drops set aside.</summary>
+/// <summary>The fight for items (D613 to D615): its goals counted in the bags and the bank, the bank read first, a goal no monster drops set aside.</summary>
 public sealed class FightForItemsTests : IAsyncDisposable
 {
     private const long GroupId = -3;

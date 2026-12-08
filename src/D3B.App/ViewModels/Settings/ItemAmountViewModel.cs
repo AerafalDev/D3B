@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Settings;
 
-/// <summary>An item of a list with an amount each, at its place, its amount typed, or removed (D605).</summary>
+/// <summary>An item of a list with an amount each, at its place, its amount typed, or removed (D613).</summary>
 internal sealed partial class ItemAmountViewModel : ObservableObject
 {
     private readonly ItemAmountsFieldViewModel _list;

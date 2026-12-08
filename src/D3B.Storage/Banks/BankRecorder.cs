@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Banks;
 
-/// <summary>Keeps what each account's bank held when a bot last read it, so that the next run's fight for items does not visit it again to count its goals (D605).</summary>
+/// <summary>Keeps what each account's bank held when a bot last read it, so that the next run's fight for items does not visit it again to count its goals (D613).</summary>
 /// <remarks>
 /// As the sightings' recorder does (D584): read back before the host starts, a bank read queued on the bot's thread and
 /// written by the recorder's own loop with what the host knows of it then. A write that fails is logged, and the bots go on

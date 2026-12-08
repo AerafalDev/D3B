@@ -303,7 +303,7 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Dungeon, true, name);
     }
 
-    /// <summary>Declares items of the game, each once, with an amount each between 1 and a most, such as a fight's goals (D605).</summary>
+    /// <summary>Declares items of the game, each once, with an amount each between 1 and a most, such as a fight's goals (D613).</summary>
     /// <param name="property">The property, such as <c>s =&gt; s.Goals</c>.</param>
     /// <param name="name">The setting's name, as the app shows it.</param>
     /// <param name="maximum">The greatest amount of an item.</param>

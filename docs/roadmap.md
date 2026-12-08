@@ -479,7 +479,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
-- **Fighting for items** (D605 to D608), the owner's ask of 2026-12-03 (« fight until the character holds 50 of X, 750 of Y
+- **Fighting for items** (D613 to D616), the owner's ask of 2026-12-03 (« fight until the character holds 50 of X, 750 of Y
   and 1225 of Z »), measured on the client's drops, made in code and tests: a fight profile's third mode names items and an
   amount of each, counted in the bags and the bank, the bank read at each banking and kept per account; the hunt goes where the
   monsters drop the most of what the goals still lack, ranked again as each is met, and stops once each is; the editor marks

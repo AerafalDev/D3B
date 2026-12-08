@@ -499,7 +499,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, sub-areas, achievements and aggression's criterion; its drops from format 17, their chances by grade and condition, not their count nor the server types' coefficients (D608) |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, sub-areas, achievements and aggression's criterion; its drops from format 17, their chances by grade and condition, not their count nor the server types' coefficients (D616) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |

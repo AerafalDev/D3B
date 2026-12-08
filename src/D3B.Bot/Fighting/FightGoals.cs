@@ -4,7 +4,7 @@ using D3B.Bot.Settings;
 
 namespace D3B.Bot.Fighting;
 
-/// <summary>How far a fight for items is from its goals: what the character holds of each goal's item, in its bags and its bank (D605).</summary>
+/// <summary>How far a fight for items is from its goals: what the character holds of each goal's item, in its bags and its bank (D613).</summary>
 public static class FightGoals
 {
     /// <summary>Gets how many of an item the character holds: every stack it carries, worn or not, and what its bank held when last read.</summary>

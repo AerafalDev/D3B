@@ -109,7 +109,7 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public MonsterCatalog Monsters => _monsters.Value;
 
-    /// <summary>Gets the items the monsters drop and the conditions they drop under (D608).</summary>
+    /// <summary>Gets the items the monsters drop and the conditions they drop under (D616).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no drops.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public DropCatalog Drops => _drops.Value;
