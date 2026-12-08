@@ -167,7 +167,9 @@ public sealed class FightActivityTests : IAsyncDisposable
             spells,
             Array.Empty<BreedRole>(),
             Array.Empty<BreedRoleValue>(),
-            Array.Empty<BreedStatCost>());
+            Array.Empty<BreedStatCost>(),
+            Array.Empty<BreedLineage>(),
+            Array.Empty<BreedLineageSpell>());
         var state = CharacterState.Chosen(TestPlay.Key, TestPlay.Chosen().Success.Character) with
         {
             Life = 400,

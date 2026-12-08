@@ -6,7 +6,7 @@ namespace D3B.Data.Breeds;
 /// <remarks>
 /// Sorted by identifier and found by binary search; a breed's lists are slices of arrays the catalog holds
 /// (<see cref="Tables"/>). A breed's spells and their variants are in <see cref="Spells.SpellCatalog.Variants"/>, with
-/// the spells every character has. Loaded once and shared: nothing in it changes.
+/// the spells every character has; the lineages, new in 3.8, give their own (D607). Loaded once and shared: nothing in it changes.
 /// </remarks>
 [MemoryPackable]
 public sealed partial class BreedCatalog
@@ -29,12 +29,20 @@ public sealed partial class BreedCatalog
     /// <summary>Gets what the breeds' characteristics cost, each breed's together, in the order of the breeds.</summary>
     public ReadOnlyMemory<BreedStatCost> StatCosts { get; }
 
+    /// <summary>Gets the lineages, in ascending order of identifier.</summary>
+    public ReadOnlyMemory<BreedLineage> Lineages { get; }
+
+    /// <summary>Gets the lineages' spells, each lineage's together in ascending order of its level, in the order of the lineages.</summary>
+    public ReadOnlyMemory<BreedLineageSpell> LineageSpells { get; }
+
     /// <summary>Initializes a new instance of the <see cref="BreedCatalog"/> class.</summary>
     /// <param name="breeds">The breeds, in strictly ascending order of identifier, each naming its own lists.</param>
     /// <param name="spells">The breeds' spells, each breed's together and in the order of the breeds.</param>
     /// <param name="roles">The roles, in strictly ascending order of identifier.</param>
     /// <param name="breedRoles">The breeds' roles, each breed's together and in the order of the breeds.</param>
     /// <param name="statCosts">The breeds' costs, each breed's together and in the order of the breeds.</param>
+    /// <param name="lineages">The lineages, in strictly ascending order of identifier, each naming its spells.</param>
+    /// <param name="lineageSpells">The lineages' spells, each lineage's together and in the order of the lineages.</param>
     /// <exception cref="ArgumentException">A table is not in strictly ascending order, or a slice does not follow the one before.</exception>
     [MemoryPackConstructor]
     public BreedCatalog(
@@ -42,19 +50,25 @@ public sealed partial class BreedCatalog
         ReadOnlyMemory<int> spells,
         ReadOnlyMemory<BreedRole> roles,
         ReadOnlyMemory<BreedRoleValue> breedRoles,
-        ReadOnlyMemory<BreedStatCost> statCosts)
+        ReadOnlyMemory<BreedStatCost> statCosts,
+        ReadOnlyMemory<BreedLineage> lineages,
+        ReadOnlyMemory<BreedLineageSpell> lineageSpells)
     {
         Tables.CheckAscending(breeds.Span, static breed => breed.Id, nameof(breeds));
         Tables.CheckAscending(roles.Span, static role => role.Id, nameof(roles));
         Tables.CheckSlices(breeds.Span, static breed => (breed.FirstSpell, breed.SpellCount), spells.Length, nameof(spells));
         Tables.CheckSlices(breeds.Span, static breed => (breed.FirstRole, breed.RoleCount), breedRoles.Length, nameof(breedRoles));
         Tables.CheckSlices(breeds.Span, static breed => (breed.FirstStatCost, breed.StatCostCount), statCosts.Length, nameof(statCosts));
+        Tables.CheckAscending(lineages.Span, static lineage => lineage.Id, nameof(lineages));
+        Tables.CheckSlices(lineages.Span, static lineage => (lineage.FirstSpell, lineage.SpellCount), lineageSpells.Length, nameof(lineageSpells));
 
         Breeds = breeds;
         Spells = spells;
         Roles = roles;
         BreedRoles = breedRoles;
         StatCosts = statCosts;
+        Lineages = lineages;
+        LineageSpells = lineageSpells;
     }
 
     /// <summary>Finds a breed.</summary>
@@ -88,5 +102,27 @@ public sealed partial class BreedCatalog
     public ReadOnlySpan<BreedStatCost> StatCostsOf(in Breed breed)
     {
         return StatCosts.Span.Slice(breed.FirstStatCost, breed.StatCostCount);
+    }
+
+    /// <summary>Gets a lineage's spells.</summary>
+    /// <param name="lineage">A lineage of the catalog.</param>
+    /// <returns>Its spells, in ascending order of the lineage's level.</returns>
+    public ReadOnlySpan<BreedLineageSpell> SpellsOf(in BreedLineage lineage)
+    {
+        return LineageSpells.Span.Slice(lineage.FirstSpell, lineage.SpellCount);
+    }
+
+    /// <summary>Gets whether a spell is one a lineage gives, whose grade the lineage's level sets.</summary>
+    /// <param name="spellId">The spell.</param>
+    /// <returns>Whether a lineage of the catalog gives it.</returns>
+    public bool IsLineageSpell(int spellId)
+    {
+        foreach (var spell in LineageSpells.Span)
+        {
+            if (spell.SpellId == spellId)
+                return true;
+        }
+
+        return false;
     }
 }
