@@ -962,12 +962,16 @@ this build exists yet.
 - **Guessed, to check on captures:** which int32 of `UsableCharacteristic` and `DetailedCharacteristic` is which part
   (D3B only sums them); `LifeRegenEndEvent`'s life and maximum; `PlacementCells`' two lists;
   `FightIsTurnReadyEvent`'s fighter; `FightTackle`'s two lists; `SequenceStartEvent`'s author; `PlayerSearch`'s other
-  case; and `InteractiveUseEndedEvent`'s fields, which the client never reads. Settled by structure alone: the fight's
-  attacker and defender, the turn's duration and round, a challenge's bonus, and who an invitation is to.
+  case. Settled by structure alone: the fight's attacker and defender, the turn's duration and round, a challenge's
+  bonus, and who an invitation is to.
 - **The owner's captures** (D609), every bot idle: the mapping with their anchors has 0 conflicts and leaves 0 frames
   unread; it is `mapping-29.binpb` of the release `client-3.8.2.5`. An idle capture checks none of the guesses above,
   nor the AP and MP sum; `kew` for the guild chest, `iml` and a party's kick were never seen in a frame. The owner
   released without them: they are corrected when a bot meets them.
+- **The end of a use** (D611), the first guess a bot met: measured on 12 ends in the captures of two players' reports
+  and one of the owner's, `InteractiveUseEndedEvent` (`ixc`) carries the skill on field 1 and the element on field 3,
+  each equal to the start's every time; field 2 never comes. It still comes 3 s after the start of a harvest, with the
+  object, the weight and the experience. Mapping format 30 reads it so.
 
 ## Connection
 
