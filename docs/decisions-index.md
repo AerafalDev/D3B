@@ -1228,3 +1228,4 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The 3.8 migration (D606)
 
 - [D606](decisions/d606-migration-3-8-data.md#d606-the-tools-read-client-3825-its-pack-goes-to-format-17-for-the-relative-zones-and-a-variant-of-six-spells-is-left-out) The tools read client 3.8.2.5, its pack goes to format 17 for the Relative zones, and a variant of six spells is left out (2026-12-08)
+- [D607](decisions/d606-migration-3-8-data.md#d607-the-readable-protocol-takes-client-3825s-numbers-pinned-by-the-clients-code-and-its-mapping-holds-without-captures) The readable protocol takes client 3.8.2.5's numbers, pinned by the client's code, and its mapping holds without captures (2026-12-08)
