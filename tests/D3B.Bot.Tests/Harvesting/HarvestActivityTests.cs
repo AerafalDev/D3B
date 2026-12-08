@@ -1004,12 +1004,12 @@ public sealed class HarvestActivityTests : IAsyncDisposable
 
         await ReportedAsync(activity, report => Say(report.Doing) == "Regaining life after a lost fight: 105 of 209");
 
-        _play.Time.Advance(TimeSpan.FromSeconds(50));
-        await ReportedAsync(activity, report => Say(report.Doing) == "Regaining life after a lost fight: 205 of 209");
-        Assert.Equal(2, connection.Sent.Count);
+        // A point at a time, until the harvest goes on: the report comes before the wait's timer exists, which a clock moved at
+        // once would leave waiting a whole delay that never comes. The 104 points lacking take 52 seconds.
+        var regenerating = _play.Time.GetUtcNow();
 
-        _play.Time.Advance(TimeSpan.FromSeconds(2));
-        await connection.SentAsync(3);
+        await _play.AdvanceUntilAsync(() => connection.Sent.Count >= 3, TimeSpan.FromMilliseconds(500));
+        Assert.True(_play.Time.GetUtcNow() - regenerating >= TimeSpan.FromSeconds(52), "The harvest went on before the life was whole.");
         Assert.False(run.IsOver);
 
         run.Stop();

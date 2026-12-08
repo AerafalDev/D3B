@@ -139,13 +139,25 @@ public sealed class GroupFightTests
         return follower.StartActivity(new FollowActivity(new FollowSettings { Master = TestGroup.Master.ToId() }, play.Bots, play.Tables));
     }
 
+    // The party given before the follower follows: a first step that ran before the follower read it went towards a master
+    // on another map, a request before the party's options, which then came second and third.
+    private static Task InPartyAsync(TestConnection connection, BotActor follower)
+    {
+        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
+
+        return TestGroup.StillUntilAsync(() => follower.State.Party?.Id == TestGroup.PartyId, "the follower in its master's party");
+    }
+
     // The follower in its master's party, its options turned off: it follows.
     private static async Task<(TestConnection Connection, BotActor Bot, ActivityRun Run)> FollowingAsync(TestPlay play, int cell)
     {
         var (connection, follower) = await TestGroup.FollowerAsync(play, cell);
+
+        await InPartyAsync(connection, follower);
+
         var run = Follow(play, follower);
 
-        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
+        Assert.IsType<PartyAutoOptionOneOffRequest>(await TestGroup.SentAsync(play, connection, 1));
         Assert.IsType<PartyAutoOptionTwoOffRequest>(await TestGroup.SentAsync(play, connection, 2));
 
         return (connection, follower, run);
@@ -447,9 +459,11 @@ public sealed class GroupFightTests
     private static async Task<(TestConnection Master, BotActor MasterBot, TestConnection Follower, BotActor FollowerBot, ActivityRun Run)> FollowedByTheGameAsync(TestPlay play)
     {
         var (masterConnection, master, connection, follower) = await TestGroup.FollowedByTheGameAsync(play, Far, 301);
+
+        await InPartyAsync(connection, follower);
+
         var run = Follow(play, follower);
 
-        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
         Assert.IsType<PartyFollowLeaderRequest>(await TestGroup.SentAsync(play, connection, 3));
         connection.Response(new PartyFollowLeaderResponse());
         await TestGroup.SettleAsync(follower);
