@@ -123,6 +123,17 @@ internal sealed class WireEncodings
         return null;
     }
 
+    private static FieldEncoding MapCodec(TypeAnalysisContext message, List<(int Number, int WireType, string Name)> codecs, bool[] used, LayoutField field, int number, TypeAnalysisContext type, string part)
+    {
+        if (Take(codecs, used, number, type, defaultOnly: true) is int index)
+            return FieldEncoding.Find(codecs[index].Name)!;
+
+        // Cpp2IL may lift only the start of a static constructor: on 3.8.2.5 it stops kxt's after 260 bytes, before the
+        // codecs of its map<bool, string>. A type protobuf writes one way only needs no codec to be read.
+        return FieldEncoding.SoleOf(type)
+            ?? throw new InvalidDataException($"{message.FullName}: no codec writes the {part} of map {field.Number} with the default encoding of {type.FullName}.");
+    }
+
     /// <summary>The encoding of a field of one value, or of a list's scalars.</summary>
     /// <returns>The encoding, or null for a list of messages or enums, which the metadata types.</returns>
     public FieldEncoding? ValueOf(int number)
@@ -196,15 +207,13 @@ internal sealed class WireEncodings
 
         foreach (var field in layout.Fields.Where(field => field.Kind is FieldKind.Map))
         {
-            var key = Take(codecs, used, 1, field.ValueTypes[0], defaultOnly: true)
-                ?? throw new InvalidDataException($"{message.FullName}: no codec writes the keys of map {field.Number} with the default encoding of {field.ValueTypes[0].FullName}.");
+            var key = MapCodec(message, codecs, used, field, 1, field.ValueTypes[0], "keys");
             var valueType = field.ValueTypes[1];
             var value = ProtocolTypes.IsMessage(valueType) || ProtocolTypes.IsAny(valueType) || valueType.IsEnumType
                 ? null
-                : FieldEncoding.Find(codecs[Take(codecs, used, 2, valueType, defaultOnly: true)
-                    ?? throw new InvalidDataException($"{message.FullName}: no codec writes the values of map {field.Number} with the default encoding of {valueType.FullName}.")].Name);
+                : MapCodec(message, codecs, used, field, 2, valueType, "values");
 
-            _maps[field.Number] = (FieldEncoding.Find(codecs[key].Name)!, value);
+            _maps[field.Number] = (key, value);
         }
 
         var unused = Array.IndexOf(used, false);

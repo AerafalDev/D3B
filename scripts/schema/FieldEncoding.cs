@@ -65,6 +65,20 @@ internal sealed class FieldEncoding
             ?? throw new InvalidDataException($"No protobuf type is written as {type.FullName}.");
     }
 
+    /// <summary>The encoding of a C# type that protobuf writes one way only, such as <c>bool</c> or <c>string</c>.</summary>
+    /// <returns>The encoding, or null when the type has several, as <c>int</c> has, or is a message or an enum.</returns>
+    public static FieldEncoding? SoleOf(TypeAnalysisContext type)
+    {
+        var category = CategoryOf(type);
+
+        if (category is MessageType or EnumType)
+            return null;
+
+        var fitting = Array.FindAll(_all, encoding => encoding.ClrType == category);
+
+        return fitting.Length is 1 ? fitting[0] : null;
+    }
+
     /// <summary>Tells whether a field of a C# type can be written with this encoding.</summary>
     public bool Fits(TypeAnalysisContext type)
     {
