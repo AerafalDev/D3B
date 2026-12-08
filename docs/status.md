@@ -562,7 +562,8 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (a build that
 ## Known debt
 
 - The 3.8 migration's data (D606): `SpellZones` gives a `Relative` zone, new in 3.8.2.5, no cell, its geometry not read
-  from the client's code; variant 743, six spells of no breed, is left out of the pack, which holds pairs; the client's
+  from the client's code, and `ZoneCells` must then leave it out of its cache, as it does `Custom`, its key ignoring
+  the listed entries; `FightTactics` aims it with its default radius; variant 743, six spells of no breed, is left out of the pack, which holds pairs; the client's
   `BreedLineages` is not extracted. All three are step (c)'s, before the release; format 17 may still change until a pack of
   it is published.
 - The harvest's safe journeys (D599): a sub-area's level stands for its monsters', since the client's data does not tell an
