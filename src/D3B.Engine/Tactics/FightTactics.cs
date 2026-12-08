@@ -1131,16 +1131,20 @@ public sealed class FightTactics
         var radius = 0;
         var free = (level.Properties & SpellLevelProperties.NeedFreeCell) is not 0;
         var bomb = false;
+        var relative = new List<SpellZone>();
 
         foreach (var effect in _spells.EffectsOf(level))
         {
             var kind = _actions.Of(effect.EffectId).Kind;
 
+            if (effect.Zone.Shape is SpellZoneShape.Relative)
+                relative.Add(effect.Zone);
+
             free |= kind is EffectKind.Summon or EffectKind.Teleport;
             bomb |= kind is EffectKind.Summon && _spells.TryGetBomb(effect.DiceNum, out _);
             radius = Math.Max(radius, effect.Zone.Shape switch
             {
-                SpellZoneShape.Point or SpellZoneShape.None or SpellZoneShape.Custom => 0,
+                SpellZoneShape.Point or SpellZoneShape.None or SpellZoneShape.Custom or SpellZoneShape.Relative => 0,
                 SpellZoneShape.WholeMap or SpellZoneShape.WholeMapWithTheDead => 0,
 
                 // A fork reaches a row past its size straight ahead (D473), as Trident struck two cells past the cell cast on.
@@ -1160,6 +1164,9 @@ public sealed class FightTactics
             if (bomb && fighter.Team != actor.Team)
                 cells.Add(fighter.Cell);
 
+            foreach (var zone in relative)
+                RelativeCentres(cells, zone, fighter.Cell);
+
             // A free cell is sought beside a fighter, an enemy to strike or come near, an ally to stand by.
             var around = free ? Math.Max(1, radius) : radius;
 
@@ -1174,6 +1181,28 @@ public sealed class FightTactics
             .OrderBy(cell => Nearest(fight, actor.Team, cell))
             .ThenBy(cell => MapGeometry.Distance(actor.Cell, cell))
             .Take(most)];
+    }
+
+    // A relative zone strikes cells far from the cell cast on (D607): the cells to cast on are the fighter's less each pair of
+    // coordinates, as written, and turned by each quarter when the zone turns towards the cast.
+    private void RelativeCentres(HashSet<int> cells, in SpellZone zone, int fighter)
+    {
+        var listed = _spells.CellsOf(zone);
+        var target = MapGeometry.PointOf(fighter);
+        var turns = zone.ForcedDirection is >= 0 and < MapCell.DirectionCount ? 4 : 1;
+
+        for (var index = 0; index + 1 < listed.Length; index += 2)
+        {
+            var (x, y) = (listed[index], listed[index + 1]);
+
+            for (var turn = 0; turn < turns; turn++)
+            {
+                if (MapGeometry.TryGetCell(new MapPoint(target.X - x, target.Y - y), out var centre))
+                    cells.Add(centre);
+
+                (x, y) = (-y, x);
+            }
+        }
     }
 
     private List<int> ThrowCells(ImaginedFight fight, in SpellLevel level, int most)

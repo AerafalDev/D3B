@@ -29,6 +29,8 @@ namespace D3B.Engine.Fights;
 /// the diamond.</description></item>
 /// <item><term>Rectangle</term><description>From the cell away from the caster, the size long and the least size wide.</description></item>
 /// <item><term>WholeMap, WholeMapWithTheDead, Custom</term><description>Every cell; every cell, the dead counted; the cells the zone lists.</description></item>
+/// <item><term>Relative</term><description>The cell cast on plus each pair of coordinates the zone lists, turned by quarters from its direction towards the
+/// cast's when it has one and the cast lies along a line or a diagonal; read in the client's code, not measured (D607).</description></item>
 /// </list>
 /// <para>
 /// A zone that keeps to the line of sight keeps the cells seen from its centre. The 26 shapes and their sizes are the
@@ -46,6 +48,10 @@ namespace D3B.Engine.Fights;
 /// </remarks>
 public static class SpellZones
 {
+    // Quarter turns from a relative zone's direction to the cast's, by how many eighths clockwise the cast lies from it: the
+    // client's SignedAngle / 90 rounded half to even (Convert.ToInt32), each turn (x, y) to (-y, x); 45 and 135 degrees exactly.
+    private static readonly int[] _quarterTurns = [0, 0, 3, 2, 2, 2, 1, 0];
+
     /// <summary>Gets the cells an effect's zone covers.</summary>
     /// <param name="zone">The zone.</param>
     /// <param name="listed">The cells it lists, for a <see cref="SpellZoneShape.Custom"/> zone: <see cref="SpellCatalog.CellsOf"/>.</param>
@@ -145,6 +151,9 @@ public static class SpellZones
                 }
 
                 break;
+            case SpellZoneShape.Relative:
+                Relative(ref cells, origin, listed, zone.ForcedDirection, DirectionOf(from, origin));
+                break;
         }
 
         if (zone.OnlyInLineOfSight)
@@ -187,6 +196,42 @@ public static class SpellZones
             return (1, 0);
 
         return Math.Abs(dx) >= Math.Abs(dy) ? (Math.Sign(dx), 0) : (0, Math.Sign(dy));
+    }
+
+    // The client's direction from the caster to the cell cast on (of.pdc): along an axis or exactly along a diagonal, east on the
+    // same cell, else none (-1).
+    private static int DirectionOf(MapPoint from, MapPoint to)
+    {
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+
+        if (dy is 0)
+            return dx >= 0 ? 1 : 5;
+
+        if (dx is 0)
+            return dy >= 0 ? 7 : 3;
+
+        if (dx == -dy)
+            return dx >= 0 ? 2 : 6;
+
+        return dx == dy ? (dx >= 0 ? 0 : 4) : -1;
+    }
+
+    // Read in client 3.8.2.5 (D607): the entries are pairs of coordinates from the cell cast on, written for the zone's direction
+    // and turned towards the cast's; a zone without one, or a cast off every line, keeps them as written.
+    private static void Relative(ref CellSet cells, MapPoint origin, ReadOnlySpan<int> listed, int written, int cast)
+    {
+        var turns = written is >= 0 and < MapCell.DirectionCount && cast >= 0 ? _quarterTurns[(cast - written) & 7] : 0;
+
+        for (var index = 0; index + 1 < listed.Length; index += 2)
+        {
+            var (x, y) = (listed[index], listed[index + 1]);
+
+            for (var turn = 0; turn < turns; turn++)
+                (x, y) = (-y, x);
+
+            Add(ref cells, origin.X + x, origin.Y + y);
+        }
     }
 
     private static void Add(ref CellSet cells, int x, int y)

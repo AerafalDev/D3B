@@ -44,8 +44,8 @@ public readonly struct SpellZone
 
     /// <summary>Gets how many cells the zone lists: 161 at most in client 3.7.12.12, on effects alone.</summary>
     /// <remarks>
-    /// A <see cref="SpellZoneShape.Relative"/> zone of client 3.8.2.5 lists up to 494 entries, signed numbers that are no
-    /// cell of the map; hence two bytes since pack format 17 (D606).
+    /// A <see cref="SpellZoneShape.Relative"/> zone of client 3.8.2.5 lists up to 494 entries, pairs of signed coordinates
+    /// from the cell cast on (D607); hence two bytes since pack format 17 (D606).
     /// </remarks>
     public ushort CellCount { get; init; }
 }

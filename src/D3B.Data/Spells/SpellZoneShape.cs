@@ -90,8 +90,8 @@ public enum SpellZoneShape : byte
 
     /// <summary>The client's <c>Relative</c>: <c>c</c>, new in 3.8.</summary>
     /// <remarks>
-    /// The client 3.8.2.5 names it and has no shape behavior class for it; <c>SpellZones</c> gives it no cell until its
-    /// geometry is read from the client's code (the 3.8 migration's gameplay step).
+    /// Its listed entries are pairs of coordinates from the cell cast on, written for the zone's forced direction and turned
+    /// towards the cast's; the client 3.8.2.5 builds it as a custom zone otherwise (D607).
     /// </remarks>
     Relative = (byte)'c',
 
