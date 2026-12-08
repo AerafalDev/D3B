@@ -230,7 +230,7 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
         crossed.InteractiveElements[0] = TestPlay.Tree(enabled: false);
         crossed.Actors.Add(GroupActor(GroupCell, (Larva, 10), (Archmonster, 12)));
         connection.Server(new MapCurrentEvent { MapId = TestPlay.MapId });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         connection.Server(crossed);
 
         if (named)

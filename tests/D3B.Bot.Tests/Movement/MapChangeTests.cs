@@ -28,7 +28,7 @@ public sealed class MapChangeTests
         await bot.ProcessedAsync();
         Assert.False(change.IsCompleted);
 
-        connection.Client(new MapInformationRequest { MapId = TestPlay.NorthMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.NorthMapId });
         connection.Server(TestPlay.Information(538, TestPlay.NorthMapId));
 
         Assert.Equal(MapChangeOutcome.Changed, await TestWalks.AdvanceUntilDoneAsync(play.Time, change));
@@ -188,7 +188,7 @@ public sealed class MapChangeTests
 
         Assert.Equal(TestPlay.ActionCell, await TestWalks.WalkedAsync(play, connection, 1, new MapCurrentEvent { MapId = TestPlay.EastMapId }));
 
-        connection.Client(new MapInformationRequest { MapId = TestPlay.EastMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.EastMapId });
         connection.Server(TestPlay.Information(253, TestPlay.EastMapId));
 
         Assert.Equal(MapChangeOutcome.Changed, await TestWalks.AdvanceUntilDoneAsync(play.Time, change));

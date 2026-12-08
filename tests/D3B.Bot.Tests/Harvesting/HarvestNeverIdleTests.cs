@@ -103,7 +103,7 @@ public sealed class HarvestNeverIdleTests : IAsyncDisposable
             await TestWalks.WalkedAsync(_play, connection, count++);
 
         await TestWalks.WalkedAsync(_play, connection, count++, new MapCurrentEvent { MapId = TestPlay.MapId });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         connection.Server(TestPlay.Information(TestPlay.OtherActionCell, TestPlay.MapId));
 
         await TestWalks.WalkedAsync(_play, connection, count++);

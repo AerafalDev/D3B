@@ -27,12 +27,12 @@ public sealed class FightEventsTests
 
     private static Characteristic Usable(int id, int left, int spent = 0)
     {
-        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Number4 = left + spent, Number6 = -spent, Spent = spent } };
+        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Base = left + spent, Temporary = -spent, Spent = spent } };
     }
 
     private static Characteristic Detailed(int id, int value)
     {
-        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Number7 = value } };
+        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Additional = value } };
     }
 
     private static Characteristic Value(int id, long total)
@@ -507,7 +507,6 @@ public sealed class FightEventsTests
                     EffectUid = 400_000 + uid,
                     Value = value,
                     Parameter = parameter,
-                    Triggers = "I",
                     End = new FightMoment { Turn = endTurn, Round = endRound },
                 },
             },

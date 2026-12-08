@@ -19,7 +19,7 @@ public sealed class ObjectUseTests
     {
         Characteristic Of(int id, int value)
         {
-            return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Number5 = value } };
+            return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Base = value } };
         }
 
         return new CharacterStatsEvent { Stats = new CharacterStats { Characteristics = { Of(0, most), Of(11, vitality), Of(97, lacking) } } };

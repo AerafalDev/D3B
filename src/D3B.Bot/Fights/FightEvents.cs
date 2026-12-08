@@ -230,7 +230,6 @@ public static class FightEvents
             EffectUid = buff.EffectUid,
             Value = buff.Value,
             Parameter = buff.Parameter,
-            Triggers = buff.Triggers,
             EndRound = buff.End is { Round: >= 0 } end ? end.Round : FightBuff.Forever,
             EndTurn = buff.End?.Turn ?? 0,
         };

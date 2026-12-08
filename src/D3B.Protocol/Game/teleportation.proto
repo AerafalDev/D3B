@@ -21,10 +21,10 @@ message TeleportDestinationsEvent {
   option (d3b.readable.partial) = true;
 
   // The zaap used: a map's, or the haven bag's.
-  TeleporterType type = 2;
+  TeleporterType type = 1;
 
   // The zaaps the character knows, the one it stands at among them, and others of another type.
-  repeated TeleportDestination destinations = 4;
+  repeated TeleportDestination destinations = 3;
 }
 
 // A place the zaap leads to.
@@ -32,28 +32,25 @@ message TeleportDestination {
   option (d3b.readable.partial) = true;
 
   // A zaap for every zaap the character knows; another type for the others, which carry more.
-  TeleporterType type = 1;
+  TeleporterType type = 4;
 
   // What it costs, in kamas: unset for the zaap the character stands at, or, in a haven bag, the one of the map it was
   // entered from.
-  int32 cost = 2;
+  int32 cost = 5;
 
-  int64 map_id = 4;
-  int32 sub_area_id = 6;
+  int64 map_id = 1;
+  int32 sub_area_id = 3;
 }
 
 // Travels to a zaap, which the server answers with the new map, the kamas paid and the dialog over.
 message TeleportRequest {
-  int64 map_id = 1;
+  int64 map_id = 3;
 
   // How the character travels: the zaap whose destinations it was shown, or the map.
   TeleporterType source = 2;
 
   // No capture sets it.
-  int32 number_3 = 3;
-
-  // No capture sets it.
-  TeleporterType destination = 4;
+  TeleporterType destination = 1;
 }
 
 // What the character travels by. Six values in this build: 0 is a map's zaap, 3 the haven bag's, and 5 travelling from

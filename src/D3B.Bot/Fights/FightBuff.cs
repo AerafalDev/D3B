@@ -40,9 +40,6 @@ public sealed record FightBuff
     /// <summary>Gets a state's id, or a spell modifier's value.</summary>
     public int Parameter { get; init; }
 
-    /// <summary>Gets the effect's triggers, as the pack writes them: <c>I</c> at once.</summary>
-    public string Triggers { get; init; } = string.Empty;
-
     /// <summary>Gets the round the buff ends in, or <see cref="Forever"/>.</summary>
     public int EndRound { get; init; } = Forever;
 

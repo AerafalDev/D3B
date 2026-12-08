@@ -14,13 +14,13 @@ message HavenBagEnterRequest {
   // The haven bag's owner: the character itself.
   int64 owner_id = 1;
 
-  // No capture sets it.
-  int64 number_2 = 2;
+  // New in 3.8.2.5: the client's builder leaves it empty.
+  map<string, int32> map_2 = 2;
 }
 
 // What the map's information says of a haven bag.
 message HavenBagInformation {
   option (d3b.readable.partial) = true;
 
-  Character owner = 2;
+  Character owner = 3;
 }

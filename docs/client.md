@@ -838,8 +838,8 @@ builds were compared hash by hash, the C# pack's other tables by their counts. N
 
 Measured on 2026-12-08 (D606), the first step of the 3.8 migration: tools and data. The final client, `Environment=release`,
 built on 2026-12-08 at 14:51 UTC, against 3.7.14.18's pack, `data-16.pack`, table by table with a measuring tool never
-committed that prints a pack's counts. Nothing was captured on this build; the protocol's pins and the readable `.proto`
-files are the next step's, so the mapping was not made.
+committed that prints a pack's counts. Nothing was captured on this build; the protocol is the next step's,
+[below](#client-3825s-protocol).
 
 - **The installation.** Unity 6000.3.16f1, serialized format 22, Addressables 2.9.1 and IL2CPP metadata version 39, as
   3.7: Cpp2IL and AssetsTools read it unchanged. 23,969 bundles, 20.7 GiB, against 20,671: `Data` 212 bundles, 104.5 MiB
@@ -928,6 +928,42 @@ in the pack of 3.8.2.5; nothing was captured or fought on this build.
   the keyring 10207; the guild chest's interactive 388 and skill 184; the information messages 225 and 1665 (of type 0),
   266, 267, 268, 285, 356, 654, 655, 656 and 661 (of type 1), each with its 3.7 meaning. The guild chest's graphics
   70671 was not checked.
+
+### Client 3.8.2.5's protocol
+
+Measured on 2026-12-08 (D607), the 3.8 migration's second step, on the build's schema and its code alone: no capture of
+this build exists yet.
+
+- **The numbers.** Every game message is renamed and its fields renumbered: 3.7's readable numbers fit none of 3.8.2.5's
+  messages. The readable `.proto` files now carry 3.8.2.5's numbers. The connection phase keeps its own; its
+  character's breed is an int32 rather than an enum of 19. The envelope is a oneof of response 1, request 2 and event 3,
+  each with a number and an `Any`, the event's `Any` alone.
+- **Decoys.** 200 fields the client never reads, which `ca proto` marks `decoy`. Several messages also gained a second
+  field of the same type as the one the client reads, which it never touches: the stats event's two characteristics
+  (3 is read), the character selection's two characters (2), an actor's two fighters (2, in the oneof), the buff
+  event's two effects (3).
+- **Pins.** `Pins/3.8.2.5.json` pins 235 readable messages. With them, `mapping.cs -- --without-captures` pairs 277
+  messages and 31 enums, audits 550 fields and 190 values with no failure, and writes `mapping-29.binpb`. Without pins,
+  the structure pairs 91 messages and leaves 185.
+- **Shapes that changed.** `MapInformationRequest`'s map id is an int32. `FightJoinEvent`'s placement time is an int32.
+  `ObjectObtainedEvent`'s origin is an int32. A buff's triggers are a message (`FightTrigger`: a string, a list of
+  strings, a threshold and a list of int32). `HavenBagEnterRequest` gains a `map<string, int32>`, `ObjectSetPositionRequest`
+  a repeated int32, and `ExchangeKamasRequest`'s enum keeps 6 of its 9 values. `ExchangeType` loses value 16.
+  `ContextCreationRequest`, `DialogLeaveRequest`, `MapMovementConfirmRequest`, `ExchangeTransferAllToInventoryRequest`,
+  `PartyStopFollowingRequest` and three of the four automatic options' requests are empty. The attack's options and
+  the fight join's string are gone.
+- **Read in the code.** The bank, the guild's chest and a trade move an object by `kew`: its uid, then a quantity,
+  negative to take it out. The guild chest's move to a tab is another request, `kdl`: tab, uid, quantity. Following
+  the leader's toggle is `iml`, a single bool; `iok` follows one member. The interactive's error is `ixf`, which the
+  client answers with a popup, and its end is `ixc`.
+- **The characteristics.** The client sums a usable or detailed characteristic's six parts without subtracting the
+  part it names `used`. In 3.7, one part already carried the spending as a negative number, so the sum was what was
+  left. If 3.8's server no longer does that, the AP and MP D3B reckons left are wrong: a capture of a fight checks it.
+- **Guessed, to check on captures:** which int32 of `UsableCharacteristic` and `DetailedCharacteristic` is which part
+  (D3B only sums them); `LifeRegenEndEvent`'s life and maximum; `PlacementCells`' two lists;
+  `FightIsTurnReadyEvent`'s fighter; `FightTackle`'s two lists; `SequenceStartEvent`'s author; `PlayerSearch`'s other
+  case; and `InteractiveUseEndedEvent`'s fields, which the client never reads. Settled by structure alone: the fight's
+  attacker and defender, the turn's duration and round, a challenge's bonus, and who an invitation is to.
 
 ## Connection
 

@@ -127,7 +127,7 @@ public sealed class HarvestActivityRegrowthTests
         await TestWalks.WalkedAsync(play, connection, 1);
         Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.MapId }, await TestWalks.SentAsync(play, connection, 2));
         connection.Server(new MapCurrentEvent { MapId = TestPlay.MapId });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         connection.Server(MiddleMapHarvested(265));
 
         Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, 3));

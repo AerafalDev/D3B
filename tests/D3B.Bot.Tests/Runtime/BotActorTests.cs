@@ -10,7 +10,7 @@ public sealed class BotActorTests : IAsyncDisposable
     private static readonly Dictionary<string, IMessage> _byItself = new()
     {
         ["confirmation"] = new MapMovementConfirmRequest(),
-        ["map information"] = new MapInformationRequest { MapId = TestPlay.MapId },
+        ["map information"] = new MapInformationRequest { MapId = (int)TestPlay.MapId },
         ["leaving a dialog"] = new DialogLeaveRequest(),
     };
 

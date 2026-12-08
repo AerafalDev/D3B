@@ -77,7 +77,7 @@ internal static class TestGroup
     public static void Arrive(TestConnection connection, long characterId, long mapId, int cell)
     {
         connection.Server(new MapCurrentEvent { MapId = mapId });
-        connection.Client(new MapInformationRequest { MapId = mapId });
+        connection.Client(new MapInformationRequest { MapId = (int)mapId });
         connection.Server(TestPlay.Information(cell, mapId, characterId));
     }
 
