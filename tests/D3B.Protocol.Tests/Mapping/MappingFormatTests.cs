@@ -47,6 +47,7 @@ public sealed class MappingFormatTests
         (28, "91eb69e8d83da93d94f096b821f4e301d7563587173231dafae241413fc9e3b6"),
         (29, "eeaed364a1a942d2f3938d1b88f82f24c7fa4d16569286e42d8e36b19de52e84"),
         (30, "c93ba7ca313368e9a3b8e1999408e23d2dbd19c4ccfdb8e7c2ce2a58871e9b11"),
+        (31, "da1dc7e328ced3caa13bb7a9c8826c28b3bf796597841bac6ebb77811a0ba177"),
     ];
 
     private static string Contract()

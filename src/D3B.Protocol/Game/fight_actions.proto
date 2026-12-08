@@ -21,7 +21,10 @@ message GameActionFightCastRequest {
 // actions, then its end. Sequences nest.
 message SequenceStartEvent {
   SequenceType type = 1;
-  int64 author_id = 2;
+
+  // Measured on 3.8.2.5 (D613): on field 4 in each of report D3B-2VMS-TY's 1,816 starts, the character's on its 455; field 2
+  // never comes.
+  int64 author_id = 4;
 }
 
 // A sequence ends. Measured, the client acknowledged 120 of the 124 sequences of the character's that nest in none, and no
@@ -200,7 +203,8 @@ message FightThrow {
 
 // A walker was tackled: the server names the enemies beside it, then each AP and MP it lost.
 message FightTackle {
-  repeated int64 tackler_ids = 1;
+  // Measured on 3.8.2.5: its 10 tackles in report D3B-2VMS-TY carried this list on field 2, none on field 1 (D613).
+  repeated int64 tackler_ids = 2;
 }
 
 // AP or MP a fighter dodged as an effect would have taken them, as the action's id says.

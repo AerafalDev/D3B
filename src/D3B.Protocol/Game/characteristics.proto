@@ -77,8 +77,10 @@ message DetailedCharacteristic {
 message LifeRegenEndEvent {
   option (d3b.readable.partial) = true;
 
-  int32 max_life = 2;
-  int32 life = 3;
+  // Measured on 3.8.2.5 (D613): the most on field 4, never below the life on field 2, in report D3B-2VMS-TY's 15; field 3
+  // never comes.
+  int32 max_life = 4;
+  int32 life = 2;
 
   // The points regenerated since the regeneration started, counted beyond the most: a point each interval
   // LifeRegenStartEvent gave.
