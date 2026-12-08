@@ -407,7 +407,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
   D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
-  it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
+  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D607), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
   empty. A character whose profile fights as a mule (`BotActivity.FightsAsMule`, D579: a flag `Mule` in the follow's, the
@@ -791,7 +791,8 @@ Built at step 2 (D24 to D33):
     format 17 (D606), the spells' variants of two spells, and the Rogue's bombs and walls (`SpellCatalog`, in
     `D3B.Data.Spells`); the states (`SpellStateCatalog`); the effects, by the id spells name and
     the server announces (`EffectCatalog`); the monsters, their grades, spells by grade, characteristic ratios and races
-    (`MonsterCatalog`); the breeds, their spells, roles and costs (`BreedCatalog`); the characteristics and the Lua
+    (`MonsterCatalog`); the breeds, their spells, roles and costs, and the lineages of 3.8, the spells' levels each gives by
+    its level (`BreedCatalog`, D607); the characteristics and the Lua
     formulas scaling a monster's, kept and not run (`CharacteristicCatalog`). Their flags have the bits the client's code
     gives them, in D3B's own enums (D183). A cast names its level by id, a monster fighter its monster and grade (D184);
   - the NPCs, with the text naming each, and the questions they ask and the replies they offer with the text each reads, from format 11
@@ -1387,7 +1388,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     caster's range. `LineOfSight`: the cells between two cells, a corner touching only, none blocking by its data or a
     fighter, the same both ways.
   - `SpellZones`: the cells each of the 26 shapes covers, centred on the cell cast on and directed from the caster, a fork
-    a row past its size (D473). `TargetMask`: an effect's mask parsed once, answering on three values whether it selects a fighter; `C` names the
+    a row past its size (D473); a relative zone, new in 3.8, its pairs of coordinates from the cell cast on, turned by
+    quarters from its forced direction towards the cast's, as the client's code does (D607), never kept by `ZoneCells` and
+    aimed by `FightTactics` at the cells a fighter's cell less each pair lands on. `TargetMask`: an effect's mask parsed once, answering on three values whether it selects a fighter; `C` names the
     caster wherever it stands, `c` in the zone only (D226); `R` asks a cast through a portal and `r` a cast through none,
     which every cast tells (D468); `K` names the fighter the caster carries, or throws as the throw's own effects land (D474); `CasterAllows` reads the conditions on the caster alone, which an effect on a free cell, such as a summon, asks (D489).
   - `CastRules`, built once per pack: whether a fighter may cast a level on a cell, the refusal named (`CastRefusal`)
