@@ -756,7 +756,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 16 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600):
+- A pack of format 17 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -780,8 +780,9 @@ Built at step 2 (D24 to D33):
     1,250 tiles, a JPEG of at most 1,024 pixels square, an entry of its own that `WorldMapTiles` reads alone, so that a
     view loads only the tiles it shows; where a map stands on an image is `WorldMap.PixelOf` (client.md);
   - what fights need, each read once by `GameTables`: the spells, their levels with every field and their effects, each
-    with its zone, target mask and triggers as the client writes them, the spells' variants, and the Rogue's bombs and
-    walls (`SpellCatalog`, in `D3B.Data.Spells`); the states (`SpellStateCatalog`); the effects, by the id spells name and
+    with its zone, target mask and triggers as the client writes them, a zone's count of listed cells on two bytes from
+    format 17 (D606), the spells' variants of two spells, and the Rogue's bombs and walls (`SpellCatalog`, in
+    `D3B.Data.Spells`); the states (`SpellStateCatalog`); the effects, by the id spells name and
     the server announces (`EffectCatalog`); the monsters, their grades, spells by grade, characteristic ratios and races
     (`MonsterCatalog`); the breeds, their spells, roles and costs (`BreedCatalog`); the characteristics and the Lua
     formulas scaling a monster's, kept and not run (`CharacteristicCatalog`). Their flags have the bits the client's code

@@ -834,6 +834,58 @@ builds were compared hash by hash, the C# pack's other tables by their counts. N
   three of them paired by their fields or scores where the captures anchored them (`GameMessage`, `GameRequest`,
   `GameEvent`).
 
+## Client 3.8.2.5
+
+Measured on 2026-12-08 (D606), the first step of the 3.8 migration: tools and data. The final client, `Environment=release`,
+built on 2026-12-08 at 14:51 UTC, against 3.7.14.18's pack, `data-16.pack`, table by table with a measuring tool never
+committed that prints a pack's counts. Nothing was captured on this build; the protocol's pins and the readable `.proto`
+files are the next step's, so the mapping was not made.
+
+- **The installation.** Unity 6000.3.16f1, serialized format 22, Addressables 2.9.1 and IL2CPP metadata version 39, as
+  3.7: Cpp2IL and AssetsTools read it unchanged. 23,969 bundles, 20.7 GiB, against 20,671: `Data` 212 bundles, 104.5 MiB
+  decompressed; `Map/Data` 564 against 596. The texts: 346,485 numbered, identifiers 1 to 1,235,206, and 7,585 keyed,
+  354,070 distinct; 24.3 MiB in French.
+- **The schema**, 172,773 bytes against 170,287, SHA-256 `8b9c2f99…`: 37 connection messages (10 nested) and 8 enums,
+  against 37 and 9; 2,212 game messages (602 nested), 431 enums and 6,384 fields, against 2,175 (580), 423 and 6,302.
+  Cpp2IL lifts only the first 260 bytes of message `kxt`'s static constructor, though no method it knows starts there,
+  and so misses the codecs of its `map<bool, string>`; `schema.cs` takes a map's key or value of a type protobuf writes
+  one way only, `bool` or `string` here, without its codec, and only `kxt`'s map needs it.
+- **A new zone shape**, `Relative`, `c` (99), which the client's `SpellZoneShape` names and no shape behavior class
+  implements. Its zones list up to 494 entries, signed numbers from -24 to 12, no cell of the map: perhaps offsets,
+  their meaning not read. A zone's count of listed cells takes two bytes from pack format 17; zones list 58,075 entries
+  against 19,822. `SpellZones` gives a `Relative` zone no cell until its geometry is read, the 3.8 migration's gameplay
+  step.
+- **A variant of six spells**, 743, of no breed (19), where every other variant pairs two spells: left out of the pack,
+  which holds pairs, and named in the extraction's summary. The breeds' variants are 22 each for breeds 1 to 18, 20 and
+  the new 21; 14 of no breed.
+- **The pack**, format 17: 118,163,316 bytes, extracted in 42 s. The rest, table by table:
+
+| Table | 3.7.14.18 | 3.8.2.5 | Note |
+| --- | ---: | ---: | --- |
+| Maps | 17,623 | 15,688 | 1,965 gone, 30 new; none of the gone was a vertex of the graph, 3 had a position |
+| Interactive elements, graphics | 46,490, 3,512 | 45,463, 3,528 | |
+| World graph | 11,373 vertices, 31,001 edges, 31,422 transitions, 628 criteria | 11,498, 31,295, 31,741, 660 | 124 maps more on the graph, none gone |
+| Positions, sub-areas, areas, zaaps | 15,470, 569, 70, 63 | 15,688, 590, 70, 63 | 221 positions new, 3 gone; every map has one |
+| Items, types | 21,622, 236 | 21,877, 238 | |
+| Weapons, their effects | 769, 6,637 | 782, 6,758 | |
+| Effects | 884 | 898 | |
+| Jobs, skills, characteristics | 23, 373, 123 | the same | |
+| Interactives | 457 | 471 | |
+| Spells, levels, effects | 17,006, 34,249, 126,308 | 17,699, 35,502, 131,858 | |
+| Preview zones, spell variants | 468, 431 | 575, 453 | |
+| Spell states | 6,378 | 6,574 | |
+| Monsters, grades, races | 5,135, 26,851, 266 | 5,205, 27,096, 274 | |
+| Breeds, their spells, heads | 19, 418, 38 | 20, 440, 40 | the 20th class |
+| NPCs, replies, questions | 6,487, 64,170, 47,540 | 6,539, 64,906, 48,089 | |
+| Hints | 835 | 843 | |
+| Challenges | 842 | 864 | |
+| Dungeons, rooms, bosses | 187, 763, 141 | 207, 802, 161 | keepers' key and keyring replies the same, 182 and 126 |
+| Icons: items, spells, monsters | 11,764, 862, 1,099 | 11,901, 906, 1,129 | |
+| Worlds, zooms, tiles | 40, 161, 1,250 | 42, 169, 1,296 | |
+
+- **Not compared:** the cells and elements of the maps both builds hold, the content of the tables beyond their counts,
+  and the table `BreedLineages`, which the extraction does not read.
+
 ## Connection
 
 How the client connects, which D34 and then D35 build on. Measured on 2026-10-27 from the installation, the client's
