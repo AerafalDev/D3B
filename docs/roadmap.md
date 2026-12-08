@@ -488,7 +488,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
   or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
   extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
   seen in game.
-- **The harvest attacks on its way** (D603), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
+- **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;
   the harvest goes on from that map with its tour as it was. Left: seen in game.

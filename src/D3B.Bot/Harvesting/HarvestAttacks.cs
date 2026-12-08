@@ -10,7 +10,7 @@ using D3B.Engine.Tactics;
 
 namespace D3B.Bot.Harvesting;
 
-/// <summary>The groups of monsters a harvest attacks on the maps it stands on anyway, those its settings name (D603).</summary>
+/// <summary>The groups of monsters a harvest attacks on the maps it stands on anyway, those its settings name (D604).</summary>
 /// <remarks>
 /// <para>
 /// The owner's ask: a harvest that captures the archmonsters it happens to pass, its path unchanged. A group is attacked when it
@@ -34,6 +34,12 @@ internal sealed class HarvestAttacks
     private readonly HashSet<long> _lostOn = [];
     private long? _visit;
 
+    /// <summary>Gets whether the harvest attacks any group: a list of monsters given, the AI playing the fights.</summary>
+    public bool IsOn => _settings.AiFights && _settings.AttackMonsters.Count > 0;
+
+    /// <summary>Gets whether the step that ended sent an attack: the fight that cut it is the harvest's own.</summary>
+    public bool Attacking { get; private set; }
+
     /// <summary>Initializes a new instance of the <see cref="HarvestAttacks"/> class.</summary>
     /// <param name="settings">The harvest's settings.</param>
     /// <param name="tables">The installed build's tables: the monsters, their spells, the character's.</param>
@@ -45,12 +51,6 @@ internal sealed class HarvestAttacks
         // Built at the first group judged only: a harvest that attacks nothing never pays for it.
         _tactics = new Lazy<FightTactics>(() => new FightTactics(tables), LazyThreadSafetyMode.ExecutionAndPublication);
     }
-
-    /// <summary>Gets whether the harvest attacks any group: a list of monsters given, the AI playing the fights.</summary>
-    public bool IsOn => _settings.AiFights && _settings.AttackMonsters.Count > 0;
-
-    /// <summary>Gets whether the step that ended sent an attack: the fight that cut it is the harvest's own.</summary>
-    public bool Attacking { get; private set; }
 
     /// <summary>Tells whether the settings let the harvest attack a group.</summary>
     /// <param name="settings">The harvest's settings.</param>
@@ -134,8 +134,13 @@ internal sealed class HarvestAttacks
         BotLog.GroupAttackedOnTheWay(context.Log, context.State.Key.CharacterId, context.State.MapId ?? 0, group.ActorId, group.Monsters.Length);
         Attacking = true;
 
+        // A fight that begins on the walk onto the group is the attack's; with none, an aggression before the next step's begin
+        // (on the way to the bank, say) is no attack of the harvest's, and is answered as an aggression (D582).
         if (!await MapFight.AttackAsync(context, group, cancellationToken).ConfigureAwait(false))
+        {
+            Attacking = false;
             _left.Add(group.ActorId);
+        }
     }
 
     private bool Winnable(BotContext context, CharacterState state, long mapId, MapMonsterGroup group)

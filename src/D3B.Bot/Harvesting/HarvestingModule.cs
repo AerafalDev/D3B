@@ -144,7 +144,7 @@ public sealed class HarvestingModule : IModule
             .VisibleWhen(s => s.AiFights);
         settings.Flag(s => s.Mule, HarvestTexts.Text("Mule")).Help(HarvestTexts.Text("MuleHelp")).VisibleWhen(s => s.AiFights);
 
-        // The groups attacked on the way (D603): the AI's fights alone, so shown only while it plays them.
+        // The groups attacked on the way (D604): the AI's fights alone, so shown only while it plays them.
         settings.Monsters(s => s.AttackMonsters, HarvestTexts.Text("AttackMonsters"))
             .Help(HarvestTexts.Text("AttackMonstersHelp"))
             .Advanced()

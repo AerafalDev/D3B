@@ -1,9 +1,7 @@
-using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Tests.Activities;
 using D3B.Bot.Characters;
-using D3B.Bot.Fights;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Interactives;
 using D3B.Bot.Journal;
@@ -81,6 +79,31 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
         return activity.Report;
     }
 
+    // The fight the attack began, played, then the character back on the map, the group gone when it was won.
+    private static void Fought(TestConnection connection, FightOutcome outcome)
+    {
+        connection.Server(new ContextDestroyEvent());
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        connection.Server(Ended(outcome));
+
+        if (outcome is FightOutcome.Won)
+            connection.Server(new MapActorRemovedEvent { ActorId = GroupId });
+
+        connection.Server(new ContextDestroyEvent());
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay });
+    }
+
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow + Polling.Deadline;
+
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The condition never held.");
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+    }
+
     private HarvestActivity Activity(HarvestSettings settings, IPlaceZones? zones = null)
     {
         return new HarvestActivity(settings, _play.World, _play.Tables, _play.Maps, new HarvestSightings(), new GraphicSkills(), _play.Places, new Regrowths(), _play.Time, zones: zones);
@@ -97,20 +120,6 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
         return (connection, bot);
     }
 
-    // The fight the attack began, played, then the character back on the map, the group gone when it was won.
-    private static void Fought(TestConnection connection, FightOutcome outcome)
-    {
-        connection.Server(new ContextDestroyEvent());
-        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
-        connection.Server(Ended(outcome));
-
-        if (outcome is FightOutcome.Won)
-            connection.Server(new MapActorRemovedEvent { ActorId = GroupId });
-
-        connection.Server(new ContextDestroyEvent());
-        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay });
-    }
-
     [Fact]
     public void AGroupIsAttackedWhenItHoldsAMonsterNamedWithinItsSizeAndNoneWhenNoneIsNamed()
     {
@@ -123,7 +132,7 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
         Assert.False(HarvestAttacks.Allows(settings, Group(GroupCell, (Larva, 10), (Larva, 10), (Larva, 10), (Archmonster, 12))));
         Assert.False(HarvestAttacks.Allows(settings, Group(null, (Larva, 10), (Archmonster, 12))));
 
-        // Unlike a route's fight, for which no monster named lets every group through (D384), a harvest then attacks none (D603).
+        // Unlike a route's fight, for which no monster named lets every group through (D384), a harvest then attacks none (D604).
         Assert.False(HarvestAttacks.Allows(new HarvestSettings(), Group(GroupCell, (Larva, 10), (Archmonster, 12))));
     }
 
@@ -242,7 +251,7 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
     [Fact]
     public async Task OnceItsAttackIsWonTheHarvestGoesOnWhereItWasWhateverItAnswersOtherFights()
     {
-        // The profile pauses after a fight that cuts a harvest; its own attack is no such cut (D603).
+        // The profile pauses after a fight that cuts a harvest; its own attack is no such cut (D604).
         var (connection, bot) = await BesideAGroupAsync((Larva, 10), (Archmonster, 12));
         var activity = Activity(Attacking([Archmonster], HarvestAfterFight.Pause));
         var run = bot.StartActivity(activity);
@@ -280,7 +289,7 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
     [Fact]
     public async Task AnAttackLostLeavesTheMapInTheTourAndItsGroupsAlone()
     {
-        // A map an aggression beat the character on leaves the tours (D582); one its own attack lost on stays, its groups left (D603).
+        // A map an aggression beat the character on leaves the tours (D582); one its own attack lost on stays, its groups left (D604).
         var (connection, bot) = await BesideAGroupAsync((Larva, 10), (Archmonster, 12));
         var run = bot.StartActivity(Activity(Attacking([Archmonster])));
 
@@ -351,23 +360,67 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    public void TheEmptySoulStonesStayOutOfTheBankWhileTheHarvestCapturesSouls(bool captures, bool kept)
+    [InlineData(true, true, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    public void TheEmptySoulStonesStayOutOfTheBankWhileTheHarvestCapturesSouls(bool captures, bool attacks, bool kept)
     {
-        var activity = Activity(new HarvestSettings { Deposit = HarvestDeposit.AllButWorn, KeepEquipment = false, CaptureSouls = captures });
+        // A capture the editor hides, no monster named, keeps no stone either.
+        var activity = Activity(new HarvestSettings { Deposit = HarvestDeposit.AllButWorn, KeepEquipment = false, CaptureSouls = captures, AttackMonsters = attacks ? [Archmonster] : [] });
         var stone = new InventoryItem(61, 9_686, 4, InventoryItem.NotWorn);
 
-        Assert.Equal(captures, activity.CapturesSouls);
+        Assert.Equal(kept, activity.CapturesSouls);
         Assert.Equal(kept, activity.Keeps(stone));
         Assert.Equal(!kept, activity.Deposits(stone));
     }
 
     [Fact]
-    public void AnAttackLostIsAnsweredAsTheProfileSaysOfALostFight()
+    public async Task AnAttackLostIsAnsweredAsTheProfileSaysOfALostFightNotOfAFightThatCutTheHarvest()
     {
-        var activity = Activity(new HarvestSettings { AttackMonsters = [Archmonster], AfterLostFight = HarvestAfterFight.Pause });
+        var (connection, bot) = await BesideAGroupAsync((Larva, 10), (Archmonster, 12));
+        var settings = Attacking([Archmonster]);
 
-        Assert.Equal(InterruptionResponse.Pause, activity.OnFightOver(new FightEnd(FightOutcome.Lost, 0, 0, ImmutableSortedDictionary<int, int>.Empty), InterruptionResponse.Resume));
+        settings.AfterLostFight = HarvestAfterFight.Pause;
+
+        var run = bot.StartActivity(Activity(settings));
+
+        Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 1));
+        Assert.IsType<AttackMonsterRequest>(await TestWalks.SentAsync(_play, connection, 2));
+
+        Fought(connection, FightOutcome.Lost);
+        await WaitForAsync(() => bot.IsPaused);
+
+        Assert.Equal(InterruptionResponse.Resume, bot.Journal.All().OfType<ActivityInterruptedEntry>().Single().Response);
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Fact]
+    public async Task AnAggressionAfterAnAttackTheServerAnsweredNothingIsNoAttackOfTheHarvests()
+    {
+        var (connection, bot) = await BesideAGroupAsync((Larva, 10), (Archmonster, 12));
+        var run = bot.StartActivity(Activity(Attacking([Archmonster], HarvestAfterFight.Pause)));
+
+        await TestWalks.WalkedAsync(_play, connection, 1);
+        Assert.IsType<AttackMonsterRequest>(await TestWalks.SentAsync(_play, connection, 2));
+
+        // Full while the attack waits for an answer: the run goes to the bank before any step begins again.
+        connection.Server(new InventoryWeightEvent { Weight = 99, MaxWeight = 100 });
+        await TestWalks.SentAsync(_play, connection, 3);
+
+        connection.Server(new ContextDestroyEvent());
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        await WaitForAsync(() => bot.Journal.All().OfType<ActivityInterruptedEntry>().Any());
+
+        var interrupted = bot.Journal.All().OfType<ActivityInterruptedEntry>().Single();
+
+        Assert.Equal(InterruptionResponse.Pause, interrupted.Response);
+        Assert.NotEqual("a group the harvest attacked on its way", interrupted.Note is { } note ? Say(note) : null);
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
     }
 }

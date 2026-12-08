@@ -1,11 +1,11 @@
-# The harvest attacks the groups it is asked to on its way (D603)
+# The harvest attacks the groups it is asked to on its way (D604)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The harvest on the way it
 extends is [D439](d439-harvest-on-the-way.md), the fights the harvest meets [D144](d126-d175-step-6.md) and
 [D481](d481-harvest-losses-go-on.md), the maps lost to a group [D582](d575-d579-owner-report-26-november.md), the route's fight
 [D384](d369-d389-step-7.md) and the soul stones [D565](d565-capture-gear.md).
 
-## D603: A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was
+## D604: A harvest may attack, on the maps it stands on anyway, the groups holding a monster its profile names, then go on where its tour was
 
 *2026-12-03, outside the roadmap's steps, asked by the owner for the behavior « Balanced jobs », in a session started by the lead's.
 Extends D439 and D565; refines D144 and D582 for the harvest's own attacks.*
@@ -33,7 +33,7 @@ Extends D439 and D565; refines D144 and D582 for the harvest's own attacks.*
   going round (`HarvestTour.Attacked`, D488). The AI plays it as every fight of the harvest. Won, the harvest goes on whatever
   `AfterFight` says, since its own attack cuts none of its steps, as the hunt's fights; lost, `AfterLostFight` answers it and the
   life is regained first (D481), but the map stays in the tours, a group chosen saying nothing of the map's own (D582 is for
-  aggressions), and its groups are attacked on no more until the activity restarts.
+  aggressions), and its groups are attacked on no more for the run, a restart after a failure (D519) included.
 - **Resumed where it was.** The fight leaves the character on the map it began from: the next step goes on with the same tour, the
   same zone of the rotation and the same map, which is harvested then gone through or crossed as before. Nothing is drawn or
   ordered again.

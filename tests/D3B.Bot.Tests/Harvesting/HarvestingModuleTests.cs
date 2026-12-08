@@ -83,7 +83,7 @@ public sealed class HarvestingModuleTests
         var reading = settings.Read("""{"Resources":[312],"SubAreas":[7],"AttackMonsters":[2852,2853],"AttackLeastMonsters":2,"AttackMostMonsters":5,"AttackOnlyWinnable":false,"CaptureSouls":true}""");
         var attacking = Assert.IsType<HarvestSettings>(reading.Settings);
 
-        // Stored before D603, the harvest attacks no group and captures nothing.
+        // Stored before D604, the harvest attacks no group and captures nothing.
         Assert.Empty(before.AttackMonsters);
         Assert.Equal((1, 8, true, false), (before.AttackLeastMonsters, before.AttackMostMonsters, before.AttackOnlyWinnable, before.CaptureSouls));
         Assert.Empty(reading.Reset);

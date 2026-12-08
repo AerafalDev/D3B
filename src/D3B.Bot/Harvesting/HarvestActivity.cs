@@ -48,7 +48,7 @@ namespace D3B.Bot.Harvesting;
 /// <para>
 /// When the profile names monsters to attack, a group holding one on a map the step stands on is attacked before anything is
 /// harvested there, and a journey of the tours stops on a map it crosses that holds one, as for a resource; the AI plays the fight,
-/// then the step goes on where the tour was (<see cref="HarvestAttacks"/>, D603).
+/// then the step goes on where the tour was (<see cref="HarvestAttacks"/>, D604).
 /// </para>
 /// </remarks>
 public sealed class HarvestActivity : BotActivity
@@ -162,8 +162,8 @@ public sealed class HarvestActivity : BotActivity
     public override bool FightsAsMule => _settings.Mule;
 
     /// <inheritdoc/>
-    /// <remarks>In the fights the harvest's AI plays, its own attacks' among them (D603).</remarks>
-    public override bool CapturesSouls => _settings.CaptureSouls;
+    /// <remarks>In the fights the harvest's AI plays, its own attacks' among them (D604).</remarks>
+    public override bool CapturesSouls => _settings.CaptureSouls && _attacks.IsOn;
 
     /// <summary>Initializes a new instance of the <see cref="HarvestActivity"/> class.</summary>
     /// <param name="settings">What to harvest, where, and when to bank.</param>
@@ -289,7 +289,7 @@ public sealed class HarvestActivity : BotActivity
             return true;
 
         // A group the profile names, on the map the character stands on anyway, before anything is harvested there: the fight cuts
-        // the step, and the next one goes on from this map, the tour as it was (D603).
+        // the step, and the next one goes on from this map, the tour as it was (D604).
         if (!_shut.IsLost(mapId) && _attacks.GroupTo(context, state) is { } group)
         {
             Publish(state, GameText.Counted(HarvestTexts.Text("DoingAttackOne"), HarvestTexts.Text("DoingAttackMany"), group.Monsters.Length));
@@ -399,14 +399,14 @@ public sealed class HarvestActivity : BotActivity
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The equipment it does not wear, when the profile keeps it (D592), and the empty soul stones, when it captures souls (D603):
+    /// The equipment it does not wear, when the profile keeps it (D592), and the empty soul stones, when it captures souls (D604):
     /// neither the bank nor the guild's chest gets them.
     /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId)) || (_settings.CaptureSouls && SoulCapture.Stones.ContainsKey(stack.ItemId));
+        return (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId)) || (CapturesSouls && SoulCapture.Stones.ContainsKey(stack.ItemId));
     }
 
     /// <inheritdoc/>
@@ -456,7 +456,7 @@ public sealed class HarvestActivity : BotActivity
         if (reason is Interruption.Fight)
         {
             // Measured: a protector attacks as the character's own harvest ends, the objects' events between (D144); the fight
-            // may be answered once over, when it began between two steps (D266). A step that sent an attack began its own (D603).
+            // may be answered once over, when it began between two steps (D266). A step that sent an attack began its own (D604).
             var kind = attacked ? FightKind.Attack
                 : _context is { UseEndedAt: { } ended, FightBeganAt: { } began } && began >= ended && began - ended <= _protectorDelay ? FightKind.Protector
                 : FightKind.Aggression;
@@ -486,7 +486,7 @@ public sealed class HarvestActivity : BotActivity
         if (key is not null)
             _reporter.Interrupted(Zone, GameText.Of(HarvestTexts.Text(key)));
 
-        // The harvest's own attack is no cut of its step: it goes on once the fight is won, as the hunt does (D603).
+        // The harvest's own attack is no cut of its step: it goes on once the fight is won, as the hunt does (D604).
         if (reason is not Interruption.Fight || _fight is FightKind.Attack)
             return InterruptionResponse.Resume;
 
@@ -519,7 +519,7 @@ public sealed class HarvestActivity : BotActivity
         if (_fight is FightKind.Aggression && ending.FromMapId is { } lostOn)
             _shut.Lost(lostOn, HarvestShutMaps.LevelAsked(ending.HighestMonsterLevel, _context?.State.Level));
 
-        // A group the harvest chose to attack says nothing of the map's own: the map stays in the tours, its groups left alone (D603).
+        // A group the harvest chose to attack says nothing of the map's own: the map stays in the tours, its groups left alone (D604).
         if (_fight is FightKind.Attack && (ending.FromMapId ?? _context?.State.MapId) is { } attackedOn)
             _attacks.Lost(attackedOn);
 
@@ -945,7 +945,7 @@ public sealed class HarvestActivity : BotActivity
         // information, with a list of its own, so that nothing is left skipped for the map the character stands on.
         bool Harvestable(CharacterState crossed)
         {
-            // A group the profile names stops it too, on the map it crosses anyway; the attack is the next step's (D603).
+            // A group the profile names stops it too, on the map it crosses anyway; the attack is the next step's (D604).
             if (crossed.MapId is { } attackedOn && !_shut.IsLost(attackedOn) && _attacks.GroupTo(context, crossed) is not null)
                 return true;
 

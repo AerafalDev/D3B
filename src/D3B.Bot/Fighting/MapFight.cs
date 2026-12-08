@@ -95,7 +95,7 @@ public static class MapFight
     /// <param name="group">The group of the map the character stands on.</param>
     /// <param name="cancellationToken">The step's token: a fight that begins cuts it.</param>
     /// <returns>Whether a fight began; false when the group left the map, could not be reached, or the server answered nothing.</returns>
-    /// <remarks>A harvest attacks so the groups it is asked to on its way (D603).</remarks>
+    /// <remarks>A harvest attacks so the groups it is asked to on its way (D604).</remarks>
     public static async Task<bool> AttackAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
