@@ -29,3 +29,23 @@ on D187, D199, D473, D523, D606.*
   answering the Source keepers' « Entrer dans… » replies now, a mode told from the other by their texts alone and no door
   ever captured; setting the zaaps' cost to nothing on the patch notes' word, which only the server's list shows; aiming a
   relative zone by its farthest pair as a radius, which reaches every cell around and none of the far ones exactly.
+
+## D609: Client 3.8.2.5 is released with its guessed pairs and unseen requests left to correct when they fail
+
+*2026-12-08, roadmap session 3k (d), the owner's choice ("on corrigera si nécessaire") against the lead's recommendation
+to check them first. Builds on D24, D428, D606, D607, D608.*
+
+- **Measured** (the owner's live captures of 3.8.2.5, every bot idle, after D607). The mapping with their anchors pairs
+  every message with 0 conflicts and leaves 0 frames unread; `mapping-29.binpb` is that mapping, 277 messages, 550
+  fields, 31 enums and 190 values audited against the schema. The protocol did not change in D608.
+- **Not measured.** Nine field pairings stay guesses (client.md, "Client 3.8.2.5's protocol"), and so does the sum of a
+  characteristic's parts as the AP and MP left. The guild chest's move (`kew`), following the leader (`iml`) and kicking
+  a party member were never seen in a real frame. An idle capture shows none of them; a fight, a guild chest and a party
+  would.
+- **Made.** `ClientVersion` is 3.8.2.5, so the app's next build embeds its pack, schema and mapping (`embed.cs`, checked
+  from the local files); the bug report's placeholder follows. `capture.cs` reads the game envelope by the readable
+  protocol's numbers. `release.cs --publish`, after its dry run, creates the release `client-3.8.2.5` with `data-17.pack`,
+  `schema-1.binpb`, `mapping-29.binpb` and their `.sha256`.
+- **Rejected:** capturing a fight, a guild chest and a party before the release, which the lead recommended and the owner
+  declined, a wrong pair to be corrected like any bug once a bot meets it; holding the release until the
+  Source's keepers are answered (D608), which no other bot behaviour waits on.

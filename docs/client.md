@@ -964,6 +964,10 @@ this build exists yet.
   `FightIsTurnReadyEvent`'s fighter; `FightTackle`'s two lists; `SequenceStartEvent`'s author; `PlayerSearch`'s other
   case; and `InteractiveUseEndedEvent`'s fields, which the client never reads. Settled by structure alone: the fight's
   attacker and defender, the turn's duration and round, a challenge's bonus, and who an invitation is to.
+- **The owner's captures** (D609), every bot idle: the mapping with their anchors has 0 conflicts and leaves 0 frames
+  unread; it is `mapping-29.binpb` of the release `client-3.8.2.5`. An idle capture checks none of the guesses above,
+  nor the AP and MP sum; `kew` for the guild chest, `iml` and a party's kick were never seen in a frame. The owner
+  released without them: they are corrected when a bot meets them.
 
 ## Connection
 
