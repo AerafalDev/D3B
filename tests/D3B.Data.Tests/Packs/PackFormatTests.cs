@@ -65,8 +65,9 @@ public sealed class PackFormatTests
         // lineages, before any pack of the format was published (D608).
         (17, "2bfd6f216a861176797b3b09f2680d9e8b39e0de357f8fdcd59abed422cf1b21"),
 
-        // A new entry, monsters/drops, of a new type: the drops (D616).
-        (18, "df62a9c7b14c0cc6a67449fb7e53d7fbe180f4efc0db5dc9d4bc80d0bc0858bd"),
+        // A new entry, monsters/drops, of a new type: the drops, their chances as many as the client lists grades for, before any
+        // pack of the format was published (D616).
+        (18, "a9c4a8b379d70d0aa6f1479b14adaadafe25e171c7c9a2825685f692340ab0ee"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -100,6 +101,7 @@ public sealed class PackFormatTests
     private static readonly int[] _keyringReplies = [276];
     private static readonly int[] _confirmations = [277];
     private static readonly int[] _exitReplies = [278];
+    private static readonly float[] _dropChances = [281.5f, 282.5f];
     private static readonly string[] _dropCriteria = ["", "c286"];
 
     [Fact]
@@ -271,7 +273,7 @@ public sealed class PackFormatTests
         Append(hash, new HintCatalog(new Hint[] { new(241, 242, 243, 244, 245, 246, -247, -248, 249) }, new HintCategory[] { new(250, 251) }, new IconTable(2, _hintIcons, Pixels(252, 2))));
         Append(hash, new ChallengeCatalog(new Challenge[] { new(253, 254, 255, 256, 257, 258, 0, 1) }, _incompatibles, _completions, _activations));
         Append(hash, new DungeonCatalog(new Dungeon[] { new(264, 265, 266, 267, 268, 269, true, 0, 1, 0, 1, 0, 1, 0, 1) }, _dungeonRooms, new DungeonObject[] { new(270, 272) }, _dungeonBosses, _dungeonSubAreas, _keyReplies, _keyringReplies, _confirmations, _exitReplies));
-        Append(hash, new DropCatalog(new MonsterDrop[] { new() { MonsterId = 279, ItemId = 280, Grade1 = 281.5f, Grade2 = 282.5f, Grade3 = 283.5f, Grade4 = 284.5f, Grade5 = 285.5f, Criterion = 1 } }, _dropCriteria));
+        Append(hash, new DropCatalog(new MonsterDrop[] { new() { MonsterId = 279, ItemId = 280, FirstChance = 0, ChanceCount = 2, Criterion = 1 } }, _dropChances, _dropCriteria));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

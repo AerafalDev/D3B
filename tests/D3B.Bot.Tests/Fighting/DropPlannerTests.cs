@@ -46,16 +46,15 @@ public sealed class DropPlannerTests
     // feathers always; the hidden monster shells.
     private static DropCatalog Drops(string larvaHide = "")
     {
-        return new DropCatalog(
-            new MonsterDrop[]
-            {
-                new() { MonsterId = Tofu, ItemId = Hide, Grade1 = 10 },
-                new() { MonsterId = Tofu, ItemId = Feather, Grade1 = 10 },
-                new() { MonsterId = Tofu, ItemId = Paw, Grade1 = 100, Criterion = 2 },
-                new() { MonsterId = Boss, ItemId = Feather, Grade1 = 100 },
-                new() { MonsterId = Larva, ItemId = Hide, Grade1 = 40, Grade2 = 60, Criterion = larvaHide.Length is 0 ? 0 : 1 },
-                new() { MonsterId = Hidden, ItemId = Shell, Grade1 = 100 },
-            },
+        return DropCatalog.Of(
+            [
+                (Tofu, Hide, [10], MonsterDrop.NoCriterion),
+                (Tofu, Feather, [10], MonsterDrop.NoCriterion),
+                (Tofu, Paw, [100], 2),
+                (Boss, Feather, [100], MonsterDrop.NoCriterion),
+                (Larva, Hide, [40, 60], larvaHide.Length is 0 ? MonsterDrop.NoCriterion : 1),
+                (Hidden, Shell, [100], MonsterDrop.NoCriterion),
+            ],
             new[] { "", larvaHide.Length is 0 ? "PL>0" : larvaHide, "Qa=10" });
     }
 

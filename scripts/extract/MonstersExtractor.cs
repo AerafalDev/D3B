@@ -14,11 +14,10 @@ namespace D3B.Scripts.Extract;
 /// and starting spells the pack lacks are counted, not relied on yet (client.md).
 /// </para>
 /// <para>
-/// A drop keeps its item, its chance at each grade and its condition's text (D616); its <c>count</c>, its coefficients by
-/// server type and its flags, the global and temporis drops, looks, animations, achievements, idols and the aggression's
-/// immunity criteria are left out. A monster's
-/// <c>subareas</c> are not kept: the atlas keeps the sub-areas' own lists, which the extraction holds against them
-/// (<see cref="WorldExtractor"/>).
+/// A drop keeps its item, its chance at each grade the client lists and its condition's text (D616); its <c>count</c>, its
+/// coefficients by server type and its flags, the global and temporis drops, looks, animations, achievements, idols and the
+/// aggression's immunity criteria are left out. A monster's <c>subareas</c> are not kept: the atlas keeps the sub-areas' own
+/// lists, which the extraction holds against them (<see cref="WorldExtractor"/>).
 /// </para>
 /// </remarks>
 internal static class MonstersExtractor
@@ -40,7 +39,8 @@ internal static class MonstersExtractor
             var spellGrades = new List<byte>();
             var ratios = new List<MonsterRatio>();
             var subAreas = new HashSet<(int SubAreaId, int MonsterId)>();
-            var drops = new List<(MonsterDrop Drop, int Order)>();
+            var drops = new List<(int MonsterId, int ItemId, float[] Chances, int Criterion, int Order)>();
+            var longer = 0;
             var criteria = new Dictionary<string, int>(StringComparer.Ordinal) { [""] = MonsterDrop.NoCriterion };
 
             foreach (var record in UnityDataTable.ReadById(client, "monsters").OrderBy(record => record.Integer("id")))
@@ -81,7 +81,14 @@ internal static class MonstersExtractor
                     grades.Add(Grade(monsterGrades[i], id, i + 1));
 
                 foreach (var drop in record.Items("drops"))
-                    drops.Add((Drop(drop, id, criteria), drop.Int32("dropId")));
+                {
+                    var (item, chances, criterion) = Drop(drop, id, criteria);
+
+                    if (chances.Length > monsterGrades.Count)
+                        longer++;
+
+                    drops.Add((id, item, chances, criterion, drop.Int32("dropId")));
+                }
 
                 foreach (var subArea in record.Int32Array("subareas"))
                     subAreas.Add((subArea, id));
@@ -116,18 +123,19 @@ internal static class MonstersExtractor
             Console.WriteLine($"  naming a spell the pack lacks: {missingSpells:N0} spells; a starting spell level it lacks: {missingStarts:N0} grades; a race it lacks: {missingRaces:N0} monsters; a super-race it lacks: {missingSuperRaces:N0} races");
 
             // By monster, item, then the client's own order, so that an item a monster lists twice keeps its order.
-            var sorted = drops.OrderBy(pair => pair.Drop.MonsterId).ThenBy(pair => pair.Drop.ItemId).ThenBy(pair => pair.Order).Select(pair => pair.Drop).ToArray();
+            var ordered = drops.OrderBy(drop => drop.MonsterId).ThenBy(drop => drop.ItemId).ThenBy(drop => drop.Order).Select(drop => (drop.MonsterId, drop.ItemId, drop.Chances, drop.Criterion)).ToArray();
             var conditions = new string[criteria.Count];
 
             foreach (var (text, index) in criteria)
                 conditions[index] = text;
 
-            var dropCatalog = new DropCatalog(sorted, conditions);
+            var dropCatalog = DropCatalog.Of(ordered, conditions);
+            var sorted = dropCatalog.Drops.Span.ToArray();
             var conditional = sorted.Count(drop => drop.Criterion is not MonsterDrop.NoCriterion);
             var missingItems = sorted.Count(drop => !items.TryGetItem(drop.ItemId, out _));
 
             Console.WriteLine($"Drops: {sorted.Length:N0} of {sorted.Select(drop => drop.ItemId).Distinct().Count():N0} items by {sorted.Select(drop => drop.MonsterId).Distinct().Count():N0} monsters, {conditional:N0} under a condition, {conditions.Length - 1:N0} conditions");
-            Console.WriteLine($"  naming an item the pack lacks: {missingItems:N0} drops");
+            Console.WriteLine($"  naming an item the pack lacks: {missingItems:N0} drops; listing a chance for more grades than the monster has: {longer:N0} drops");
 
             return (catalog, dropCatalog, subAreas);
         }
@@ -137,28 +145,22 @@ internal static class MonstersExtractor
         }
     }
 
-    private static MonsterDrop Drop(UnityFields record, int monster, Dictionary<string, int> criteria)
+    private static (int ItemId, float[] Chances, int Criterion) Drop(UnityFields record, int monster, Dictionary<string, int> criteria)
     {
         if (record.Integer("monsterId") != monster)
             throw new InvalidDataException($"Monster {monster} holds a drop of monster {record.Integer("monsterId")}.");
 
-        // Measured on 3.7.14.18: hasCriterions is set exactly when the text is not empty, so the text alone says it.
+        // Measured on 3.7.14.18 and 3.8.2.5: hasCriterions is set exactly when the text is not empty, so the text alone says it.
         var text = record.String("criterions");
 
         if (!criteria.TryGetValue(text, out var criterion))
             criteria[text] = criterion = criteria.Count;
 
-        return new MonsterDrop
-        {
-            MonsterId = monster,
-            ItemId = checked((int)record.Integer("objectId")),
-            Grade1 = record.Single("percentDropForGrade1"),
-            Grade2 = record.Single("percentDropForGrade2"),
-            Grade3 = record.Single("percentDropForGrade3"),
-            Grade4 = record.Single("percentDropForGrade4"),
-            Grade5 = record.Single("percentDropForGrade5"),
-            Criterion = criterion,
-        };
+        // Client 3.8.2.5 writes a chance per grade as a double, where 3.7 wrote five floats; every one of 3.8.2.5's fits a float
+        // to within a millionth of a percent. Its least and greatest chance, and their grades, only repeat the list.
+        var chances = Array.ConvertAll(record.DoubleArray("percentDropsForGrades"), chance => (float)chance);
+
+        return (checked((int)record.Integer("objectId")), chances, criterion);
     }
 
     private static MonsterGrade Grade(UnityFields record, int monster, int grade)

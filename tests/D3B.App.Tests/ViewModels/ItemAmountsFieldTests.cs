@@ -35,8 +35,8 @@ public sealed class ItemAmountsFieldTests
             Array.Empty<MonsterRatio>(),
             Array.Empty<MonsterRace>(),
             Array.Empty<MonsterRace>());
-        var drops = new DropCatalog(
-            new MonsterDrop[] { new() { MonsterId = TestReferences.Tofu, ItemId = TestReferences.Chestnut, Grade1 = 5, Criterion = 1 }, new() { MonsterId = TestReferences.Larva, ItemId = TestReferences.Ash, Grade1 = 30 } },
+        var drops = DropCatalog.Of(
+            [(TestReferences.Tofu, TestReferences.Chestnut, [5], 1), (TestReferences.Larva, TestReferences.Ash, [30], MonsterDrop.NoCriterion)],
             _criteria);
         var game = new GameReferences(TestReferences.Atlas(), TestReferences.Jobs(), TestReferences.Items(), monsters: monsters, drops: () => drops);
         var localizer = new Localizer(Localizer.English);

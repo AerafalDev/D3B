@@ -99,7 +99,7 @@ public static class DropPlanner
 
         foreach (var drop in drops.DropsOfItem(itemId))
         {
-            if (!HuntingGround.Hunted(monsters, drop.MonsterId) || !monsters.TryGetMonster(drop.MonsterId, out var monster) || drop.MeanChance(monster.GradeCount) <= 0 || !LivesInTheWorld(atlas, drop.MonsterId))
+            if (!HuntingGround.Hunted(monsters, drop.MonsterId) || !monsters.TryGetMonster(drop.MonsterId, out var monster) || drops.MeanChance(drop, monster.GradeCount) <= 0 || !LivesInTheWorld(atlas, drop.MonsterId))
                 continue;
 
             if (drops.CriterionOf(drop) is not { } text || Criterion.Parse(text).IsAnswerable)
@@ -150,7 +150,7 @@ public static class DropPlanner
                 if (drop.ItemId != item || (drop.Criterion is not MonsterDrop.NoCriterion && CriterionOf(drops, drop, criteria).Evaluate(facts) is CriterionAnswer.False))
                     continue;
 
-                sum += drop.MeanChance(monster.GradeCount) / 100.0;
+                sum += drops.MeanChance(drop, monster.GradeCount) / 100.0;
             }
         }
 

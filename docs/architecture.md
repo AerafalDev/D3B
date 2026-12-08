@@ -817,8 +817,8 @@ Built at step 2 (D24 to D33):
     keyring opens them, their rooms, the objects they require, their bosses and the sub-areas that name them, and the replies of
     their keepers and exits the extraction finds by their French words, a key's, the keyring's, a keeper's "Oui." and the exits'
     (`DungeonCatalog`, `GameTables.Dungeons`);
-  - the monsters' drops, from format 18 (D616): each drop's monster, item, chance in percent at each of five grades and the
-    index of its condition's text, sorted by monster then item, and the texts (`DropCatalog`, `GameTables.Drops`, the entry
+  - the monsters' drops, from format 18 (D616): each drop's monster, item, chance in percent at each grade the client lists
+    (`DropCatalog.Chances`, from the drop's `FirstChance`) and the index of its condition's text, sorted by monster then item, and the texts (`DropCatalog`, `GameTables.Drops`, the entry
     `monsters/drops`), looked up by monster or by item; the global drops and the server types' coefficients are left out;
   - in French, English and Spanish, from format 15 (D554), the texts these name (`GameTexts`), the app's language taking
     its own and any other English (`TextLanguages.Of`).

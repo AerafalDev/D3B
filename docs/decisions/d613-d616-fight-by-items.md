@@ -63,6 +63,10 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   condition, 167 a condition `D3B.Engine.Criteria` answers (level, objects held, professions, subscription, place), and 1,100
   only conditions it cannot: quests, and codes of the server, the season or the date (`Ms`, `Mt`, `Sc`, `Sv`, `DD`, `ST`, ...).
   Among those 1,100 are 319 resources, 242 of them behind `Ms=0` and `Mt=0` or `Mt=1` alone, whose meaning is not measured.
+- **Measured again** (the installed client 3.8.2.5, 2026-12-08, its pack of format 18 and a probe kept out of the repository).
+  Of 13,899 drops, 8,815 carry a condition. Of the 2,802 items dropped by the 1,711 monsters that live in a sub-area, 1,543
+  have a drop with no condition, 151 a condition D3B answers, 1,108 only conditions it cannot, among them 317 resources,
+  203 of them behind `Ms` and `Mt` alone; none drops only at chance 0. The decision holds unchanged.
 - **Decided.** The pack keeps each drop's condition as the client writes it. The planner answers it with what the bot knows of
   the character and the place: a condition that fails leaves the drop out, one that holds or that the bot cannot answer counts
   the drop at its chance. The profile editor marks an item that drops only under a condition D3B cannot check, and an item no
@@ -83,20 +87,32 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D25, D33 and D139.*
 
-- **Measured** (the same client). A drop is an item, a chance in percent for each of the monster's five grades, a condition,
+- **Measured** (the same client, 3.7.14.18). A drop is an item, a chance in percent for each of the monster's five grades, a condition,
   and fields D3B does not read: `count` (63 on 12,916 drops, its meaning unknown), a coefficient by grade under a server type's
   condition (2,792 drops, such as ×0.2 under `ST=2`), whether a failed condition hides it, and whether drop bonuses apply.
   No field is a prospecting threshold. `temporisDrops` is empty in this build and the items' `dropMonsterIds` empty on every
   item, so the monsters' lists are the one source. `globalDrops` holds 14,249 drops of 1,013 items, two of them on every
   monster under the season's conditions, the rest at 0.03 to 1 % on a few monsters.
-- **Decided.** Format 18 adds the entry `monsters/drops`, a `DropCatalog`: each drop's monster, item, chances by grade and
-  the index of its condition's text, sorted by monster then item, and the texts. The global drops and the server types'
+- **Measured again** (the installed client 3.8.2.5, 2026-12-08, its `MonstersDataRoot` read with `scripts/inspect.cs` and a
+  probe kept out of the repository). The five floats are gone: a drop holds `percentDropsForGrades`, a list of doubles, one
+  per grade, and the least and greatest of them with their grades, which only repeat the list (on 13,899 drops of 13,899);
+  every chance fits a float to within a millionth. Monsters have 1 to 20 grades, 4,035 of 5,205 five; the list matches
+  the monster's grades on 13,127 drops and is longer on the other 772, never shorter. Chances now differ between grades on
+  3,469 drops, against 137. `count` is 63 on 13,200 drops; the coefficients by server type are on 2,792; `temporisDrops` is
+  still empty and `dropMonsterIds` empty on every one of 21,877 items; `globalDrops` holds 29,852 drops of 1,032 items on
+  5,115 monsters. `hasCriterions` is still set exactly when the condition's text is not empty.
+- **Decided.** Format 18 adds the entry `monsters/drops`, a `DropCatalog`: each drop's monster, item, its chances at each
+  grade the client lists, and the index of its condition's text, sorted by monster then item, the chances in a row, and the
+  texts. A drop's mean chance is over its monster's grades, a grade the client lists none for counting 0. The global drops and the server types'
   coefficients are left out. The pack of 3.8.2.5 is extracted again as format 18; before the app's next release the owner
   publishes `data-18.pack` on the release `client-3.8.2.5`, as format 16 was on 3.7.14.18's (D600). Format 17 was the
   branch's first choice, taken on main by the 3.8 migration's Relative zones (D606) while the branch was open.
 - **Rejected.** Adding the global drops: event and season items few goals will name, for a third more data. Keeping the format
   with an entry the host may lack: a published pack never changes what it holds (D33), and a host could not tell an old pack
   from one with no drops.
-- **Made.** `MonsterDrop`, `DropCatalog` (looked up by monster, and by item through an index built once asked) and
-  `GameTables.Drops`; `scripts/extract` writes the entry; `PackFormatTests` pins format 18's layout.
+- **Made.** `MonsterDrop` (its `FirstChance` and `ChanceCount` in `DropCatalog.Chances`), `DropCatalog` (looked up by
+  monster, and by item through an index built once asked; `ChanceAt`, `MeanChance`, and `Of`, which lays out drops given
+  with their chances) and `GameTables.Drops`; `scripts/extract` writes the entry, `scripts/unity` now reading doubles and
+  lists of doubles, which it skipped; `PackFormatTests` pins format 18's layout. The pack of 3.8.2.5 in format 18: 118,248,137
+  bytes, 772 drops listing more grades than their monster has.
 - **Tested.** `DropCatalogTests`, `GameTablesTests` and `PackFormatTests`.

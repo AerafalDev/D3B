@@ -883,6 +883,12 @@ committed that prints a pack's counts. Nothing was captured on this build; the p
 
 - **Not compared:** the cells and elements of the maps both builds hold, and the content of the tables beyond their
   counts.
+- **The monsters' drops** (measured on 2026-12-08 for D616, `scripts/inspect.cs` and a probe never committed). 3.7's five
+  floats `percentDropForGrade1` to `5` are gone: a drop holds `percentDropsForGrades`, a list of doubles, one per grade,
+  and `minDropPercentage`, `maxDropPercentage`, `minDropPercentageGrade` and `maxDropPercentageGrade`, the list's least and
+  greatest and their grades. Monsters have 1 to 20 grades; the list is longer than the monster's grades on 772 of 13,899
+  drops, never shorter. The chances differ between grades on 3,469 drops, against 137 in 3.7.14.18. `scripts/unity`
+  skipped doubles before format 18 of the pack, which reads them.
 
 ### The gameplay of 3.8.2.5
 

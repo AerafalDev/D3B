@@ -229,13 +229,12 @@ internal static class TestTables
     /// </summary>
     public static DropCatalog Drops()
     {
-        return new DropCatalog(
-            new MonsterDrop[]
-            {
-                new() { MonsterId = 31, ItemId = Hide, Grade1 = 10, Grade2 = 20 },
-                new() { MonsterId = 31, ItemId = QuestPaw, Grade1 = 100, Grade2 = 100, Criterion = 1 },
-                new() { MonsterId = 64, ItemId = Hide, Grade1 = 50, Grade2 = 50, Grade3 = 50 },
-            },
+        return DropCatalog.Of(
+            [
+                (31, Hide, [10, 20], MonsterDrop.NoCriterion),
+                (31, QuestPaw, [100, 100], 1),
+                (64, Hide, [50, 50, 50], MonsterDrop.NoCriterion),
+            ],
             _dropCriteria);
     }
 
