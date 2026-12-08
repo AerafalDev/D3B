@@ -183,3 +183,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The keepers who tell a story (D603)](d603-keeper-stories.md): 1 decision, 3 KB.
 - [The harvest attacks on its way (D604)](d604-harvest-attacks-on-the-way.md): 1 decision, 5 KB.
 - [Linux and macOS (D605)](d605-linux-macos.md): 1 decision, 3 KB.
+- [The 3.8 migration's tools and data (D606)](d606-migration-3-8-data.md): 1 decision, 3 KB.

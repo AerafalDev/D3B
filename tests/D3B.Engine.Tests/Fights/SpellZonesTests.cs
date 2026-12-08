@@ -16,6 +16,12 @@ public sealed class SpellZonesTests
     }
 
     [Fact]
+    public void ARelativeZoneCoversNoCellUntilItsGeometryIsKnown()
+    {
+        Assert.Equal(0, Cells(Zone(SpellZoneShape.Relative, 2)).Count);
+    }
+
+    [Fact]
     public void ACircleIsADiamondBetweenItsSizes()
     {
         Assert.Equal(1 + 4 + 8, Cells(Zone(SpellZoneShape.Circle, 2)).Count);

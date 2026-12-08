@@ -60,6 +60,9 @@ public sealed class PackFormatTests
 
         // The layout of 15: 16 holds more keepers' replies, an extraction fix that changes a published pack's content (D33, D600).
         (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
+
+        // A zone's cell count takes two bytes: a Relative zone of client 3.8.2.5 lists up to 494 entries (D606).
+        (17, "8e8282da8040d7f8957ef76f7cd221ba9cb1a92f1da2d733e54737e42d66c067"),
     ];
 
     private static readonly string[] _criteria = ["c24"];

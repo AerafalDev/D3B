@@ -54,6 +54,21 @@ public sealed class SpellCatalogTests
     }
 
     [Fact]
+    public void ARelativeZoneListsMoreEntriesThanAByteCounts()
+    {
+        var catalog = TestTables.Spells();
+        var entries = Enumerable.Range(-24, 494).ToArray();
+        var effects = catalog.Effects.ToArray();
+
+        effects[3] = effects[3] with { Zone = effects[3].Zone with { Shape = SpellZoneShape.Relative, FirstCell = 0, CellCount = 494 } };
+
+        var relative = new SpellCatalog(
+            catalog.Spells, catalog.Levels, catalog.LevelIds, effects, catalog.PreviewZones, entries, catalog.Strings, catalog.Variants, catalog.Bombs, catalog.BombWalls);
+
+        Assert.Equal(entries, relative.CellsOf(relative.Effects.Span[3].Zone).ToArray());
+    }
+
+    [Fact]
     public void ASpellFindsItsVariantAndABombItsWall()
     {
         var catalog = TestTables.Spells();

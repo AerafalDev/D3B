@@ -88,6 +88,13 @@ public enum SpellZoneShape : byte
     /// <summary>The whole map, the client's <c>WholeMap</c>: <c>a</c>.</summary>
     WholeMap = (byte)'a',
 
+    /// <summary>The client's <c>Relative</c>: <c>c</c>, new in 3.8.</summary>
+    /// <remarks>
+    /// The client 3.8.2.5 names it and has no shape behavior class for it; <c>SpellZones</c> gives it no cell until its
+    /// geometry is read from the client's code (the 3.8 migration's gameplay step).
+    /// </remarks>
+    Relative = (byte)'c',
+
     /// <summary>The client's <c>LineFromCaster</c>: <c>l</c>.</summary>
     LineFromCaster = (byte)'l',
 }

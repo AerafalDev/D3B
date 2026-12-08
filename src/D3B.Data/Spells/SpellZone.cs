@@ -43,5 +43,9 @@ public readonly struct SpellZone
     public int FirstCell { get; init; }
 
     /// <summary>Gets how many cells the zone lists: 161 at most in client 3.7.12.12, on effects alone.</summary>
-    public byte CellCount { get; init; }
+    /// <remarks>
+    /// A <see cref="SpellZoneShape.Relative"/> zone of client 3.8.2.5 lists up to 494 entries, signed numbers that are no
+    /// cell of the map; hence two bytes since pack format 17 (D606).
+    /// </remarks>
+    public ushort CellCount { get; init; }
 }
