@@ -1,9 +1,9 @@
-# The 3.8 migration's gameplay (D607)
+# The 3.8 migration's gameplay (D608)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The third of the
 four sessions that move D3B from client 3.7.14.18 to 3.8.2.5.
 
-## D607: A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand
+## D608: A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand
 
 *2026-12-08, roadmap session 3k (c), the owner's plan of four sessions for Ankama's 3.8; the lead's choices within it. Builds
 on D187, D199, D473, D523, D606.*

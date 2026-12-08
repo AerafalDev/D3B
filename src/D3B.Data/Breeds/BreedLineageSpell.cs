@@ -6,7 +6,7 @@ namespace D3B.Data.Breeds;
 /// <remarks>
 /// In client 3.8.2.5 each lineage gives at its first level a spell of one grade, its Bellaura, kept for the levels above, then
 /// at each level from 2 to 6 the next grade of one spell; every grade of those spells asks the character's level 1 alone, so
-/// the lineage's level, not the character's, sets the grade (D607). Unmanaged and packed, as <see cref="Breed"/>.
+/// the lineage's level, not the character's, sets the grade (D608). Unmanaged and packed, as <see cref="Breed"/>.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct BreedLineageSpell

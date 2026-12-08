@@ -886,7 +886,7 @@ files are the next step's, so the mapping was not made.
 
 ### The gameplay of 3.8.2.5
 
-Read on 2026-12-08 (D607), the migration's third step, in the client's code (the Dofus repository's `ca`, read only) and
+Read on 2026-12-08 (D608), the migration's third step, in the client's code (the Dofus repository's `ca`, read only) and
 in the pack of 3.8.2.5; nothing was captured or fought on this build.
 
 - **The `Relative` zone.** `SpellZoneDescr` of shape 99 builds class `dzl` (no hand name), not a shape behavior; the zone
@@ -908,7 +908,7 @@ in the pack of 3.8.2.5; nothing was captured or fought on this build.
   spells 33262 to 33267, 0 AP, a state and an aura of 2 cells), kept at the levels above; at 2 to 6 the grades 1 to 5 of
   one spell, the six of variant 743 (33202, 33220, 33214, 33208, 33227, 33233), 6 AP at grade 1 and 4 at grade 5. Every grade of
   these spells asks the character's level 1 alone. Each lineage's `subEntityLook` (`15@0={9894|…}`) is the Bellaura that
-  follows the character: a look, no fighter. The pack holds the lineages from format 17 (D607).
+  follows the character: a look, no fighter. The pack holds the lineages from format 17 (D608).
 - **The Source's dungeons**, 208 to 225, new: Pinacle du Temple, Puits des Ombrâmes, Arène Vitrifiée, Cachette du Vent
   Voyageur, Archives d'Écorce, Ordalie des Justes, Échos Hiératiques, each twice, at level 190 and in an adventure mode
   at level 10 (« (Aventure) »), with its own rooms, 1 to 4, and five adventure variants of the Pinacle of one room each.

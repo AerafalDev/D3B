@@ -62,7 +62,7 @@ public sealed class PackFormatTests
         (16, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
 
         // A zone's cell count takes two bytes: a Relative zone of client 3.8.2.5 lists up to 494 entries (D606); the breeds'
-        // lineages, before any pack of the format was published (D607).
+        // lineages, before any pack of the format was published (D608).
         (17, "2bfd6f216a861176797b3b09f2680d9e8b39e0de357f8fdcd59abed422cf1b21"),
     ];
 

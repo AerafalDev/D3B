@@ -7,7 +7,7 @@ using static D3B.Engine.Tests.Fights.TestFights;
 
 namespace D3B.Engine.Tests.Tactics;
 
-/// <summary>A relative zone, new in client 3.8.2.5, which strikes cells far from the cell cast on (D607).</summary>
+/// <summary>A relative zone, new in client 3.8.2.5, which strikes cells far from the cell cast on (D608).</summary>
 public sealed class RelativeTacticsTests
 {
     private const int Far = 51;

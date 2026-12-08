@@ -15,7 +15,7 @@ namespace D3B.Bot.Fights;
 /// level allows: 231 of 231 as this rule has it. At each character's first fight, the rule added no spell to the list.
 /// The list holds spell 0 too, a weapon's blow, whose costs and effects are the weapon's: in a fight, the worn weapon's
 /// blow when D3B strikes it, a sword's (D221); never the spell's own level, the punch, unmeasured. A spell a lineage gives,
-/// new in client 3.8.2.5, keeps the grade listed, which no level raises (D607); not measured in game.
+/// new in client 3.8.2.5, keeps the grade listed, which no level raises (D608); not measured in game.
 /// </remarks>
 public static class CharacterSpells
 {
@@ -38,7 +38,7 @@ public static class CharacterSpells
 
         foreach (var (spellId, grade) in listed)
         {
-            // A lineage's spell asks the character's level 1 at every grade: its lineage's level sets its grade (D607).
+            // A lineage's spell asks the character's level 1 at every grade: its lineage's level sets its grade (D608).
             if (spellId is not WeaponBlow)
                 grades[spellId] = breeds.IsLineageSpell(spellId) ? grade : Math.Max(grade, GradeAt(spells, spellId, level));
         }

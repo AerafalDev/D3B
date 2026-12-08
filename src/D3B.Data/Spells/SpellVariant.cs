@@ -7,7 +7,7 @@ namespace D3B.Data.Spells;
 /// Every variant of client 3.7.12.12 pairs two spells: 22 for each of 19 breeds, and 13 of breed 19, which the breeds lack,
 /// the spells every character has, such as <i>Maîtrise des Invocations</i> and <i>Liberté des Invocations</i> (client.md).
 /// Client 3.8.2.5 adds the Bellaphone's 22 (breed 21, 20 breeds) and variant 743, the six spells its lineages give, which the
-/// pack leaves out: <see cref="Breeds.BreedCatalog.LineageSpells"/> holds them (D606, D607). Unmanaged and packed, as
+/// pack leaves out: <see cref="Breeds.BreedCatalog.LineageSpells"/> holds them (D606, D608). Unmanaged and packed, as
 /// <see cref="SpellLevel"/>.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 1)]

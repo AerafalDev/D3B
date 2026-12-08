@@ -30,7 +30,7 @@ namespace D3B.Engine.Fights;
 /// <item><term>Rectangle</term><description>From the cell away from the caster, the size long and the least size wide.</description></item>
 /// <item><term>WholeMap, WholeMapWithTheDead, Custom</term><description>Every cell; every cell, the dead counted; the cells the zone lists.</description></item>
 /// <item><term>Relative</term><description>The cell cast on plus each pair of coordinates the zone lists, turned by quarters from its direction towards the
-/// cast's when it has one and the cast lies along a line or a diagonal; read in the client's code, not measured (D607).</description></item>
+/// cast's when it has one and the cast lies along a line or a diagonal; read in the client's code, not measured (D608).</description></item>
 /// </list>
 /// <para>
 /// A zone that keeps to the line of sight keeps the cells seen from its centre. The 26 shapes and their sizes are the
@@ -217,7 +217,7 @@ public static class SpellZones
         return dx == dy ? (dx >= 0 ? 0 : 4) : -1;
     }
 
-    // Read in client 3.8.2.5 (D607): the entries are pairs of coordinates from the cell cast on, written for the zone's direction
+    // Read in client 3.8.2.5 (D608): the entries are pairs of coordinates from the cell cast on, written for the zone's direction
     // and turned towards the cast's; a zone without one, or a cast off every line, keeps them as written.
     private static void Relative(ref CellSet cells, MapPoint origin, ReadOnlySpan<int> listed, int written, int cast)
     {

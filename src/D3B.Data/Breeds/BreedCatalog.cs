@@ -6,7 +6,7 @@ namespace D3B.Data.Breeds;
 /// <remarks>
 /// Sorted by identifier and found by binary search; a breed's lists are slices of arrays the catalog holds
 /// (<see cref="Tables"/>). A breed's spells and their variants are in <see cref="Spells.SpellCatalog.Variants"/>, with
-/// the spells every character has; the lineages, new in 3.8, give their own (D607). Loaded once and shared: nothing in it changes.
+/// the spells every character has; the lineages, new in 3.8, give their own (D608). Loaded once and shared: nothing in it changes.
 /// </remarks>
 [MemoryPackable]
 public sealed partial class BreedCatalog

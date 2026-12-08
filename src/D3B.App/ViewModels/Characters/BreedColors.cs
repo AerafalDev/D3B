@@ -14,7 +14,7 @@ internal static class BreedColors
 
     // By breed id, the client's table: Féca, Osamodas, Enutrof, Sram, Xélor, Ecaflip, Eniripsa, Iop, Crâ, Sadida,
     // Sacrieur, Pandawa, Roublard, Zobal, Steamer, Eliotrope, Huppermage, Ouginak, then 19, gone from 3.7.12.12, Forgelance and
-    // Bellaphone, new in 3.8.2.5 (D607).
+    // Bellaphone, new in 3.8.2.5 (D608).
     private static readonly IBrush[] _breeds =
     [
         .. new[]

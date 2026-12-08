@@ -10,7 +10,7 @@ namespace D3B.Scripts.Extract;
 /// <remarks>
 /// A breed's spells must be spells the client holds, each in a variant of the breed's, since a character plays one of a
 /// variant's two (client.md): the extraction fails otherwise. A lineage's spells, new in 3.8, must be spells' levels the
-/// client holds, and are not a breed's (D607).
+/// client holds, and are not a breed's (D608).
 /// </remarks>
 internal static class BreedsExtractor
 {

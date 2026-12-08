@@ -4,7 +4,7 @@ namespace D3B.Data.Breeds;
 
 /// <summary>A lineage a character of a breed follows, from the client's <c>BreedLineagesDataRoot</c>, new in 3.8.</summary>
 /// <remarks>
-/// Client 3.8.2.5 lists six, all the Bellaphone's (breed 21), each with six spells by the lineage's level (D607). Its spells
+/// Client 3.8.2.5 lists six, all the Bellaphone's (breed 21), each with six spells by the lineage's level (D608). Its spells
 /// are a slice of <see cref="BreedCatalog.LineageSpells"/>; its look, colours and experience are left out. Unmanaged and
 /// packed, as <see cref="Breed"/>.
 /// </remarks>

@@ -5,7 +5,7 @@ using D3B.Data.Dungeons;
 
 namespace D3B.Bot.Tests.Dungeons;
 
-/// <summary>A dungeon of the Source, new in client 3.8.2.5, which requires no object and is on no keyring (D607).</summary>
+/// <summary>A dungeon of the Source, new in client 3.8.2.5, which requires no object and is on no keyring (D608).</summary>
 public sealed class DungeonKeysTests
 {
     private static readonly DungeonCatalog _dungeons = new(

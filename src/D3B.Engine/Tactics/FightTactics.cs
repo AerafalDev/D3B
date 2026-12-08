@@ -1183,7 +1183,7 @@ public sealed class FightTactics
             .Take(most)];
     }
 
-    // A relative zone strikes cells far from the cell cast on (D607): the cells to cast on are the fighter's less each pair of
+    // A relative zone strikes cells far from the cell cast on (D608): the cells to cast on are the fighter's less each pair of
     // coordinates, as written, and turned by each quarter when the zone turns towards the cast.
     private void RelativeCentres(HashSet<int> cells, in SpellZone zone, int fighter)
     {

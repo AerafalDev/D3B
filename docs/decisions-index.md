@@ -1225,7 +1225,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D605](decisions/d605-linux-macos.md#d605-d3b-runs-on-linux-and-macos-too-windows-unchanged-ported-in-steps-the-core-and-a-ci-job-first-then-the-packaging-by-velopack-on-the-three-systems) D3B runs on Linux and macOS too, Windows unchanged, ported in steps: the core and a CI job first, then the packaging by Velopack on the three systems (2026-12-08)
 
-## The 3.8 migration (D606, D607)
+## The 3.8 migration (D606, D608)
 
 - [D606](decisions/d606-migration-3-8-data.md#d606-the-tools-read-client-3825-its-pack-goes-to-format-17-for-the-relative-zones-and-a-variant-of-six-spells-is-left-out) The tools read client 3.8.2.5, its pack goes to format 17 for the Relative zones, and a variant of six spells is left out (2026-12-08)
-- [D607](decisions/d607-migration-3-8-gameplay.md#d607-a-relative-zone-turns-its-pairs-of-coordinates-towards-the-cast-the-lineages-go-into-the-pack-and-the-hard-coded-ids-stand) A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand (2026-12-08)
+- [D608](decisions/d608-migration-3-8-gameplay.md#d608-a-relative-zone-turns-its-pairs-of-coordinates-towards-the-cast-the-lineages-go-into-the-pack-and-the-hard-coded-ids-stand) A relative zone turns its pairs of coordinates towards the cast, the lineages go into the pack, and the hard-coded ids stand (2026-12-08)
