@@ -958,12 +958,10 @@ this build exists yet.
   client answers with a popup, and its end is `ixc`.
 - **The characteristics.** The client sums a usable or detailed characteristic's six parts without subtracting the
   part it names `used`. In 3.7, one part already carried the spending as a negative number, so the sum was what was
-  left. If 3.8's server no longer does that, the AP and MP D3B reckons left are wrong: a capture of a fight checks it.
-- **Guessed, to check on captures:** which int32 of `UsableCharacteristic` and `DetailedCharacteristic` is which part
-  (D3B only sums them); `LifeRegenEndEvent`'s life and maximum; `PlacementCells`' two lists;
-  `FightIsTurnReadyEvent`'s fighter; `FightTackle`'s two lists; `SequenceStartEvent`'s author; `PlayerSearch`'s other
-  case. Settled by structure alone: the fight's attacker and defender, the turn's duration and round, a challenge's
-  bonus, and who an invitation is to.
+  left. 3.8.2.5's server still does (D613).
+- **Guessed, to check on captures:** which int32 of `DetailedCharacteristic` is which part (D3B only sums them),
+  and `PlayerSearch`'s other case; the others were measured (D611, D613, below). Settled by structure alone: the
+  fight's attacker and defender, the turn's duration and round, a challenge's bonus, and who an invitation is to.
 - **The owner's captures** (D609), every bot idle: the mapping with their anchors has 0 conflicts and leaves 0 frames
   unread; it is `mapping-29.binpb` of the release `client-3.8.2.5`. An idle capture checks none of the guesses above,
   nor the AP and MP sum; `kew` for the guild chest, `iml` and a party's kick were never seen in a frame. The owner
@@ -972,6 +970,15 @@ this build exists yet.
   and one of the owner's, `InteractiveUseEndedEvent` (`ixc`) carries the skill on field 1 and the element on field 3,
   each equal to the start's every time; field 2 never comes. It still comes 3 s after the start of a harvest, with the
   object, the weight and the experience. Mapping format 30 reads it so.
+- **A player's fights** (D613), 14 in report D3B-2VMS-TY's capture, measured the fight's guesses. `SequenceStartEvent`
+  (`jxb`) carries its author on field 4, the character's on 455 of 1,816 starts; field 2 never comes, so every author
+  read 0 and no cast counted in the history, which let the AI ask again a spell of one cast a turn. `SequenceEndEvent`'s
+  author is field 3, as read. `LifeRegenEndEvent` (`kwa`) gives the life on field 2 and the most on field 4, never below
+  it; field 3 never comes. `FightTackle`'s list is field 2. Confirmed: the placement's challengers are field 2's list,
+  the 10 cells D3B asked in it; `FightIsTurnReadyEvent`'s fighter is the turn's in 133 of 148; and the AP and MP sum, the
+  server still carrying what was spent as a negative `context`, the sum and `spent` making the character's 11 AP each
+  time, its `base` 7 and `equipment` 4. Mapping format 31 reads them so; replayed with it, D3B's rules foresee the 83
+  casts the server refused (56 casts a turn, 25 intervals, 2 casts on a target).
 
 ## Connection
 

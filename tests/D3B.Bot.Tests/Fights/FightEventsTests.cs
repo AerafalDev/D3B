@@ -523,6 +523,24 @@ public sealed class FightEventsTests
         };
     }
 
+    // A sequence's start as client 3.8.2.5's server sends it, measured on report D3B-2VMS-TY's capture (D613): the type on
+    // field 1, the author on field 4, nothing on field 2. Built from the numbers, not from the readable message, so that a
+    // wrong number in the .proto fails here.
+    private static SequenceStartEvent SequenceStartedOnTheWire(SequenceType type, long author)
+    {
+        using var stream = new MemoryStream();
+
+        using (var output = new CodedOutputStream(stream, leaveOpen: true))
+        {
+            output.WriteTag(1, WireFormat.WireType.Varint);
+            output.WriteEnum((int)type);
+            output.WriteTag(4, WireFormat.WireType.Varint);
+            output.WriteInt64(author);
+        }
+
+        return SequenceStartEvent.Parser.ParseFrom(stream.ToArray());
+    }
+
     [Fact]
     public void ABuffIsKeptOnItsFighterWhichItsStatesAndSpellsModifiersCome()
     {
@@ -657,6 +675,14 @@ public sealed class FightEventsTests
         var unnamed = Apply(Playing(), new SequenceStartEvent { Type = SequenceType.Spell, AuthorId = Self }, blow);
 
         Assert.Empty(unnamed.Fight!.Fighters[Self].Casts.LastRounds);
+    }
+
+    [Fact]
+    public void ASpellsSequenceAsClient3825sServerWordsItCountsTheCastInItsAuthorsHistory()
+    {
+        var cast = Apply(Playing(), SequenceStartedOnTheWire(SequenceType.Spell, Self), Cast(Self, 13_858, 385, Monster));
+
+        Assert.Equal(1, cast.Fight!.Fighters[Self].Casts.CastsIn(13_858, 1));
     }
 
     [Fact]

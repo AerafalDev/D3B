@@ -28,6 +28,26 @@ public sealed class CharacterEventsTests
         return (RelayDirection.FromClient, message);
     }
 
+    // The regeneration's end as client 3.8.2.5's server sends it, measured on report D3B-2VMS-TY's capture (D613): the
+    // points regenerated on field 1, the life on field 2, the most on field 4, nothing on field 3. Built from the numbers,
+    // not from the readable message, so that a wrong number in the .proto fails here.
+    private static LifeRegenEndEvent LifeRegenEndedOnTheWire(int life, int most)
+    {
+        using var stream = new MemoryStream();
+
+        using (var output = new CodedOutputStream(stream, leaveOpen: true))
+        {
+            output.WriteTag(1, WireFormat.WireType.Varint);
+            output.WriteInt32(12);
+            output.WriteTag(2, WireFormat.WireType.Varint);
+            output.WriteInt32(life);
+            output.WriteTag(4, WireFormat.WireType.Varint);
+            output.WriteInt32(most);
+        }
+
+        return LifeRegenEndEvent.Parser.ParseFrom(stream.ToArray());
+    }
+
     /// <summary>A group of monsters on the map, as the server describes it: its main monster, then the others.</summary>
     private static Actor GroupActor(long actorId, int cell, GroupMonster main, params GroupMonster[] others)
     {
@@ -227,6 +247,15 @@ public sealed class CharacterEventsTests
         Assert.Null(_chosen.MapId);
         Assert.Null(_chosen.Cell);
         Assert.Empty(_chosen.Inventory);
+    }
+
+    [Fact]
+    public void TheRegenerationsEndAsClient3825sServerWordsItGivesTheLifeAndTheMost()
+    {
+        var state = Apply(_chosen, Server(LifeRegenEndedOnTheWire(life: 300, most: 3_000)));
+
+        Assert.Equal(300, state.Life);
+        Assert.Equal(3_000, state.MaxLife);
     }
 
     [Fact]
