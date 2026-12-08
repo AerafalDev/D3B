@@ -106,7 +106,14 @@ internal static class DungeonDoors
             var outcome = await context.TalkAsync(npcId, Choose, cancellationToken).ConfigureAwait(false);
 
             if (context.State.MapId != dungeon.EntranceMapId)
-                return context.State.MapId is { } arrived && dungeons.RoomsOf(dungeon).Contains(arrived) ? DoorOutcome.Through : DoorOutcome.Elsewhere;
+            {
+                if (context.State.MapId is { } arrived && dungeons.RoomsOf(dungeon).Contains(arrived))
+                    return DoorOutcome.Through;
+
+                // A story heard out that led elsewhere was no keeper's, whoever told it: the door is not tried again, lest the
+                // character walk back to it and be sent away for ever (D603).
+                return told > 0 ? DoorOutcome.Refused : DoorOutcome.Elsewhere;
+            }
 
             // An NPC who did not answer may still be the keeper: the others are asked, and the door may be tried again.
             unanswered |= Unanswered(outcome);

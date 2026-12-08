@@ -6,7 +6,7 @@ the exit's talks get through an NPC who tells a story before its reply comes.
 ## D603: A keeper or an exit's NPC who tells a story first is heard out by its single replies, at most 12 a talk
 
 *2026-12-01, a fix from the owner's report of 1 December ("the bot failed to enter Astrub beach dungeon"), the owner's choice of
-the rule. Refines D522, D526 and D600.*
+the rule. Refines D522, D524, D526 and D600.*
 
 - **Found** (the owner's journal of 1 December and the `NpcQuestions` and `NpcOutcomes` of their `d3b.db`, app 1.4.0, pack 16).
   At the door of the Château Ensablé, dungeon 19, map 190056961, the character carried the keyring; the one NPC there, Captain
@@ -25,7 +25,9 @@ the rule. Refines D522, D526 and D600.*
   none of the replies it would choose is offered, at most 12 times a talk with an NPC (`MostStoryReplies`), Igloute's door
   needing 8. Several unknown replies are still left, as D600 leaves them, and so is a single reply a list names that the
   character cannot use, such as a key's without the key. A keeper turning the character away with one reply is answered,
-  the dialog ends where it stands, and the dungeon is shut as before (D524). Nothing in the pack changes.
+  the dialog ends where it stands, and the dungeon is shut as before (D524). A story heard out at the door that takes the
+  character elsewhere than a room of the dungeon shuts it too: whoever told it was no keeper, and the door tried again would
+  send the character away for ever. Nothing in the pack changes.
 - **Rejected.**
   - The first reply when no known one is offered (the lead's first proposal): it covers Igloute's question 3281 with a key
     carried, the story always first, but it is the choice by place D600 rejected, and on an unknown keeper it may take a

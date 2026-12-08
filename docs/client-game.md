@@ -1700,8 +1700,9 @@ every request the player's client's.
   Ensablé.", leading to 31634 (the key's 38235, the teleport's 38239), then 31636 ("Oui." 38233) and the first room. At the
   exit, map 193730560, 3290 offered 2945 alone, then 3291 offered 2946 "Se sauver en courant." alone, which led to the door's
   map. On 21 November the same NPC offered 2944 and 2945 at once: what makes it tell the story is not measured.
-- **Not measured.** A character alone, a lost fight inside, the dungeon's save ("Reprendre …", "Retourner dans cette salle."),
-  a refusal for the level or the party's size, and the keyring's weekly charge.
+- **Not measured.** A character alone at another dungeon than the Château Ensablé, a lost fight inside, the dungeon's
+  save ("Reprendre …", "Retourner dans cette salle."), a refusal for the level or the party's size, and the keyring's weekly
+  charge.
 
 ## The game, transferred
 

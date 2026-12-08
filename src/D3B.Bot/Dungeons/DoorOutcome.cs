@@ -12,6 +12,6 @@ internal enum DoorOutcome
     /// <summary>An NPC answered nothing or could not be talked to, and none let the character through: it may be tried again.</summary>
     Unanswered,
 
-    /// <summary>Every NPC answered, and none let the character through.</summary>
+    /// <summary>Every NPC answered, and none let the character through; or a story heard out led elsewhere (D603).</summary>
     Refused,
 }

@@ -383,6 +383,43 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AStoryThatLeadsElsewhereThanTheDungeonShutsItsDoor()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(13, TestPlay.KeyringId, 1));
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+
+        // An NPC beside the keeper whose one reply teleports: walking back to the door would only be sent away again.
+        connection.Server(Question(KeeperQuestion, TestPlay.StayReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        TestWalks.Arrive(connection, TestPlay.MapId, 300);
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
+        Assert.Equal("No NPC at the dungeon's door let the character in.", Said(run));
+    }
+
+    [Fact]
+    public async Task AKeysReplyOfferedAloneToACharacterWithOnlyTheKeyringIsNoStoryToHearOut()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(13, TestPlay.KeyringId, 1));
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+
+        // The key's reply would spend a key the character does not carry.
+        connection.Server(Question(KeeperQuestion, TestPlay.KeyReplyId));
+        Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
+        Assert.Equal("No NPC at the dungeon's door let the character in.", Said(run));
+    }
+
+    [Fact]
     public async Task OfTheProfilesDungeonsTheNextTheCharacterCanEnterIsTheOneItGoesTo()
     {
         var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(12, TestPlay.DungeonKeyId, 1));
