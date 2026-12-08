@@ -39,16 +39,17 @@ message Characteristic {
   }
 }
 
-// A characteristic spent in a fight, the character's AP and MP: what is left is the sum of numbers 1 to 6, the base in 4,
-// what was spent this turn taken off in 6, and also counted in 7.
+// A characteristic spent in a fight, the character's AP and MP: what is left is the sum of its six parts. The parts are
+// named as 3.8.2.5's client names them. In 3.7's captures, a part carried what was spent this turn as a negative number,
+// which the sum took off; 3.8.2.5's client sums the six without taking off `spent`, which is not measured (D607).
 message UsableCharacteristic {
-  int32 number_1 = 4;
-  int32 number_2 = 5;
-  int32 number_3 = 2;
-  int32 number_4 = 7;
-  int32 number_5 = 6;
-  int32 number_6 = 3;
   int32 spent = 1;
+  int32 alignment = 2;
+  int32 temporary = 3;
+  int32 additional = 4;
+  int32 equipment = 5;
+  int32 context = 6;
+  int32 base = 7;
 }
 
 // A characteristic given whole, as a monster's or a summon's are in a fight.
@@ -58,17 +59,17 @@ message CharacteristicValue {
   int64 total = 1;
 }
 
-// A characteristic's numbers, from several sources: which number is which source is not measured. The life's were set in
-// numbers 5 and 7 alone, in the captures.
+// A characteristic's parts, from several sources, named as 3.8.2.5's client names them; the characteristic is their sum.
+// In 3.7's captures, the life's were set in two parts alone; which parts they are in 3.8.2.5 is not measured (D607).
 message DetailedCharacteristic {
   option (d3b.readable.partial) = true;
 
-  int32 number_1 = 6;
-  int32 number_2 = 2;
-  int32 number_3 = 4;
-  int32 number_4 = 1;
-  int32 number_5 = 3;
-  int32 number_7 = 5;
+  int32 temporary = 1;
+  int32 alignment = 2;
+  int32 base = 3;
+  int32 context = 4;
+  int32 additional = 5;
+  int32 equipment = 6;
 }
 
 // The life's regeneration stops, as a fight starts and before food heals: the life now, the regeneration's points included,

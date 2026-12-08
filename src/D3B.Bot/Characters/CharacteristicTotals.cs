@@ -6,7 +6,7 @@ namespace D3B.Bot.Characters;
 /// <summary>The whole values of the characteristics the server gives, in a fight and out of one alike.</summary>
 public static class CharacteristicTotals
 {
-    /// <summary>Gets a characteristic's whole value: the sum of its numbers, whichever way the server gave it.</summary>
+    /// <summary>Gets a characteristic's whole value: the sum of its parts, whichever way the server gave it.</summary>
     /// <param name="characteristic">The characteristic.</param>
     /// <returns>Its value, or <see langword="null"/> when the server gave none.</returns>
     public static long? Of(Characteristic characteristic)
@@ -16,9 +16,9 @@ public static class CharacteristicTotals
         return characteristic.KindCase switch
         {
             Characteristic.KindOneofCase.None => null,
-            Characteristic.KindOneofCase.Usable => (long)characteristic.Usable.Number1 + characteristic.Usable.Number2 + characteristic.Usable.Number3 + characteristic.Usable.Number4 + characteristic.Usable.Number5 + characteristic.Usable.Number6,
+            Characteristic.KindOneofCase.Usable => (long)characteristic.Usable.Additional + characteristic.Usable.Equipment + characteristic.Usable.Alignment + characteristic.Usable.Base + characteristic.Usable.Context + characteristic.Usable.Temporary,
             Characteristic.KindOneofCase.Value => characteristic.Value.Total,
-            Characteristic.KindOneofCase.Detailed => (long)characteristic.Detailed.Number1 + characteristic.Detailed.Number2 + characteristic.Detailed.Number3 + characteristic.Detailed.Number4 + characteristic.Detailed.Number5 + characteristic.Detailed.Number7,
+            Characteristic.KindOneofCase.Detailed => (long)characteristic.Detailed.Equipment + characteristic.Detailed.Alignment + characteristic.Detailed.Context + characteristic.Detailed.Temporary + characteristic.Detailed.Base + characteristic.Detailed.Additional,
             _ => 0,
         };
     }

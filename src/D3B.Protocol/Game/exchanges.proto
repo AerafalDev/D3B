@@ -89,7 +89,7 @@ message ExchangeKamasRequest {
   int64 quantity = 2;
 
   // No capture sets this field; the client leaves it unset. Six values in 3.8.2.5.
-  Value value_2 = 1;
+  Value value_1 = 1;
 
   enum Value {
     VALUE_VALUE_0 = 0;

@@ -246,9 +246,9 @@ public sealed class ProtocolTranslationTests
         {
             Characteristics =
             {
-                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Number7 = 505 } },
-                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Number5 = 1016 } },
-                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Number7 = -760 } },
+                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Additional = 505 } },
+                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Base = 1016 } },
+                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Additional = -760 } },
             },
         };
 

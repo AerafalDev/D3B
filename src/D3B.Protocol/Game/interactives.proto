@@ -18,7 +18,7 @@ message InteractiveUseRequest {
   int32 skill_instance_id = 3;
 
   // No capture sets it.
-  optional int32 number_2 = 4;
+  optional int32 number_4 = 4;
 
   int32 element_id = 1;
 }

@@ -28,12 +28,12 @@ public sealed class GroupFightTests
 
     private static Characteristic Usable(int id, int left)
     {
-        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Number4 = left } };
+        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Base = left } };
     }
 
     private static Characteristic Detailed(int id, int value)
     {
-        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Number7 = value } };
+        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Additional = value } };
     }
 
     private static Characteristic Value(int id, long total)

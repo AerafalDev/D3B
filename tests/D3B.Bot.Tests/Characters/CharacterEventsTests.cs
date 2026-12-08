@@ -236,11 +236,11 @@ public sealed class CharacterEventsTests
         {
             Characteristics =
             {
-                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Number5 = 1_000, Number7 = 55 } },
-                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Number1 = 200 } },
-                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Number5 = -300 } },
-                new Characteristic { Id = 1, Usable = new UsableCharacteristic { Number4 = 6, Number2 = 1 } },
-                new Characteristic { Id = 10, Detailed = new DetailedCharacteristic { Number1 = 300, Number3 = 120 } },
+                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Base = 1_000, Additional = 55 } },
+                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Equipment = 200 } },
+                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Base = -300 } },
+                new Characteristic { Id = 1, Usable = new UsableCharacteristic { Base = 6, Equipment = 1 } },
+                new Characteristic { Id = 10, Detailed = new DetailedCharacteristic { Equipment = 300, Context = 120 } },
                 new Characteristic { Id = 29, Value = new CharacteristicValue { Total = 4_000 } },
                 new Characteristic { Id = 40 },
             },

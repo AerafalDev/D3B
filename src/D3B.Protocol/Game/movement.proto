@@ -19,7 +19,7 @@ message MapMovementRequest {
   int64 map_id = 2;
 
   // No capture sets it.
-  bool flag_3 = 1;
+  bool flag_1 = 1;
 }
 
 // The server does not walk the path asked for: measured on three paths D3B sent that did not start where the character

@@ -41,7 +41,7 @@ message PlayerSearch {
 
   message Unmeasured {
     string text_1 = 1;
-    string text_3 = 2;
+    string text_2 = 2;
   }
 }
 
