@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using D3B.Bot.Fighting;
 using D3B.Bot.Interactives;
 using D3B.Data.Dungeons;
 using D3B.Data.Items;
@@ -26,6 +28,9 @@ public sealed class GameReferences
     private readonly WorldAtlas _atlas;
     private readonly GraphicPlaces? _places;
     private readonly GraphicSkills? _graphics;
+    private readonly MonsterCatalog? _monsterCatalog;
+    private readonly Func<DropCatalog>? _drops;
+    private readonly ConcurrentDictionary<int, DropReach> _reaches = new();
     private readonly Lazy<IReadOnlyList<GameReference>> _jobs;
     private readonly Lazy<IReadOnlyList<GameReference>> _gathering;
     private readonly Lazy<IReadOnlyList<GameReference>> _areas;
@@ -62,6 +67,7 @@ public sealed class GameReferences
     /// <param name="graphics">What the host learned of the graphics, with <paramref name="places"/>.</param>
     /// <param name="monsters">The monsters and their races; without them, no monster is offered.</param>
     /// <param name="dungeons">The dungeons; without them, none is offered.</param>
+    /// <param name="drops">Reads the monsters' drops, once a goal of a fight for items asks how its item drops (D617); without them, none is said to.</param>
     public GameReferences(
         WorldAtlas atlas,
         JobCatalog jobs,
@@ -70,7 +76,8 @@ public sealed class GameReferences
         GraphicPlaces? places = null,
         GraphicSkills? graphics = null,
         MonsterCatalog? monsters = null,
-        DungeonCatalog? dungeons = null)
+        DungeonCatalog? dungeons = null,
+        Func<DropCatalog>? drops = null)
     {
         ArgumentNullException.ThrowIfNull(atlas);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -79,6 +86,8 @@ public sealed class GameReferences
         _atlas = atlas;
         _places = places;
         _graphics = graphics;
+        _monsterCatalog = monsters;
+        _drops = drops;
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
             .Where(position => graph?.Contains(position.MapId) ?? true)
             .ToLookup(position => position.SubAreaId, position => position.MapId));
@@ -208,7 +217,7 @@ public sealed class GameReferences
             (SettingKind.SubArea, { } area) => [.. _subAreas.Value.Where(subArea => IsWithin(kind, subArea.Id, area))],
             (SettingKind.Resource, null) => _resources.Value,
             (SettingKind.Resource, { } job) => [.. _resourcesByJob.Value[job]],
-            (SettingKind.Item, _) => _items.Value,
+            (SettingKind.Item or SettingKind.ItemAmount, _) => _items.Value,
             (SettingKind.ItemType, _) => _types.Value,
             (SettingKind.MonsterFamily, _) => _families.Value,
             (SettingKind.Dungeon, _) => _dungeons.Value,
@@ -237,6 +246,17 @@ public sealed class GameReferences
             SettingKind.Dungeon => _dungeons.Value.Any(dungeon => dungeon.Id == id),
             _ => false,
         };
+    }
+
+    /// <summary>Tells how the monsters that live in the world drop an item, which the profile editor marks a fight for items' goal with (D617).</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>Whether some drop of it is plain, only under a condition a bot cannot answer, or none; none known without the monsters and their drops.</returns>
+    public DropReach? ReachOf(int itemId)
+    {
+        if (_monsterCatalog is not { } monsters || _drops is null)
+            return null;
+
+        return _reaches.GetOrAdd(itemId, item => DropPlanner.ReachOf(_drops(), _atlas, monsters, item));
     }
 
     /// <summary>Tells whether a profession's skills gather a resource, <c>Base</c> among them (D165).</summary>

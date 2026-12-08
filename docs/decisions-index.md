@@ -1251,3 +1251,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.5.2 (D614)
 
 - [D614](decisions/d614-release-1-5-2.md#d614-the-apps-release-after-151-is-152-the-fights-casts-counted-again-its-mapping-of-format-31-published-first) The app's release after 1.5.1 is 1.5.2, the fight's casts counted again, its mapping of format 31 published first (2026-12-08)
+
+## Fighting by items (D615 to D619)
+
+- [D615](decisions/d615-d618-fight-by-items.md#d615-a-fight-profile-may-fight-for-items-goals-of-an-amount-each-counted-in-the-bags-and-the-bank-the-bank-read-when-the-activity-banks-and-remembered-per-account) A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account (2026-12-03)
+- [D616](decisions/d615-d618-fight-by-items.md#d616-the-place-of-a-fight-for-items-is-the-sub-area-that-brings-the-most-progress-per-fight-summed-over-the-goals-still-unmet) The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet (2026-12-03)
+- [D617](decisions/d615-d618-fight-by-items.md#d617-a-drops-condition-is-kept-and-answered-when-a-bot-can-one-it-cannot-answer-counts-at-its-chance-and-is-said-a-goal-nothing-can-drop-is-set-aside) A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside (2026-12-03)
+- [D618](decisions/d615-d618-fight-by-items.md#d618-pack-format-18-holds-the-monsters-drops-its-pack-of-3825-published-by-the-owner-before-the-apps-next-release) Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release (2026-12-03)
+- [D619](decisions/d615-d618-fight-by-items.md#d619-every-bank-a-bot-of-the-host-leaves-tells-what-the-accounts-bank-holds-whatever-opened-it) Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it (2026-12-09)

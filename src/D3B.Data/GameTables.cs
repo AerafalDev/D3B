@@ -34,6 +34,7 @@ public sealed class GameTables
     private readonly Lazy<SpellStateCatalog> _states;
     private readonly Lazy<EffectCatalog> _effects;
     private readonly Lazy<MonsterCatalog> _monsters;
+    private readonly Lazy<DropCatalog> _drops;
     private readonly Lazy<BreedCatalog> _breeds;
     private readonly Lazy<CharacteristicCatalog> _characteristics;
     private readonly Lazy<WorldMapCatalog> _worldMaps;
@@ -108,6 +109,11 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public MonsterCatalog Monsters => _monsters.Value;
 
+    /// <summary>Gets the items the monsters drop and the conditions they drop under (D618).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds no drops.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public DropCatalog Drops => _drops.Value;
+
     /// <summary>Gets the breeds, their spells, roles and costs.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no breeds.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
@@ -144,6 +150,7 @@ public sealed class GameTables
         _states = new Lazy<SpellStateCatalog>(() => pack.Read<SpellStateCatalog>(SpellStateCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _effects = new Lazy<EffectCatalog>(() => pack.Read<EffectCatalog>(EffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _monsters = new Lazy<MonsterCatalog>(() => pack.Read<MonsterCatalog>(MonsterCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _drops = new Lazy<DropCatalog>(() => pack.Read<DropCatalog>(DropCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _breeds = new Lazy<BreedCatalog>(() => pack.Read<BreedCatalog>(BreedCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _characteristics = new Lazy<CharacteristicCatalog>(() => pack.Read<CharacteristicCatalog>(CharacteristicCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _worldMaps = new Lazy<WorldMapCatalog>(() => pack.Read<WorldMapCatalog>(WorldMapCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

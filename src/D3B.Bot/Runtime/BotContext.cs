@@ -44,6 +44,9 @@ public sealed class BotContext
     /// <exception cref="KeyNotFoundException">The pack holds no bank catalog, world graph or atlas.</exception>
     public BankDirectory Banks => _bot.Banks;
 
+    /// <summary>Gets what each account's bank held when a bot of the host last left it (D615, D619).</summary>
+    public BankLedger Ledger => _bot.Ledger;
+
     /// <summary>Gets the clock every delay goes through.</summary>
     public TimeProvider Time => _bot.Time;
 

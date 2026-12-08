@@ -65,4 +65,7 @@ public enum SettingKind
 
     /// <summary>A dungeon of the game, by its id in the client's table, its level the least it lets in from (D520).</summary>
     Dungeon,
+
+    /// <summary>Items of the game, each with an amount between 1 and the setting's most, such as a fight's goals (D615): always a list of <see cref="ItemAmount"/>.</summary>
+    ItemAmount,
 }

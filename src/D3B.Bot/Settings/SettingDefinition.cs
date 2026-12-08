@@ -94,6 +94,7 @@ public sealed class SettingDefinition
     private Type ElementType => Kind switch
     {
         SettingKind.Choice => _enum!,
+        SettingKind.ItemAmount => typeof(ItemAmount),
         _ => typeof(int),
     };
 
@@ -137,6 +138,14 @@ public sealed class SettingDefinition
     private static bool HasRepeats(IReadOnlyList<object> values)
     {
         return values.Distinct().Count() != values.Count;
+    }
+
+    private static ItemAmount? ItemAmountOf(JsonNode? node)
+    {
+        if (node is JsonObject goal && goal["Item"] is JsonValue item && item.TryGetValue<int>(out var id) && goal["Amount"] is JsonValue amount && amount.TryGetValue<int>(out var count))
+            return new ItemAmount(id, count);
+
+        return null;
     }
 
     /// <summary>Gets the setting's value in settings.</summary>
@@ -380,6 +389,7 @@ public sealed class SettingDefinition
             SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character => JsonValue.Create((string)value!),
             SettingKind.Choice when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create(NameOf(item)))]),
             SettingKind.Choice => JsonValue.Create(NameOf(value!)),
+            SettingKind.ItemAmount => new JsonArray([.. GetValues(settings).Cast<ItemAmount>().Select(goal => (JsonNode?)new JsonObject { ["Item"] = goal.ItemId, ["Amount"] = goal.Amount })]),
             _ when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create((int)item))]),
             _ => value is int id ? JsonValue.Create(id) : null,
         };
@@ -449,6 +459,22 @@ public sealed class SettingDefinition
                         return Problem(SettingProblemKind.Unknown);
 
                     return HasRepeats(choices) ? Problem(SettingProblemKind.Repeated) : null;
+                }
+
+            case SettingKind.ItemAmount:
+                {
+                    var goals = GetValues(settings).Cast<ItemAmount>().ToArray();
+
+                    if (IsRequired && goals.Length == 0)
+                        return Problem(SettingProblemKind.Required);
+
+                    if (goals.DistinctBy(goal => goal.ItemId).Count() != goals.Length)
+                        return Problem(SettingProblemKind.Repeated);
+
+                    if (goals.Any(goal => goal.Amount < Minimum || goal.Amount > Maximum))
+                        return Problem(SettingProblemKind.OutOfRange);
+
+                    return game is not null && goals.Any(goal => !game.Exists(SettingKind.Item, goal.ItemId)) ? Problem(SettingProblemKind.Unknown) : null;
                 }
 
             case SettingKind.Npc or SettingKind.NpcReply:
@@ -569,9 +595,12 @@ public sealed class SettingDefinition
 
         foreach (var item in array)
         {
-            object? value = Kind is SettingKind.Choice
-                ? ChoiceOf(item)
-                : item is JsonValue id && id.TryGetValue<int>(out var game) ? game : null;
+            object? value = Kind switch
+            {
+                SettingKind.Choice => ChoiceOf(item),
+                SettingKind.ItemAmount => ItemAmountOf(item),
+                _ => item is JsonValue id && id.TryGetValue<int>(out var game) ? game : null,
+            };
 
             if (value is not null)
                 values.Add(value);

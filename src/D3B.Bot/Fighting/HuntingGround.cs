@@ -149,6 +149,30 @@ public sealed class HuntingGround
         ArgumentNullException.ThrowIfNull(monsters);
 
         var excluded = settings.Excluded.ToHashSet();
+
+        return RankBy(atlas, graph, level, subscribed, subArea =>
+        {
+            var worth = 0.0;
+
+            foreach (var monster in atlas.MonstersOf(subArea))
+            {
+                if (!excluded.Contains(monster) && (settings.Mode is not FightMode.Chosen || ChosenMonsters.Holds(settings, monsters, monster)) && Hunted(monsters, monster))
+                    worth += WorthOf(monsters, monster, level);
+            }
+
+            return worth;
+        });
+    }
+
+    /// <summary>Ranks the sub-areas a character may enter by a score of their own, the highest first (D391, D616).</summary>
+    /// <param name="atlas">The world's sub-areas and maps.</param>
+    /// <param name="graph">The world graph, which says the maps a character travels to.</param>
+    /// <param name="level">The character's level: a sub-area above it is left out.</param>
+    /// <param name="subscribed">Whether the character's account is subscribed, which opens the sub-areas a basic account cannot enter.</param>
+    /// <param name="score">Scores a sub-area holding monsters; one scored 0 or less is left out.</param>
+    /// <returns>The sub-areas, those with at least <see cref="LeastMapsShown"/> maps on a world map first, each by its score, then the nearest to the character's level.</returns>
+    internal static IReadOnlyList<RotationCandidate> RankBy(WorldAtlas atlas, WorldGraph graph, int level, bool subscribed, Func<SubArea, double> score)
+    {
         var shown = new Dictionary<int, int>();
 
         // Measured on 3.7.12.12 (9g2): their monsters' worth alone chose a sub-area of one map at level 10, and one of 13 maps
@@ -168,13 +192,7 @@ public sealed class HuntingGround
             if (subArea.MonsterCount is 0 || subArea.Level > level || (!subscribed && !subArea.BasicAccountAllowed))
                 continue;
 
-            var worth = 0.0;
-
-            foreach (var monster in atlas.MonstersOf(subArea))
-            {
-                if (!excluded.Contains(monster) && (settings.Mode is not FightMode.Chosen || ChosenMonsters.Holds(settings, monsters, monster)) && Hunted(monsters, monster))
-                    worth += WorthOf(monsters, monster, level);
-            }
+            var worth = score(subArea);
 
             if (worth <= 0)
                 continue;

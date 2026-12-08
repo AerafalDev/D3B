@@ -1,4 +1,5 @@
 using D3B.Bot.Banks;
+using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
@@ -27,6 +28,11 @@ public sealed class BankingTests
                 new InventoryObject { Item = new ObjectItem { Uid = 14, ItemId = 30_449, Quantity = 3 }, Position = 63 },
             },
         };
+    }
+
+    private static InventoryObject Stored(int uid, int itemId, int quantity)
+    {
+        return new InventoryObject { Item = new ObjectItem { Uid = uid, ItemId = itemId, Quantity = quantity }, Position = InventoryItem.NotWorn };
     }
 
     /// <summary>The banker's dialog opens on his question, offering replies.</summary>
@@ -97,6 +103,35 @@ public sealed class BankingTests
         Assert.Equal(Carried - Fee - 100, bot.State.Kamas);
         Assert.Equal(700, bot.State.Weight);
         Assert.Equal(5, connection.Sent.Count);
+    }
+
+    [Fact]
+    public async Task TheBankLeftIsKeptForItsAccountAsItHeldItWhateverTheBehavior()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheBankAsync(play);
+        var banking = bot.BankAsync(stack => stack.ItemId == 303, 0, TestContext.Current.CancellationToken);
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(play, connection, 1));
+        Asked(connection, TestPlay.ChestReplyId);
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.ChestReplyId }, await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        connection.Server(new ExchangeStartedWithStorageEvent { Type = ExchangeType.Storage, MaxSlots = int.MaxValue });
+        connection.Server(new StorageContentEvent { Objects = { Stored(500, 303, 6), Stored(501, 1_782, 2) } });
+
+        // Read as it is left, once what the character put in is in: not while it is open.
+        Assert.Equal(new ExchangeTransferFromInventoryRequest { Uids = { 12 } }, await TestWalks.SentAsync(play, connection, 3));
+        Assert.False(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, out _));
+        connection.Server(new ObjectsDeletedEvent { Uids = { 12 } });
+        connection.Server(new StorageObjectsUpdateEvent { Objects = { Stored(500, 303, 46) } });
+
+        Assert.Equal(new DialogLeaveRequest(), await TestWalks.SentAsync(play, connection, 4));
+        connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
+
+        Assert.Equal(BankOutcome.Done, await banking);
+        Assert.True(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.Equal(46, bank.Items[303]);
+        Assert.Equal(2, bank.Items[1_782]);
     }
 
     [Fact]

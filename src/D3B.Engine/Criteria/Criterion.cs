@@ -26,6 +26,9 @@ public sealed class Criterion
     /// <summary>Gets whether the text could be read: one that cannot always answers <see cref="CriterionAnswer.Unknown"/>.</summary>
     public bool IsRead => _root is not null;
 
+    /// <summary>Gets whether every condition asks what a bot may know (<see cref="CriterionCodes"/>), so that a bot that knows it answers: one that cannot be read, or that asks a quest or the server's codes, is always unknown (D617).</summary>
+    public bool IsAnswerable => _root?.IsAnswerable ?? false;
+
     private Criterion(string text, Node? root)
     {
         Text = text;
@@ -63,12 +66,16 @@ public sealed class Criterion
 
     private abstract class Node
     {
+        public abstract bool IsAnswerable { get; }
+
         public abstract CriterionAnswer Evaluate(CriterionFacts facts);
     }
 
     private sealed class All : Node
     {
         private readonly Node[] _nodes;
+
+        public override bool IsAnswerable => _nodes.All(node => node.IsAnswerable);
 
         public All(Node[] nodes)
         {
@@ -98,6 +105,8 @@ public sealed class Criterion
     private sealed class Any : Node
     {
         private readonly Node[] _nodes;
+
+        public override bool IsAnswerable => _nodes.All(node => node.IsAnswerable);
 
         public Any(Node[] nodes)
         {
@@ -130,6 +139,8 @@ public sealed class Criterion
         private readonly char _comparison;
         private readonly string[] _arguments;
 
+        public override bool IsAnswerable => CriterionCodes.Knows(_code);
+
         public Condition(string code, char comparison, string[] arguments)
         {
             _code = code;
@@ -146,6 +157,8 @@ public sealed class Criterion
     private sealed class Unread : Node
     {
         public static Unread Instance { get; } = new();
+
+        public override bool IsAnswerable => false;
 
         public override CriterionAnswer Evaluate(CriterionFacts facts)
         {

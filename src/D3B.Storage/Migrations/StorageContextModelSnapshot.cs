@@ -79,6 +79,23 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Characters", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Banks.KeptBank", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("Banks", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Fights.LearnedPlacement", b =>
                 {
                     b.Property<long>("FromMapId")

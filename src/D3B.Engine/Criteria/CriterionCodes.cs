@@ -24,6 +24,11 @@ namespace D3B.Engine.Criteria;
 /// </remarks>
 internal static class CriterionCodes
 {
+    public static bool Knows(string code)
+    {
+        return code is "PL" or "PO" or "PJ" or "Pj" or "PZ" or "Pm" or "PB" or "Po" or "PC" or "HS";
+    }
+
     public static CriterionAnswer Answer(CriterionFacts facts, string code, char comparison, IReadOnlyList<string> arguments)
     {
         return code switch

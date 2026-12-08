@@ -33,7 +33,7 @@ internal sealed class GameNames
             SettingKind.Job => "JobNamed",
             SettingKind.Area => "AreaNamed",
             SettingKind.SubArea => "SubArea",
-            SettingKind.Item => "ItemNamed",
+            SettingKind.Item or SettingKind.ItemAmount => "ItemNamed",
             SettingKind.ItemType => "ItemTypeNamed",
             SettingKind.Monster => "MonsterNamed",
             SettingKind.MonsterFamily => "MonsterFamilyNamed",

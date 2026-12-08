@@ -93,4 +93,20 @@ public sealed class FightPreviewsTests : IAsyncDisposable
         Assert.Empty(automatic.Zone);
         Assert.StartsWith("The place is chosen at the level of each character", Say(automatic.Message!), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void AFightForItemsShowsEachCharacterThePlaceWhoseMonstersDropItsGoalsElseSaysNone()
+    {
+        var previews = new FightPreviews(_play.World, _play.Tables);
+        PreviewPlayer[] players = [new("Ortie", 20, new Dictionary<int, int>(), null)];
+        var ashes = previews.Of(new FightSettings { Mode = FightMode.Items, Goals = [new(TestPlay.Ash, 50)] }, players)!;
+        var chestnuts = previews.Of(new FightSettings { Mode = FightMode.Items, Goals = [new(TestPlay.Chestnut, 50)] }, players)!;
+        var nobody = previews.Of(new FightSettings { Mode = FightMode.Items, Goals = [new(TestPlay.Ash, 50)] })!;
+        var ground = HuntingGround.In(new FightSettings(), _play.World.Atlas, _play.World.Graph, [TestPlay.SubAreaId]);
+
+        // The larvae drop ashes; no monster drops chestnuts.
+        Assert.Equal([$"Ortie: {TestPlay.SubAreaId}, {ground.Maps.Count} maps"], ashes.PlayerNotes.Select(note => $"{note.Name}: {Say(note.Note)}"));
+        Assert.Equal(["Ortie: No monster to fight at its level drops the items"], chestnuts.PlayerNotes.Select(note => $"{note.Name}: {Say(note.Note)}"));
+        Assert.StartsWith("The place is chosen where the monsters drop the most of the items", Say(nobody.Message!), StringComparison.Ordinal);
+    }
 }

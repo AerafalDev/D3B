@@ -522,6 +522,18 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   settings lead to: the ground's mini-map, its maps, monsters and their levels, the nearest bank (`NearestBank`, shared
   with harvesting's) and isolated maps, and the place for each character (D246). Harvesting's fights are the AI's as its
   profile's "The AI fights" says (D235).
+  Its third mode, `Items` (D615 to D617), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
+  each step counts them (`FightGoals`) in every stack of the bags and in what the account's bank held when last read
+  (`BankLedger`, one per host, `Bots.Ledger` and `BotContext.Ledger`, which each `BotActor` tells what the bank held as it
+  closes, whatever opened it, D619, kept in the database),
+  goes to the bank first when no run read it yet and the bags alone miss a goal, and ends the activity once each is met. The
+  place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met over what it
+  lacks, summed, through `HuntingGround.RankBy`, the pack's drops' conditions answered by `D3B.Engine.Criteria`, one it cannot
+  answer counted), drawn again as a goal is met; a goal no monster the character may face drops is set aside
+  (`DropPlanner.Unplanned`, judged again at each level gained), the activity failing finally once only those are left. The journal says a goal met, set aside or
+  dropped only under a condition the bot cannot check in an `ActivityNoteEntry`, whose `GameText` the app writes in the
+  player's language. `GameReferences.ReachOf` (`DropPlanner.ReachOf`) tells the editor an item no monster drops, or drops only
+  under such a condition.
 - **Dungeons** (D520 to D529, D569), in `D3B.Bot.Dungeons`, registered by `DungeonsModule` as `dungeon`: `DungeonActivity`, its
   settings `DungeonSettings`, the dungeons chosen in the form as `SettingKind.Dungeon` (`GameReferences`, each with the least
   level it lets in from). It reads the dungeons of the pack's `DungeonCatalog` the profile
@@ -763,7 +775,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 17 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606):
+- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D618):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -805,6 +817,9 @@ Built at step 2 (D24 to D33):
     keyring opens them, their rooms, the objects they require, their bosses and the sub-areas that name them, and the replies of
     their keepers and exits the extraction finds by their French words, a key's, the keyring's, a keeper's "Oui." and the exits'
     (`DungeonCatalog`, `GameTables.Dungeons`);
+  - the monsters' drops, from format 18 (D618): each drop's monster, item, chance in percent at each grade the client lists
+    (`DropCatalog.Chances`, from the drop's `FirstChance`) and the index of its condition's text, sorted by monster then item, and the texts (`DropCatalog`, `GameTables.Drops`, the entry
+    `monsters/drops`), looked up by monster or by item; the global drops and the server types' coefficients are left out;
   - in French, English and Spanish, from format 15 (D554), the texts these name (`GameTexts`), the app's language taking
     its own and any other English (`TextLanguages.Of`).
 - Which interactive an element of a map is, and which skills it offers, the client's data does not say: the server
@@ -1084,7 +1099,9 @@ bottom panel and the Details hidden until needed.
   (`PlayerNoteViewModel`, D165 to D167). A new profile is named in a dialog with its activity (`NewProfileViewModel`);
   a given one shows read only and is copied into the project. Resources are rows in their order with their icons, chosen
   several at once in a dialog (`GamePickerViewModel`, D236, D246); professions are tiles, sub-areas tokens with the
-  suggested ones below (D245), shares sliders, short choices segments. The pack's icons are drawn as bitmaps once per
+  suggested ones below (D245), shares sliders, short choices segments; items with an amount each, a fight for items' goals,
+  rows of the item and its amount added from a search box, one no monster drops or drops only under a condition D3B cannot
+  check marked (`ItemAmountsFieldViewModel`, D615, D617). The pack's icons are drawn as bitmaps once per
   pack (`GameIcons`).
 - **The bottom panel** (D327, D353, `BottomPanelViewModel` in `D3B.App.ViewModels.Bottom`, `BottomPanelView`): its tabs,
   each with a toolbar; only the one shown reads the host, while the panel is open. The journal (`LogsViewModel`, D111 to
@@ -1183,6 +1200,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **What each map holds** (`SightingRecorder`, D584): `HarvestSightings` by map, its elements that gather a resource as JSON
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
+- **The banks last read** (`BankRecorder`, D615): `BankLedger` by account, how many of each item its bank held as JSON and when a
+  bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for
+  items counts its goals in the bank from its start.
 - **The fights' placement cells** (`PlacementRecorder`, D275): `FightPlacements`, taught by `FightPlacementLearner` from
   every fight any bot begins, one row a map left, map fought on and set of cells: the map left, its area, sub-area and
   coordinates, the map fought on, the challengers' cells (red) and the defenders' (blue), how many fights began so and

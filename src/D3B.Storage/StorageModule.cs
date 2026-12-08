@@ -1,3 +1,4 @@
+using D3B.Bot.Banks;
 using D3B.Bot.Fights;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Hosting;
@@ -7,6 +8,7 @@ using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
 using D3B.Core.Modules;
 using D3B.Storage.Accounts;
+using D3B.Storage.Banks;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -36,7 +38,8 @@ namespace D3B.Storage;
 /// characters keep, as <see cref="CharacterVariables"/> (D298).
 /// The <see cref="GraphicRecorder"/> keeps what the bots learn of the graphics, which they share as <see cref="GraphicSkills"/>,
 /// the <see cref="RegrowthRecorder"/> how long the resources take to grow back, as <see cref="Regrowths"/> (D145), the
-/// <see cref="SightingRecorder"/> what each map holds, as <see cref="HarvestSightings"/> (D584), the
+/// <see cref="SightingRecorder"/> what each map holds, as <see cref="HarvestSightings"/> (D584), the <see cref="BankRecorder"/>
+/// what each account's bank held when last read, as <see cref="BankLedger"/> (D615), the
 /// <see cref="PlacementRecorder"/> every fight's map and placement cells, as <see cref="FightPlacements"/> (D275), the
 /// <see cref="NpcRecorder"/> the NPCs of the maps and what the bots learned of their dialogs, as <see cref="KnownNpcs"/> (D383), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
@@ -58,6 +61,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<Regrowths>();
         services.AddSingleton<RegrowthRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<RegrowthRecorder>());
+        services.TryAddSingleton<BankLedger>();
+        services.AddSingleton<BankRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<BankRecorder>());
         services.TryAddSingleton<HarvestSightings>();
         services.AddSingleton<SightingRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<SightingRecorder>());

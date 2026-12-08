@@ -499,7 +499,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its drops, looks, sub-areas, achievements and aggression's criterion |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, sub-areas, achievements and aggression's criterion; its drops from format 18, their chances by grade and condition, not their count nor the server types' coefficients (D618) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |
@@ -883,6 +883,12 @@ committed that prints a pack's counts. Nothing was captured on this build; the p
 
 - **Not compared:** the cells and elements of the maps both builds hold, and the content of the tables beyond their
   counts.
+- **The monsters' drops** (measured on 2026-12-08 for D618, `scripts/inspect.cs` and a probe never committed). 3.7's five
+  floats `percentDropForGrade1` to `5` are gone: a drop holds `percentDropsForGrades`, a list of doubles, one per grade,
+  and `minDropPercentage`, `maxDropPercentage`, `minDropPercentageGrade` and `maxDropPercentageGrade`, the list's least and
+  greatest and their grades. Monsters have 1 to 20 grades; the list is longer than the monster's grades on 772 of 13,899
+  drops, never shorter. The chances differ between grades on 3,469 drops, against 137 in 3.7.14.18. `scripts/unity`
+  skipped doubles before format 18 of the pack, which reads them.
 
 ### The gameplay of 3.8.2.5
 

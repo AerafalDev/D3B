@@ -183,6 +183,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets how the AI sets up the fights it plays (D590): the host's, a test's own.</summary>
     internal Func<FightConduct> ConductOf { get; init; } = () => FightConduct.Default;
 
+    /// <summary>Gets what each account's bank held when a bot of the host last left it, which this bot's tells as it leaves its own (D619).</summary>
+    internal BankLedger Ledger { get; init; } = new();
+
     /// <summary>Gets when the client has drawn the map the server last placed the character on.</summary>
     /// <remarks>Reckoned from the display time now: raised, it holds the requests to come on a map placed before.</remarks>
     internal DateTimeOffset DrawnAt => new DateTimeOffset(Volatile.Read(ref _placedAt), TimeSpan.Zero) + Delays.Display;
@@ -554,6 +557,11 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         var state = CharacterEvents.Apply(before, side, message);
 
         _state = state;
+
+        // Whoever opened it, an activity, a group's master or the player's hand, the bank left holds what it held as it closed:
+        // what went in or out is in, and no other bot of the host moves the account's bank meanwhile (D619).
+        if (before.Storage is { IsGuildChest: false } bank && state.Storage is null)
+            Ledger.Seen(Key.AccountId, bank, Time.GetUtcNow());
 
         if (before.Use is not null && state.Use is null && message is InteractiveUseEndedEvent)
             Volatile.Write(ref _useEndedAt, Time.GetUtcNow().UtcTicks);
