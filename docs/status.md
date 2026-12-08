@@ -579,7 +579,9 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (numbers rewr
 ## Known debt
 
 - Fighting for items (D615 to D618): the bank's counts are the last read, kept per account; the bot does not know the server, so
-  an account playing on two counts their banks as one, and the player's own moves in the bank between two reads are not seen. How
+  an account playing on two counts their banks as one, and what leaves or enters the bank between two reads is not seen, the
+  player's moves and the bot's other activities' alike (a transfer to the guild's chest, D560), so a run may end on a goal it
+  believes met. How
   often each monster of a sub-area is met is not in the client's data: the planner counts each alike. The global drops and the
   server types' coefficients are left out of the pack. `data-18.pack` is to publish on `client-3.8.2.5` before the next release.
 

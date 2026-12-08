@@ -90,6 +90,38 @@ public sealed class FightForItemsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheBankIsReadOnceTheStacksAreInSoThatWhatTheBagsHeldStillCounts()
+    {
+        var (connection, bot) = await _play.EnterAsync(396, TestPlay.InsideMapId);
+
+        connection.Server(new ObjectAddedEvent { Object = Carried(12, TestPlay.Ash, 4) });
+        await bot.ProcessedAsync();
+
+        var activity = new FightActivity(new FightSettings { Mode = FightMode.Items, Goals = [new ItemAmount(TestPlay.Ash, 10)], Heal = false, Deposit = FightDeposit.AllButWorn }, _play.World, _play.Tables, ledger: _ledger);
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId }, await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId });
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 48_366, Replies = { new NpcReply { ReplyId = TestPlay.ChestReplyId } } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.ChestReplyId }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        connection.Server(new ExchangeStartedWithStorageEvent { Type = ExchangeType.Storage, MaxSlots = int.MaxValue });
+        connection.Server(new StorageContentEvent { Objects = { Carried(500, TestPlay.Ash, 6) } });
+
+        // The four ashes leave the bags for the bank: read before they are in, bags and bank would hold six of the ten.
+        Assert.Equal(new ExchangeTransferFromInventoryRequest { Uids = { 12 } }, await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new ObjectsDeletedEvent { Uids = { 12 } });
+        connection.Server(new StorageObjectsUpdateEvent { Objects = { Carried(500, TestPlay.Ash, 10) } });
+
+        Assert.Equal(new DialogLeaveRequest(), await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.True(_ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.Equal(10, bank.Items[TestPlay.Ash]);
+    }
+
+    [Fact]
     public async Task TheHuntAttacksWhereTheMonstersDropWhatAGoalLacksAndCountsEachGoal()
     {
         BankRead((TestPlay.Ash, 2));

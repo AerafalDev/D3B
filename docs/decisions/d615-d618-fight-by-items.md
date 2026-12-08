@@ -27,10 +27,13 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   activity the same through `BotActivity.OnBankRead` after each deposit (D452). At each step the activity counts the goals,
   visits the bank first when no run read the account's yet and the bags alone miss one, and ends once each is met. The
   storage's `BankRecorder` keeps the ledger in a table `Banks` (migration `Banks`), read back before the host starts.
-- **Debt.** The bot does not know the server: an account playing on two has two banks, which the ledger counts as one. The
-  player's own moves in the bank between two reads are not seen.
+- **Debt.** The bot does not know the server: an account playing on two has two banks, which the ledger counts as one. Only a
+  fight for items reads the bank into the ledger, and once a run has read an account's bank the next ones do not visit it
+  first: what leaves or enters it between two reads is not seen, the player's own moves and the bot's other activities' alike,
+  such as a transfer taking the goal items to the guild's chest (D560), and a run may then end with a goal it believes met.
 - **Tested.** `FightForItemsTests` on the fake game (the bank read first, then the run done once bags and bank hold the goal;
-  the attack with the bank known; the counts), `BankRecorderTests` (the next run knows the last read).
+  the bank read once the stacks are in, the bags' goal items counted in it; the attack with the bank known; the counts),
+  `BankRecorderTests` (the next run knows the last read).
 
 ## D616: The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet
 
@@ -52,7 +55,8 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   or a zone, the goals only say when to stop. The profile editor's preview ranks the places the same way for each character,
   each goal lacking whole.
 - **Tested.** `DropPlannerTests` (the most per fight, the weight of what each goal lacks, a monster above the level or left
-  out, the reranking once a goal is met) and `FightPreviewsTests`.
+  out, the ranking with a goal met) and `FightPreviewsTests`. Not tested: the activity drawing its place again when a goal is
+  met, which the fake game's single sub-area cannot show.
 
 ## D617: A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside
 
