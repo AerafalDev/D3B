@@ -59,7 +59,8 @@ enum ServerType {
 // A character of the account on a server.
 message CharacterInformation {
   string name = 1;
-  Breed breed = 2;
+  // The breed: an enum of 19 from 0, the Feca, in 3.7; an int32 in 3.8.2.5, which adds a breed. Not measured in 3.8.
+  int32 breed_id = 2;
   Gender gender = 3;
   int32 level = 4;
   string last_connection = 5;
@@ -69,27 +70,6 @@ message CharacterInformation {
     GENDER_FEMALE = 1;
   }
 
-  enum Breed {
-    BREED_FECA = 0;
-    BREED_OSAMODAS = 1;
-    BREED_ENUTROF = 2;
-    BREED_SRAM = 3;
-    BREED_XELOR = 4;
-    BREED_ECAFLIP = 5;
-    BREED_ENIRIPSA = 6;
-    BREED_IOP = 7;
-    BREED_CRA = 8;
-    BREED_SADIDA = 9;
-    BREED_SACRIER = 10;
-    BREED_PANDAWA = 11;
-    BREED_ROGUE = 12;
-    BREED_MASQUERAIDER = 13;
-    BREED_FOGGERNAUT = 14;
-    BREED_ELIOTROPE = 15;
-    BREED_HUPPERMAGE = 16;
-    BREED_OUGINAK = 17;
-    BREED_FORGELANCE = 18;
-  }
 }
 
 // A server changed while the client chooses one.

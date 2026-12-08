@@ -15,14 +15,14 @@ option csharp_namespace = "D3B.Protocol.Game";
 message ExchangeStartedWithStorageEvent {
   option (d3b.readable.partial) = true;
 
-  ExchangeType type = 1;
+  ExchangeType type = 2;
 
   // The most stacks the storage holds: the largest int32 for the bank, in the captures.
-  int32 max_slots = 2;
+  int32 max_slots = 1;
 }
 
-// What kind of exchange opened. Twenty-three values in this build: 15 opened the bank, 21 the guild's chest and 1 an
-// exchange between two characters, in the captures; the others are not measured.
+// What kind of exchange opened. Twenty-two values in 3.8.2.5, 0 to 22 but 16, which 3.7 had: 15 opened the bank, 21 the
+// guild's chest and 1 an exchange between two characters, in 3.7's captures; the others are not measured.
 enum ExchangeType {
   EXCHANGE_TYPE_VALUE_0 = 0;
   EXCHANGE_TYPE_PLAYER = 1;
@@ -40,7 +40,6 @@ enum ExchangeType {
   EXCHANGE_TYPE_VALUE_13 = 13;
   EXCHANGE_TYPE_VALUE_14 = 14;
   EXCHANGE_TYPE_STORAGE = 15;
-  EXCHANGE_TYPE_VALUE_16 = 16;
   EXCHANGE_TYPE_VALUE_17 = 17;
   EXCHANGE_TYPE_VALUE_18 = 18;
   EXCHANGE_TYPE_VALUE_19 = 19;
@@ -53,8 +52,8 @@ enum ExchangeType {
 message StorageContentEvent {
   option (d3b.readable.partial) = true;
 
-  int64 kamas = 1;
-  repeated InventoryObject objects = 2;
+  int64 kamas = 3;
+  repeated InventoryObject objects = 1;
 }
 
 // Moves stacks of the inventory into the storage, whole. The server takes those it may and answers with the inventory's
@@ -81,32 +80,16 @@ message ExchangeTransferToInventoryRequest {
 // Moves every stack of the storage into the inventory: the bank's take of everything, 27 requests in the same captures,
 // answered as a list naming every stack.
 message ExchangeTransferAllToInventoryRequest {
-  // No capture sets it.
-  ExchangeTransferKind kind = 1;
-}
-
-// What the take of everything moves. Seven values in this build; none is measured, the client sending the first.
-enum ExchangeTransferKind {
-  EXCHANGE_TRANSFER_KIND_VALUE_0 = 0;
-  EXCHANGE_TRANSFER_KIND_VALUE_1 = 1;
-  EXCHANGE_TRANSFER_KIND_VALUE_2 = 2;
-  EXCHANGE_TRANSFER_KIND_VALUE_3 = 3;
-  EXCHANGE_TRANSFER_KIND_VALUE_4 = 4;
-  EXCHANGE_TRANSFER_KIND_VALUE_5 = 5;
-  EXCHANGE_TRANSFER_KIND_VALUE_6 = 6;
 }
 
 // Moves kamas between the inventory and the storage: positive into the storage, negative out of it, as the captures
 // took them out. The server answers nothing to none, to more than the side they leave holds, or outside the storage's
 // exchange.
 message ExchangeKamasRequest {
-  int64 quantity = 1;
+  int64 quantity = 2;
 
-  // No capture sets this field, nor the next two.
-  Value value_2 = 2;
-
-  int64 number_3 = 3;
-  Unmeasured message_4 = 4;
+  // No capture sets this field; the client leaves it unset. Six values in 3.8.2.5.
+  Value value_1 = 1;
 
   enum Value {
     VALUE_VALUE_0 = 0;
@@ -115,18 +98,6 @@ message ExchangeKamasRequest {
     VALUE_VALUE_3 = 3;
     VALUE_VALUE_4 = 4;
     VALUE_VALUE_5 = 5;
-    VALUE_VALUE_6 = 6;
-    VALUE_VALUE_7 = 7;
-    VALUE_VALUE_8 = 8;
-  }
-
-  message Unmeasured {
-    repeated int64 numbers_1 = 1;
-    optional bool flag_2 = 2;
-    int64 number_3 = 3;
-    repeated bool flags_4 = 4;
-    optional string text_5 = 5;
-    string text_6 = 6;
   }
 }
 
@@ -139,21 +110,13 @@ message StorageObjectsUpdateEvent {
 
 // The kamas the storage holds now.
 message StorageKamasUpdateEvent {
-  int64 kamas = 1;
+  int64 kamas = 2;
 }
 
 // Leaves the dialog the character is in: the server ends the NPC's with DialogLeaveEvent and the bank's exchange with
 // ExchangeLeaveEvent, and answers nothing outside a dialog. The client sends two of these by itself once the server ended
 // an exchange it did not ask to leave, as when D3B left it.
 message DialogLeaveRequest {
-  // Three values in this build; no capture sets it.
-  Value value_1 = 1;
-
-  enum Value {
-    VALUE_VALUE_0 = 0;
-    VALUE_VALUE_1 = 1;
-    VALUE_VALUE_2 = 2;
-  }
 }
 
 // The exchange is over, as the bank's or the guild's chest's once the character left it.
@@ -168,7 +131,7 @@ message ExchangeLeaveEvent {
 message ExchangeStartedWithTabbedStorageEvent {
   option (d3b.readable.partial) = true;
 
-  ExchangeType type = 1;
+  ExchangeType type = 5;
 }
 
 // Moves a stack, or part of it, between the inventory and the open storage: a quantity of the inventory's stack into the
@@ -178,10 +141,7 @@ message ExchangeStartedWithTabbedStorageEvent {
 message ExchangeObjectMoveRequest {
   int32 uid = 1;
 
-  // No capture sets it.
-  repeated bool flags_2 = 2;
-
-  int32 quantity = 3;
+  int32 quantity = 2;
 }
 
 // A stack of the storage changed, alone, as when a quantity is moved into or out of the guild's chest: the stack as it now
@@ -201,7 +161,7 @@ message StorageObjectRemovedEvent {
 message StorageObjectsRemovedEvent {
   option (d3b.readable.partial) = true;
 
-  repeated int32 uids = 2;
+  repeated int32 uids = 1;
 }
 
 // Asks a character of the map for an exchange: the follower its leader, in the captures (D435). The server tells both of
@@ -212,13 +172,13 @@ message ExchangePlayerRequest {
 
 // A character asked another for an exchange: to both, 27 ms after the request.
 message ExchangeRequestedEvent {
-  ExchangeType type = 1;
+  ExchangeType type = 4;
 
   // Who asks.
   int64 source_id = 2;
 
   // Who is asked.
-  int64 target_id = 3;
+  int64 target_id = 1;
 }
 
 // Accepts the exchange another character asked for.
@@ -229,7 +189,7 @@ message ExchangeAcceptRequest {
 message ExchangeStartedWithPlayerEvent {
   option (d3b.readable.partial) = true;
 
-  ExchangeType type = 3;
+  ExchangeType type = 1;
 }
 
 // Objects went into the exchange between two characters: to both, 28 ms after each move of one side's, one event a move.
@@ -246,13 +206,13 @@ message ExchangeObjectsAddedEvent {
 message ExchangeReadyRequest {
   // The exchange's step: 3 for both characters, the one exchange captured, as many as the exchange's changes the
   // server told each (ExchangeObjectsAddedEvent), the lead's reading of it (D442).
-  int32 step = 1;
+  int32 step = 2;
 
-  bool ready = 2;
+  bool ready = 3;
 }
 
 // A character of the exchange is ready, or no longer: to both.
 message ExchangeReadyEvent {
   bool ready = 1;
-  int64 character_id = 2;
+  int64 character_id = 3;
 }

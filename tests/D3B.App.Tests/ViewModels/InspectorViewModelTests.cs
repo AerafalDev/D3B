@@ -121,7 +121,9 @@ public sealed class InspectorViewModelTests : IAsyncDisposable
 
         Assert.True(authentication.IsExpanded);
         Assert.False(page.Follow);
-        Assert.Equal(("ticket", "•••••••• hidden", true), (authentication.Fields[0].Name, authentication.Fields[0].Value, authentication.Fields[0].IsHidden));
+        var ticket = Assert.Single(authentication.Fields, field => field.Name == "ticket");
+
+        Assert.Equal(("•••••••• hidden", true), (ticket.Value, ticket.IsHidden));
         Assert.DoesNotContain(authentication.Fields, field => field.Value?.Contains("ticket-of", StringComparison.Ordinal) ?? false);
     }
 

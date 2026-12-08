@@ -11,12 +11,12 @@ option csharp_namespace = "D3B.Protocol.Game";
 // Acts on an NPC of the map.
 message NpcActionRequest {
   // What to do: 3 talks, as `Banker.TalkAction` says (D29).
-  int32 action = 1;
+  int32 action = 4;
 
-  int64 map_id = 2;
+  int64 map_id = 3;
 
   // The NPC's actor id on the map, negative, as the map's information gives it.
-  int32 npc_actor_id = 3;
+  int32 npc_actor_id = 1;
 }
 
 // The server refuses an action on an NPC, 28 ms after the request, and sends nothing else: for an NPC the map does not
@@ -29,8 +29,8 @@ message NpcActionErrorEvent {
 message NpcDialogCreationEvent {
   option (d3b.readable.partial) = true;
 
-  int64 map_id = 3;
-  int32 npc_actor_id = 5;
+  int64 map_id = 2;
+  int32 npc_actor_id = 3;
 }
 
 // What the NPC says, and the replies the character may give: the server sends the question again for a reply it did not
@@ -41,7 +41,7 @@ message NpcDialogQuestionEvent {
   repeated NpcReply replies = 1;
 
   // The question's id in the client's tables.
-  int32 message_id = 3;
+  int32 message_id = 2;
 }
 
 // A reply the character may give.
@@ -49,7 +49,7 @@ message NpcReply {
   option (d3b.readable.partial) = true;
 
   // The reply's id in the client's tables: the ones the bankers' replies name (D29).
-  int32 reply_id = 1;
+  int32 reply_id = 3;
 }
 
 // Answers the NPC with one of the replies it offered. The server answers nothing to it outside a dialog.
@@ -61,7 +61,7 @@ message NpcDialogReplyRequest {
 message DialogLeaveEvent {
   option (d3b.readable.partial) = true;
 
-  DialogType type = 1;
+  DialogType type = 2;
 }
 
 // What kind of dialog is over. Sixteen values in this build: 1 ended the banker's dialog, 10 a zaap's, and 11 the bank's

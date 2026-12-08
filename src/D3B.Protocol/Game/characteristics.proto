@@ -13,14 +13,14 @@ option csharp_namespace = "D3B.Protocol.Game";
 message CharacterStatsEvent {
   option (d3b.readable.partial) = true;
 
-  CharacterStats stats = 1;
+  CharacterStats stats = 3;
 }
 
 // The characteristics, each by its id.
 message CharacterStats {
   option (d3b.readable.partial) = true;
 
-  repeated Characteristic characteristics = 1;
+  repeated Characteristic characteristics = 6;
 }
 
 // A characteristic. Its value is the sum of its numbers. The character's most life is the value of characteristic 0 plus
@@ -30,45 +30,46 @@ message Characteristic {
   option (d3b.readable.partial) = true;
 
   // The characteristic's id: 0, 11 and 97 hold the life, 1 and 23 the AP and MP, as above; the others are not measured.
-  int32 id = 2;
+  int32 id = 5;
 
   oneof kind {
-    UsableCharacteristic usable = 1;
+    UsableCharacteristic usable = 2;
     CharacteristicValue value = 3;
-    DetailedCharacteristic detailed = 5;
+    DetailedCharacteristic detailed = 4;
   }
 }
 
-// A characteristic spent in a fight, the character's AP and MP: what is left is the sum of numbers 1 to 6, the base in 4,
-// what was spent this turn taken off in 6, and also counted in 7.
+// A characteristic spent in a fight, the character's AP and MP: what is left is the sum of its six parts. The parts are
+// named as 3.8.2.5's client names them. In 3.7's captures, a part carried what was spent this turn as a negative number,
+// which the sum took off; 3.8.2.5's client sums the six without taking off `spent`, which is not measured (D607).
 message UsableCharacteristic {
-  int32 number_1 = 1;
-  int32 number_2 = 2;
-  int32 number_3 = 3;
-  int32 number_4 = 4;
-  int32 number_5 = 5;
-  int32 number_6 = 6;
-  int32 spent = 7;
+  int32 spent = 1;
+  int32 alignment = 2;
+  int32 temporary = 3;
+  int32 additional = 4;
+  int32 equipment = 5;
+  int32 context = 6;
+  int32 base = 7;
 }
 
 // A characteristic given whole, as a monster's or a summon's are in a fight.
 message CharacteristicValue {
   option (d3b.readable.partial) = true;
 
-  int64 total = 2;
+  int64 total = 1;
 }
 
-// A characteristic's numbers, from several sources: which number is which source is not measured. The life's were set in
-// numbers 5 and 7 alone, in the captures.
+// A characteristic's parts, from several sources, named as 3.8.2.5's client names them; the characteristic is their sum.
+// In 3.7's captures, the life's were set in two parts alone; which parts they are in 3.8.2.5 is not measured (D607).
 message DetailedCharacteristic {
   option (d3b.readable.partial) = true;
 
-  int32 number_1 = 1;
-  int32 number_2 = 2;
-  int32 number_3 = 3;
-  int32 number_4 = 4;
-  int32 number_5 = 5;
-  int32 number_7 = 7;
+  int32 temporary = 1;
+  int32 alignment = 2;
+  int32 base = 3;
+  int32 context = 4;
+  int32 additional = 5;
+  int32 equipment = 6;
 }
 
 // The life's regeneration stops, as a fight starts and before food heals: the life now, the regeneration's points included,
@@ -76,12 +77,12 @@ message DetailedCharacteristic {
 message LifeRegenEndEvent {
   option (d3b.readable.partial) = true;
 
-  int32 max_life = 1;
+  int32 max_life = 2;
   int32 life = 3;
 
   // The points regenerated since the regeneration started, counted beyond the most: a point each interval
   // LifeRegenStartEvent gave.
-  optional int32 regenerated = 4;
+  optional int32 regenerated = 1;
 }
 
 // The life's regeneration starts again, as food was eaten: a point each interval, in tenths of a second, out of fights. The

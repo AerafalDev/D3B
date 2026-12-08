@@ -11,10 +11,10 @@ option csharp_namespace = "D3B.Protocol.Game";
 // The client's first request on the game connection, sent as soon as it is connected (D52).
 message AuthenticationRequest {
   // The ticket of the server selection: 32 characters in every capture.
-  string ticket = 1;
+  string ticket = 3;
 
   // Two characters in every capture: the client's language, as the references read it.
-  string language = 2;
+  string language = 1;
 }
 
 // The server's first event, right after the ticket, in every capture: the ticket was accepted.

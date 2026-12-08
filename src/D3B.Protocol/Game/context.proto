@@ -8,13 +8,6 @@ option csharp_namespace = "D3B.Protocol.Game";
 
 // Asks for the context to play in, once the character is chosen.
 message ContextCreationRequest {
-  // Two values in this build; the client sent the first on entering the game. Which is which is not measured.
-  Value value = 1;
-
-  enum Value {
-    VALUE_VALUE_0 = 0;
-    VALUE_VALUE_1 = 1;
-  }
 }
 
 // The context the client was in is gone: the first answer to the request.

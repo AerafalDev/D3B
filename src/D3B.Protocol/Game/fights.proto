@@ -20,21 +20,8 @@ option csharp_namespace = "D3B.Protocol.Game";
 // the group's new cell and attacked again. The server shows the group again and removes it, then destroys the context,
 // 28 to 75 ms after the attack, 29 ms halfway; the fight's defender is the group, and its monsters the group's.
 message AttackMonsterRequest {
-  // No capture sets it.
-  AttackOptions options_1 = 1;
-
   // The group's actor id on the map, negative.
-  int64 monster_group_id = 2;
-}
-
-// No capture sets it, nor any of its fields.
-message AttackOptions {
-  optional bool flag_1 = 1;
-  string text_2 = 2;
-  optional int64 number_3 = 3;
-  optional string text_4 = 4;
-  optional string text_5 = 5;
-  bool flag_6 = 6;
+  int64 monster_group_id = 1;
 }
 
 // A fight begins: who attacked whom. The server sends it once the fight's map is asked for, after the context of a fight
@@ -43,16 +30,16 @@ message FightStartingEvent {
   option (d3b.readable.partial) = true;
 
   // The character: even when a resource's protector attacked it, in both such fights captured.
-  int64 attacker_id = 1;
+  int64 attacker_id = 3;
 
   // The group attacked, as the request named it.
   int64 defender_id = 4;
 
-  FightType type = 6;
+  FightType type = 5;
 
   // The fight, as a join names it. Measured on the owner's 129 captures of 3.7.14.18 (D594): it equals the number the
   // fight's options carry in each of its 3,683 fights, and the fight each of the 9 joins sent named.
-  int32 fight_id = 7;
+  int32 fight_id = 6;
 }
 
 // The kind of a fight: 4 for every fight captured, monsters the player attacked or a resource's protector.
@@ -74,18 +61,11 @@ enum FightType {
 // click on the fight's sword in the captures (D435). The server answers as when the character attacks: the context
 // destroyed and created again for the fight, then the placement.
 message FightJoinRequest {
-  // No capture sets it.
-  Unmeasured unmeasured_1 = 1;
-
   // The fight, as the party's event and the map name it.
   int32 fight_id = 2;
 
   // The fighter whose side the character joins: the leader.
-  int64 fighter_id = 3;
-
-  message Unmeasured {
-    string text_1 = 1;
-  }
+  int64 fighter_id = 1;
 }
 
 // The character joins the fight's placement.
@@ -93,7 +73,7 @@ message FightJoinEvent {
   option (d3b.readable.partial) = true;
 
   // How long the placement lasts at most, in tenths of a second: 440 to 444 in the captures.
-  int64 placement_time = 3;
+  int32 placement_time = 8;
 }
 
 // The cells each team is placed on. A fighter stands on one of its team's from the start, and moves to another by a
@@ -116,15 +96,15 @@ message PlacementCells {
 
 // Moves a fighter to a placement cell: the server answers with every fighter's disposition.
 message FightPlacementPositionRequest {
-  int32 cell_id = 1;
-  int64 fighter_id = 2;
+  int32 cell_id = 2;
+  int64 fighter_id = 1;
 }
 
 // Where fighters stand: during the placement, every fighter's after each move, and as the fight starts.
 message EntitiesDispositionEvent {
   option (d3b.readable.partial) = true;
 
-  repeated ActorDisposition dispositions = 2;
+  repeated ActorDisposition dispositions = 1;
 }
 
 // Toggles an option of the character's team during the placement: the owner's clicks on the placement's buttons (D203).
@@ -147,8 +127,8 @@ enum FightOption {
 message FightOptionUpdateEvent {
   option (d3b.readable.partial) = true;
 
-  bool enabled = 2;
-  FightOption option = 3;
+  bool enabled = 1;
+  FightOption option = 4;
 }
 
 // Chooses what the challenges the team wins give, during the placement (D438). Measured on 3.7.14.18 (the owner's three
@@ -164,7 +144,7 @@ message ChallengeBonusChoiceRequest {
 message ChallengeBonusChoiceSelectedEvent {
   option (d3b.readable.partial) = true;
 
-  ChallengeBonus bonus = 1;
+  ChallengeBonus bonus = 2;
 }
 
 // What the challenges won give. Measured: the owner's click on the drops sent 1, on the experience 0, as the
@@ -185,7 +165,7 @@ message ChallengeListEvent {
 message ChallengeAddEvent {
   option (d3b.readable.partial) = true;
 
-  ChallengeInformation challenge = 2;
+  ChallengeInformation challenge = 1;
 }
 
 // A challenge's targets changed (D461): 430 times in the fights measured, each of a challenge the list named, as a turn
@@ -200,7 +180,7 @@ message ChallengeResultEvent {
   option (d3b.readable.partial) = true;
 
   bool success = 2;
-  int32 challenge_id = 3;
+  int32 challenge_id = 1;
 }
 
 // Asks the server for challenges to choose from, during the placement (D461): sent 4 times in the fights measured, at
@@ -214,7 +194,7 @@ message ChallengeProposalRequest {
 message ChallengeProposalEvent {
   option (d3b.readable.partial) = true;
 
-  repeated ChallengeInformation proposals = 4;
+  repeated ChallengeInformation proposals = 2;
 }
 
 // Chooses one of the challenges proposed (D461): sent once after each of the 5 proposals, naming one of them, which the
@@ -228,10 +208,10 @@ message ChallengeSelectionRequest {
 message ChallengeInformation {
   option (d3b.readable.partial) = true;
 
-  ChallengeState state = 1;
-  int32 challenge_id = 2;
-  int32 bonus = 3;
-  repeated ChallengeTarget targets = 5;
+  ChallengeState state = 2;
+  int32 challenge_id = 1;
+  int32 bonus = 5;
+  repeated ChallengeTarget targets = 3;
 }
 
 // Where a challenge stands. Measured: 2 in every challenge the server described; the other two values not seen.
@@ -247,25 +227,22 @@ enum ChallengeState {
 message ChallengeTarget {
   option (d3b.readable.partial) = true;
 
-  int64 fighter_id = 1;
-  repeated int64 attacker_ids = 2;
-  int32 cell_id = 5;
+  int64 fighter_id = 2;
+  repeated int64 attacker_ids = 1;
+  int32 cell_id = 3;
 }
 
 // The character is ready to fight, or no longer: the fight starts once every character is.
 message FightReadyRequest {
   bool ready = 1;
-
-  // No capture sets it.
-  bool flag_2 = 2;
 }
 
 // A character in the fight said it is ready, or no longer.
 message FightHumanReadyStateEvent {
   option (d3b.readable.partial) = true;
 
-  int64 character_id = 2;
-  bool ready = 3;
+  int64 character_id = 1;
+  bool ready = 2;
 }
 
 // The placement is over and the fight starts.
@@ -276,12 +253,12 @@ message FightStartEvent {
 message FightFighterShowEvent {
   option (d3b.readable.partial) = true;
 
-  Actor fighter = 1;
+  Actor fighter = 2;
 }
 
 // Every fighter, as the fight starts.
 message FightSynchronizeEvent {
-  repeated Actor fighters = 1;
+  repeated Actor fighters = 2;
 }
 
 // The order the fighters play in, each with whether it died: sent as the placement starts, then after each death.
@@ -294,7 +271,7 @@ message FightTurnEntry {
   option (d3b.readable.partial) = true;
 
   oneof kind {
-    FightTurnFighter fighter = 2;
+    FightTurnFighter fighter = 1;
   }
 }
 
@@ -302,17 +279,17 @@ message FightTurnEntry {
 message FightTurnFighter {
   option (d3b.readable.partial) = true;
 
-  int64 fighter_id = 1;
+  int64 fighter_id = 2;
 
   // Set once the fighter died, which stays in the order.
-  bool dead = 2;
+  bool dead = 1;
 }
 
 // A new round of turns begins, the first as the fight starts.
 message FightNewRoundEvent {
   option (d3b.readable.partial) = true;
 
-  int32 round = 1;
+  int32 round = 3;
 }
 
 // A fighter's turn begins.
@@ -321,10 +298,10 @@ message FightTurnEvent {
 
   // How long the turn lasts, in tenths of a second: 300 and 340 for the two characters captured, 290 for a monster, 150
   // for a summon, 10 for a dead fighter, whose turn passes at once.
-  int32 duration = 2;
+  int32 duration = 3;
 
-  int64 fighter_id = 3;
-  int32 round = 7;
+  int64 fighter_id = 7;
+  int32 round = 6;
 }
 
 // The character's turn begins and it may act: sent to its client alone, after FightTurnEvent.
@@ -343,14 +320,6 @@ message FightIsTurnReadyEvent {
 // 0.6 s halfway, once it showed what came before.
 message FightTurnReadyRequest {
   bool ready = 1;
-
-  // No capture sets it.
-  Value value_2 = 2;
-
-  enum Value {
-    VALUE_VALUE_0 = 0;
-    VALUE_VALUE_1 = 1;
-  }
 }
 
 // A fighter's turn is over.
@@ -385,9 +354,9 @@ message FightEndEvent {
 message FightResult {
   option (d3b.readable.partial) = true;
 
-  FightOutcome outcome = 1;
-  FightResultFighter fighter = 2;
-  FightLoot loot = 3;
+  FightOutcome outcome = 3;
+  FightResultFighter fighter = 4;
+  FightLoot loot = 2;
 }
 
 // How a fight ended for a fighter: of the 11 fights captured, the character won 8, the monsters losing, and lost 3, the
@@ -408,7 +377,7 @@ message FightResultFighter {
   int64 fighter_id = 5;
 
   oneof kind {
-    FightResultCharacter character = 3;
+    FightResultCharacter character = 1;
   }
 }
 
@@ -432,10 +401,10 @@ message FightResultData {
 message FightExperience {
   option (d3b.readable.partial) = true;
 
-  int64 experience = 3;
-  int64 level_floor = 4;
-  int64 next_level_floor = 6;
-  int64 gained = 8;
+  int64 experience = 1;
+  int64 level_floor = 8;
+  int64 next_level_floor = 2;
+  int64 gained = 3;
 }
 
 // What a fighter gained: objects and kamas.
@@ -448,20 +417,20 @@ message FightLoot {
 message FightLootObjects {
   option (d3b.readable.partial) = true;
 
-  repeated FightLootObject objects = 3;
+  repeated FightLootObject objects = 5;
 
   // The monster the objects came from, by its id in the client's table, as the fight's fighters name it.
-  int32 monster_id = 4;
+  int32 monster_id = 3;
 }
 
 // An object gained.
 message FightLootObject {
   option (d3b.readable.partial) = true;
 
-  int32 quantity = 1;
+  int32 quantity = 3;
 
   // The item's id in the client's table.
-  int32 item_id = 3;
+  int32 item_id = 1;
 }
 
 // A fighter's spells' cooldowns, sent to the character's client for the character and its summons. Measured (D193): a
@@ -471,13 +440,13 @@ message RefreshCooldownEvent {
   option (d3b.readable.partial) = true;
 
   int64 fighter_id = 2;
-  repeated FightSpellCooldown cooldowns = 4;
+  repeated FightSpellCooldown cooldowns = 3;
 }
 
 // How many rounds a spell waits before it may be cast again: 0 once it may.
 message FightSpellCooldown {
   option (d3b.readable.partial) = true;
 
-  int32 rounds = 2;
-  int32 spell_id = 3;
+  int32 rounds = 1;
+  int32 spell_id = 2;
 }
