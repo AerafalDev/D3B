@@ -1235,3 +1235,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.5.0 (D610)
 
 - [D610](decisions/d610-release-1-5-0.md#d610-the-apps-release-after-140-is-150-playing-client-3825-its-files-published-first) The app's release after 1.4.0 is 1.5.0, playing client 3.8.2.5, its files published first (2026-12-08)
+
+## The end of a use on client 3.8.2.5 (D611)
+
+- [D611](decisions/d611-harvest-use-end.md#d611-the-end-of-a-use-carries-its-skill-on-field-1-and-its-element-on-field-3-measured-on-the-players-reports-and-the-mapping-goes-to-format-30) The end of a use carries its skill on field 1 and its element on field 3, measured on the players' reports, and the mapping goes to format 30 (2026-12-08)
+
+## The app's 1.5.1 (D612)
+
+- [D612](decisions/d612-release-1-5-1.md#d612-the-apps-release-after-150-is-151-the-harvests-end-read-again-its-mapping-of-format-30-published-first) The app's release after 1.5.0 is 1.5.1, the harvest's end read again, its mapping of format 30 published first (2026-12-08)
