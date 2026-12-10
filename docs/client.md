@@ -980,6 +980,18 @@ this build exists yet.
   time, its `base` 7 and `equipment` 4. Mapping format 31 reads them so; replayed with it, D3B's rules foresee the 83
   casts the server refused (56 casts a turn, 25 intervals, 2 casts on a target).
 
+## Client 3.8.4.8
+
+Measured on 2026-12-10 (D615), against 3.8.2.5. Built on 2026-12-10 at 17:42 UTC; Unity, serialized format, Addressables
+and IL2CPP metadata as 3.8.2.5. 23,972 bundles against 23,969. Nothing was captured on this build.
+
+- **The protocol.** `schema.cs` writes a schema identical to 3.8.2.5's, byte for byte, SHA-256 `8b9c2f99…`: the same
+  obfuscated names, numbers and shapes. 3.8.2.5's pins pair the same 277 messages and 31 enums, and the mapping is 3.8.2.5's.
+- **The pack**, format 17, 118,160,923 bytes. Against 3.8.2.5's, by the extraction's counts: maps and positions 15,686
+  (2 fewer), interactive elements 45,465 and graphics 3,530 (2 more each), the world graph 11,496 vertices, 31,292 edges,
+  31,739 transitions and 659 criteria (2, 3, 2 and 1 fewer), spells 17,701, levels 35,510 and effects 131,882 (2, 8 and 24
+  more). Every other count is 3.8.2.5's. The content beyond the counts is not compared.
+
 ## Connection
 
 How the client connects, which D34 and then D35 build on. Measured on 2026-10-27 from the installation, the client's

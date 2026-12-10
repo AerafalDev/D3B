@@ -1251,3 +1251,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.5.2 (D614)
 
 - [D614](decisions/d614-release-1-5-2.md#d614-the-apps-release-after-151-is-152-the-fights-casts-counted-again-its-mapping-of-format-31-published-first) The app's release after 1.5.1 is 1.5.2, the fight's casts counted again, its mapping of format 31 published first (2026-12-08)
+
+## Client 3.8.4.8 and the app's 1.5.3 (D615, D616)
+
+- [D615](decisions/d615-client-3-8-4-8.md#d615-client-3848-keeps-3825s-protocol-byte-for-byte-so-its-pins-are-3825s-and-its-mapping-holds-without-captures) Client 3.8.4.8 keeps 3.8.2.5's protocol byte for byte, so its pins are 3.8.2.5's and its mapping holds without captures (2026-12-10)
+- [D616](decisions/d615-client-3-8-4-8.md#d616-the-apps-release-after-152-is-153-playing-client-3848-its-files-published-first) The app's release after 1.5.2 is 1.5.3, playing client 3.8.4.8, its files published first (2026-12-10)
