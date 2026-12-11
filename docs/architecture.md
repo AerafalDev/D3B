@@ -316,7 +316,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   By profession, a profile may take only each profession's current tier and up, the highest level of the resources asked for
   that its level reaches (`HarvestSettings.CurrentTierOnly`, `HarvestTiers`, D599): the zone floors its skills at the levels of
   each step (`HarvestZone.Floor`, `CanUse`, `Foresee`, `WantedAt`), so that the map, the journey, the tour and the automatic place
-  leave the outgrown ones out, a level gained dropping the tier below at the next step.
+  leave the outgrown ones out, a level gained dropping the tier below at the next step. With `HarvestSettings.LowerTiersOnTheWay`
+  (D617), the step's own targets take them back, after the others (`HarvestActivity.TakenOf`): the map the character stands on and
+  a map a journey crosses are harvested for them, while the tour, the stays, the detours and the place still leave them out, a
+  lower tier taken in the zone counting as a harvest on the way.
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character

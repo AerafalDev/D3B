@@ -50,10 +50,19 @@ namespace D3B.Bot.Harvesting;
 /// harvested there, and a journey of the tours stops on a map it crosses that holds one, as for a resource; the AI plays the fight,
 /// then the step goes on where the tour was (<see cref="HarvestAttacks"/>, D604).
 /// </para>
+/// <para>
+/// When the profile takes each profession's lower tiers on the way (<see cref="HarvestSettings.LowerTiersOnTheWay"/>, D617), the
+/// resources below the current tiers are harvested, after the others, on the map the step stands on and on a map a journey of the
+/// tours crosses, which then stops there as for a resource; the tours, the place and the regrowth weigh them as they did before.
+/// </para>
 /// </remarks>
 public sealed class HarvestActivity : BotActivity
 {
     private const long NotWaiting = -1;
+
+    // Above every priority the activity's order gives (HarvestBalance's are a profession's rank in thousands): a lower tier comes
+    // after the map's other resources, so that a fight or a full bag cuts what is worth least (D617).
+    private const int LowerTierPriority = 1_000_000;
 
     // The way out of a map and back into its other zone: through one neighbour map it is two changes; a resource is not worth much more.
     private const int MostZoneChanges = 6;
@@ -770,6 +779,11 @@ public sealed class HarvestActivity : BotActivity
         return _settings.Mode is HarvestMode.ByProfession && _settings.CurrentTierOnly;
     }
 
+    private bool LowerTiersOnTheWay()
+    {
+        return CurrentTierOnly() && _settings.LowerTiersOnTheWay;
+    }
+
     private FrozenSet<int> DepositedItems()
     {
         return _deposited ??= _tables.Jobs.Skills.ToArray()
@@ -839,8 +853,9 @@ public sealed class HarvestActivity : BotActivity
             _reporter.Harvested(target.ItemId, Math.Max(0, Carried(context.State, target.ItemId) - before));
             _balance.Record(target.JobId);
 
-            // Only the zone's own harvests keep it from being swept for nothing: what the way gave says nothing of it (D128).
-            if (inZone)
+            // Only the zone's own harvests keep it from being swept for nothing: what the way gave says nothing of it (D128), nor
+            // does a lower tier taken in passing, which the tour does not go through the zone for (D617).
+            if (inZone && !zone.IsOutgrown(target.SkillId, job => LevelOf(state, job)))
                 _current?.Tour.Harvested();
             else
                 _current?.Tour.HarvestedOnTheWay();
@@ -897,16 +912,32 @@ public sealed class HarvestActivity : BotActivity
 
     private List<(int ElementId, HarvestTarget Target)> Candidates(BotContext context, HarvestZone zone, CharacterState state)
     {
-        return MapHarvest.Candidates(context, TargetsOf(zone, state), state, _skipped);
+        return MapHarvest.Candidates(context, TakenOf(zone, state), state, _skipped);
     }
 
     // The zone's skills in the activity's order, those below their professions' current tiers at the character's levels now left
-    // out (D599), so that neither the map nor a journey stops for one.
+    // out (D599), so that no tour goes to a map for one, nor a journey stays for one grown back, nor a detour seeks one.
     private FrozenDictionary<int, HarvestTarget> TargetsOf(HarvestZone zone, CharacterState state)
     {
-        var targets = _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
+        return zone.Floor(Ordered(zone), job => LevelOf(state, job));
+    }
 
-        return zone.Floor(targets, job => LevelOf(state, job));
+    // What the step takes on the map it stands on, and what a journey stops on a map it crosses for: the skills of TargetsOf, and,
+    // when the profile takes the lower tiers on the way, those below the current tiers after them, the map's best first (D617).
+    private FrozenDictionary<int, HarvestTarget> TakenOf(HarvestZone zone, CharacterState state)
+    {
+        var ordered = Ordered(zone);
+        var floored = zone.Floor(ordered, job => LevelOf(state, job));
+
+        if (!LowerTiersOnTheWay() || ReferenceEquals(floored, ordered))
+            return floored;
+
+        return ordered.ToFrozenDictionary(pair => pair.Key, pair => floored.ContainsKey(pair.Key) ? pair.Value : pair.Value with { Priority = LowerTierPriority + pair.Value.Priority });
+    }
+
+    private FrozenDictionary<int, HarvestTarget> Ordered(HarvestZone zone)
+    {
+        return _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
     }
 
     private async Task GoOnAsync(BotContext context, HarvestRotationZone current, CancellationToken cancellationToken)
@@ -949,7 +980,7 @@ public sealed class HarvestActivity : BotActivity
             if (crossed.MapId is { } attackedOn && !_shut.IsLost(attackedOn) && _attacks.GroupTo(context, crossed) is not null)
                 return true;
 
-            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TargetsOf(zone, crossed), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
+            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TakenOf(zone, crossed), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
                 return false;
 
             // Out of the zone, a map crossed already in this tour is harvested again only where the journey stopped for it.

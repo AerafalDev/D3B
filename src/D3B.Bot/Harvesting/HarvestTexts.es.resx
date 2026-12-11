@@ -401,6 +401,12 @@
   <data name="CurrentTierOnlyHelp" xml:space="preserve">
     <value>Cada oficio solo recolecta sus recursos del nivel más alto que alcanza el suyo, y superiores, siguiendo su nivel a medida que sube, para que el personaje vaya donde crecen los mejores. Los recursos de Base se conservan todos.</value>
   </data>
+  <data name="LowerTiersOnTheWay" xml:space="preserve">
+    <value>Niveles inferiores de camino</value>
+  </data>
+  <data name="LowerTiersOnTheWayHelp" xml:space="preserve">
+    <value>Los recursos de cada oficio por debajo de su nivel actual se siguen recolectando, después de los demás, pero solo en los mapas donde el personaje ya está o que atraviesa: ningún trayecto se desvía por ellos.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>El más cercano primero</value>
   </data>

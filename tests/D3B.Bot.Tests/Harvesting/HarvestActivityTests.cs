@@ -266,6 +266,64 @@ public sealed class HarvestActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheLowerTiersOnTheWayAreHarvestedOnTheMapTheCharacterStandsOn()
+    {
+        var (connection, bot) = await _play.EnterAsync(433);
+
+        connection.Server(new JobExperiencesEvent { Jobs = { new JobExperience { JobId = TestPlay.Lumberjack, Level = 20 } } });
+        await WaitForAsync(() => bot.State.Jobs.ContainsKey(TestPlay.Lumberjack));
+
+        // A lumberjack of 20 has outgrown the ash of the map's tree, which the profile still takes where it stands (D617).
+        var activity = Activity(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, LowerTiersOnTheWay = true, SubAreas = [TestPlay.SubAreaId] });
+        var run = bot.StartActivity(activity);
+
+        await TestWalks.WalkedAsync(_play, connection, 1);
+
+        Assert.Equal(new InteractiveUseRequest { SkillInstanceId = TestPlay.TreeInstanceId, ElementId = TestPlay.TreeElementId }, await TestWalks.SentAsync(_play, connection, 2));
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AJourneyStopsForALowerTierOnAMapItCrossesOnlyWhenTheProfileTakesThemOnTheWay(bool onTheWay)
+    {
+        var (connection, bot) = await _play.EnterAsync(300, TestPlay.NorthMapId);
+
+        connection.Server(new JobExperiencesEvent { Jobs = { new JobExperience { JobId = TestPlay.Lumberjack, Level = 20 } } });
+        await WaitForAsync(() => bot.State.Jobs.ContainsKey(TestPlay.Lumberjack));
+
+        // The chestnut, the lumberjack's current tier, was seen on the east map: the tour goes there through the middle map, whose
+        // tree gives the outgrown ash (D599, D617).
+        _sightings.Seen(TestPlay.EastMapId, [TestPlay.Chestnut], _play.Time.GetUtcNow());
+
+        var activity = Activity(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [TestPlay.Lumberjack], CurrentTierOnly = true, LowerTiersOnTheWay = onTheWay, SubAreas = [TestPlay.SubAreaId] });
+        var run = bot.StartActivity(activity);
+
+        Assert.True(await TestWalks.WalkedAsync(_play, connection, 1) >= 532);
+        Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.MapId }, await TestWalks.SentAsync(_play, connection, 2));
+        TestWalks.Arrive(connection, TestPlay.MapId, 20);
+
+        if (onTheWay)
+        {
+            // The character walks to the tree, not to the cell leading east, then harvests it.
+            Assert.NotEqual(TestPlay.ActionCell, await TestWalks.WalkedAsync(_play, connection, 3));
+            Assert.Equal(new InteractiveUseRequest { SkillInstanceId = TestPlay.TreeInstanceId, ElementId = TestPlay.TreeElementId }, await TestWalks.SentAsync(_play, connection, 4));
+        }
+        else
+        {
+            Assert.Equal(TestPlay.ActionCell, await TestWalks.WalkedAsync(_play, connection, 3));
+        }
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Fact]
     public async Task TheWantedResourceIsHarvestedThenTheTourGoesOnToTheNextMap()
     {
         var (connection, bot) = await _play.EnterAsync(433);

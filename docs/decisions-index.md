@@ -1256,3 +1256,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D615](decisions/d615-client-3-8-4-8.md#d615-client-3848-keeps-3825s-protocol-byte-for-byte-so-its-pins-are-3825s-and-its-mapping-holds-without-captures) Client 3.8.4.8 keeps 3.8.2.5's protocol byte for byte, so its pins are 3.8.2.5's and its mapping holds without captures (2026-12-10)
 - [D616](decisions/d615-client-3-8-4-8.md#d616-the-apps-release-after-152-is-153-playing-client-3848-its-files-published-first) The app's release after 1.5.2 is 1.5.3, playing client 3.8.4.8, its files published first (2026-12-10)
+
+## The harvest's lower tiers on the way (D617)
+
+- [D617](decisions/d617-harvest-lower-tiers-on-the-way.md#d617-a-harvest-taking-only-the-current-tier-may-take-the-lower-tiers-on-the-way-where-it-stands-or-crosses-anyway) A harvest taking only the current tier may take the lower tiers on the way, where it stands or crosses anyway (2026-12-11)
