@@ -499,6 +499,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
   and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
   every step; nothing of the macOS client measured.
+- **The harvest's lower tiers on the way** (D617), the owner's ask of 2026-12-11 for « Balanced jobs » (gather the lower tiers only
+  where it comes across them, as the archmonsters of D604), made in code and tests: `HarvestSettings.LowerTiersOnTheWay`, off by
+  default, with `CurrentTierOnly` the resources below each profession's current tier harvested after the others on the maps the
+  harvest stands on or crosses anyway, never gone to. Left: seen in game.
 - **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;

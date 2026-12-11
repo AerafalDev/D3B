@@ -401,6 +401,12 @@
   <data name="CurrentTierOnlyHelp" xml:space="preserve">
     <value>Chaque métier ne récolte que ses ressources du plus haut niveau que le sien atteint, et au-dessus, en suivant son niveau à mesure qu'il monte, pour que le personnage aille où poussent ses meilleures. Les ressources de Base sont toutes gardées.</value>
   </data>
+  <data name="LowerTiersOnTheWay" xml:space="preserve">
+    <value>Paliers inférieurs en chemin</value>
+  </data>
+  <data name="LowerTiersOnTheWayHelp" xml:space="preserve">
+    <value>Les ressources de chaque métier sous son palier actuel sont encore récoltées, après les autres, mais seulement sur les cartes où le personnage se trouve de toute façon ou qu'il traverse : aucun trajet ne fait de détour pour elles.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Au plus près</value>
   </data>
