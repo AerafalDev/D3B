@@ -10,6 +10,7 @@ using D3B.Bot.Data;
 using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
 using D3B.Data;
+using D3B.Engine.Tactics;
 using D3B.Network.Captures;
 using D3B.Network.Relay;
 using D3B.Storage;
@@ -104,6 +105,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets the row of whether the AI says it is ready as soon as it is placed (D590).</summary>
     public SettingsRowViewModel FightReadyAtOnceRow { get; }
+
+    /// <summary>Gets the row of how the AI chooses its cell as the fight starts (D620).</summary>
+    public SettingsRowViewModel FightPlacementRow { get; }
 
     /// <summary>Gets the row of the captures.</summary>
     public SettingsRowViewModel Captures { get; }
@@ -221,8 +225,26 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ResetFightReadyAtOnceCommand))]
     public partial bool FightReadyAtOnce { get; set; }
 
+    /// <summary>Gets or sets how the AI chooses its cell as the fight starts, from each bot's next fight (D620).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFightPlacementJudged), nameof(IsFightPlacementNearest), nameof(IsFightPlacementFurthest), nameof(IsFightPlacementChanged))]
+    [NotifyCanExecuteChangedFor(nameof(ResetFightPlacementCommand))]
+    public partial PlacementRule FightPlacement { get; set; }
+
+    /// <summary>Gets whether the AI places itself on the cell it judges best, its way by default.</summary>
+    public bool IsFightPlacementJudged => FightPlacement is PlacementRule.Judged;
+
+    /// <summary>Gets whether the AI places itself on the free cell nearest an enemy.</summary>
+    public bool IsFightPlacementNearest => FightPlacement is PlacementRule.NearestEnemies;
+
+    /// <summary>Gets whether the AI places itself on the free cell furthest from the enemies.</summary>
+    public bool IsFightPlacementFurthest => FightPlacement is PlacementRule.FurthestFromEnemies;
+
+    /// <summary>Gets whether the placement differs from its default.</summary>
+    public bool IsFightPlacementChanged => FightPlacement is not PlacementRule.Judged;
+
     /// <summary>Gets whether the search keeps a row of the fights' group.</summary>
-    public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown;
+    public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown || FightPlacementRow.IsShown;
 
     /// <summary>Gets whether the share of pods differs from its default.</summary>
     public bool IsBankFullAtChanged => BankFullAt is { } share && share != BankingPreferences.DefaultFullAt;
@@ -342,6 +364,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         FightSpectators = conduct.AllowsSpectators;
         FightReadyAtOnce = conduct.ReadiesAtOnce;
+        FightPlacement = conduct.Placement;
         _storedCaptures = stored[RelaySettings.CapturesDirectoryKey];
         _storedClientFolder = stored[ClientLocator.ConfigurationKey];
         IsClientFolderChosen = !string.IsNullOrWhiteSpace(_storedClientFolder);
@@ -362,6 +385,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
         FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectatorsRow");
         FightReadyAtOnceRow = new SettingsRowViewModel(localizer, "SettingFightReadyAtOnceRow");
+        FightPlacementRow = new SettingsRowViewModel(localizer, "SettingFightPlacementRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
         CapturesFolder = new SettingsRowViewModel(localizer, "SettingCapturesFolder", hasDetail: false);
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
@@ -524,7 +548,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -562,7 +586,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce;
+        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || IsFightPlacementChanged;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -597,6 +621,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _remembers = false;
             FightSpectators = bots.Conduct.AllowsSpectators;
             FightReadyAtOnce = bots.Conduct.ReadiesAtOnce;
+            FightPlacement = bots.Conduct.Placement;
             _remembers = remembered;
         }
 
@@ -668,7 +693,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private FightConduct Conduct()
     {
-        return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce };
+        return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce, Placement = FightPlacement };
     }
 
     // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596). Only
@@ -717,6 +742,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
     partial void OnFightReadyAtOnceChanged(bool value)
     {
         UseConduct(FightConduct.ReadyAtOnceKey);
+    }
+
+    partial void OnFightPlacementChanged(PlacementRule value)
+    {
+        UseConduct(FightConduct.PlacementKey);
     }
 
     partial void OnFilterChanged(string value)
@@ -826,6 +856,30 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private void ResetFightReadyAtOnce()
     {
         FightReadyAtOnce = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsFightPlacementChanged))]
+    private void ResetFightPlacement()
+    {
+        FightPlacement = PlacementRule.Judged;
+    }
+
+    [RelayCommand]
+    private void UseFightPlacementJudged()
+    {
+        FightPlacement = PlacementRule.Judged;
+    }
+
+    [RelayCommand]
+    private void UseFightPlacementNearest()
+    {
+        FightPlacement = PlacementRule.NearestEnemies;
+    }
+
+    [RelayCommand]
+    private void UseFightPlacementFurthest()
+    {
+        FightPlacement = PlacementRule.FurthestFromEnemies;
     }
 
     [RelayCommand(CanExecute = nameof(IsCapturesOff))]

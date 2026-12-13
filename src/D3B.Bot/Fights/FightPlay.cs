@@ -348,7 +348,12 @@ public static class FightPlay
         await ChooseBonusAsync(context, cancellationToken).ConfigureAwait(false);
 
         var order = (context.State.Fight ?? fight).TurnOrder;
-        var cell = await searches.RunAsync(() => tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order), cancellationToken).ConfigureAwait(false);
+        var cell = conduct.Placement switch
+        {
+            PlacementRule.NearestEnemies => FightTactics.PlaceByDistance(imagined.Fight, fight.OwnCells, nearest: true),
+            PlacementRule.FurthestFromEnemies => FightTactics.PlaceByDistance(imagined.Fight, fight.OwnCells, nearest: false),
+            _ => await searches.RunAsync(() => tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order), cancellationToken).ConfigureAwait(false),
+        };
 
         if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
             return;
