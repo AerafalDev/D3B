@@ -48,13 +48,39 @@ public sealed class FightConductTests
     [Fact]
     public void TheConductReadsBackFromTheConfigurationItWritesADefaultLeftUnset()
     {
-        var conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true };
+        var conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true, ExcludedSpells = [12737, 12735] };
         var written = conduct.ToConfiguration();
 
         Assert.Equal("True", written[FightConduct.SpectatorsKey]);
         Assert.Equal("True", written[FightConduct.ReadyAtOnceKey]);
+        Assert.Equal("12735,12737", written[FightConduct.ExcludedSpellsKey]);
         Assert.Equal(conduct, FightConduct.Read(new ConfigurationBuilder().AddInMemoryCollection(written).Build()));
         Assert.All(FightConduct.Default.ToConfiguration().Values, Assert.Null);
-        Assert.Equal(2, FightConduct.Default.ToConfiguration().Count);
+        Assert.Equal(3, FightConduct.Default.ToConfiguration().Count);
+    }
+
+    [Fact]
+    public void TheAICastsEverySpellUntilTheSettingsListSomeByTheirIds()
+    {
+        Assert.Empty(FightConduct.Default.ExcludedSpells);
+        Assert.Equal([12735, 12737], FightConduct.Read(Of((FightConduct.ExcludedSpellsKey, " 12737, 12735,,12737 "))).ExcludedSpells);
+        Assert.Equal(FightConduct.Default, FightConduct.Read(Of((FightConduct.ExcludedSpellsKey, ""))));
+    }
+
+    [Theory]
+    [InlineData("berserk")]
+    [InlineData("12735;12737")]
+    [InlineData("-1")]
+    public void SpellsThatAreNotIdsSeparatedByCommasStopTheHost(string value)
+    {
+        Assert.Throws<InvalidOperationException>(() => FightConduct.Read(Of((FightConduct.ExcludedSpellsKey, value))));
+    }
+
+    [Fact]
+    public void TwoConductsWithTheSameSpellsAreTheSame()
+    {
+        Assert.Equal(new FightConduct { ExcludedSpells = [1, 2] }, new FightConduct { ExcludedSpells = [2, 1] });
+        Assert.Equal(new FightConduct { ExcludedSpells = [1, 2] }.GetHashCode(), new FightConduct { ExcludedSpells = [2, 1] }.GetHashCode());
+        Assert.NotEqual(new FightConduct { ExcludedSpells = [1] }, new FightConduct { ExcludedSpells = [2] });
     }
 }

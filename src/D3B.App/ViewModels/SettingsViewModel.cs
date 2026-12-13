@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -5,11 +6,13 @@ using D3B.App.Controls;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.AppSettings;
+using D3B.App.ViewModels.Settings;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
 using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
 using D3B.Data;
+using D3B.Data.Texts;
 using D3B.Network.Captures;
 using D3B.Network.Relay;
 using D3B.Storage;
@@ -52,6 +55,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private BankingPreferences? _bankingLive;
     private bool _bankingChanged;
     private bool _conductChanged;
+    private GameTables? _tables;
+    private GameTexts? _texts;
+    private CultureInfo? _spellsNamed;
     private RelayTimeouts _timeouts;
     private Bots? _bots;
     private decimal _keptDays = DefaultCaptureDays;
@@ -104,6 +110,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets the row of whether the AI says it is ready as soon as it is placed (D590).</summary>
     public SettingsRowViewModel FightReadyAtOnceRow { get; }
+
+    /// <summary>Gets the row of the spells the AI never casts (D621).</summary>
+    public SettingsRowViewModel FightSpellsRow { get; }
+
+    /// <summary>Gets the spells the AI never casts, from each bot's next plan (D621).</summary>
+    public ObservableCollection<ExcludedSpellViewModel> ExcludedSpells { get; } = [];
 
     /// <summary>Gets the row of the captures.</summary>
     public SettingsRowViewModel Captures { get; }
@@ -221,8 +233,27 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ResetFightReadyAtOnceCommand))]
     public partial bool FightReadyAtOnce { get; set; }
 
+    /// <summary>Gets the breeds' spells the box offers to leave out, once the host has the game's values (D621).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSpellChoices))]
+    public partial IReadOnlyList<OptionViewModel> SpellChoices { get; private set; } = [];
+
+    /// <summary>Gets or sets the spell chosen in the box, which is left out at once and the box emptied.</summary>
+    [ObservableProperty]
+    public partial OptionViewModel? SpellToExclude { get; set; }
+
+    /// <summary>Gets or sets what is typed in the box of the spells.</summary>
+    [ObservableProperty]
+    public partial string? SpellSearch { get; set; }
+
+    /// <summary>Gets whether the box has spells to offer: the host has the game's values.</summary>
+    public bool HasSpellChoices => SpellChoices.Count > 0;
+
+    /// <summary>Gets whether the AI leaves a spell out, which is not the default.</summary>
+    public bool HasExcludedSpells => ExcludedSpells.Count > 0;
+
     /// <summary>Gets whether the search keeps a row of the fights' group.</summary>
-    public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown;
+    public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown || FightSpellsRow.IsShown;
 
     /// <summary>Gets whether the share of pods differs from its default.</summary>
     public bool IsBankFullAtChanged => BankFullAt is { } share && share != BankingPreferences.DefaultFullAt;
@@ -342,6 +373,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         FightSpectators = conduct.AllowsSpectators;
         FightReadyAtOnce = conduct.ReadiesAtOnce;
+        ShowExcludedSpells(conduct.ExcludedSpells);
         _storedCaptures = stored[RelaySettings.CapturesDirectoryKey];
         _storedClientFolder = stored[ClientLocator.ConfigurationKey];
         IsClientFolderChosen = !string.IsNullOrWhiteSpace(_storedClientFolder);
@@ -362,6 +394,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
         FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectatorsRow");
         FightReadyAtOnceRow = new SettingsRowViewModel(localizer, "SettingFightReadyAtOnceRow");
+        FightSpellsRow = new SettingsRowViewModel(localizer, "SettingFightSpellsRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
         CapturesFolder = new SettingsRowViewModel(localizer, "SettingCapturesFolder", hasDetail: false);
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
@@ -431,6 +464,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         if (_bankingLive is null && services?.GetService<BankingPreferences>() is { } banking)
             AttachBanking(banking);
+
+        NameSpells(services);
 
         var relay = services?.GetService<RelaySettings>();
 
@@ -524,7 +559,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -562,7 +597,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce;
+        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || HasExcludedSpells;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -597,6 +632,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _remembers = false;
             FightSpectators = bots.Conduct.AllowsSpectators;
             FightReadyAtOnce = bots.Conduct.ReadiesAtOnce;
+            ShowExcludedSpells(bots.Conduct.ExcludedSpells);
             _remembers = remembered;
         }
 
@@ -668,7 +704,56 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private FightConduct Conduct()
     {
-        return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce };
+        return new FightConduct { AllowsSpectators = FightSpectators, ReadiesAtOnce = FightReadyAtOnce, ExcludedSpells = [.. ExcludedSpells.Select(spell => spell.Id)] };
+    }
+
+    // The spells are named once the host has the pack, and again in the app's language once it changes.
+    private void NameSpells(IServiceProvider? services)
+    {
+        if (_tables is null && services?.GetService<GameTables>() is { } tables)
+        {
+            _tables = tables;
+            _texts = services.GetService<GameTexts>();
+        }
+
+        if (_tables is not { } known || _localizer.Culture.Equals(_spellsNamed))
+            return;
+
+        _spellsNamed = _localizer.Culture;
+        SpellChoices = AppSettings.SpellChoices.Of(known, _texts, _localizer);
+        ShowExcludedSpells(ExcludedSpells.Select(spell => spell.Id));
+    }
+
+    private void ShowExcludedSpells(IEnumerable<int> spellIds)
+    {
+        // Read before the list is emptied: the ids may come from the list itself.
+        var shown = spellIds.Distinct().Order().ToArray();
+
+        ExcludedSpells.Clear();
+
+        foreach (var spellId in shown)
+            ExcludedSpells.Add(new ExcludedSpellViewModel(spellId, SpellName(spellId), RemoveExcludedSpell));
+
+        OnPropertyChanged(nameof(HasExcludedSpells));
+        ResetExcludedSpellsCommand.NotifyCanExecuteChanged();
+    }
+
+    private string SpellName(int spellId)
+    {
+        return SpellChoices.FirstOrDefault(choice => (int)choice.Value == spellId) is { } choice
+            ? choice.Name
+            : AppSettings.SpellChoices.NameOf(spellId, _tables, _texts, _localizer);
+    }
+
+    private void UseExcludedSpells(IEnumerable<int> spellIds)
+    {
+        ShowExcludedSpells(spellIds);
+        UseConduct(FightConduct.ExcludedSpellsKey);
+    }
+
+    private void RemoveExcludedSpell(ExcludedSpellViewModel spell)
+    {
+        UseExcludedSpells(ExcludedSpells.Where(kept => kept != spell).Select(kept => kept.Id));
     }
 
     // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596). Only
@@ -717,6 +802,16 @@ internal sealed partial class SettingsViewModel : ObservableObject
     partial void OnFightReadyAtOnceChanged(bool value)
     {
         UseConduct(FightConduct.ReadyAtOnceKey);
+    }
+
+    partial void OnSpellToExcludeChanged(OptionViewModel? value)
+    {
+        if (value is null)
+            return;
+
+        UseExcludedSpells(ExcludedSpells.Select(spell => spell.Id).Append((int)value.Value));
+        SpellToExclude = null;
+        SpellSearch = "";
     }
 
     partial void OnFilterChanged(string value)
@@ -826,6 +921,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private void ResetFightReadyAtOnce()
     {
         FightReadyAtOnce = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(HasExcludedSpells))]
+    private void ResetExcludedSpells()
+    {
+        UseExcludedSpells([]);
     }
 
     [RelayCommand(CanExecute = nameof(IsCapturesOff))]

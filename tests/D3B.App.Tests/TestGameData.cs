@@ -4,6 +4,7 @@ using D3B.Bot.Tests.Runtime;
 using D3B.Bot.Tests.Settings;
 using D3B.Data;
 using D3B.Data.Banks;
+using D3B.Data.Breeds;
 using D3B.Data.Hints;
 using D3B.Data.Icons;
 using D3B.Data.Interactives;
@@ -11,6 +12,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
+using D3B.Data.Spells;
 using D3B.Data.Tests;
 using D3B.Data.Texts;
 
@@ -28,6 +30,15 @@ internal sealed class TestGameData : IDisposable
 
     /// <summary>An NPC the pack names, with the texts of its portal's dialog.</summary>
     public const int NpcId = 1_088;
+
+    /// <summary>A breed the pack names, with one spell of its own and that spell's pair.</summary>
+    public const int Sacrier = 11;
+
+    /// <summary>The breed's spell, the first of its pair.</summary>
+    public const int Berserk = 12_735;
+
+    /// <summary>The other spell of the pair.</summary>
+    public const int Punishment = 12_736;
 
     private static readonly (int Id, string French, string English, string Spanish)[] _names =
     [
@@ -60,6 +71,9 @@ internal sealed class TestGameData : IDisposable
         (612, "Garde-manger du Rat Blanc", "White Rat Larder", "Despensa de la Rata Blanca"),
         (613, "Atelier des paysans", "Farmers' Workshop", "Taller de los campesinos"),
         (614, "Bateau vers Amakna", "Boat to Amakna", "Barco hacia Amakna"),
+        (620, "Sacrieur", "Sacrier", "Sacrógrito"),
+        (621, "Berserk", "Berserk", "Berserk"),
+        (622, "Punition", "Punishment", "Castigo"),
     ];
 
     private static readonly int[] _hintPictures = [311, 410, 422];
@@ -111,6 +125,25 @@ internal sealed class TestGameData : IDisposable
                 ReadOnlyMemory<MonsterRatio>.Empty,
                 ReadOnlyMemory<MonsterRace>.Empty,
                 ReadOnlyMemory<MonsterRace>.Empty));
+            writer.Add(BreedCatalog.EntryName, new BreedCatalog(
+                new[] { new Breed { Id = Sacrier, NameId = 620, FirstSpell = 0, SpellCount = 1 } },
+                new[] { Berserk },
+                Array.Empty<BreedRole>(),
+                Array.Empty<BreedRoleValue>(),
+                Array.Empty<BreedStatCost>(),
+                Array.Empty<BreedLineage>(),
+                Array.Empty<BreedLineageSpell>()));
+            writer.Add(SpellCatalog.EntryName, new SpellCatalog(
+                new[] { new Spell { Id = Berserk, NameId = 621 }, new Spell { Id = Punishment, NameId = 622 } },
+                Array.Empty<SpellLevel>(),
+                Array.Empty<int>(),
+                Array.Empty<SpellEffect>(),
+                Array.Empty<SpellPreviewZone>(),
+                Array.Empty<int>(),
+                Array.Empty<string>(),
+                new[] { new SpellVariant(1, Sacrier, Berserk, Punishment) },
+                Array.Empty<SpellBomb>(),
+                Array.Empty<SpellBombWall>()));
             writer.Complete();
         }
 

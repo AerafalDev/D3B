@@ -57,6 +57,7 @@ The app and the host read the same configuration keys, given on the command line
 | `--Fights:Alone true` | Has the AI play every fight of the bots, the player's own included. |
 | `--Fights:Spectators true` | Lets spectators watch the fights the AI sets up, which it refuses by default; it still closes them to other players (D590). The app's settings set it too (Bots, Fights, D596). |
 | `--Fights:ReadyAtOnce true` | Has the AI say it is ready as soon as the server placed the character, without the fight's pace before it (D590). The app's settings set it too (D596). |
+| `--Fights:ExcludedSpells 12735,12736` | Spells the AI never casts, by their ids, for every character: each leaves out its own breed's (D621). The app's settings set it too, offering the spells by name. |
 | `--Delays:Display 1.5` | The client's display time, in seconds; the other delays are under `Delays:` too. |
 | `--Banking:FullAt 98` | The share of pods, from 50 to 100, at which the bots bank; `--Banking:UseZaaps false` has them walk to the bank. A profile with its own banking rules ignores both. |
 | `--Network:Captures:Game false` | Stops recording the game connection, recorded by default in `%LOCALAPPDATA%\D3B\captures\game` so that a bug can be replayed and reported. |
