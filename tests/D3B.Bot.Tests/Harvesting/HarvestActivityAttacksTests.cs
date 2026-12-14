@@ -44,13 +44,18 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
 
     private static Actor GroupActor(int cell, params (int Monster, int Level)[] monsters)
     {
+        return GroupActor(GroupId, cell, monsters);
+    }
+
+    private static Actor GroupActor(long actorId, int cell, params (int Monster, int Level)[] monsters)
+    {
         var group = new MonsterGroup { Main = new GroupMonster { MonsterId = monsters[0].Monster, Grade = 1, Level = monsters[0].Level } };
 
         group.Others.AddRange(monsters.Skip(1).Select(monster => new GroupMonster { MonsterId = monster.Monster, Grade = 1, Level = monster.Level }));
 
         return new Actor
         {
-            Id = GroupId,
+            Id = actorId,
             Disposition = new ActorDisposition { CellId = cell },
             Information = new ActorInformation { Roleplay = new RoleplayActor { MonsterGroup = new MonsterGroupActor { Monsters = group } } },
         };
@@ -353,6 +358,31 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
 
         Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 2));
         Assert.IsType<AttackMonsterRequest>(await TestWalks.SentAsync(_play, connection, 3));
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Theory]
+    [InlineData(true, -4L, 118)]
+    [InlineData(false, GroupId, GroupCell)]
+    public async Task AHarvestCapturingSoulsAttacksTheGroupHoldingAnArchmonsterBeforeANearerOne(bool capture, long attacked, int walked)
+    {
+        // D622: as the hunt's, the archmonster before every other group of the map; without the option, the nearest.
+        var (connection, bot) = await _play.EnterAsync(433);
+
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupCell, (Larva, 10)), GroupActor(-4, 118, (Larva, 10), (Archmonster, 12)) } });
+        await bot.ProcessedAsync();
+
+        var settings = Attacking([Larva, Archmonster]);
+
+        settings.CaptureSouls = capture;
+
+        var run = bot.StartActivity(Activity(settings));
+
+        Assert.Equal(walked, await TestWalks.WalkedAsync(_play, connection, 1));
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = attacked }, await TestWalks.SentAsync(_play, connection, 2));
 
         run.Stop();
 

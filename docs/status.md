@@ -60,6 +60,8 @@ As of 2026-12-10, after D616 (the app's 1.5.3, playing client 3.8.4.8 and nothin
 
 ## Not measured in game
 
+- The archmonster first on its map (D622): tested on the fake game only. To see in game: the owner's archmonster profiles, on a
+  map holding an archmonster's group and a nearer plain one, the archmonster's attacked first.
 - Client 3.8.2.5's protocol (D607, D609, D611, D613): pinned and renumbered from the schema and the client's code; the
   owner's idle captures read with 0 conflicts and 0 frames unread. Of the nine guessed pairs, seven are measured on
   players' reports (D611 the end of a use, D613 the fight's, four of them wrong and corrected), and so is the AP and MP

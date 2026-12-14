@@ -51,7 +51,19 @@ public static class SoulCapture
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(monsters);
 
-        return group.Monsters.Any(member => IsArchmonster(member.MonsterId, monsters)) ? group.Monsters.Max(member => member.Level) : null;
+        return HoldsArchmonster(group, monsters) ? group.Monsters.Max(member => member.Level) : null;
+    }
+
+    /// <summary>Gets whether a group on the map holds an archmonster.</summary>
+    /// <param name="group">The group on the map.</param>
+    /// <param name="monsters">The pack's monsters, whose flags each has.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool HoldsArchmonster(MapMonsterGroup group, MonsterCatalog monsters)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(monsters);
+
+        return group.Monsters.Any(member => IsArchmonster(member.MonsterId, monsters));
     }
 
     /// <summary>Gets whether an archmonster is among a fight's enemies, alive or dead: the souls of those vanquished are captured as it ends.</summary>
