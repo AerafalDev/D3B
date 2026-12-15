@@ -63,7 +63,7 @@
     },
     {
       "readable": "d3b.game.ChallengeProposalRequest",
-      "obfuscated": "cthb"
+      "obfuscated": "cthg"
     },
     {
       "readable": "d3b.game.ChallengeResultEvent",
@@ -807,7 +807,7 @@
     },
     {
       "readable": "d3b.game.PartyMemberFollowsEvent",
-      "obfuscated": "cquh"
+      "obfuscated": "cqwo"
     },
     {
       "readable": "d3b.game.PartyMemberInFightEvent",
