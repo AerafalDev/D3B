@@ -2138,6 +2138,21 @@
   <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
     <value>Désactivé, l'IA attend le rythme du combat avant de se dire prête, comme avant ses autres actions. Activé, elle se dit prête dès que son placement est fait. S'applique dès le prochain combat de chaque bot.</value>
   </data>
+  <data name="SettingFightPlacementRow" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="SettingFightPlacementRowDetail" xml:space="preserve">
+    <value>Jugé, l'IA pèse d'où elle frappe contre là où les ennemis l'atteignent en premier. Au plus près, elle prend la case libre la plus proche d'un ennemi ; au plus loin, la case libre la plus éloignée d'eux, sans regarder portée ni classe. S'applique dès le prochain combat de chaque bot.</value>
+  </data>
+  <data name="FightPlacementJudged" xml:space="preserve">
+    <value>Jugé</value>
+  </data>
+  <data name="FightPlacementNearest" xml:space="preserve">
+    <value>Au plus près</value>
+  </data>
+  <data name="FightPlacementFurthest" xml:space="preserve">
+    <value>Au plus loin</value>
+  </data>
   <data name="SettingFightSpellsRow" xml:space="preserve">
     <value>Sorts jamais lancés</value>
   </data>

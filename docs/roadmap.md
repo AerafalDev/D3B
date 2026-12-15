@@ -499,6 +499,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
   and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
   every step; nothing of the macOS client measured.
+- **The fight's placement by the distance to the enemies** (D620), the owner's ask of 2026-12-14 (the closest available cell
+  to the enemies, or the furthest), made in code and tests: `Fights:Placement`, `Judged` by default, `NearestEnemies` or
+  `FurthestFromEnemies` taking the free placement cell nearest an enemy or furthest from them, set from the app's settings
+  too. Left: seen in game.
 - **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
   in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
   settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.

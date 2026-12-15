@@ -1,4 +1,5 @@
 using D3B.Bot.Fights;
+using D3B.Engine.Tactics;
 using Microsoft.Extensions.Configuration;
 
 namespace D3B.Bot.Tests.Fights;
@@ -17,6 +18,7 @@ public sealed class FightConductTests
 
         Assert.False(conduct.AllowsSpectators);
         Assert.False(conduct.ReadiesAtOnce);
+        Assert.Equal(PlacementRule.Judged, conduct.Placement);
         Assert.Equal(FightConduct.Default, conduct);
     }
 
@@ -38,6 +40,24 @@ public sealed class FightConductTests
     }
 
     [Theory]
+    [InlineData("NearestEnemies", PlacementRule.NearestEnemies)]
+    [InlineData("furthestfromenemies", PlacementRule.FurthestFromEnemies)]
+    [InlineData("Judged", PlacementRule.Judged)]
+    public void TheSettingsNameThePlacement(string text, PlacementRule rule)
+    {
+        Assert.Equal(rule, FightConduct.Read(Of((FightConduct.PlacementKey, text))).Placement);
+    }
+
+    [Theory]
+    [InlineData("Closest")]
+    [InlineData("1")]
+    [InlineData("7")]
+    public void APlacementThatNamesNoRuleStopsTheHost(string text)
+    {
+        Assert.Throws<InvalidOperationException>(() => FightConduct.Read(Of((FightConduct.PlacementKey, text))));
+    }
+
+    [Theory]
     [InlineData(FightConduct.SpectatorsKey)]
     [InlineData(FightConduct.ReadyAtOnceKey)]
     public void AValueThatIsNotABooleanStopsTheHost(string key)
@@ -48,15 +68,16 @@ public sealed class FightConductTests
     [Fact]
     public void TheConductReadsBackFromTheConfigurationItWritesADefaultLeftUnset()
     {
-        var conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true, ExcludedSpells = [12737, 12735] };
+        var conduct = new FightConduct { AllowsSpectators = true, ReadiesAtOnce = true, Placement = PlacementRule.FurthestFromEnemies, ExcludedSpells = [12737, 12735] };
         var written = conduct.ToConfiguration();
 
         Assert.Equal("True", written[FightConduct.SpectatorsKey]);
         Assert.Equal("True", written[FightConduct.ReadyAtOnceKey]);
+        Assert.Equal("FurthestFromEnemies", written[FightConduct.PlacementKey]);
         Assert.Equal("12735,12737", written[FightConduct.ExcludedSpellsKey]);
         Assert.Equal(conduct, FightConduct.Read(new ConfigurationBuilder().AddInMemoryCollection(written).Build()));
         Assert.All(FightConduct.Default.ToConfiguration().Values, Assert.Null);
-        Assert.Equal(3, FightConduct.Default.ToConfiguration().Count);
+        Assert.Equal(4, FightConduct.Default.ToConfiguration().Count);
     }
 
     [Fact]
@@ -82,5 +103,6 @@ public sealed class FightConductTests
         Assert.Equal(new FightConduct { ExcludedSpells = [1, 2] }, new FightConduct { ExcludedSpells = [2, 1] });
         Assert.Equal(new FightConduct { ExcludedSpells = [1, 2] }.GetHashCode(), new FightConduct { ExcludedSpells = [2, 1] }.GetHashCode());
         Assert.NotEqual(new FightConduct { ExcludedSpells = [1] }, new FightConduct { ExcludedSpells = [2] });
+        Assert.NotEqual(new FightConduct { Placement = PlacementRule.NearestEnemies }, FightConduct.Default);
     }
 }

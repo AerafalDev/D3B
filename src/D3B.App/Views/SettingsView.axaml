@@ -623,6 +623,55 @@
                                         </Grid>
                                     </Panel>
                                 </Border>
+                                <Border Classes="SRow" IsVisible="{Binding FightPlacementRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding IsFightPlacementChanged}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding FightPlacementRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding FightPlacementRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <Border Classes="Segmented">
+                                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                                        <Button
+                                                            Classes="Segment"
+                                                            Classes.Selected="{Binding IsFightPlacementJudged}"
+                                                            Command="{Binding UseFightPlacementJudgedCommand}"
+                                                            Content="{l:Tr FightPlacementJudged}" />
+                                                        <Button
+                                                            Classes="Segment"
+                                                            Classes.Selected="{Binding IsFightPlacementNearest}"
+                                                            Command="{Binding UseFightPlacementNearestCommand}"
+                                                            Content="{l:Tr FightPlacementNearest}" />
+                                                        <Button
+                                                            Classes="Segment"
+                                                            Classes.Selected="{Binding IsFightPlacementFurthest}"
+                                                            Command="{Binding UseFightPlacementFurthestCommand}"
+                                                            Content="{l:Tr FightPlacementFurthest}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding IsFightPlacementChanged}"
+                                                    Command="{Binding ResetFightPlacementCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
                                 <Border Classes="SRow" IsVisible="{Binding FightSpellsRow.IsShown}">
                                     <Panel>
                                         <Border Classes="Rule" />
