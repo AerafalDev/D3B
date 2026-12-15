@@ -35,6 +35,7 @@
     <File Path="scripts/inspect.cs" />
     <File Path="scripts/mapping.cs" />
     <File Path="scripts/release.cs" />
+    <File Path="scripts/repin.cs" />
     <File Path="scripts/schema.cs" />
   </Folder>
   <Folder Name="/scripts/report/">
@@ -137,6 +138,10 @@
     <File Path="scripts/release/ReleaseAsset.cs" />
     <File Path="scripts/release/ReleaseCommand.cs" />
     <File Path="scripts/release/ReportChannelRelease.cs" />
+  </Folder>
+  <Folder Name="/scripts/repin/">
+    <File Path="scripts/repin/RepinCommand.cs" />
+    <File Path="scripts/repin/SchemaAlignment.cs" />
   </Folder>
   <Folder Name="/scripts/schema/">
     <File Path="scripts/schema/ClientCode.cs" />

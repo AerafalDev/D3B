@@ -1280,3 +1280,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D625](decisions/d623-d627-fight-by-items.md#d625-a-drops-condition-is-kept-and-answered-when-a-bot-can-one-it-cannot-answer-counts-at-its-chance-and-is-said-a-goal-nothing-can-drop-is-set-aside) A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside (2026-12-03)
 - [D626](decisions/d623-d627-fight-by-items.md#d626-pack-format-18-holds-the-monsters-drops-its-pack-of-3825-published-by-the-owner-before-the-apps-next-release) Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release (2026-12-03)
 - [D627](decisions/d623-d627-fight-by-items.md#d627-every-bank-a-bot-of-the-host-leaves-tells-what-the-accounts-bank-holds-whatever-opened-it) Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it (2026-12-09)
+
+## Client 3.8.4.9, the map format unchanged and the first obfuscation rename carried by a new tool (D628, D629)
+
+- [D628](decisions/d628-d629-client-3-8-4-9.md#d628-client-3849-keeps-the-map-format-one-dead-end-world-graph-zone-no-walkable-cell-has-is-tolerated) Client 3.8.4.9 keeps the map format; one dead-end world-graph zone no walkable cell has is tolerated (2026-12-15)
+- [D629](decisions/d628-d629-client-3-8-4-9.md#d629-3849-mapped-by-carrying-3848s-pins-with-a-new-tool-that-aligns-the-schemas-by-declaration-order) 3.8.4.9 mapped by carrying 3.8.4.8's pins with a new tool that aligns the schemas by declaration order (2026-12-15)

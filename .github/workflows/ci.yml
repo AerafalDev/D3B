@@ -65,6 +65,9 @@ jobs:
       - name: Build the mapping tool
         run: dotnet build scripts/mapping.cs
 
+      - name: Build the repin tool
+        run: dotnet build scripts/repin.cs
+
       - name: Build the embedding tool
         run: dotnet build scripts/embed.cs
 

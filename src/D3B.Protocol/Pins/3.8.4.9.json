@@ -1,0 +1,945 @@
+{
+  "clientVersion": "3.8.4.9",
+  "messages": [
+    {
+      "readable": "d3b.game.Actor",
+      "obfuscated": "ctth"
+    },
+    {
+      "readable": "d3b.game.ActorDisposition",
+      "obfuscated": "ctzp"
+    },
+    {
+      "readable": "d3b.game.ActorInformation",
+      "obfuscated": "ctth.cttf"
+    },
+    {
+      "readable": "d3b.game.AiFighter",
+      "obfuscated": "ctth.cttf.cttd.ctta"
+    },
+    {
+      "readable": "d3b.game.AlterationAddedEvent",
+      "obfuscated": "cukz"
+    },
+    {
+      "readable": "d3b.game.AlterationsSnapshotEvent",
+      "obfuscated": "culc"
+    },
+    {
+      "readable": "d3b.game.AttackMonsterRequest",
+      "obfuscated": "cppw"
+    },
+    {
+      "readable": "d3b.game.AuthenticationAcceptedEvent",
+      "obfuscated": "ctbd"
+    },
+    {
+      "readable": "d3b.game.AuthenticationRequest",
+      "obfuscated": "ctax"
+    },
+    {
+      "readable": "d3b.game.ChallengeAddEvent",
+      "obfuscated": "ctgy"
+    },
+    {
+      "readable": "d3b.game.ChallengeBonusChoiceRequest",
+      "obfuscated": "ctgz"
+    },
+    {
+      "readable": "d3b.game.ChallengeBonusChoiceSelectedEvent",
+      "obfuscated": "cthp"
+    },
+    {
+      "readable": "d3b.game.ChallengeInformation",
+      "obfuscated": "ctxg"
+    },
+    {
+      "readable": "d3b.game.ChallengeListEvent",
+      "obfuscated": "cths"
+    },
+    {
+      "readable": "d3b.game.ChallengeProposalEvent",
+      "obfuscated": "cthc"
+    },
+    {
+      "readable": "d3b.game.ChallengeProposalRequest",
+      "obfuscated": "cthb"
+    },
+    {
+      "readable": "d3b.game.ChallengeResultEvent",
+      "obfuscated": "cthr"
+    },
+    {
+      "readable": "d3b.game.ChallengeSelectionRequest",
+      "obfuscated": "cthq"
+    },
+    {
+      "readable": "d3b.game.ChallengeTarget",
+      "obfuscated": "ctxv"
+    },
+    {
+      "readable": "d3b.game.ChallengeTargetsEvent",
+      "obfuscated": "cthk"
+    },
+    {
+      "readable": "d3b.game.Character",
+      "obfuscated": "ctwm"
+    },
+    {
+      "readable": "d3b.game.CharacterBasics",
+      "obfuscated": "ctwm.ctwk"
+    },
+    {
+      "readable": "d3b.game.CharacterListEvent",
+      "obfuscated": "ctgj"
+    },
+    {
+      "readable": "d3b.game.CharacterListRequest",
+      "obfuscated": "ctfl"
+    },
+    {
+      "readable": "d3b.game.CharacterLook",
+      "obfuscated": "ctwm.ctwk.ctwi"
+    },
+    {
+      "readable": "d3b.game.CharacterSelectionEvent",
+      "obfuscated": "ctfu"
+    },
+    {
+      "readable": "d3b.game.CharacterSelectionRequest",
+      "obfuscated": "ctgt"
+    },
+    {
+      "readable": "d3b.game.CharacterSex",
+      "obfuscated": "ctwm.ctwk.ctwi.ctwg"
+    },
+    {
+      "readable": "d3b.game.CharacterStats",
+      "obfuscated": "ctzc"
+    },
+    {
+      "readable": "d3b.game.CharacterStatsEvent",
+      "obfuscated": "cteh"
+    },
+    {
+      "readable": "d3b.game.Characteristic",
+      "obfuscated": "cubm"
+    },
+    {
+      "readable": "d3b.game.CharacteristicValue",
+      "obfuscated": "ctnm"
+    },
+    {
+      "readable": "d3b.game.CompanionFighter",
+      "obfuscated": "ctth.cttf.cttd.cttb"
+    },
+    {
+      "readable": "d3b.game.ContextCreationEvent",
+      "obfuscated": "csyd"
+    },
+    {
+      "readable": "d3b.game.ContextCreationRequest",
+      "obfuscated": "csxm"
+    },
+    {
+      "readable": "d3b.game.ContextDestroyEvent",
+      "obfuscated": "csxv"
+    },
+    {
+      "readable": "d3b.game.DetailedCharacteristic",
+      "obfuscated": "ctyj"
+    },
+    {
+      "readable": "d3b.game.DialogLeaveEvent",
+      "obfuscated": "csvx"
+    },
+    {
+      "readable": "d3b.game.DialogLeaveRequest",
+      "obfuscated": "csvr"
+    },
+    {
+      "readable": "d3b.game.EntitiesDispositionEvent",
+      "obfuscated": "csxw"
+    },
+    {
+      "readable": "d3b.game.ExchangeAcceptRequest",
+      "obfuscated": "csme"
+    },
+    {
+      "readable": "d3b.game.ExchangeKamasRequest",
+      "obfuscated": "cspp"
+    },
+    {
+      "readable": "d3b.game.ExchangeLeaveEvent",
+      "obfuscated": "csrs"
+    },
+    {
+      "readable": "d3b.game.ExchangeObjectMoveRequest",
+      "obfuscated": "csne"
+    },
+    {
+      "readable": "d3b.game.ExchangeObjectsAddedEvent",
+      "obfuscated": "csqa"
+    },
+    {
+      "readable": "d3b.game.ExchangePlayerRequest",
+      "obfuscated": "csqs"
+    },
+    {
+      "readable": "d3b.game.ExchangeReadyEvent",
+      "obfuscated": "cspx"
+    },
+    {
+      "readable": "d3b.game.ExchangeReadyRequest",
+      "obfuscated": "cslu"
+    },
+    {
+      "readable": "d3b.game.ExchangeRequestedEvent",
+      "obfuscated": "cspb"
+    },
+    {
+      "readable": "d3b.game.ExchangeStartedWithPlayerEvent",
+      "obfuscated": "csqk"
+    },
+    {
+      "readable": "d3b.game.ExchangeStartedWithStorageEvent",
+      "obfuscated": "cspt"
+    },
+    {
+      "readable": "d3b.game.ExchangeStartedWithTabbedStorageEvent",
+      "obfuscated": "csrf"
+    },
+    {
+      "readable": "d3b.game.ExchangeTransferAllToInventoryRequest",
+      "obfuscated": "csnw"
+    },
+    {
+      "readable": "d3b.game.ExchangeTransferFromInventoryRequest",
+      "obfuscated": "csnp"
+    },
+    {
+      "readable": "d3b.game.ExchangeTransferToInventoryRequest",
+      "obfuscated": "csnl"
+    },
+    {
+      "readable": "d3b.game.FightBuff",
+      "obfuscated": "cuav"
+    },
+    {
+      "readable": "d3b.game.FightBuffEndEvent",
+      "obfuscated": "csic"
+    },
+    {
+      "readable": "d3b.game.FightBuffGiven",
+      "obfuscated": "cuaw"
+    },
+    {
+      "readable": "d3b.game.FightBuffRemoval",
+      "obfuscated": "csfg.csds"
+    },
+    {
+      "readable": "d3b.game.FightBuffsRemoval",
+      "obfuscated": "csfg.csdq"
+    },
+    {
+      "readable": "d3b.game.FightCarry",
+      "obfuscated": "csfg.cscj"
+    },
+    {
+      "readable": "d3b.game.FightCast",
+      "obfuscated": "csfg.csee"
+    },
+    {
+      "readable": "d3b.game.FightCastSpell",
+      "obfuscated": "csfg.csee.csdy"
+    },
+    {
+      "readable": "d3b.game.FightCharacteristics",
+      "obfuscated": "cuaq"
+    },
+    {
+      "readable": "d3b.game.FightDeath",
+      "obfuscated": "csfg.csej"
+    },
+    {
+      "readable": "d3b.game.FightEffectsEvent",
+      "obfuscated": "csha"
+    },
+    {
+      "readable": "d3b.game.FightEndEvent",
+      "obfuscated": "csgl"
+    },
+    {
+      "readable": "d3b.game.FightExperience",
+      "obfuscated": "ctur.ctup.ctuh.ctuf.ctuc"
+    },
+    {
+      "readable": "d3b.game.FightFighter",
+      "obfuscated": "ctth.cttf.cttd"
+    },
+    {
+      "readable": "d3b.game.FightFighterShowEvent",
+      "obfuscated": "cshf"
+    },
+    {
+      "readable": "d3b.game.FightHumanReadyStateEvent",
+      "obfuscated": "cskv"
+    },
+    {
+      "readable": "d3b.game.FightIsTurnReadyEvent",
+      "obfuscated": "csih"
+    },
+    {
+      "readable": "d3b.game.FightJoinEvent",
+      "obfuscated": "cslr"
+    },
+    {
+      "readable": "d3b.game.FightJoinRequest",
+      "obfuscated": "csln"
+    },
+    {
+      "readable": "d3b.game.FightLifeGained",
+      "obfuscated": "csfg.csem"
+    },
+    {
+      "readable": "d3b.game.FightLifeLost",
+      "obfuscated": "csfg.csel"
+    },
+    {
+      "readable": "d3b.game.FightLoot",
+      "obfuscated": "ctur.cttq"
+    },
+    {
+      "readable": "d3b.game.FightLootObject",
+      "obfuscated": "ctur.cttv.ctts"
+    },
+    {
+      "readable": "d3b.game.FightLootObjects",
+      "obfuscated": "ctur.cttv"
+    },
+    {
+      "readable": "d3b.game.FightMark",
+      "obfuscated": "ctvh"
+    },
+    {
+      "readable": "d3b.game.FightMarkRemoved",
+      "obfuscated": "csfg.cscr"
+    },
+    {
+      "readable": "d3b.game.FightMarkSet",
+      "obfuscated": "csfg.csde"
+    },
+    {
+      "readable": "d3b.game.FightMarkStruck",
+      "obfuscated": "csfg.cscs"
+    },
+    {
+      "readable": "d3b.game.FightMarkedCell",
+      "obfuscated": "ctvh.ctvf"
+    },
+    {
+      "readable": "d3b.game.FightMoment",
+      "obfuscated": "cttj"
+    },
+    {
+      "readable": "d3b.game.FightNewRoundEvent",
+      "obfuscated": "cshl"
+    },
+    {
+      "readable": "d3b.game.FightOptionToggleRequest",
+      "obfuscated": "csku"
+    },
+    {
+      "readable": "d3b.game.FightOptionUpdateEvent",
+      "obfuscated": "cslj"
+    },
+    {
+      "readable": "d3b.game.FightPlacementPositionRequest",
+      "obfuscated": "csli"
+    },
+    {
+      "readable": "d3b.game.FightPlacementPossiblePositionsEvent",
+      "obfuscated": "cslm"
+    },
+    {
+      "readable": "d3b.game.FightPointsDodged",
+      "obfuscated": "csfg.cses"
+    },
+    {
+      "readable": "d3b.game.FightPointsVariation",
+      "obfuscated": "csfg.csdv"
+    },
+    {
+      "readable": "d3b.game.FightReadyRequest",
+      "obfuscated": "cslb"
+    },
+    {
+      "readable": "d3b.game.FightRefreshCharacterStatsEvent",
+      "obfuscated": "cshq"
+    },
+    {
+      "readable": "d3b.game.FightResult",
+      "obfuscated": "ctur"
+    },
+    {
+      "readable": "d3b.game.FightResultCharacter",
+      "obfuscated": "ctur.ctup.ctuh"
+    },
+    {
+      "readable": "d3b.game.FightResultData",
+      "obfuscated": "ctur.ctup.ctuh.ctuf"
+    },
+    {
+      "readable": "d3b.game.FightResultFighter",
+      "obfuscated": "ctur.ctup"
+    },
+    {
+      "readable": "d3b.game.FightSlide",
+      "obfuscated": "csfg.csep"
+    },
+    {
+      "readable": "d3b.game.FightSpellCooldown",
+      "obfuscated": "cuax"
+    },
+    {
+      "readable": "d3b.game.FightSpellsContextEvent",
+      "obfuscated": "cshr"
+    },
+    {
+      "readable": "d3b.game.FightStartEvent",
+      "obfuscated": "csle"
+    },
+    {
+      "readable": "d3b.game.FightStartingEvent",
+      "obfuscated": "cslo"
+    },
+    {
+      "readable": "d3b.game.FightSummons",
+      "obfuscated": "csfg.csdd"
+    },
+    {
+      "readable": "d3b.game.FightSwap",
+      "obfuscated": "csfg.csdp"
+    },
+    {
+      "readable": "d3b.game.FightSynchronizeEvent",
+      "obfuscated": "csii"
+    },
+    {
+      "readable": "d3b.game.FightTackle",
+      "obfuscated": "csfg.csdu"
+    },
+    {
+      "readable": "d3b.game.FightTeleport",
+      "obfuscated": "csfg.csdo"
+    },
+    {
+      "readable": "d3b.game.FightThrow",
+      "obfuscated": "csfg.csck"
+    },
+    {
+      "readable": "d3b.game.FightTurnEndEvent",
+      "obfuscated": "csjt"
+    },
+    {
+      "readable": "d3b.game.FightTurnEntry",
+      "obfuscated": "cshx.csht"
+    },
+    {
+      "readable": "d3b.game.FightTurnEvent",
+      "obfuscated": "cshi"
+    },
+    {
+      "readable": "d3b.game.FightTurnFighter",
+      "obfuscated": "cshx.cshu"
+    },
+    {
+      "readable": "d3b.game.FightTurnFinishRequest",
+      "obfuscated": "csjf"
+    },
+    {
+      "readable": "d3b.game.FightTurnListEvent",
+      "obfuscated": "cshx"
+    },
+    {
+      "readable": "d3b.game.FightTurnReadyRequest",
+      "obfuscated": "csgo"
+    },
+    {
+      "readable": "d3b.game.FightTurnStartPlayingEvent",
+      "obfuscated": "csie"
+    },
+    {
+      "readable": "d3b.game.FighterCharacter",
+      "obfuscated": "ctth.cttf.cttd.ctst.ctsq"
+    },
+    {
+      "readable": "d3b.game.FighterSpawn",
+      "obfuscated": "ctvi"
+    },
+    {
+      "readable": "d3b.game.GameActionAcknowledgementRequest",
+      "obfuscated": "csgf"
+    },
+    {
+      "readable": "d3b.game.GameActionFightCastRequest",
+      "obfuscated": "csce"
+    },
+    {
+      "readable": "d3b.game.GameActionFightEvent",
+      "obfuscated": "csfg"
+    },
+    {
+      "readable": "d3b.game.GameEvent",
+      "obfuscated": "bogs"
+    },
+    {
+      "readable": "d3b.game.GameMessage",
+      "obfuscated": "bogp"
+    },
+    {
+      "readable": "d3b.game.GameRequest",
+      "obfuscated": "bogq"
+    },
+    {
+      "readable": "d3b.game.GameResponse",
+      "obfuscated": "bogr"
+    },
+    {
+      "readable": "d3b.game.GroupMonster",
+      "obfuscated": "cton"
+    },
+    {
+      "readable": "d3b.game.HavenBagEnterRequest",
+      "obfuscated": "crku"
+    },
+    {
+      "readable": "d3b.game.HavenBagInformation",
+      "obfuscated": "csbn"
+    },
+    {
+      "readable": "d3b.game.InteractiveElement",
+      "obfuscated": "cuae"
+    },
+    {
+      "readable": "d3b.game.InteractiveElementUpdatedEvent",
+      "obfuscated": "crfk"
+    },
+    {
+      "readable": "d3b.game.InteractiveSkill",
+      "obfuscated": "cuae.cuac"
+    },
+    {
+      "readable": "d3b.game.InteractiveUseEndedEvent",
+      "obfuscated": "crfl"
+    },
+    {
+      "readable": "d3b.game.InteractiveUseErrorEvent",
+      "obfuscated": "crfo"
+    },
+    {
+      "readable": "d3b.game.InteractiveUseRequest",
+      "obfuscated": "crfp"
+    },
+    {
+      "readable": "d3b.game.InteractiveUsedEvent",
+      "obfuscated": "crfn"
+    },
+    {
+      "readable": "d3b.game.InventoryContentEvent",
+      "obfuscated": "crcp"
+    },
+    {
+      "readable": "d3b.game.InventoryObject",
+      "obfuscated": "ctti"
+    },
+    {
+      "readable": "d3b.game.InventoryWeightEvent",
+      "obfuscated": "crdi"
+    },
+    {
+      "readable": "d3b.game.JobDescription",
+      "obfuscated": "crcb"
+    },
+    {
+      "readable": "d3b.game.JobDescriptionEvent",
+      "obfuscated": "crbb"
+    },
+    {
+      "readable": "d3b.game.JobExperience",
+      "obfuscated": "crcg"
+    },
+    {
+      "readable": "d3b.game.JobExperiencesEvent",
+      "obfuscated": "crbl"
+    },
+    {
+      "readable": "d3b.game.JobSkill",
+      "obfuscated": "crcb.crbz"
+    },
+    {
+      "readable": "d3b.game.KamasUpdateEvent",
+      "obfuscated": "crcy"
+    },
+    {
+      "readable": "d3b.game.LifeRegenEndEvent",
+      "obfuscated": "cteg"
+    },
+    {
+      "readable": "d3b.game.LifeRegenStartEvent",
+      "obfuscated": "ctec"
+    },
+    {
+      "readable": "d3b.game.MapActorRemovedEvent",
+      "obfuscated": "csya"
+    },
+    {
+      "readable": "d3b.game.MapActorShownEvent",
+      "obfuscated": "csap"
+    },
+    {
+      "readable": "d3b.game.MapChangeRequest",
+      "obfuscated": "csbf"
+    },
+    {
+      "readable": "d3b.game.MapCurrentEvent",
+      "obfuscated": "csaf"
+    },
+    {
+      "readable": "d3b.game.MapInformationEvent",
+      "obfuscated": "crzr"
+    },
+    {
+      "readable": "d3b.game.MapInformationRequest",
+      "obfuscated": "csay"
+    },
+    {
+      "readable": "d3b.game.MapLocation",
+      "obfuscated": "ctva"
+    },
+    {
+      "readable": "d3b.game.MapMovementCancelRequest",
+      "obfuscated": "csal"
+    },
+    {
+      "readable": "d3b.game.MapMovementConfirmRequest",
+      "obfuscated": "csav"
+    },
+    {
+      "readable": "d3b.game.MapMovementConfirmResponse",
+      "obfuscated": "csbq"
+    },
+    {
+      "readable": "d3b.game.MapMovementEvent",
+      "obfuscated": "csak"
+    },
+    {
+      "readable": "d3b.game.MapMovementRefusedEvent",
+      "obfuscated": "csbl"
+    },
+    {
+      "readable": "d3b.game.MapMovementRequest",
+      "obfuscated": "csaz"
+    },
+    {
+      "readable": "d3b.game.MonsterFighter",
+      "obfuscated": "ctth.cttf.cttd.ctta.ctsv"
+    },
+    {
+      "readable": "d3b.game.MonsterGroup",
+      "obfuscated": "ctxd"
+    },
+    {
+      "readable": "d3b.game.MonsterGroupActor",
+      "obfuscated": "ctth.cttf.ctsn.ctsi"
+    },
+    {
+      "readable": "d3b.game.NamedActor",
+      "obfuscated": "ctth.cttf.ctsn.ctse"
+    },
+    {
+      "readable": "d3b.game.NamedFighter",
+      "obfuscated": "ctth.cttf.cttd.ctst"
+    },
+    {
+      "readable": "d3b.game.NpcActionErrorEvent",
+      "obfuscated": "cqxz"
+    },
+    {
+      "readable": "d3b.game.NpcActionRequest",
+      "obfuscated": "cqxo"
+    },
+    {
+      "readable": "d3b.game.NpcActor",
+      "obfuscated": "ctth.cttf.ctsn.ctsl"
+    },
+    {
+      "readable": "d3b.game.NpcDialogCreationEvent",
+      "obfuscated": "cqxg"
+    },
+    {
+      "readable": "d3b.game.NpcDialogQuestionEvent",
+      "obfuscated": "cqxn"
+    },
+    {
+      "readable": "d3b.game.NpcDialogReplyRequest",
+      "obfuscated": "cqya"
+    },
+    {
+      "readable": "d3b.game.NpcReply",
+      "obfuscated": "cqxn.cqxl"
+    },
+    {
+      "readable": "d3b.game.ObjectAddedEvent",
+      "obfuscated": "crdd"
+    },
+    {
+      "readable": "d3b.game.ObjectDeletedEvent",
+      "obfuscated": "crcr"
+    },
+    {
+      "readable": "d3b.game.ObjectItem",
+      "obfuscated": "ctvj"
+    },
+    {
+      "readable": "d3b.game.ObjectMovementEvent",
+      "obfuscated": "crdg"
+    },
+    {
+      "readable": "d3b.game.ObjectObtainedEvent",
+      "obfuscated": "crdh"
+    },
+    {
+      "readable": "d3b.game.ObjectQuantity",
+      "obfuscated": "ctzr"
+    },
+    {
+      "readable": "d3b.game.ObjectQuantityEvent",
+      "obfuscated": "crde"
+    },
+    {
+      "readable": "d3b.game.ObjectSetPositionRequest",
+      "obfuscated": "crfb"
+    },
+    {
+      "readable": "d3b.game.ObjectUseMultipleRequest",
+      "obfuscated": "creh"
+    },
+    {
+      "readable": "d3b.game.ObjectUseRequest",
+      "obfuscated": "crec"
+    },
+    {
+      "readable": "d3b.game.ObjectsAddedEvent",
+      "obfuscated": "crdq"
+    },
+    {
+      "readable": "d3b.game.ObjectsDeletedEvent",
+      "obfuscated": "crew"
+    },
+    {
+      "readable": "d3b.game.PartyAutoOptionOneOffRequest",
+      "obfuscated": "cqui"
+    },
+    {
+      "readable": "d3b.game.PartyAutoOptionOneOnRequest",
+      "obfuscated": "cquf"
+    },
+    {
+      "readable": "d3b.game.PartyAutoOptionTwoOffRequest",
+      "obfuscated": "cqvl"
+    },
+    {
+      "readable": "d3b.game.PartyAutoOptionTwoOnRequest",
+      "obfuscated": "cqvo"
+    },
+    {
+      "readable": "d3b.game.PartyDeletedEvent",
+      "obfuscated": "cqtz"
+    },
+    {
+      "readable": "d3b.game.PartyFollowLeaderRequest",
+      "obfuscated": "cqtd"
+    },
+    {
+      "readable": "d3b.game.PartyFollowLeaderResponse",
+      "obfuscated": "cqup"
+    },
+    {
+      "readable": "d3b.game.PartyFollowMeRequest",
+      "obfuscated": "cquv"
+    },
+    {
+      "readable": "d3b.game.PartyInvitationAcceptRequest",
+      "obfuscated": "cqwq"
+    },
+    {
+      "readable": "d3b.game.PartyInvitationEvent",
+      "obfuscated": "cqvz"
+    },
+    {
+      "readable": "d3b.game.PartyInvitationRefuseRequest",
+      "obfuscated": "cqvq"
+    },
+    {
+      "readable": "d3b.game.PartyInvitationRequest",
+      "obfuscated": "cqwa"
+    },
+    {
+      "readable": "d3b.game.PartyJoinEvent",
+      "obfuscated": "cqvd"
+    },
+    {
+      "readable": "d3b.game.PartyKickRequest",
+      "obfuscated": "cqwb"
+    },
+    {
+      "readable": "d3b.game.PartyKickedByEvent",
+      "obfuscated": "cqwk"
+    },
+    {
+      "readable": "d3b.game.PartyLeaveEvent",
+      "obfuscated": "cqwv"
+    },
+    {
+      "readable": "d3b.game.PartyLeaveRequest",
+      "obfuscated": "cqwp"
+    },
+    {
+      "readable": "d3b.game.PartyMemberFollowsEvent",
+      "obfuscated": "cquh"
+    },
+    {
+      "readable": "d3b.game.PartyMemberInFightEvent",
+      "obfuscated": "cqts"
+    },
+    {
+      "readable": "d3b.game.PartyMemberRemoveEvent",
+      "obfuscated": "cqve"
+    },
+    {
+      "readable": "d3b.game.PartyMemberStopsFollowingEvent",
+      "obfuscated": "cqtr"
+    },
+    {
+      "readable": "d3b.game.PartyNewMemberEvent",
+      "obfuscated": "cqti"
+    },
+    {
+      "readable": "d3b.game.PartyStopFollowingRequest",
+      "obfuscated": "cqvj"
+    },
+    {
+      "readable": "d3b.game.PartyStopFollowingResponse",
+      "obfuscated": "cqvu"
+    },
+    {
+      "readable": "d3b.game.PlacementCells",
+      "obfuscated": "ctxb"
+    },
+    {
+      "readable": "d3b.game.PlayerSearch",
+      "obfuscated": "ctoc"
+    },
+    {
+      "readable": "d3b.game.RefreshCooldownEvent",
+      "obfuscated": "cskq"
+    },
+    {
+      "readable": "d3b.game.RoleplayActor",
+      "obfuscated": "ctth.cttf.ctsn"
+    },
+    {
+      "readable": "d3b.game.RoleplayAlteration",
+      "obfuscated": "cuky"
+    },
+    {
+      "readable": "d3b.game.SequenceEndEvent",
+      "obfuscated": "csfn"
+    },
+    {
+      "readable": "d3b.game.SequenceStartEvent",
+      "obfuscated": "csfj"
+    },
+    {
+      "readable": "d3b.game.SpellItem",
+      "obfuscated": "cpjw"
+    },
+    {
+      "readable": "d3b.game.SpellsEvent",
+      "obfuscated": "cpjn"
+    },
+    {
+      "readable": "d3b.game.StatedElement",
+      "obfuscated": "ctxz"
+    },
+    {
+      "readable": "d3b.game.StatedElementUpdatedEvent",
+      "obfuscated": "crfm"
+    },
+    {
+      "readable": "d3b.game.StorageContentEvent",
+      "obfuscated": "cree"
+    },
+    {
+      "readable": "d3b.game.StorageKamasUpdateEvent",
+      "obfuscated": "crem"
+    },
+    {
+      "readable": "d3b.game.StorageObjectRemovedEvent",
+      "obfuscated": "crdm"
+    },
+    {
+      "readable": "d3b.game.StorageObjectUpdateEvent",
+      "obfuscated": "crej"
+    },
+    {
+      "readable": "d3b.game.StorageObjectsRemovedEvent",
+      "obfuscated": "crfg"
+    },
+    {
+      "readable": "d3b.game.StorageObjectsUpdateEvent",
+      "obfuscated": "crfc"
+    },
+    {
+      "readable": "d3b.game.SummonedEntity",
+      "obfuscated": "csga"
+    },
+    {
+      "readable": "d3b.game.SummonedFighter",
+      "obfuscated": "csfg.csdd.csdb.cscz"
+    },
+    {
+      "readable": "d3b.game.SummonedFighters",
+      "obfuscated": "csfg.csdd.csdb"
+    },
+    {
+      "readable": "d3b.game.SummonedMonster",
+      "obfuscated": "csga.csfw"
+    },
+    {
+      "readable": "d3b.game.TeleportDestination",
+      "obfuscated": "cizf"
+    },
+    {
+      "readable": "d3b.game.TeleportDestinationsEvent",
+      "obfuscated": "chmr"
+    },
+    {
+      "readable": "d3b.game.TeleportRequest",
+      "obfuscated": "chql"
+    },
+    {
+      "readable": "d3b.game.TextInformationEvent",
+      "obfuscated": "cuce"
+    },
+    {
+      "readable": "d3b.game.UsableCharacteristic",
+      "obfuscated": "ctxw"
+    },
+    {
+      "readable": "d3b.game.ZaapKnownListEvent",
+      "obfuscated": "chmg"
+    }
+  ]
+}
