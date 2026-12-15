@@ -503,6 +503,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
   to the enemies, or the furthest), made in code and tests: `Fights:Placement`, `Judged` by default, `NearestEnemies` or
   `FurthestFromEnemies` taking the free placement cell nearest an enemy or furthest from them, set from the app's settings
   too. Left: seen in game.
+- **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
+  in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
+  settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.
 - **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;

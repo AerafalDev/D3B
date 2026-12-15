@@ -77,6 +77,8 @@ As of 2026-12-10, after D616 (the app's 1.5.3, playing client 3.8.4.8 and nothin
 - The fight's placement by the distance to the enemies (D620): tested on the fake game only. To see in game: the app's settings,
   Bots, Fights, Starting cell set to Nearest, then Furthest: the character placed on the free cell nearest the monsters, then
   furthest from them, and in a group each character on its own cell.
+- The spells the AI never casts (D621): tested on the fake game only. To see in game: a Sacrier with Berserk listed in Settings,
+  Bots, Fights, « Spells never cast », fighting monsters without casting it, from the turn after the list changed.
 - The harvest's current tier alone (D599): tested on the fake game only. To see in game: the owner's « Balanced jobs » with its
   `Excluded` lists replaced by `"CurrentTierOnly": true`, each profession's lower tiers left on the maps and on the way, and the
   automatic place following each profession's tier as it rises.

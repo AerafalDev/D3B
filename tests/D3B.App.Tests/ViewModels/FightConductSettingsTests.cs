@@ -1,6 +1,8 @@
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.AppSettings;
+using D3B.App.ViewModels.Settings;
 using D3B.Bot.Fights;
 using D3B.Bot.Hosting;
 using D3B.Bot.Runtime;
@@ -14,7 +16,7 @@ namespace D3B.App.Tests.ViewModels;
 [UiThread]
 public sealed class FightConductSettingsTests : IAsyncDisposable
 {
-    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail", "SettingFightPlacementRow", "SettingFightPlacementRowDetail", "FightPlacementJudged", "FightPlacementNearest", "FightPlacementFurthest"];
+    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail", "SettingFightPlacementRow", "SettingFightPlacementRowDetail", "FightPlacementJudged", "FightPlacementNearest", "FightPlacementFurthest", "SettingFightSpellsRow", "SettingFightSpellsRowDetail", "ExcludeSpell", "NoExcludedSpell", "SpellNamesLater"];
 
     private readonly TestPlay _play = new();
     private readonly TemporaryDirectory _directory = new();
@@ -197,5 +199,62 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
             Assert.NotEqual($"[{key}]", french);
             Assert.NotEqual($"[{key}]", spanish);
         });
+    }
+
+    [Fact]
+    public async Task ASpellChosenInTheBoxIsLeftOutOfTheAIsCastsAndTheAppRemembersItForTheHost()
+    {
+        var (settings, bots) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        Assert.False(settings.HasExcludedSpells);
+        Assert.False(settings.ResetExcludedSpellsCommand.CanExecute(null));
+
+        settings.SpellToExclude = new OptionViewModel(TestGameData.Berserk, "Berserk (Sacrier)");
+        settings.SpellToExclude = new OptionViewModel(TestPlay.BlowSpellId, "Blow");
+
+        Assert.Null(settings.SpellToExclude);
+        Assert.Equal([TestPlay.BlowSpellId, TestGameData.Berserk], settings.ExcludedSpells.Select(spell => spell.Id));
+        Assert.Equal([TestPlay.BlowSpellId, TestGameData.Berserk], bots.Conduct.ExcludedSpells);
+        Assert.True(settings.Bots.HasChanges);
+        Assert.Equal($"{TestPlay.BlowSpellId},{TestGameData.Berserk}", AppPreferences.Load(PreferencesPath).Host[FightConduct.ExcludedSpellsKey]);
+
+        settings.ExcludedSpells[0].RemoveCommand.Execute(null);
+
+        Assert.Equal([TestGameData.Berserk], bots.Conduct.ExcludedSpells);
+        Assert.Equal($"{TestGameData.Berserk}", AppPreferences.Load(PreferencesPath).Host[FightConduct.ExcludedSpellsKey]);
+
+        settings.ResetExcludedSpellsCommand.Execute(null);
+
+        Assert.Empty(bots.Conduct.ExcludedSpells);
+        Assert.False(settings.Bots.HasChanges);
+        Assert.DoesNotContain(FightConduct.ExcludedSpellsKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+    }
+
+    [Fact]
+    public void ThePageReadsTheSpellsTheAppRememberedNamedByTheirIdsBeforeTheHostRuns()
+    {
+        var preferences = AppPreferences.Load(PreferencesPath);
+
+        preferences.RememberHost(new FightConduct { ExcludedSpells = [TestGameData.Berserk] }.ToConfiguration());
+
+        var settings = new SettingsViewModel(_localizer, AppPreferences.Load(PreferencesPath), _ => { }, new Toasts());
+
+        Assert.Equal([TestGameData.Berserk], settings.ExcludedSpells.Select(spell => spell.Id));
+        Assert.Equal($"Spell {TestGameData.Berserk}", settings.ExcludedSpells[0].Name);
+        Assert.False(settings.HasSpellChoices);
+        Assert.True(settings.Bots.HasChanges);
+    }
+
+    [Fact]
+    public void TheBoxOffersEachBreedsSpellsAndTheirPairsNamedWithTheirBreed()
+    {
+        using var game = new TestGameData();
+
+        var choices = SpellChoices.Of(game.Tables, game.Texts, _localizer);
+
+        Assert.Equal([TestGameData.Berserk, TestGameData.Punishment], choices.Select(choice => (int)choice.Value));
+        Assert.Equal(["Berserk (Sacrier)", "Punishment (Sacrier)"], choices.Select(choice => choice.Name));
+        Assert.Equal("Castigo", SpellChoices.NameOf(TestGameData.Punishment, game.Tables, game.Texts, new Localizer(Localizer.Spanish)));
+        Assert.Equal("Spell 1", SpellChoices.NameOf(1, game.Tables, game.Texts, _localizer));
     }
 }

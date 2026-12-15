@@ -1260,3 +1260,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The fight's placement by the distance to the enemies (D620)
 
 - [D620](decisions/d620-fight-placement-rule.md#d620-a-player-may-have-the-ai-take-the-free-placement-cell-nearest-the-enemies-or-furthest-from-them-instead-of-the-judged-one) A player may have the AI take the free placement cell nearest the enemies, or furthest from them, instead of the judged one (2026-12-14)
+
+## The spells the AI never casts (D621)
+
+- [D621](decisions/d621-fight-excluded-spells.md#d621-a-player-may-list-spells-the-ai-never-casts-one-list-for-every-character) A player may list spells the AI never casts, one list for every character (2026-12-14)

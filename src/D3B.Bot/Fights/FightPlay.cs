@@ -107,7 +107,7 @@ public static class FightPlay
 
                 map = map?.Id == mapId ? map : FightMap.Of(data);
 
-                if (!judged && ImaginedFights.Of(state, map, tables, tactics.Blows, null) is { } start)
+                if (!judged && ImaginedFights.Of(state, map, tables, tactics.Blows, null, context.Actor.ConductOf().ExcludedSpells) is { } start)
                 {
                     // The owner's choice (D579): a mule stands as far from the threat as it can, and the others' AI fights as
                     // without it, its blows left out of the odds too, which would judge safe a fight it does not fight.
@@ -321,7 +321,7 @@ public static class FightPlay
     {
         var self = context.State.Key.CharacterId;
 
-        if (ImaginedFights.Of(context.State, map, tables, tactics.Blows, null) is not { } imagined || context.State.Fight is not { } fight)
+        if (ImaginedFights.Of(context.State, map, tables, tactics.Blows, null, context.Actor.ConductOf().ExcludedSpells) is not { } imagined || context.State.Fight is not { } fight)
             return;
 
         var role = context.Actor.Team?.Role ?? FightRole.Alone;
@@ -450,7 +450,7 @@ public static class FightPlay
             // What the server answered last is whole once its sequences closed.
             await context.WaitUntilAsync(state => state.Fight is not { Sequences.IsEmpty: false }, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
 
-            if (context.State.Fight is not { IsOwnTurn: true } || ImaginedFights.Of(context.State, map, tables, tactics.Blows, turnPoints) is not { } imagined)
+            if (context.State.Fight is not { IsOwnTurn: true } || ImaginedFights.Of(context.State, map, tables, tactics.Blows, turnPoints, context.Actor.ConductOf().ExcludedSpells) is not { } imagined)
                 return;
 
             if (leftOut.Count > 0)

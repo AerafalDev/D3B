@@ -2153,6 +2153,30 @@
   <data name="FightPlacementFurthest" xml:space="preserve">
     <value>Au plus loin</value>
   </data>
+  <data name="SettingFightSpellsRow" xml:space="preserve">
+    <value>Sorts jamais lancés</value>
+  </data>
+  <data name="SettingFightSpellsRowDetail" xml:space="preserve">
+    <value>L'IA ne lance jamais les sorts listés ici, comme Berserk du Sacrieur, qui peut faire perdre des combats contre les monstres. Une seule liste sert à tous les personnages : chacun écarte ceux de sa classe. S'applique dès le prochain tour de chaque bot.</value>
+  </data>
+  <data name="ExcludeSpell" xml:space="preserve">
+    <value>Ajouter un sort…</value>
+  </data>
+  <data name="NoExcludedSpell" xml:space="preserve">
+    <value>Aucun : l'IA peut lancer tous les sorts.</value>
+  </data>
+  <data name="SpellNamesLater" xml:space="preserve">
+    <value>Les sorts sont proposés par leur nom une fois les bots lancés.</value>
+  </data>
+  <data name="SpellNamed" xml:space="preserve">
+    <value>Sort {0}</value>
+  </data>
+  <data name="BreedNamed" xml:space="preserve">
+    <value>Classe {0}</value>
+  </data>
+  <data name="SpellOfBreed" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Délais minimums des bots</value>
   </data>
