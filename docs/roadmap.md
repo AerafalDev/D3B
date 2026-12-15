@@ -499,6 +499,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
   added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
   and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
   every step; nothing of the macOS client measured.
+- **The harvest's lower tiers on the way** (D617), the owner's ask of 2026-12-11 for « Balanced jobs » (gather the lower tiers only
+  where it comes across them, as the archmonsters of D604), made in code and tests: `HarvestSettings.LowerTiersOnTheWay`, off by
+  default, with `CurrentTierOnly` the resources below each profession's current tier harvested after the others on the maps the
+  harvest stands on or crosses anyway, never gone to. Left: seen in game.
 - **The fight's placement by the distance to the enemies** (D620), the owner's ask of 2026-12-14 (the closest available cell
   to the enemies, or the furthest), made in code and tests: `Fights:Placement`, `Judged` by default, `NearestEnemies` or
   `FurthestFromEnemies` taking the free placement cell nearest an enemy or furthest from them, set from the app's settings

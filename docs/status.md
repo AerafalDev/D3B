@@ -76,6 +76,9 @@ As of 2026-12-10, after D616 (the app's 1.5.3, playing client 3.8.4.8 and nothin
   nodes given `"AttackMonsters"` (the fight profile's 105 archmonsters) and `"CaptureSouls": true`, a soul stone carried: the
   harvest attacking an archmonster's group on a map of its place or of its way and nowhere else, the AI's cut, the stone worn and
   the soul captured, then the harvest going on from that map with the same tour; the AI's odds against a group of the 40s.
+- The harvest's lower tiers on the way (D617): tested on the fake game only. To see in game: « Balanced jobs » with its `harvest`
+  nodes given `"LowerTiersOnTheWay": true` beside `"CurrentTierOnly": true` and the lower tiers out of `Excluded`: a lower tier
+  harvested on a map of the place or of the way, after the current tier's, and no journey going to a map for one alone.
 - The fight's placement by the distance to the enemies (D620): tested on the fake game only. To see in game: the app's settings,
   Bots, Fights, Starting cell set to Nearest, then Furthest: the character placed on the free cell nearest the monsters, then
   furthest from them, and in a group each character on its own cell.

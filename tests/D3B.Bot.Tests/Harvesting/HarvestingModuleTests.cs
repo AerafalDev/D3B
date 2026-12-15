@@ -55,7 +55,7 @@ public sealed class HarvestingModuleTests
         var settings = Harvest().Settings.All;
 
         Assert.Equal(
-            ["AfterFight", "AfterLostFight", "AttackLeastMonsters", "AttackMonsters", "AttackMostMonsters", "AttackOnlyWinnable", "CaptureSouls", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
+            ["AfterFight", "AfterLostFight", "AttackLeastMonsters", "AttackMonsters", "AttackMostMonsters", "AttackOnlyWinnable", "CaptureSouls", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "LowerTiersOnTheWay", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
             ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "KeepEquipment", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
@@ -73,6 +73,23 @@ public sealed class HarvestingModuleTests
         Assert.True(tiered.CurrentTierOnly);
         Assert.Contains("\"CurrentTierOnly\":true", settings.Write(tiered).Replace(" ", ""));
         Assert.Contains(settings.All, setting => setting.Key == nameof(HarvestSettings.CurrentTierOnly) && setting.Section?.In(CultureInfo.InvariantCulture) == "What");
+    }
+
+    [Fact]
+    public void TheLowerTiersOnTheWayAreOffForAProfileOfBeforeAndShownOnlyWithTheCurrentTierAlone()
+    {
+        var settings = Harvest().Settings;
+        var before = Assert.IsType<HarvestSettings>(settings.Read("""{"Mode":"ByProfession","Jobs":[2],"CurrentTierOnly":true}""").Settings);
+        var passing = Assert.IsType<HarvestSettings>(settings.Read("""{"Mode":"ByProfession","Jobs":[2],"CurrentTierOnly":true,"LowerTiersOnTheWay":true}""").Settings);
+        var setting = Assert.Single(settings.All, setting => setting.Key == nameof(HarvestSettings.LowerTiersOnTheWay));
+
+        Assert.False(before.LowerTiersOnTheWay);
+        Assert.True(passing.LowerTiersOnTheWay);
+        Assert.Contains("\"LowerTiersOnTheWay\":true", settings.Write(passing).Replace(" ", ""));
+        Assert.Equal("What", setting.Section?.In(CultureInfo.InvariantCulture));
+        Assert.True(setting.IsVisible(passing));
+        Assert.False(setting.IsVisible(new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [2] }));
+        Assert.False(setting.IsVisible(new HarvestSettings { CurrentTierOnly = true }));
     }
 
     [Fact]
