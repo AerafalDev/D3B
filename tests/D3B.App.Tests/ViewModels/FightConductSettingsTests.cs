@@ -6,6 +6,7 @@ using D3B.Bot.Hosting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
+using D3B.Engine.Tactics;
 using Microsoft.Extensions.Hosting;
 
 namespace D3B.App.Tests.ViewModels;
@@ -13,7 +14,7 @@ namespace D3B.App.Tests.ViewModels;
 [UiThread]
 public sealed class FightConductSettingsTests : IAsyncDisposable
 {
-    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail"];
+    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail", "SettingFightPlacementRow", "SettingFightPlacementRowDetail", "FightPlacementJudged", "FightPlacementNearest", "FightPlacementFurthest"];
 
     private readonly TestPlay _play = new();
     private readonly TemporaryDirectory _directory = new();
@@ -88,6 +89,35 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheAIPlacesItselfByTheEnemiesFromTheNextFightOnceASegmentIsChosen()
+    {
+        var (settings, bots) = await RunningAsync(AppPreferences.Load(PreferencesPath));
+
+        Assert.True(settings.IsFightPlacementJudged);
+        Assert.False(settings.ResetFightPlacementCommand.CanExecute(null));
+
+        settings.UseFightPlacementNearestCommand.Execute(null);
+
+        Assert.Equal(PlacementRule.NearestEnemies, bots.Conduct.Placement);
+        Assert.True(settings.IsFightPlacementNearest);
+        Assert.False(settings.IsFightPlacementJudged);
+        Assert.True(settings.Bots.HasChanges);
+        Assert.Equal("NearestEnemies", AppPreferences.Load(PreferencesPath).Host[FightConduct.PlacementKey]);
+
+        settings.UseFightPlacementFurthestCommand.Execute(null);
+
+        Assert.Equal(PlacementRule.FurthestFromEnemies, bots.Conduct.Placement);
+        Assert.True(settings.IsFightPlacementFurthest);
+        Assert.True(settings.ResetFightPlacementCommand.CanExecute(null));
+
+        settings.ResetFightPlacementCommand.Execute(null);
+
+        Assert.Equal(PlacementRule.Judged, bots.Conduct.Placement);
+        Assert.False(settings.Bots.HasChanges);
+        Assert.DoesNotContain(FightConduct.PlacementKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+    }
+
+    [Fact]
     public async Task ABoxCheckedRemembersItsOwnSettingAloneNotTheOneTheHostsCommandLineGave()
     {
         // As the host's command line would have set it.
@@ -136,12 +166,13 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
     {
         var preferences = AppPreferences.Load(PreferencesPath);
 
-        preferences.RememberHost(new FightConduct { ReadiesAtOnce = true }.ToConfiguration());
+        preferences.RememberHost(new FightConduct { ReadiesAtOnce = true, Placement = PlacementRule.FurthestFromEnemies }.ToConfiguration());
 
         var settings = new SettingsViewModel(_localizer, AppPreferences.Load(PreferencesPath), _ => { }, new Toasts());
 
         Assert.False(settings.FightSpectators);
         Assert.True(settings.FightReadyAtOnce);
+        Assert.Equal(PlacementRule.FurthestFromEnemies, settings.FightPlacement);
     }
 
     [Fact]
