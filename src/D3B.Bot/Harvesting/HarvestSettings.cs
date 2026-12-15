@@ -21,6 +21,13 @@ public sealed class HarvestSettings
     /// <remarks>Off by default, so that a profile stored before harvests as it did; <c>Base</c>'s resources have no tier (<see cref="HarvestTiers"/>).</remarks>
     public bool CurrentTierOnly { get; set; }
 
+    /// <summary>Gets or sets whether, with <see cref="CurrentTierOnly"/>, each profession's resources below its current tier are still harvested, but only on the maps the harvest stands on anyway, of its place or of a journey of its tours (D617).</summary>
+    /// <remarks>
+    /// Off by default, so that a profile stored before harvests as it did. Those resources make no map worth going to, keep no map
+    /// back as growing and weigh nothing in the place the activity chooses: no journey goes out of its way for one.
+    /// </remarks>
+    public bool LowerTiersOnTheWay { get; set; }
+
     /// <summary>Gets or sets the resources to harvest as a list, by their items' ids, of any profession, the first harvested first on each map.</summary>
     public IReadOnlyList<int> Resources { get; set; } = [];
 

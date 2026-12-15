@@ -161,6 +161,17 @@ internal ref struct UnityReader
         return value;
     }
 
+    public double ReadDouble(int node)
+    {
+        Expect(node, "double", "double");
+
+        var value = BinaryPrimitives.ReadDoubleLittleEndian(Take(8));
+
+        AlignAfter(node);
+
+        return value;
+    }
+
     public bool ReadBoolean(int node)
     {
         Expect(node, "UInt8", "bool");
@@ -295,6 +306,27 @@ internal ref struct UnityReader
 
         for (var i = 0; i < values.Length; i++)
             values[i] = BinaryPrimitives.ReadSingleLittleEndian(Take(4));
+
+        AlignAfter(array);
+
+        if (array != node)
+            AlignAfter(node);
+
+        return values;
+    }
+
+    public double[] ReadDoubleArray(int node)
+    {
+        var array = _tree.ArrayOf(node);
+        var item = _tree[_tree[array].Children[1]];
+
+        if (item.Type is not "double")
+            throw _tree.Unexpected(node, "an array of doubles");
+
+        var values = new double[Count(8)];
+
+        for (var i = 0; i < values.Length; i++)
+            values[i] = BinaryPrimitives.ReadDoubleLittleEndian(Take(8));
 
         AlignAfter(array);
 

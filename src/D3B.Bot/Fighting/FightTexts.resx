@@ -51,7 +51,7 @@
     <value>Monsters</value>
   </data>
   <data name="ModeHelp" xml:space="preserve">
-    <value>Automatic: every group, in the place chosen for the character's level. Chosen: a group holding one of the monsters, or a monster of one of the families.</value>
+    <value>Automatic: every group, in the place chosen for the character's level. Chosen: a group holding one of the monsters, or a monster of one of the families. Items: every group, in the places whose monsters drop the most of the items still lacking, until each is gathered.</value>
   </data>
   <data name="ModeAutomatic" xml:space="preserve">
     <value>Automatic</value>
@@ -451,5 +451,44 @@
   </data>
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
+  </data>
+  <data name="ModeItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Goals" xml:space="preserve">
+    <value>Items to gather</value>
+  </data>
+  <data name="GoalsHelp" xml:space="preserve">
+    <value>Each item and how many the character must hold, counted in its bags and its bank. Every group is attacked where the monsters drop the most of what still lacks; the fighting stops once each is gathered.</value>
+  </data>
+  <data name="RuleGoals" xml:space="preserve">
+    <value>Choose at least one item to gather.</value>
+  </data>
+  <data name="DoingReadBank" xml:space="preserve">
+    <value>Reads the bank to count the items gathered</value>
+  </data>
+  <data name="DoingGoalsMet" xml:space="preserve">
+    <value>Every item is gathered</value>
+  </data>
+  <data name="CountGoal" xml:space="preserve">
+    <value>{0} / {1} {2}</value>
+  </data>
+  <data name="NoteGoalMet" xml:space="preserve">
+    <value>{0} {1} gathered</value>
+  </data>
+  <data name="NoteGoalSetAside" xml:space="preserve">
+    <value>No monster the character may fight drops {0}: set aside</value>
+  </data>
+  <data name="NoteGoalConditional" xml:space="preserve">
+    <value>{0} drops only under a condition the bot cannot check, such as a quest's</value>
+  </data>
+  <data name="FailGoalsUndroppable" xml:space="preserve">
+    <value>No monster the character may fight drops the items still lacking.</value>
+  </data>
+  <data name="PlaceNoneForGoals" xml:space="preserve">
+    <value>No monster to fight at its level drops the items</value>
+  </data>
+  <data name="MessageItems" xml:space="preserve">
+    <value>The place is chosen where the monsters drop the most of the items still lacking, at the level of each character playing this profile: give it to one, on the Accounts page, to see it.</value>
   </data>
 </root>

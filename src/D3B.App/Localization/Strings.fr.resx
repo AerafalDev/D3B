@@ -2138,6 +2138,45 @@
   <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
     <value>Désactivé, l'IA attend le rythme du combat avant de se dire prête, comme avant ses autres actions. Activé, elle se dit prête dès que son placement est fait. S'applique dès le prochain combat de chaque bot.</value>
   </data>
+  <data name="SettingFightPlacementRow" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="SettingFightPlacementRowDetail" xml:space="preserve">
+    <value>Jugé, l'IA pèse d'où elle frappe contre là où les ennemis l'atteignent en premier. Au plus près, elle prend la case libre la plus proche d'un ennemi ; au plus loin, la case libre la plus éloignée d'eux, sans regarder portée ni classe. S'applique dès le prochain combat de chaque bot.</value>
+  </data>
+  <data name="FightPlacementJudged" xml:space="preserve">
+    <value>Jugé</value>
+  </data>
+  <data name="FightPlacementNearest" xml:space="preserve">
+    <value>Au plus près</value>
+  </data>
+  <data name="FightPlacementFurthest" xml:space="preserve">
+    <value>Au plus loin</value>
+  </data>
+  <data name="SettingFightSpellsRow" xml:space="preserve">
+    <value>Sorts jamais lancés</value>
+  </data>
+  <data name="SettingFightSpellsRowDetail" xml:space="preserve">
+    <value>L'IA ne lance jamais les sorts listés ici, comme Berserk du Sacrieur, qui peut faire perdre des combats contre les monstres. Une seule liste sert à tous les personnages : chacun écarte ceux de sa classe. S'applique dès le prochain tour de chaque bot.</value>
+  </data>
+  <data name="ExcludeSpell" xml:space="preserve">
+    <value>Ajouter un sort…</value>
+  </data>
+  <data name="NoExcludedSpell" xml:space="preserve">
+    <value>Aucun : l'IA peut lancer tous les sorts.</value>
+  </data>
+  <data name="SpellNamesLater" xml:space="preserve">
+    <value>Les sorts sont proposés par leur nom une fois les bots lancés.</value>
+  </data>
+  <data name="SpellNamed" xml:space="preserve">
+    <value>Sort {0}</value>
+  </data>
+  <data name="BreedNamed" xml:space="preserve">
+    <value>Classe {0}</value>
+  </data>
+  <data name="SpellOfBreed" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Délais minimums des bots</value>
   </data>
@@ -3787,5 +3826,17 @@
   </data>
   <data name="StatusVersionAbout" xml:space="preserve">
     <value>{0} · À propos</value>
+  </data>
+  <data name="AddItem" xml:space="preserve">
+    <value>Ajouter un objet</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="GoalNotDropped" xml:space="preserve">
+    <value>Aucun monstre du monde ne le lâche : la chasse le mettra de côté.</value>
+  </data>
+  <data name="GoalDroppedUnderCondition" xml:space="preserve">
+    <value>Il ne tombe que sous une condition que le bot ne peut pas vérifier, comme celle d'une quête : compté à sa chance.</value>
   </data>
 </root>

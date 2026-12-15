@@ -1257,6 +1257,30 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D615](decisions/d615-client-3-8-4-8.md#d615-client-3848-keeps-3825s-protocol-byte-for-byte-so-its-pins-are-3825s-and-its-mapping-holds-without-captures) Client 3.8.4.8 keeps 3.8.2.5's protocol byte for byte, so its pins are 3.8.2.5's and its mapping holds without captures (2026-12-10)
 - [D616](decisions/d615-client-3-8-4-8.md#d616-the-apps-release-after-152-is-153-playing-client-3848-its-files-published-first) The app's release after 1.5.2 is 1.5.3, playing client 3.8.4.8, its files published first (2026-12-10)
 
+## The harvest's lower tiers on the way (D617)
+
+- [D617](decisions/d617-harvest-lower-tiers-on-the-way.md#d617-a-harvest-taking-only-the-current-tier-may-take-the-lower-tiers-on-the-way-where-it-stands-or-crosses-anyway) A harvest taking only the current tier may take the lower tiers on the way, where it stands or crosses anyway (2026-12-11)
+
+## The fight's placement by the distance to the enemies (D620)
+
+- [D620](decisions/d620-fight-placement-rule.md#d620-a-player-may-have-the-ai-take-the-free-placement-cell-nearest-the-enemies-or-furthest-from-them-instead-of-the-judged-one) A player may have the AI take the free placement cell nearest the enemies, or furthest from them, instead of the judged one (2026-12-14)
+
+## The spells the AI never casts (D621)
+
+- [D621](decisions/d621-fight-excluded-spells.md#d621-a-player-may-list-spells-the-ai-never-casts-one-list-for-every-character) A player may list spells the AI never casts, one list for every character (2026-12-14)
+
+## The archmonster first on its map (D622)
+
+- [D622](decisions/d622-archmonster-first.md#d622-a-profile-capturing-souls-attacks-a-group-holding-an-archmonster-before-every-other-group-of-the-map-it-stands-on) A profile capturing souls attacks a group holding an archmonster before every other group of the map it stands on (2026-12-14)
+
+## Fighting by items (D623 to D627)
+
+- [D623](decisions/d623-d627-fight-by-items.md#d623-a-fight-profile-may-fight-for-items-goals-of-an-amount-each-counted-in-the-bags-and-the-bank-the-bank-read-when-the-activity-banks-and-remembered-per-account) A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account (2026-12-03)
+- [D624](decisions/d623-d627-fight-by-items.md#d624-the-place-of-a-fight-for-items-is-the-sub-area-that-brings-the-most-progress-per-fight-summed-over-the-goals-still-unmet) The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet (2026-12-03)
+- [D625](decisions/d623-d627-fight-by-items.md#d625-a-drops-condition-is-kept-and-answered-when-a-bot-can-one-it-cannot-answer-counts-at-its-chance-and-is-said-a-goal-nothing-can-drop-is-set-aside) A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside (2026-12-03)
+- [D626](decisions/d623-d627-fight-by-items.md#d626-pack-format-18-holds-the-monsters-drops-its-pack-of-3825-published-by-the-owner-before-the-apps-next-release) Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release (2026-12-03)
+- [D627](decisions/d623-d627-fight-by-items.md#d627-every-bank-a-bot-of-the-host-leaves-tells-what-the-accounts-bank-holds-whatever-opened-it) Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it (2026-12-09)
+
 ## Client 3.8.4.9, the map format unchanged and the first obfuscation rename carried by a new tool (D628, D629)
 
 - [D628](decisions/d628-d629-client-3-8-4-9.md#d628-client-3849-keeps-the-map-format-one-dead-end-world-graph-zone-no-walkable-cell-has-is-tolerated) Client 3.8.4.9 keeps the map format; one dead-end world-graph zone no walkable cell has is tolerated (2026-12-15)

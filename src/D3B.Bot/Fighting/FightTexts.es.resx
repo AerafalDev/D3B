@@ -51,7 +51,7 @@
     <value>Monstruos</value>
   </data>
   <data name="ModeHelp" xml:space="preserve">
-    <value>Automático: todos los grupos, en el lugar elegido para el nivel del personaje. Elegidos: un grupo que contiene uno de los monstruos, o un monstruo de una de las familias.</value>
+    <value>Automático: todos los grupos, en el lugar elegido para el nivel del personaje. Elegidos: un grupo que contiene uno de los monstruos, o un monstruo de una de las familias. Objetos: todos los grupos, en los lugares cuyos monstruos sueltan más de los objetos que aún faltan, hasta reunirlos todos.</value>
   </data>
   <data name="ModeAutomatic" xml:space="preserve">
     <value>Automático</value>
@@ -451,5 +451,44 @@
   </data>
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
+  </data>
+  <data name="ModeItems" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="Goals" xml:space="preserve">
+    <value>Objetos que reunir</value>
+  </data>
+  <data name="GoalsHelp" xml:space="preserve">
+    <value>Cada objeto y cuántos debe tener el personaje, contados en su inventario y su banco. Se ataca a todos los grupos donde los monstruos sueltan más de lo que aún falta; el combate se detiene una vez reunido cada objeto.</value>
+  </data>
+  <data name="RuleGoals" xml:space="preserve">
+    <value>Elige al menos un objeto que reunir.</value>
+  </data>
+  <data name="DoingReadBank" xml:space="preserve">
+    <value>Lee el banco para contar los objetos reunidos</value>
+  </data>
+  <data name="DoingGoalsMet" xml:space="preserve">
+    <value>Todos los objetos están reunidos</value>
+  </data>
+  <data name="CountGoal" xml:space="preserve">
+    <value>{0} / {1} {2}</value>
+  </data>
+  <data name="NoteGoalMet" xml:space="preserve">
+    <value>{0} {1} reunidos</value>
+  </data>
+  <data name="NoteGoalSetAside" xml:space="preserve">
+    <value>Ningún monstruo que el personaje pueda combatir suelta {0}: apartado</value>
+  </data>
+  <data name="NoteGoalConditional" xml:space="preserve">
+    <value>{0} solo cae bajo una condición que el bot no puede comprobar, como la de una misión</value>
+  </data>
+  <data name="FailGoalsUndroppable" xml:space="preserve">
+    <value>Ningún monstruo que el personaje pueda combatir suelta los objetos que aún faltan.</value>
+  </data>
+  <data name="PlaceNoneForGoals" xml:space="preserve">
+    <value>Ningún monstruo que combatir a su nivel suelta los objetos</value>
+  </data>
+  <data name="MessageItems" xml:space="preserve">
+    <value>El lugar se elige donde los monstruos sueltan más de los objetos que aún faltan, al nivel de cada personaje que juega este perfil: dáselo a uno, en la página Cuentas, para verlo.</value>
   </data>
 </root>

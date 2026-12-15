@@ -316,7 +316,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   By profession, a profile may take only each profession's current tier and up, the highest level of the resources asked for
   that its level reaches (`HarvestSettings.CurrentTierOnly`, `HarvestTiers`, D599): the zone floors its skills at the levels of
   each step (`HarvestZone.Floor`, `CanUse`, `Foresee`, `WantedAt`), so that the map, the journey, the tour and the automatic place
-  leave the outgrown ones out, a level gained dropping the tier below at the next step.
+  leave the outgrown ones out, a level gained dropping the tier below at the next step. With `HarvestSettings.LowerTiersOnTheWay`
+  (D617), the step's own targets take them back, after the others (`HarvestActivity.TakenOf`): the map the character stands on and
+  a map a journey crosses are harvested for them, while the tour, the stays, the detours and the place still leave them out, a
+  lower tier taken in the zone counting as a harvest on the way.
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character
@@ -341,7 +344,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `HarvestTour.Cross`, apart from the maps gone through, so the tour's progress and `HasHarvested` stay the zone's. The journey to the bank stops nowhere. Any journey
   of the tour stays on the map it is about to leave where a wanted element it can reach is offered that was not as it came
   (`MapHarvest.Regrown`), and harvests it there, crossed already or not (D495).
-  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on that
+  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on (one holding an archmonster first when it captures souls, D622) that
   holds one, within the sizes asked (`MapFight.Allows`) and, unless the profile says otherwise, that the AI expects to beat
   (`GroupJudge.Beats`, its own `FightTactics` built at the first judgement): the step attacks it after the upkeep and before any
   harvest, out of the haven bag and the maps an aggression was lost on, through the route's `MapFight.AttackAsync`, the soul stone
@@ -406,8 +409,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
-  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608), its sword's blow among its casts (D220), sends the plan's first walk or cast,
+  D478; instead, when the host's `Fights:Placement` says so, the free cell nearest an enemy or furthest from them,
+  `FightTactics.PlaceByDistance`, D620) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608; the spells the host's
+  `Fights:ExcludedSpells` lists left out of the character's own, D621), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
   empty. A character whose profile fights as a mule (`BotActivity.FightsAsMule`, D579: a flag `Mule` in the follow's, the
@@ -493,7 +498,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
   settings `FightSettings`. Each step heals, then on a map of the zone walks onto the cell of the nearest group the
-  settings allow, monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
+  settings allow (one holding an archmonster first when the profile captures souls, D622), monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
   strength: the group's size and exclusions are all the settings ask, and the place is chosen for the character's level (D387,
   which supersedes D249's and D267's turning away of groups; `GroupJudge.OddsOf` and the rest stay for `scripts/fights/HuntBench.cs`
   alone, nothing in `src/` calls them),
@@ -522,6 +527,18 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   settings lead to: the ground's mini-map, its maps, monsters and their levels, the nearest bank (`NearestBank`, shared
   with harvesting's) and isolated maps, and the place for each character (D246). Harvesting's fights are the AI's as its
   profile's "The AI fights" says (D235).
+  Its third mode, `Items` (D623 to D625), fights for goals, `FightSettings.Goals`, a list of `ItemAmount` (`SettingKind.ItemAmount`):
+  each step counts them (`FightGoals`) in every stack of the bags and in what the account's bank held when last read
+  (`BankLedger`, one per host, `Bots.Ledger` and `BotContext.Ledger`, which each `BotActor` tells what the bank held as it
+  closes, whatever opened it, D627, kept in the database),
+  goes to the bank first when no run read it yet and the bags alone miss a goal, and ends the activity once each is met. The
+  place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met over what it
+  lacks, summed, through `HuntingGround.RankBy`, the pack's drops' conditions answered by `D3B.Engine.Criteria`, one it cannot
+  answer counted), drawn again as a goal is met; a goal no monster the character may face drops is set aside
+  (`DropPlanner.Unplanned`, judged again at each level gained), the activity failing finally once only those are left. The journal says a goal met, set aside or
+  dropped only under a condition the bot cannot check in an `ActivityNoteEntry`, whose `GameText` the app writes in the
+  player's language. `GameReferences.ReachOf` (`DropPlanner.ReachOf`) tells the editor an item no monster drops, or drops only
+  under such a condition.
 - **Dungeons** (D520 to D529, D569), in `D3B.Bot.Dungeons`, registered by `DungeonsModule` as `dungeon`: `DungeonActivity`, its
   settings `DungeonSettings`, the dungeons chosen in the form as `SettingKind.Dungeon` (`GameReferences`, each with the least
   level it lets in from). It reads the dungeons of the pack's `DungeonCatalog` the profile
@@ -763,7 +780,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 17 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606):
+- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -805,6 +822,9 @@ Built at step 2 (D24 to D33):
     keyring opens them, their rooms, the objects they require, their bosses and the sub-areas that name them, and the replies of
     their keepers and exits the extraction finds by their French words, a key's, the keyring's, a keeper's "Oui." and the exits'
     (`DungeonCatalog`, `GameTables.Dungeons`);
+  - the monsters' drops, from format 18 (D626): each drop's monster, item, chance in percent at each grade the client lists
+    (`DropCatalog.Chances`, from the drop's `FirstChance`) and the index of its condition's text, sorted by monster then item, and the texts (`DropCatalog`, `GameTables.Drops`, the entry
+    `monsters/drops`), looked up by monster or by item; the global drops and the server types' coefficients are left out;
   - in French, English and Spanish, from format 15 (D554), the texts these name (`GameTexts`), the app's language taking
     its own and any other English (`TextLanguages.Of`).
 - Which interactive an element of a map is, and which skills it offers, the client's data does not say: the server
@@ -1084,7 +1104,9 @@ bottom panel and the Details hidden until needed.
   (`PlayerNoteViewModel`, D165 to D167). A new profile is named in a dialog with its activity (`NewProfileViewModel`);
   a given one shows read only and is copied into the project. Resources are rows in their order with their icons, chosen
   several at once in a dialog (`GamePickerViewModel`, D236, D246); professions are tiles, sub-areas tokens with the
-  suggested ones below (D245), shares sliders, short choices segments. The pack's icons are drawn as bitmaps once per
+  suggested ones below (D245), shares sliders, short choices segments; items with an amount each, a fight for items' goals,
+  rows of the item and its amount added from a search box, one no monster drops or drops only under a condition D3B cannot
+  check marked (`ItemAmountsFieldViewModel`, D623, D625). The pack's icons are drawn as bitmaps once per
   pack (`GameIcons`).
 - **The bottom panel** (D327, D353, `BottomPanelViewModel` in `D3B.App.ViewModels.Bottom`, `BottomPanelView`): its tabs,
   each with a toolbar; only the one shown reads the host, while the panel is open. The journal (`LogsViewModel`, D111 to
@@ -1183,6 +1205,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **What each map holds** (`SightingRecorder`, D584): `HarvestSightings` by map, its elements that gather a resource as JSON
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
+- **The banks last read** (`BankRecorder`, D623): `BankLedger` by account, how many of each item its bank held as JSON and when a
+  bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for
+  items counts its goals in the bank from its start.
 - **The fights' placement cells** (`PlacementRecorder`, D275): `FightPlacements`, taught by `FightPlacementLearner` from
   every fight any bot begins, one row a map left, map fought on and set of cells: the map left, its area, sub-area and
   coordinates, the map fought on, the challengers' cells (red) and the defenders' (blue), how many fights began so and

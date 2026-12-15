@@ -486,6 +486,12 @@ follower) on the same map, the capture of every connection on; a capture's conte
   before the door's or the exit's, so the bot left the dialog at the door and at the exit; such a single reply is now taken,
   12 a talk at most, the owner's choice over the first reply. Left: seen in game; with a key carried his first question
   offers two unknown replies and still shuts the door.
+- **Fighting for items** (D623 to D627), the owner's ask of 2026-12-03 (« fight until the character holds 50 of X, 750 of Y
+  and 1225 of Z »), measured on the client's drops, made in code and tests: a fight profile's third mode names items and an
+  amount of each, counted in the bags and the bank, the bank recorded as any bot leaves it and kept per account; the hunt goes where the
+  monsters drop the most of what the goals still lack, ranked again as each is met, and stops once each is; the editor marks
+  an item no monster drops or drops only under a condition D3B cannot check, and the journal says it. Pack format 18 holds
+  the drops. Left: `data-18.pack` published on `client-3.8.4.8` before the app's next release; seen in game.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
@@ -499,6 +505,20 @@ follower) on the same map, the capture of every connection on; a capture's conte
   added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
   and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
   every step; nothing of the macOS client measured.
+- **The harvest's lower tiers on the way** (D617), the owner's ask of 2026-12-11 for « Balanced jobs » (gather the lower tiers only
+  where it comes across them, as the archmonsters of D604), made in code and tests: `HarvestSettings.LowerTiersOnTheWay`, off by
+  default, with `CurrentTierOnly` the resources below each profession's current tier harvested after the others on the maps the
+  harvest stands on or crosses anyway, never gone to. Left: seen in game.
+- **The fight's placement by the distance to the enemies** (D620), the owner's ask of 2026-12-14 (the closest available cell
+  to the enemies, or the furthest), made in code and tests: `Fights:Placement`, `Judged` by default, `NearestEnemies` or
+  `FurthestFromEnemies` taking the free placement cell nearest an enemy or furthest from them, set from the app's settings
+  too. Left: seen in game.
+- **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
+  in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
+  settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.
+- **The archmonster first on its map** (D622), the owner's ask of 2026-12-14 (an archmonster on the map before every other
+  group), made in code and tests: with `CaptureSouls` on, the hunt and the harvest's attacks take a group holding an archmonster
+  before the nearer ones the settings allow. Left: seen in game.
 - **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;

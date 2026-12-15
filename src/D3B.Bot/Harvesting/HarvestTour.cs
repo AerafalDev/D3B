@@ -330,7 +330,7 @@ internal sealed class HarvestTour
         _harvests++;
     }
 
-    /// <summary>Marks a harvest out of the zone, on the way: something done for <see cref="Arrived"/>, nothing of the zone's (D439, D507).</summary>
+    /// <summary>Marks a harvest out of the zone, on the way, or of a lower tier taken in passing: something done for <see cref="Arrived"/>, nothing of the zone's (D439, D507, D617).</summary>
     /// <remarks>A journey may stop again on a map out of the zone the tour crossed already, for a resource grown back: crossing it again adds nothing to the tour, so the harvest must.</remarks>
     public void HarvestedOnTheWay()
     {

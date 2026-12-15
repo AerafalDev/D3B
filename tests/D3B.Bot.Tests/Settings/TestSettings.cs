@@ -1,3 +1,5 @@
+using D3B.Bot.Settings;
+
 namespace D3B.Bot.Tests.Settings;
 
 /// <summary>Settings of every kind, as a test activity declares them.</summary>
@@ -28,4 +30,6 @@ public sealed class TestSettings
     public int Highest { get; set; } = 5;
 
     public int Undeclared { get; set; } = 3;
+
+    public IReadOnlyList<ItemAmount> Goals { get; set; } = [];
 }
