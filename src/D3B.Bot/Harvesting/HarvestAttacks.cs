@@ -16,7 +16,8 @@ namespace D3B.Bot.Harvesting;
 /// The owner's ask: a harvest that captures the archmonsters it happens to pass, its path unchanged. A group is attacked when it
 /// holds one of <see cref="HarvestSettings.AttackMonsters"/>, within the sizes asked, as a route's fight lets it through
 /// (<see cref="MapFight.Allows"/>), and, unless the profile says otherwise, when the AI expects the character to beat it
-/// (<see cref="GroupJudge.Beats"/>, D249). The nearest is attacked first; one the server answers no fight for, or the AI turns
+/// (<see cref="GroupJudge.Beats"/>, D249). The nearest is attacked first, a group holding an archmonster before it when the harvest
+/// captures souls (D622); one the server answers no fight for, or the AI turns
 /// away, is left for the rest of the visit, and a map an attack was lost on is attacked on no more.
 /// </para>
 /// <para>
@@ -97,7 +98,7 @@ internal sealed class HarvestAttacks
         Attacking = false;
     }
 
-    /// <summary>Gets the group of a map the harvest attacks, the nearest first.</summary>
+    /// <summary>Gets the group of a map the harvest attacks: one holding an archmonster first when it captures souls, then the nearest.</summary>
     /// <param name="context">The bot's context.</param>
     /// <param name="state">The state on the map, the step's or a journey's.</param>
     /// <returns>The group, or null when none is to be attacked there.</returns>
@@ -114,9 +115,11 @@ internal sealed class HarvestAttacks
             _visit = mapId;
         }
 
+        // As the hunt's (D622): a harvest capturing souls attacks a group holding an archmonster before the others of the map.
         return state.MonsterGroups.Values
             .Where(group => !_left.Contains(group.ActorId) && Allows(_settings, group))
-            .OrderBy(group => MapGeometry.Distance(here, group.Cell!.Value))
+            .OrderBy(group => _settings.CaptureSouls && SoulCapture.HoldsArchmonster(group, _tables.Monsters) ? 0 : 1)
+            .ThenBy(group => MapGeometry.Distance(here, group.Cell!.Value))
             .ThenBy(group => group.ActorId)
             .FirstOrDefault(group => Winnable(context, state, mapId, group));
     }

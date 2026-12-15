@@ -401,6 +401,12 @@
   <data name="CurrentTierOnlyHelp" xml:space="preserve">
     <value>Each profession harvests only its resources of the highest level its own reaches, and above, following its level as it rises, so that the character goes where its best ones grow. Base's resources are all kept.</value>
   </data>
+  <data name="LowerTiersOnTheWay" xml:space="preserve">
+    <value>Lower tiers on the way</value>
+  </data>
+  <data name="LowerTiersOnTheWayHelp" xml:space="preserve">
+    <value>Each profession's resources below its current tier are still harvested, after the others, but only on the maps the character stands on anyway or crosses: no journey goes out of its way for one.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Nearest first</value>
   </data>

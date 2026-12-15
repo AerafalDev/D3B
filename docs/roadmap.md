@@ -9,7 +9,7 @@ done when its code, the tests it needs and its docs are in, and every check is g
 | 0 | Foundation: brief, decisions, architecture, roadmap | Done |
 | 1 | Scaffold and modules | Done |
 | 2 | Game data | Done |
-| 3 | Protocol and connection | Done; client 3.7.13.17 in 3i, Q10 and Q14 settled (D360 to D362), its release and the app's 0.5.1 published (D365, D368); client 3.7.14.18 in 3j, its release and the app's 0.9.2 (D427, D428); client 3.8.2.5 in 3k, its tools and data (D606), its protocol (D607), its gameplay (D608) and its release client-3.8.2.5 (D609) done |
+| 3 | Protocol and connection | Done; client 3.7.13.17 in 3i, Q10 and Q14 settled (D360 to D362), its release and the app's 0.5.1 published (D365, D368); client 3.7.14.18 in 3j, its release and the app's 0.9.2 (D427, D428); client 3.8.2.5 in 3k, its tools and data (D606), its protocol (D607), its gameplay (D608) and its release client-3.8.2.5 (D609) done; client 3.8.4.8 in 3l, its protocol unchanged, its release and the app's 1.5.3 (D615, D616) |
 | 4 | Bot run time and navigation | Done |
 | 5 | Desktop app, first version | Done |
 | 6 | Harvesting and banking: first milestone | Milestone reached in 6a; icons and learned graphics in 6b; what 6a left in 6c; the app redesigned in 6d; the owner's settings in 6e; the app published in 6f |
@@ -94,6 +94,7 @@ and gated before the game connection is taken, whose server address must be deco
 | 3i | Client 3.7.13.17, Ankama's update of 2026-11-03: the build measured against 3.7.12.12, its pack, schema and mapping; Q10 and Q14 settled; the captures read again, D60 measured again; then its release and the app's 0.5.1 on the owner's go. Done: release 0.5.0 recorded (D359); the build measured, a zaap off the world graph kept (D360); the schema the same bytes, the pins carried over, Q10 settled, the owner's choice (D361); the graphics not renumbered, those learned kept, Q14 settled, the owner's choice (D362); a walk awaited on the test's clock (D363); the owner's captures read again, the mapping anchored, D60 holding, the client ending the AI's turns by itself left to a session of its own (D364); the release `client-3.7.13.17` published (D365). | Done on 2026-11-03: the app's 0.5.1 published on the owner's go (D368) |
 | 3j | Client 3.7.14.18, Ankama's update of 2026-11-16: the build measured against 3.7.13.17, the world graph the one table changed, reaching La Source and zaap 81; the schema the same bytes, the pins carried over, the mapping from pins alone equal to 3.7.13.17's from its captures, the owner's choice; the release client-3.7.14.18 and the app's 0.9.2 on the owner's go (D427, D428). Left: captures of 3.7.14.18, D60 on this build. | Done on 2026-11-17 |
 | 3k | Client 3.8.2.5, Ankama's 3.8 of 2026-12-08, the migration in four sessions: (a) tools and data, (b) the protocol's pins and mapping with the owner's captures, (c) the hard-coded ids, the 20th class and the gameplay, (d) the release (`vendor/D3B-migration-3.8.md`, never committed). (a) done: `schema.cs` reads the build, a map's `bool` or `string` key or value taken without the codec Cpp2IL misses; `extract.cs` writes its pack, format 17, a zone's count of listed cells on two bytes for the new `Relative` shape, a variant of six spells left out; the tables compared with 3.7.14.18's in [client.md](client.md#client-3825) (D606). (b) in part: the readable `.proto` files carry 3.8.2.5's numbers, `Pins/3.8.2.5.json` pins 235 messages read in the client's code, the mapping holds without captures, nine pairs guessed ([client.md](client.md#client-3825s-protocol), D607); then the owner's captures on 3.8.2.5, bots idle: the mapping with their anchors has 0 conflicts and leaves 0 frames unread. (c) done: the `Relative` zone's geometry read in the client's code, its pairs of coordinates turned from its forced direction towards the cast's, aimed by the AI; the hard-coded ids checked, none moved; the Bellaphone's colour, its lineages in the pack (format 17 changed before any pack of it was published) and a lineage's spell at the grade the server lists; the Source's dungeons need no key, their keepers' replies not yet answered; the zaaps' costs not in the data ([client.md](client.md#the-gameplay-of-3825), D608). (d) done: `ClientVersion` is 3.8.2.5, so the app's next build embeds its files; `capture.cs` reads the envelope by the readable numbers; the release client-3.8.2.5 holds `data-17.pack`, `schema-1.binpb` and `mapping-29.binpb` (D609). Left, the owner's choice: the nine guessed pairs, the AP and MP sum, and the guild chest's move, following the leader and a party's kick, never seen in a frame, to correct when a bot meets them; the Source's keepers' replies (D608); the app's release on 3.8.2.5. | Done on 2026-12-08 |
+| 3l | Client 3.8.4.8, Ankama's of 2026-12-10: its schema is 3.8.2.5's byte for byte, so its pins are 3.8.2.5's and mapping 31 holds alike without captures; its pack extracted, format 17, a few entries changed ([client.md](client.md#client-3848)); the release client-3.8.4.8 published and `ClientVersion` set to it (D615); the app's 1.5.3 (D616). | Done on 2026-12-10 |
 
 ## 4. Bot run time and navigation
 
@@ -490,7 +491,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
   amount of each, counted in the bags and the bank, the bank recorded as any bot leaves it and kept per account; the hunt goes where the
   monsters drop the most of what the goals still lack, ranked again as each is met, and stops once each is; the editor marks
   an item no monster drops or drops only under a condition D3B cannot check, and the journal says it. Pack format 18 holds
-  the drops. Left: `data-18.pack` published on `client-3.8.2.5` before the app's next release; seen in game.
+  the drops. Left: `data-18.pack` published on `client-3.8.4.8` before the app's next release; seen in game.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
@@ -504,6 +505,20 @@ follower) on the same map, the capture of every connection on; a capture's conte
   added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
   and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
   every step; nothing of the macOS client measured.
+- **The harvest's lower tiers on the way** (D617), the owner's ask of 2026-12-11 for « Balanced jobs » (gather the lower tiers only
+  where it comes across them, as the archmonsters of D604), made in code and tests: `HarvestSettings.LowerTiersOnTheWay`, off by
+  default, with `CurrentTierOnly` the resources below each profession's current tier harvested after the others on the maps the
+  harvest stands on or crosses anyway, never gone to. Left: seen in game.
+- **The fight's placement by the distance to the enemies** (D620), the owner's ask of 2026-12-14 (the closest available cell
+  to the enemies, or the furthest), made in code and tests: `Fights:Placement`, `Judged` by default, `NearestEnemies` or
+  `FurthestFromEnemies` taking the free placement cell nearest an enemy or furthest from them, set from the app's settings
+  too. Left: seen in game.
+- **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
+  in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
+  settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.
+- **The archmonster first on its map** (D622), the owner's ask of 2026-12-14 (an archmonster on the map before every other
+  group), made in code and tests: with `CaptureSouls` on, the hunt and the harvest's attacks take a group holding an archmonster
+  before the nearer ones the settings allow. Left: seen in game.
 - **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
   happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
   one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;

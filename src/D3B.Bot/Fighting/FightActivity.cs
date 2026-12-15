@@ -596,8 +596,13 @@ public sealed class FightActivity : BotActivity
             _skippedOn = mapId;
         }
 
-        // The nearest first: the shortest walk, before the group walks on.
-        foreach (var group in state.MonsterGroups.Values.OrderBy(group => group.Cell is { } cell ? Engine.Maps.MapGeometry.Distance(here, cell) : int.MaxValue))
+        // The owner's ask (D622): a profile capturing souls attacks a group holding an archmonster before any other of the map,
+        // since it may be gone once another fight ends. Then the nearest first: the shortest walk, before the group walks on.
+        var groups = state.MonsterGroups.Values
+            .OrderBy(group => _settings.CaptureSouls && SoulCapture.HoldsArchmonster(group, _tables.Monsters) ? 0 : 1)
+            .ThenBy(group => group.Cell is { } cell ? Engine.Maps.MapGeometry.Distance(here, cell) : int.MaxValue);
+
+        foreach (var group in groups)
         {
             if (!_skipped.Contains(group.ActorId) && GroupJudge.Allows(_settings, group, _tables.Monsters))
                 return group;
