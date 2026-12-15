@@ -2138,6 +2138,45 @@
   <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
     <value>Off, the AI waits the fight's pace before saying it is ready, as before its other actions. On, it says it is ready as soon as its placement is done. Applies from each bot's next fight.</value>
   </data>
+  <data name="SettingFightPlacementRow" xml:space="preserve">
+    <value>Starting cell</value>
+  </data>
+  <data name="SettingFightPlacementRowDetail" xml:space="preserve">
+    <value>Judged, the AI weighs where it strikes from against where the enemies reach it first. Nearest, it takes the free cell nearest an enemy; furthest, the free cell furthest from them, blind to range and breed. Applies from each bot's next fight.</value>
+  </data>
+  <data name="FightPlacementJudged" xml:space="preserve">
+    <value>Judged</value>
+  </data>
+  <data name="FightPlacementNearest" xml:space="preserve">
+    <value>Nearest</value>
+  </data>
+  <data name="FightPlacementFurthest" xml:space="preserve">
+    <value>Furthest</value>
+  </data>
+  <data name="SettingFightSpellsRow" xml:space="preserve">
+    <value>Spells never cast</value>
+  </data>
+  <data name="SettingFightSpellsRowDetail" xml:space="preserve">
+    <value>The AI never casts the spells listed here, such as the Sacrier's Berserk, which can lose fights against monsters. One list serves every character: each leaves out its own breed's. Applies from each bot's next turn.</value>
+  </data>
+  <data name="ExcludeSpell" xml:space="preserve">
+    <value>Add a spell…</value>
+  </data>
+  <data name="NoExcludedSpell" xml:space="preserve">
+    <value>None: the AI may cast every spell.</value>
+  </data>
+  <data name="SpellNamesLater" xml:space="preserve">
+    <value>The spells are offered by name once the bots run.</value>
+  </data>
+  <data name="SpellNamed" xml:space="preserve">
+    <value>Spell {0}</value>
+  </data>
+  <data name="BreedNamed" xml:space="preserve">
+    <value>Breed {0}</value>
+  </data>
+  <data name="SpellOfBreed" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Bots' minimum delays</value>
   </data>

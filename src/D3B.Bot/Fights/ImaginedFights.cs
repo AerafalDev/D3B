@@ -26,8 +26,9 @@ public static class ImaginedFights
     /// <param name="tables">The pack's game tables.</param>
     /// <param name="blows">The pack's spells and the weapons' blows, which the AI's levels are of.</param>
     /// <param name="turnPoints">The AP and MP the one playing started its turn with, when it plays one.</param>
+    /// <param name="excludedSpells">The character's spells the AI never casts, by their ids (D621); none when null.</param>
     /// <returns>The fight and what the AI knows of it; null out of a fight, or when the server has not shown the character.</returns>
-    public static (ImaginedFight Fight, FightKnowledge Knowledge)? Of(CharacterState character, FightMap map, GameTables tables, WeaponBlows blows, (int ActionPoints, int MovementPoints)? turnPoints)
+    public static (ImaginedFight Fight, FightKnowledge Knowledge)? Of(CharacterState character, FightMap map, GameTables tables, WeaponBlows blows, (int ActionPoints, int MovementPoints)? turnPoints, IReadOnlySet<int>? excludedSpells = null)
     {
         ArgumentNullException.ThrowIfNull(character);
         ArgumentNullException.ThrowIfNull(map);
@@ -48,7 +49,9 @@ public static class ImaginedFights
 
             if (fighter.Id == self.Id)
             {
-                spells[fighter.Id] = CharacterSpells.InFight(character, fight, fighter, blows, tables.Breeds);
+                var own = CharacterSpells.InFight(character, fight, fighter, blows, tables.Breeds);
+
+                spells[fighter.Id] = excludedSpells is { Count: > 0 } ? own.RemoveAll(level => excludedSpells.Contains(level.SpellId)) : own;
                 points[fighter.Id] = fighter.Id == actor.Id ? turnPoints ?? (fighter.ActionPoints, fighter.MovementPoints) : (fighter.ActionPoints, fighter.MovementPoints);
                 fighters.Add(combatant);
 

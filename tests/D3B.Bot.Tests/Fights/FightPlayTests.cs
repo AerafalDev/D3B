@@ -3,6 +3,7 @@ using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
 using D3B.Engine.Maps;
+using D3B.Engine.Tactics;
 using D3B.Protocol.Game;
 using Google.Protobuf;
 
@@ -304,6 +305,28 @@ public sealed class FightPlayTests : IAsyncDisposable
         connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = false });
 
         Assert.IsType<FightPlacementPositionRequest>(await SentAsync(connection, sent + 3));
+    }
+
+    [Fact]
+    public async Task TheAIStaysOnTheCellFurthestFromTheEnemiesWhenTheHostSaysSo()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        // Judged, the AI would go near, where it strikes the monster.
+        _play.Bots.Conduct = new FightConduct { Placement = PlacementRule.FurthestFromEnemies };
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+
+        // Far is already the furthest: no move, the readiness next.
+        Assert.True(Assert.IsType<FightReadyRequest>(await SentAsync(connection, sent + 3)).Ready);
     }
 
     [Fact]

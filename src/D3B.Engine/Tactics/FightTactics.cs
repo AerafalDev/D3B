@@ -357,6 +357,47 @@ public sealed class FightTactics
         return nearest;
     }
 
+    /// <summary>Chooses where the fighter playing stands as the fight starts by its distance to the enemies alone (D620).</summary>
+    /// <param name="fight">The fight as placed now.</param>
+    /// <param name="cells">The team's placement cells.</param>
+    /// <param name="nearest">Whether the cell nearest an enemy is wanted, rather than the one whose nearest enemy is furthest.</param>
+    /// <returns>The free cell whose nearest enemy is nearest, or furthest; the fighter's own on a tie, then the first listed; its own when no enemy is placed.</returns>
+    /// <remarks>
+    /// The owner's ask: a fixed rule, blind to range and breed, which D478 rejected as the AI's way and which a player may choose
+    /// instead of it. Only a cell no fighter stands on is taken, so that each character of a group takes the next one free.
+    /// </remarks>
+    public static int PlaceByDistance(ImaginedFight fight, IEnumerable<int> cells, bool nearest)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+        ArgumentNullException.ThrowIfNull(cells);
+
+        var actor = fight.Actor;
+        var best = actor.Cell;
+        var bestDistance = actor.Cell is Combatant.NoCell ? (int?)null : Nearest(fight, actor.Team, actor.Cell);
+
+        if (bestDistance is int.MaxValue)
+            return best;
+
+        foreach (var cell in cells)
+        {
+            if (cell == actor.Cell || !fight.Map.IsWalkable(cell) || fight.On(cell) is not null)
+                continue;
+
+            var distance = Nearest(fight, actor.Team, cell);
+
+            if (distance is int.MaxValue)
+                return actor.Cell;
+
+            if (bestDistance is not { } known || (nearest ? distance < known : distance > known))
+            {
+                best = cell;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>Gets the enemies playing before the fighter playing's first turn, whose threat a placement weighs (D478).</summary>
     /// <param name="fight">The fight as placed now.</param>
     /// <param name="turnOrder">The fighters' ids in the order they play, as the server lists them.</param>
