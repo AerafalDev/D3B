@@ -11,7 +11,8 @@ namespace D3B.Scripts.Extract;
 /// <summary>Reads the world: the client's world graph, and the tables of the atlas (positions, sub-areas and their resources and monsters, areas, zaaps).</summary>
 /// <remarks>
 /// <see cref="Check"/> then holds the graph and the atlas against the maps, so that a client changing what the fields
-/// mean, such as which bits of a cell's <c>linkedZone</c> name its zone, fails the extraction (client.md).
+/// mean, such as which bits of a cell's <c>linkedZone</c> name its zone, fails the extraction (client.md). A zone no
+/// walkable cell has is tolerated only on a vertex no edge leads to, a dead end a path never reaches.
 /// </remarks>
 internal static class WorldExtractor
 {
@@ -206,13 +207,33 @@ internal static class WorldExtractor
     {
         var byId = maps.ToDictionary(map => map.Id);
 
-        foreach (var vertex in graph.Vertices.Span)
+        // A vertex a path may reach: the destination of some edge. One a character may stand on is instead found from
+        // its cell's zone, which is always a walkable cell's, so an unreachable vertex is never a path's source either.
+        var reachable = new HashSet<int>();
+
+        foreach (var edge in graph.Edges.Span)
+            reachable.Add(edge.To);
+
+        var danglingZones = 0;
+
+        for (var v = 0; v < graph.Vertices.Length; v++)
         {
+            var vertex = graph.Vertices.Span[v];
+
             if (!byId.TryGetValue(vertex.MapId, out var map))
                 throw new InvalidDataException($"The world graph names map {vertex.MapId}, which the client does not hold.");
 
-            if (!ZoneIsOn(map, vertex.Zone))
+            if (ZoneIsOn(map, vertex.Zone))
+                continue;
+
+            // A vertex no edge leads to and no walkable cell carries is a dead end a path never reaches nor starts from
+            // (client 3.8.4.9 has one, zone 2 of map 243007747): kept as the client lists it. One a path could reach,
+            // with no cell to stand on, is not what the extractor measured and may mean a cell's zone is no longer the
+            // high bits of its linkedZone.
+            if (reachable.Contains(v))
                 throw new InvalidDataException($"The world graph names zone {vertex.Zone} of map {vertex.MapId}, which no walkable cell has: a cell's zone may no longer be the high bits of its linkedZone.");
+
+            danglingZones++;
         }
 
         var interactives = 0;
@@ -256,7 +277,7 @@ internal static class WorldExtractor
                 offGraph++;
         }
 
-        Console.WriteLine($"Checked: every vertex's zone is on its map; {interactives:N0} interactive transitions use an element of their map, {elsewhere:N0} from another cell than the element's; zaaps on a map the world graph lacks, which no path teleports to: {offGraph:N0}");
+        Console.WriteLine($"Checked: every reachable vertex's zone is on its map, dead-end zones no walkable cell has: {danglingZones:N0}; {interactives:N0} interactive transitions use an element of their map, {elsewhere:N0} from another cell than the element's; zaaps on a map the world graph lacks, which no path teleports to: {offGraph:N0}");
     }
 
     private static bool ZoneIsOn(MapData map, int zone)

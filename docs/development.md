@@ -81,6 +81,7 @@ installed it, else in `%LOCALAPPDATA%\Ankama\Dofus-dofus3`, and write under `%LO
 | `extract.cs` | Extracts the client's game data into the pack of its build. |
 | `schema.cs` | Reads the client's obfuscated protocol schema from its code. |
 | `mapping.cs` | Matches D3B's readable `.proto` files with that schema and writes the build's mapping. |
+| `repin.cs` | Carries the previous build's pins onto a build that only renamed its obfuscated types. |
 | `embed.cs` | Puts a build's pack, schema and mapping beside the published app, or in a folder of your choice. |
 | `release.cs` | Publishes a build's pack, schema and mapping to its release; a dry run without `--publish`. |
 | `client.cs` | Says which configuration the client reads, Ankama's or D3B's; `restore` gives it Ankama's back after a crash. |
@@ -103,6 +104,13 @@ dotnet tool run dotnet-ef migrations add <Name> --project src/D3B.Storage --star
 Nothing extracted from the official client is committed. When Ankama updates the client, the maintainer extracts the
 new build's pack (`extract.cs`), reads its schema (`schema.cs`), maps it (`mapping.cs`, which also needs captures of
 the build) and publishes the three files to the release `client-<version>` (`release.cs --publish`).
+
+When an update only renamed the obfuscated types and kept each field's number, `repin.cs` carries the previous build's
+pins onto the new one: it aligns the two builds' schemas by declaration order, checks a structural refinement agrees,
+and writes the new pins file, so the mapping holds without redoing the pins by hand. The owner's captures of the new
+build, taken once the mapping holds, then check the carried pins with anchors (D428). When `repin.cs` reports `The
+alignment does not hold`, the schema changed more than its names and the pins are redone from the build's captures and
+code.
 
 The app's own release is built by the [release workflow](../.github/workflows/release.yml) when a tag `v<version>` is
 pushed: it builds, tests, embeds the client build's files and publishes the installer. The same installer, built locally:
