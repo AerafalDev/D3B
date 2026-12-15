@@ -59,7 +59,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets the host's groups: which bot follows which master (D430, D437).</summary>
     public GroupDirectory Groups { get; } = new();
 
-    /// <summary>Gets what each account's bank held when one of the host's bots last left it, whatever it was doing (D615, D619).</summary>
+    /// <summary>Gets what each account's bank held when one of the host's bots last left it, whatever it was doing (D623, D627).</summary>
     public BankLedger Ledger { get; init; } = new();
 
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>

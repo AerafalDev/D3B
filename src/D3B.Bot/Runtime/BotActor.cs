@@ -183,7 +183,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets how the AI sets up the fights it plays (D590): the host's, a test's own.</summary>
     internal Func<FightConduct> ConductOf { get; init; } = () => FightConduct.Default;
 
-    /// <summary>Gets what each account's bank held when a bot of the host last left it, which this bot's tells as it leaves its own (D619).</summary>
+    /// <summary>Gets what each account's bank held when a bot of the host last left it, which this bot's tells as it leaves its own (D627).</summary>
     internal BankLedger Ledger { get; init; } = new();
 
     /// <summary>Gets when the client has drawn the map the server last placed the character on.</summary>
@@ -559,7 +559,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         _state = state;
 
         // Whoever opened it, an activity, a group's master or the player's hand, the bank left holds what it held as it closed:
-        // what went in or out is in, and no other bot of the host moves the account's bank meanwhile (D619).
+        // what went in or out is in, and no other bot of the host moves the account's bank meanwhile (D627).
         if (before.Storage is { IsGuildChest: false } bank && state.Storage is null)
             Ledger.Seen(Key.AccountId, bank, Time.GetUtcNow());
 

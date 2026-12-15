@@ -1,11 +1,11 @@
-# Fighting by items (D615 to D618)
+# Fighting by items (D623 to D627)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The fighting activity it
 grows is [D236](d209-d252-step-9.md), its automatic place [D166](d126-d175-step-6.md), [D245](d209-d252-step-9.md) and
 [D391](d390-d392-step-9.md), the pack's formats [D25](d024-d033-step-2.md) and [D139](d126-d175-step-6.md), the criteria a bot
 answers [D71](d064-d090-step-4.md).
 
-## D615: A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account
+## D623: A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account
 
 *2026-12-03, outside the roadmap's steps, asked by the owner (« fight until the character holds 50 of X, 750 of Y and 1225 of
 Z »), in a session started by the lead's; the owner chose among three options. Builds on D236 and D405.*
@@ -35,7 +35,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   the bank read once the stacks are in, the bags' goal items counted in it; the attack with the bank known; the counts),
   `BankRecorderTests` (the next run knows the last read).
 
-## D616: The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet
+## D624: The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet
 
 *2026-12-03, the same session, the owner's choice among three options. Refines D166, D245 and D391.*
 
@@ -58,7 +58,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   out, the ranking with a goal met) and `FightPreviewsTests`. Not tested: the activity drawing its place again when a goal is
   met, which the fake game's single sub-area cannot show.
 
-## D617: A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside
+## D625: A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D71.*
 
@@ -87,7 +87,7 @@ Z »), in a session started by the lead's; the owner chose among three options. 
 - **Tested.** `CriterionTests`, `DropPlannerTests`, `FightForItemsTests`, `GroupBankTests`, and the app's
   `ItemAmountsFieldTests` and `LogsViewModelTests`.
 
-## D618: Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release
+## D626: Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release
 
 *2026-12-03, the same session, the owner's choice among three options. Builds on D25, D33 and D139.*
 
@@ -121,9 +121,9 @@ Z »), in a session started by the lead's; the owner chose among three options. 
   bytes, 772 drops listing more grades than their monster has.
 - **Tested.** `DropCatalogTests`, `GameTablesTests` and `PackFormatTests`.
 
-## D619: Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it
+## D627: Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it
 
-*2026-12-09, the same branch's review, the owner's choice over keeping it as a debt. Supersedes D615's bank read only by a
+*2026-12-09, the same branch's review, the owner's choice over keeping it as a debt. Supersedes D623's bank read only by a
 fight for items as it banks; builds on D452 and D560.*
 
 - **Found.** The review of the branch: only a fight for items read the bank into `BankLedger`, and once a run had read an
@@ -135,7 +135,7 @@ fight for items as it banks; builds on D452 and D560.*
   was open is in by then. The guild's chest is not the bank and is never recorded.
 - **Made.** `BotActor` tells `Bots.Ledger`, the host's one `BankLedger`, as its state's `Storage` goes from an open bank to
   none; `BotContext.Ledger` gives it to the activities, and `FightActivity` reads it there instead of taking one of its own.
-  `BotsModule` registers the ledger, which the storage keeps (D615). The branch's activity route is gone: `Banking.BankAsync`'s
+  `BotsModule` registers the ledger, which the storage keeps (D623). The branch's activity route is gone: `Banking.BankAsync`'s
   `read` callback, `BotActivity.OnBankRead` and its relay through `GroupBank` and `BehaviorActivity`.
 - **Rejected.** Feeding the ledger from each activity that banks: every new activity that opens the bank would have to
   remember it, and the player's hand would still be missed. An `IGameObserver` reading the storage frames on the relay:

@@ -68,7 +68,7 @@ public sealed class BotsModule : IModule
             // Measuring the AI on fights the player starts, through D3B.Host, which has no card to switch it on (D198, D244).
             FightsAlone = bot.Configuration.GetValue<bool>("Fights:Alone"),
 
-            // One per host, which the storage keeps from one run to the next (D615).
+            // One per host, which the storage keeps from one run to the next (D623).
             Ledger = services.GetRequiredService<BankLedger>(),
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
