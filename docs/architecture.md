@@ -344,7 +344,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `HarvestTour.Cross`, apart from the maps gone through, so the tour's progress and `HasHarvested` stay the zone's. The journey to the bank stops nowhere. Any journey
   of the tour stays on the map it is about to leave where a wanted element it can reach is offered that was not as it came
   (`MapHarvest.Regrown`), and harvests it there, crossed already or not (D495).
-  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on that
+  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on (one holding an archmonster first when it captures souls, D622) that
   holds one, within the sizes asked (`MapFight.Allows`) and, unless the profile says otherwise, that the AI expects to beat
   (`GroupJudge.Beats`, its own `FightTactics` built at the first judgement): the step attacks it after the upkeep and before any
   harvest, out of the haven bag and the maps an aggression was lost on, through the route's `MapFight.AttackAsync`, the soul stone
@@ -409,8 +409,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
-  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608), its sword's blow among its casts (D220), sends the plan's first walk or cast,
+  D478; instead, when the host's `Fights:Placement` says so, the free cell nearest an enemy or furthest from them,
+  `FightTactics.PlaceByDistance`, D620) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608; the spells the host's
+  `Fights:ExcludedSpells` lists left out of the character's own, D621), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
   empty. A character whose profile fights as a mule (`BotActivity.FightsAsMule`, D579: a flag `Mule` in the follow's, the
@@ -496,7 +498,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
   settings `FightSettings`. Each step heals, then on a map of the zone walks onto the cell of the nearest group the
-  settings allow, monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
+  settings allow (one holding an archmonster first when the profile captures souls, D622), monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
   strength: the group's size and exclusions are all the settings ask, and the place is chosen for the character's level (D387,
   which supersedes D249's and D267's turning away of groups; `GroupJudge.OddsOf` and the rest stay for `scripts/fights/HuntBench.cs`
   alone, nothing in `src/` calls them),

@@ -2138,6 +2138,45 @@
   <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
     <value>Desactivado, la IA espera el ritmo del combate antes de declararse lista, como antes de sus otras acciones. Activado, se declara lista en cuanto termina su colocación. Se aplica desde el próximo combate de cada bot.</value>
   </data>
+  <data name="SettingFightPlacementRow" xml:space="preserve">
+    <value>Colocación</value>
+  </data>
+  <data name="SettingFightPlacementRowDetail" xml:space="preserve">
+    <value>Juzgada, la IA sopesa desde dónde golpea frente a dónde la alcanzan primero los enemigos. Más cerca, toma la casilla libre más cercana a un enemigo; más lejos, la casilla libre más alejada de ellos, sin mirar alcance ni clase. Se aplica desde el próximo combate de cada bot.</value>
+  </data>
+  <data name="FightPlacementJudged" xml:space="preserve">
+    <value>Juzgada</value>
+  </data>
+  <data name="FightPlacementNearest" xml:space="preserve">
+    <value>Más cerca</value>
+  </data>
+  <data name="FightPlacementFurthest" xml:space="preserve">
+    <value>Más lejos</value>
+  </data>
+  <data name="SettingFightSpellsRow" xml:space="preserve">
+    <value>Hechizos que nunca lanza</value>
+  </data>
+  <data name="SettingFightSpellsRowDetail" xml:space="preserve">
+    <value>La IA nunca lanza los hechizos de esta lista, como Berserk del Sacrógrito, que puede hacer perder combates contra monstruos. Una sola lista sirve para todos los personajes: cada uno descarta los de su clase. Se aplica desde el próximo turno de cada bot.</value>
+  </data>
+  <data name="ExcludeSpell" xml:space="preserve">
+    <value>Añadir un hechizo…</value>
+  </data>
+  <data name="NoExcludedSpell" xml:space="preserve">
+    <value>Ninguno: la IA puede lanzar todos los hechizos.</value>
+  </data>
+  <data name="SpellNamesLater" xml:space="preserve">
+    <value>Los hechizos se ofrecen por su nombre una vez que los bots funcionan.</value>
+  </data>
+  <data name="SpellNamed" xml:space="preserve">
+    <value>Hechizo {0}</value>
+  </data>
+  <data name="BreedNamed" xml:space="preserve">
+    <value>Clase {0}</value>
+  </data>
+  <data name="SpellOfBreed" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Retrasos mínimos de los bots</value>
   </data>

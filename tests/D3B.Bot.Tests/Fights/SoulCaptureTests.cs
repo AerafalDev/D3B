@@ -72,6 +72,8 @@ public sealed class SoulCaptureTests
 
         Assert.Equal(140, SoulCapture.LevelToCapture(group, _monsters));
         Assert.Null(SoulCapture.LevelToCapture(plain, _monsters));
+        Assert.True(SoulCapture.HoldsArchmonster(group, _monsters));
+        Assert.False(SoulCapture.HoldsArchmonster(plain, _monsters));
     }
 
     [Fact]

@@ -55,6 +55,11 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
 
     private FightKnowledge Imagined(params IMessage[] messages)
     {
+        return Imagined(null, messages);
+    }
+
+    private FightKnowledge Imagined(IReadOnlySet<int>? excludedSpells, params IMessage[] messages)
+    {
         IMessage[] fight =
         [
             new ContextDestroyEvent(),
@@ -67,7 +72,7 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
 
         Assert.True(_play.Maps.TryGet(TestPlay.MapId, out var data));
 
-        var imagined = ImaginedFights.Of(state, FightMap.Of(data), _play.Tables, new FightTactics(_play.Tables).Blows, null);
+        var imagined = ImaginedFights.Of(state, FightMap.Of(data), _play.Tables, new FightTactics(_play.Tables).Blows, null, excludedSpells);
 
         Assert.NotNull(imagined);
 
@@ -98,5 +103,25 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
         var knowledge = Imagined(SummonedLarva(301), Listed(Larva));
 
         Assert.Empty(knowledge.SpellsOf(Larva));
+    }
+
+    [Fact]
+    public void TheSpellsTheSettingsExcludeAreLeftOutOfTheCharactersOwnAloneNotItsCompanions()
+    {
+        // D621: the player's list leaves out the character's spells; a companion's, even of the same id, it may still cast.
+        var companion = new FightFighterShowEvent { Fighter = Fighter(Knight, new FightFighter { Companion = new CompanionFighter { MasterId = Self } }, 301) };
+        var own = new FightSpellsContextEvent
+        {
+            CharacterId = Self,
+            FighterId = Self,
+            Spells = { new SpellItem { SpellId = TestPlay.BlowSpellId, Grade = 1 }, new SpellItem { SpellId = TestPlay.TamingSpellId, Grade = 1 } },
+        };
+
+        Assert.Equal([TestPlay.BlowSpellId, TestPlay.TamingSpellId], Imagined(companion, Listed(Knight), own).SpellsOf(Self).Select(level => level.SpellId));
+
+        var knowledge = Imagined(new HashSet<int> { TestPlay.BlowSpellId }, companion, Listed(Knight), own);
+
+        Assert.Equal([TestPlay.TamingSpellId], knowledge.SpellsOf(Self).Select(level => level.SpellId));
+        Assert.Equal([TestPlay.BlowSpellId], knowledge.SpellsOf(Knight).Select(level => level.SpellId));
     }
 }

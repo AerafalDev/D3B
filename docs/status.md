@@ -60,6 +60,8 @@ As of 2026-12-10, after D616 (the app's 1.5.3, playing client 3.8.4.8 and nothin
 
 ## Not measured in game
 
+- The archmonster first on its map (D622): tested on the fake game only. To see in game: the owner's archmonster profiles, on a
+  map holding an archmonster's group and a nearer plain one, the archmonster's attacked first.
 - Client 3.8.2.5's protocol (D607, D609, D611, D613): pinned and renumbered from the schema and the client's code; the
   owner's idle captures read with 0 conflicts and 0 frames unread. Of the nine guessed pairs, seven are measured on
   players' reports (D611 the end of a use, D613 the fight's, four of them wrong and corrected), and so is the AP and MP
@@ -77,6 +79,11 @@ As of 2026-12-10, after D616 (the app's 1.5.3, playing client 3.8.4.8 and nothin
 - The harvest's lower tiers on the way (D617): tested on the fake game only. To see in game: « Balanced jobs » with its `harvest`
   nodes given `"LowerTiersOnTheWay": true` beside `"CurrentTierOnly": true` and the lower tiers out of `Excluded`: a lower tier
   harvested on a map of the place or of the way, after the current tier's, and no journey going to a map for one alone.
+- The fight's placement by the distance to the enemies (D620): tested on the fake game only. To see in game: the app's settings,
+  Bots, Fights, Starting cell set to Nearest, then Furthest: the character placed on the free cell nearest the monsters, then
+  furthest from them, and in a group each character on its own cell.
+- The spells the AI never casts (D621): tested on the fake game only. To see in game: a Sacrier with Berserk listed in Settings,
+  Bots, Fights, « Spells never cast », fighting monsters without casting it, from the turn after the list changed.
 - The harvest's current tier alone (D599): tested on the fake game only. To see in game: the owner's « Balanced jobs » with its
   `Excluded` lists replaced by `"CurrentTierOnly": true`, each profession's lower tiers left on the maps and on the way, and the
   automatic place following each profession's tier as it rises.

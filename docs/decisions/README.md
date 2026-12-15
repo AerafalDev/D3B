@@ -192,3 +192,6 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The app's 1.5.2 (D614)](d614-release-1-5-2.md): 1 decision, 2 KB.
 - [Client 3.8.4.8 and the app's 1.5.3 (D615, D616)](d615-client-3-8-4-8.md): 2 decisions, 3 KB.
 - [The harvest's lower tiers on the way (D617)](d617-harvest-lower-tiers-on-the-way.md): 1 decision, 4 KB.
+- [The fight's placement by the distance to the enemies (D620)](d620-fight-placement-rule.md): 1 decision, 3 KB.
+- [The spells the AI never casts (D621)](d621-fight-excluded-spells.md): 1 decision, 3 KB.
+- [The archmonster first on its map (D622)](d622-archmonster-first.md): 1 decision, 2 KB.

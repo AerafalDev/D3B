@@ -1260,3 +1260,15 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The harvest's lower tiers on the way (D617)
 
 - [D617](decisions/d617-harvest-lower-tiers-on-the-way.md#d617-a-harvest-taking-only-the-current-tier-may-take-the-lower-tiers-on-the-way-where-it-stands-or-crosses-anyway) A harvest taking only the current tier may take the lower tiers on the way, where it stands or crosses anyway (2026-12-11)
+
+## The fight's placement by the distance to the enemies (D620)
+
+- [D620](decisions/d620-fight-placement-rule.md#d620-a-player-may-have-the-ai-take-the-free-placement-cell-nearest-the-enemies-or-furthest-from-them-instead-of-the-judged-one) A player may have the AI take the free placement cell nearest the enemies, or furthest from them, instead of the judged one (2026-12-14)
+
+## The spells the AI never casts (D621)
+
+- [D621](decisions/d621-fight-excluded-spells.md#d621-a-player-may-list-spells-the-ai-never-casts-one-list-for-every-character) A player may list spells the AI never casts, one list for every character (2026-12-14)
+
+## The archmonster first on its map (D622)
+
+- [D622](decisions/d622-archmonster-first.md#d622-a-profile-capturing-souls-attacks-a-group-holding-an-archmonster-before-every-other-group-of-the-map-it-stands-on) A profile capturing souls attacks a group holding an archmonster before every other group of the map it stands on (2026-12-14)
