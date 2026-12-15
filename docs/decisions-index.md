@@ -1264,3 +1264,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The spells the AI never casts (D621)
 
 - [D621](decisions/d621-fight-excluded-spells.md#d621-a-player-may-list-spells-the-ai-never-casts-one-list-for-every-character) A player may list spells the AI never casts, one list for every character (2026-12-14)
+
+## The archmonster first on its map (D622)
+
+- [D622](decisions/d622-archmonster-first.md#d622-a-profile-capturing-souls-attacks-a-group-holding-an-archmonster-before-every-other-group-of-the-map-it-stands-on) A profile capturing souls attacks a group holding an archmonster before every other group of the map it stands on (2026-12-14)

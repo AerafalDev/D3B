@@ -868,6 +868,23 @@ public sealed class FightActivityTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
     }
 
+    [Theory]
+    [InlineData(true, -4L, 118)]
+    [InlineData(false, GroupId, GroupCell)]
+    public async Task AProfileCapturingSoulsAttacksTheGroupHoldingAnArchmonsterBeforeANearerOne(bool capture, long attacked, int walked)
+    {
+        // D622: the owner's ask, the archmonster before every other group of the map; without the option, the nearest.
+        var (connection, bot) = await _play.EnterAsync(433);
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, (Larva, 20)), GroupActor(-4, 118, (Larva, 20), (TestPlay.ArchmonsterId, 20)) } });
+        await bot.ProcessedAsync();
+        var run = bot.StartActivity(Activity(new FightSettings { CaptureSouls = capture, Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId], Heal = false }));
+
+        Assert.Equal(walked, await TestWalks.WalkedAsync(_play, connection, 1));
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = attacked }, await TestWalks.SentAsync(_play, connection, 2));
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
     [Fact]
     public async Task AGroupWithAWildMountAndAnArchmonsterGetsTheStoneWhenNoNetFits()
     {

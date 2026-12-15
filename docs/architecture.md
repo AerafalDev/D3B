@@ -341,7 +341,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `HarvestTour.Cross`, apart from the maps gone through, so the tour's progress and `HasHarvested` stay the zone's. The journey to the bank stops nowhere. Any journey
   of the tour stays on the map it is about to leave where a wanted element it can reach is offered that was not as it came
   (`MapHarvest.Regrown`), and harvests it there, crossed already or not (D495).
-  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on that
+  With monsters named (`HarvestSettings.AttackMonsters`, D604), `HarvestAttacks` gives the nearest group of the map stood on (one holding an archmonster first when it captures souls, D622) that
   holds one, within the sizes asked (`MapFight.Allows`) and, unless the profile says otherwise, that the AI expects to beat
   (`GroupJudge.Beats`, its own `FightTactics` built at the first judgement): the step attacks it after the upkeep and before any
   harvest, out of the haven bag and the maps an aggression was lost on, through the route's `MapFight.AttackAsync`, the soul stone
@@ -495,7 +495,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
   settings `FightSettings`. Each step heals, then on a map of the zone walks onto the cell of the nearest group the
-  settings allow, monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
+  settings allow (one holding an archmonster first when the profile captures souls, D622), monsters or families of monsters chosen, a family a race (`ChosenMonsters`), with no judgement of its
   strength: the group's size and exclusions are all the settings ask, and the place is chosen for the character's level (D387,
   which supersedes D249's and D267's turning away of groups; `GroupJudge.OddsOf` and the rest stay for `scripts/fights/HuntBench.cs`
   alone, nothing in `src/` calls them),
