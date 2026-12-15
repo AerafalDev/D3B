@@ -44,6 +44,7 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());
             writer.Add(EffectCatalog.EntryName, TestTables.Effects());
             writer.Add(MonsterCatalog.EntryName, TestTables.Monsters());
+            writer.Add(DropCatalog.EntryName, TestTables.Drops());
             writer.Add(BreedCatalog.EntryName, TestTables.Breeds());
             writer.Add(CharacteristicCatalog.EntryName, TestTables.Characteristics());
         }));
@@ -75,6 +76,9 @@ public sealed class GameTablesTests : IDisposable
         Assert.Same(tables.States, tables.States);
         Assert.Same(tables.Effects, tables.Effects);
         Assert.Same(tables.Monsters, tables.Monsters);
+        Assert.Same(tables.Drops, tables.Drops);
+        Assert.Equal(TestTables.Drops().Drops.ToArray(), tables.Drops.Drops.ToArray());
+        Assert.Equal(TestTables.Drops().Criteria.ToArray(), tables.Drops.Criteria.ToArray());
         Assert.Same(tables.Breeds, tables.Breeds);
         Assert.Same(tables.Characteristics, tables.Characteristics);
         Assert.Equal(TestTables.Items().Items.ToArray(), tables.Items.Items.ToArray());

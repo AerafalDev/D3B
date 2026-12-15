@@ -404,7 +404,7 @@ internal sealed partial class SettingsEditor : ObservableObject
         var icons = Icons;
         Func<IImage?>? icon = kind switch
         {
-            SettingKind.Resource or SettingKind.Item => () => icons?.Item(id),
+            SettingKind.Resource or SettingKind.Item or SettingKind.ItemAmount => () => icons?.Item(id),
             SettingKind.Job => () => icons?.Job(id),
             SettingKind.Monster => () => icons?.Monster(id),
             _ => null,
@@ -518,6 +518,7 @@ internal sealed partial class SettingsEditor : ObservableObject
             (SettingKind.Sequence, _) => new SequenceFieldViewModel(setting, this),
             (SettingKind.Character, _) => new CharacterFieldViewModel(setting, this),
             (SettingKind.NpcReply, _) => new NpcRepliesFieldViewModel(setting, this),
+            (SettingKind.ItemAmount, _) => new ItemAmountsFieldViewModel(setting, this),
             (SettingKind.Number, _) => new NumberFieldViewModel(setting, this),
             (SettingKind.Text, _) => new TextFieldViewModel(setting, this),
             (SettingKind.Choice, false) => new ChoiceFieldViewModel(setting, this),

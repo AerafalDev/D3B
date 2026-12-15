@@ -1272,3 +1272,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The archmonster first on its map (D622)
 
 - [D622](decisions/d622-archmonster-first.md#d622-a-profile-capturing-souls-attacks-a-group-holding-an-archmonster-before-every-other-group-of-the-map-it-stands-on) A profile capturing souls attacks a group holding an archmonster before every other group of the map it stands on (2026-12-14)
+
+## Fighting by items (D623 to D627)
+
+- [D623](decisions/d623-d627-fight-by-items.md#d623-a-fight-profile-may-fight-for-items-goals-of-an-amount-each-counted-in-the-bags-and-the-bank-the-bank-read-when-the-activity-banks-and-remembered-per-account) A fight profile may fight for items: goals of an amount each, counted in the bags and the bank, the bank read when the activity banks and remembered per account (2026-12-03)
+- [D624](decisions/d623-d627-fight-by-items.md#d624-the-place-of-a-fight-for-items-is-the-sub-area-that-brings-the-most-progress-per-fight-summed-over-the-goals-still-unmet) The place of a fight for items is the sub-area that brings the most progress per fight, summed over the goals still unmet (2026-12-03)
+- [D625](decisions/d623-d627-fight-by-items.md#d625-a-drops-condition-is-kept-and-answered-when-a-bot-can-one-it-cannot-answer-counts-at-its-chance-and-is-said-a-goal-nothing-can-drop-is-set-aside) A drop's condition is kept and answered when a bot can; one it cannot answer counts at its chance and is said; a goal nothing can drop is set aside (2026-12-03)
+- [D626](decisions/d623-d627-fight-by-items.md#d626-pack-format-18-holds-the-monsters-drops-its-pack-of-3825-published-by-the-owner-before-the-apps-next-release) Pack format 18 holds the monsters' drops, its pack of 3.8.2.5 published by the owner before the app's next release (2026-12-03)
+- [D627](decisions/d623-d627-fight-by-items.md#d627-every-bank-a-bot-of-the-host-leaves-tells-what-the-accounts-bank-holds-whatever-opened-it) Every bank a bot of the host leaves tells what the account's bank holds, whatever opened it (2026-12-09)

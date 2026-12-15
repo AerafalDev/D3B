@@ -237,6 +237,34 @@ public sealed class ActivitySettingsTests
     }
 
     [Fact]
+    public void ItemsWithAnAmountEachAreWrittenReadBackAndCheckedByItemAndAmount()
+    {
+        var declared = Register(settings => settings.ItemAmounts(s => s.Goals, Text("Goals"), 10_000)).Settings;
+        var game = TestReferences.Game();
+        var settings = new TestSettings { Goals = [new(TestReferences.Ash, 50), new(TestReferences.Iron, 1_225)] };
+
+        var json = declared.Write(settings);
+        var read = Read(declared, json, out var reset);
+
+        Assert.Empty(reset);
+        Assert.Equal("""{"Goals":[{"Item":303,"Amount":50},{"Item":312,"Amount":1225}]}""", json);
+        Assert.Equal(settings.Goals, read.Goals);
+        Assert.Empty(declared.Check(settings, game));
+
+        // An item twice, an amount out of its bounds, an item the pack lacks.
+        Assert.Equal([SettingProblemKind.Repeated], declared.Check(new TestSettings { Goals = [new(TestReferences.Ash, 5), new(TestReferences.Ash, 9)] }, game).Select(problem => problem.Kind));
+        Assert.Equal([SettingProblemKind.OutOfRange], declared.Check(new TestSettings { Goals = [new(TestReferences.Ash, 0)] }, game).Select(problem => problem.Kind));
+        Assert.Equal([SettingProblemKind.OutOfRange], declared.Check(new TestSettings { Goals = [new(TestReferences.Ash, 10_001)] }, game).Select(problem => problem.Kind));
+        Assert.Equal([SettingProblemKind.Unknown], declared.Check(new TestSettings { Goals = [new(404, 5)] }, game).Select(problem => problem.Kind));
+
+        // What no longer reads, an entry of another shape, is dropped and reported.
+        var partial = Read(declared, """{"Goals":[{"Item":303,"Amount":50},{"Item":"x"},7]}""", out reset);
+
+        Assert.Equal([new ItemAmount(TestReferences.Ash, 50)], partial.Goals);
+        Assert.Equal(["Goals"], reset);
+    }
+
+    [Fact]
     public void AListHoldsEachValueOnceInOrder()
     {
         var declared = Every();

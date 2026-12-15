@@ -44,6 +44,9 @@ internal sealed class UnityFields
                 case "float":
                     fields._values[field.Name] = reader.ReadSingle(child);
                     break;
+                case "double":
+                    fields._values[field.Name] = reader.ReadDouble(child);
+                    break;
                 case "int" or "SInt32":
                     fields._values[field.Name] = reader.ReadInt32(child);
                     break;
@@ -98,6 +101,8 @@ internal sealed class UnityFields
                             fields._values[field.Name] = reader.ReadStringArray(child);
                         else if (ItemType(tree, child) is "float")
                             fields._values[field.Name] = reader.ReadSingleArray(child);
+                        else if (ItemType(tree, child) is "double")
+                            fields._values[field.Name] = reader.ReadDoubleArray(child);
                         else if (IsStructArray(tree, child))
                             fields._values[field.Name] = ReadItems(ref reader, child, $"{owner}.{field.Name}");
                         else if (ItemType(tree, child) is "int" or "SInt32" or "unsigned int" or "UInt32")
@@ -228,6 +233,11 @@ internal sealed class UnityFields
         return Has(name) ? Get<float>(name) : fallback;
     }
 
+    public double Double(string name)
+    {
+        return Get<double>(name);
+    }
+
     public int Int32(string name)
     {
         return Get<int>(name);
@@ -279,6 +289,12 @@ internal sealed class UnityFields
     public float[] SingleArray(string name)
     {
         return Get<float[]>(name);
+    }
+
+    /// <summary>Gets an array of doubles.</summary>
+    public double[] DoubleArray(string name)
+    {
+        return Get<double[]>(name);
     }
 
     /// <summary>Gets an array of strings.</summary>

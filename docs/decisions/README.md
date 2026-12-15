@@ -195,3 +195,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The fight's placement by the distance to the enemies (D620)](d620-fight-placement-rule.md): 1 decision, 3 KB.
 - [The spells the AI never casts (D621)](d621-fight-excluded-spells.md): 1 decision, 3 KB.
 - [The archmonster first on its map (D622)](d622-archmonster-first.md): 1 decision, 2 KB.
+- [Fighting by items (D623 to D627)](d623-d627-fight-by-items.md): 5 decisions, 14 KB.

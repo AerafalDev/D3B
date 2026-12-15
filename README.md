@@ -17,7 +17,9 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 - **Harvest**: tours the zones that suit your level and banks what it gathers. Ready-made profiles for each profession.
 - **Hunt**: attacks the groups of monsters your profile allows, only those it expects to beat; to farm anomaly fragments, it
   can keep a Minor Uchronic Elixir going; it wears the best capture net it carries to capture wild Dragodindes, Muldos and
-  Volkornes, and the smallest soul stone that suffices to capture archmonsters' souls.
+  Volkornes, and the smallest soul stone that suffices to capture archmonsters' souls. Or it hunts for items: name them and
+  an amount of each, and it goes where the monsters drop the most of what is still missing, until your bags and your bank
+  hold them all.
 - **Dungeons**: runs the dungeons your profile lists, in turn, from the keeper to the exit, with the keyring or the keys
   carried; it banks first when the next run would fill the character. In a group, a master with spare keys gives one to
   each follower that has none before the door.

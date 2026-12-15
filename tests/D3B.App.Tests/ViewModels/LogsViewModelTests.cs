@@ -5,6 +5,7 @@ using D3B.App.ViewModels.Logs;
 using D3B.Bot.Activities;
 using D3B.Bot.Hosting;
 using D3B.Bot.Journal;
+using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
@@ -113,6 +114,18 @@ public sealed class LogsViewModelTests : IAsyncDisposable
 
         Assert.Equal(("Combat gagné", "77 XP · 7 kamas · 1 objet", Tone.Success), (page.Lines[^2].Text, page.Lines[^2].Detail, page.Lines[^2].Tone));
         Assert.Equal(("Combat perdu", "0 XP · 0 kamas · 0 objet", Tone.Danger), (page.Lines[^1].Text, page.Lines[^1].Detail, page.Lines[^1].Tone));
+    }
+
+    [Fact]
+    public async Task AnActivitysNoteIsSaidInTheAppsLanguageUnderTheActivitysName()
+    {
+        var (_, bot) = await _play.EnterAsync(300);
+        var page = new LogsViewModel(_french, new BotChoice { Key = bot.Key }, new Toasts());
+
+        bot.Journal.Add(new ActivityNoteEntry(_at, "Combat", GameText.Of(LocalizedText.Invariant("{0} gathered"), GameTextValue.Number(10))));
+        page.Refresh(_host.Services);
+
+        Assert.Equal(("10 gathered", "Combat", Tone.Info), (page.Lines[^1].Text, page.Lines[^1].Detail, page.Lines[^1].Tone));
     }
 
     [Fact]
