@@ -1285,3 +1285,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D628](decisions/d628-d629-client-3-8-4-9.md#d628-client-3849-keeps-the-map-format-one-dead-end-world-graph-zone-no-walkable-cell-has-is-tolerated) Client 3.8.4.9 keeps the map format; one dead-end world-graph zone no walkable cell has is tolerated (2026-12-15)
 - [D629](decisions/d628-d629-client-3-8-4-9.md#d629-3849-mapped-by-carrying-3848s-pins-with-a-new-tool-that-aligns-the-schemas-by-declaration-order) 3.8.4.9 mapped by carrying 3.8.4.8's pins with a new tool that aligns the schemas by declaration order (2026-12-15)
+
+## The pins of 3.8.4.9 checked, and the app's 1.6.0 (D630, D631)
+
+- [D630](decisions/d630-d631-release-1-6-0.md#d630-two-pins-carried-since-3825-named-the-wrong-message-a-member-following-is-autofollowactivatedevent-the-proposals-request-challengereadyrequest) Two pins carried since 3.8.2.5 named the wrong message: a member following is `AutoFollowActivatedEvent`, the proposals' request `ChallengeReadyRequest` (2026-12-15)
+- [D631](decisions/d630-d631-release-1-6-0.md#d631-the-apps-release-after-153-is-160-on-mains-stable-line-playing-client-3849-its-files-published-first) The app's release after 1.5.3 is 1.6.0, on `main`'s stable line, playing client 3.8.4.9, its files published first (2026-12-15)

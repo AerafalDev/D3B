@@ -1000,6 +1000,20 @@ and IL2CPP metadata as 3.8.2.5. 23,972 bundles against 23,969. Nothing was captu
   31,739 transitions and 659 criteria (2, 3, 2 and 1 fewer), spells 17,701, levels 35,510 and effects 131,882 (2, 8 and 24
   more). Every other count is 3.8.2.5's. The content beyond the counts is not compared.
 
+## Client 3.8.4.9
+
+Measured on 2026-12-15 (D628 to D630), against 3.8.4.8. Built on 2026-12-15 at 07:46 UTC; Unity 6000.3.16f1 and IL2CPP
+metadata 39, as 3.8.4.8. Nothing was captured on this build.
+
+- **The protocol.** 3.8.4.8's, its 2,249 messages and 439 enums in the same order with the same numbers, under new
+  obfuscated names, many of four letters. Schema SHA-256 `059a4cd7…`. The mapping pairs 277 messages and 31 enums.
+- **Two messages read in the code** (D630). A member following is `ioe` (3.8.4.9's `cqwo`), its handlers comparing field 1
+  with the character's own id; `ilw` (`cquh`), which D3B read for it, is a cooldown in seconds. The request for the
+  challenges' proposals is `kza` (`cthg`), which the client sends empty; `kyv` (`cthb`) is an event it receives.
+- **The pack**, format 18, 118,251,281 bytes. Against 3.8.4.8's, by the extraction's counts: spells 17,702 (1 more), levels
+  35,508 (2 fewer) and effects 131,926 (44 more); the maps, the elements and the world graph have the same counts. New in
+  format 18, the drops: 13,899 of 3,571 items by 2,379 monsters, 8,815 under a condition.
+
 ## Connection
 
 How the client connects, which D34 and then D35 build on. Measured on 2026-10-27 from the installation, the client's
