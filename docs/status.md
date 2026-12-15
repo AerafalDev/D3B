@@ -59,10 +59,15 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release
-  `client-3.7.13.17` (D365), then `client-3.7.14.18` (D428), then `client-3.8.2.5` (D609), which the app built from `main` embeds.
+  `client-3.7.13.17` (D365), then `client-3.7.14.18` (D428), then `client-3.8.2.5` (D609), `client-3.8.4.8` (D615) and
+  `client-3.8.4.9` (D631), which the app built from `main` embeds.
 
 ## Not measured in game
 
+- Client 3.8.4.9 (D628 to D631): no capture of it, the app not run on it. To see in game: a follower told by the server's event
+  that it follows its leader (D630, read in the code only). Not settled without a capture: `ExchangeRequestedEvent`'s two
+  characters, `FightMoment`'s turn and round, `FightSpellCooldown`'s two numbers, a fight's attacker and defender. 44 spell
+  levels carry a target mask D3B answers as unknown (`imp`, `IMP`).
 - The archmonster first on its map (D622): tested on the fake game only. To see in game: the owner's archmonster profiles, on a
   map holding an archmonster's group and a nearer plain one, the archmonster's attacked first.
 - Client 3.8.2.5's protocol (D607, D609, D611, D613): pinned and renumbered from the schema and the client's code; the
@@ -523,7 +528,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 0. **The 3.8 migration** (D606, the owner's plan of 2026-12-08 in `vendor/D3B-migration-3.8.md`, never committed): (a) tools and
    data, done; (b) the protocol, done (D607), the mapping holding with the owner's idle captures; (c) gameplay, done (D608); (d)
-   the release, done (D609): `ClientVersion` 3.8.2.5 and the release `client-3.8.2.5`, so the app on `main` plays 3.8.2.5.
+   the release, done (D609): `ClientVersion` 3.8.2.5 and the release `client-3.8.2.5`, then 3.8.4.8 (D615) and
+   3.8.4.9 (D631), which the app on `main` plays.
    The app's 1.5.0 holds it (D610). Left: the guesses and unseen requests
    ([client.md](client.md#client-3825s-protocol)) corrected when a bot meets them; then step 10 of the plan, each studio
    profile, route and zone opened on the new pack.
