@@ -139,7 +139,7 @@ public static class AutomaticPlace
 
         foreach (var subArea in atlas.SubAreas.Span)
         {
-            if (!safeLevel || level <= 0 || subArea.Level <= level)
+            if (subArea.HarvestableCount <= MostListed && (!safeLevel || level <= 0 || subArea.Level <= level))
                 allowed.Add(subArea.Id);
         }
 
@@ -195,12 +195,12 @@ public static class AutomaticPlace
         }
 
         // A resource drawn only where the filters leave nothing, isolated maps or sub-areas above the character's level, made no
-        // estimate: the sub-areas listing what the character can harvest stand for it, as before D586.
+        // estimate: the sub-areas listing what the character can harvest stand for it, as before D586, still leaving test ones out.
         if (scores.Count is 0)
         {
             foreach (var subArea in atlas.SubAreas.Span)
             {
-                if (!mapsOf.ContainsKey(subArea.Id))
+                if (subArea.HarvestableCount > MostListed || !mapsOf.ContainsKey(subArea.Id))
                     continue;
 
                 foreach (var item in atlas.HarvestablesOf(subArea))

@@ -1,8 +1,10 @@
+using D3B.Bot.Harvesting;
 using D3B.Bot.Interactives;
 using D3B.Bot.Settings;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.World;
 
 namespace D3B.Bot.Tests.Settings;
 
@@ -51,6 +53,28 @@ public sealed class GameReferencesTests
         Assert.Equal([2, 1], holding.Select(subArea => subArea.Maps));
         Assert.Empty(_game.SubAreasHolding([TestReferences.Ash], TestReferences.Astrub));
         Assert.Equal([1_001L, 1_002L], _game.MapsOf(TestReferences.Forest));
+    }
+
+    [Fact]
+    public async Task SubAreasHoldingLeavesOutTestSubAreasListingTooManyResources()
+    {
+        await using var play = new TestPlay();
+        int[] many = [TestPlay.Ash, .. Enumerable.Range(1, AutomaticPlace.MostListed)];
+        int[] harvestables = [.. many, TestPlay.Ash];
+        var atlas = new WorldAtlas(
+            ReadOnlyMemory<MapPosition>.Empty,
+            new SubArea[]
+            {
+                new(10, 110, 1, 5, SubArea.NoZaap, true, 0, many.Length, 0, 0),
+                new(20, 120, 1, 10, SubArea.NoZaap, true, many.Length, 1, 0, 0),
+            },
+            ReadOnlyMemory<Area>.Empty,
+            ReadOnlyMemory<Waypoint>.Empty,
+            harvestables,
+            ReadOnlyMemory<int>.Empty);
+        var game = new GameReferences(atlas, play.Tables.Jobs, play.Tables.Items, play.World.Graph);
+
+        Assert.Equal([20], game.SubAreasHolding([TestPlay.Ash]).Select(subArea => subArea.SubArea.Id));
     }
 
     [Fact]
