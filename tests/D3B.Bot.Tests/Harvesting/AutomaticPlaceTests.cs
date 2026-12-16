@@ -95,6 +95,36 @@ public sealed class AutomaticPlaceTests : IAsyncDisposable
     }
 
     [Fact]
+    public void ASubAreaListingMoreResourcesThanAnyPlayedOneCountsNoDrawnGraphic()
+    {
+        int[] many = [TestPlay.Ash, .. Enumerable.Range(1, AutomaticPlace.MostListed)];
+        using var world = new SmallWorld([(1, Forest), (2, Forest), (3, Grove)], [(Forest, many), (Grove, [TestPlay.Ash])], drawn: [1, 2]);
+        var graphics = new GraphicSkills();
+
+        graphics.Learn(TestPlay.TreeGfxId, [TestPlay.TreeSkillId]);
+
+        Assert.Equal([Grove], world.Rank(graphics, isolatedMaps: false).Select(candidate => candidate.SubAreaId));
+    }
+
+    [Fact]
+    public void ASubAreaListingMoreResourcesThanAnyPlayedOneIsAlsoLeftOutOfTheFallback()
+    {
+        int[] many = [TestPlay.Ash, .. Enumerable.Range(1, AutomaticPlace.MostListed)];
+        long[] ids = [1, 2, 3, 4, 6, 7, 8, 9];
+        int[] subAreaOf = [Forest, Forest, Forest, Grove, Grove, Grove, Grove, Forest];
+        using var world = new SmallWorld(
+            [.. ids.Select((id, index) => (id, subAreaOf[index]))],
+            [(Forest, many), (Grove, [TestPlay.Ash])],
+            drawn: [9],
+            links: [(0, 1), (1, 0), (1, 2), (2, 1), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)]);
+        var graphics = new GraphicSkills();
+
+        graphics.Learn(TestPlay.TreeGfxId, [TestPlay.TreeSkillId]);
+
+        Assert.Equal([Grove], world.Rank(graphics, isolatedMaps: false).Select(candidate => candidate.SubAreaId));
+    }
+
+    [Fact]
     public void AnEstimateCountsNoIsolatedMapUnlessTheTourTakesIt()
     {
         using var world = IsolatedForest(listed: true);

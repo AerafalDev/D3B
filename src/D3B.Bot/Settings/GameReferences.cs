@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using D3B.Bot.Fighting;
+using D3B.Bot.Harvesting;
 using D3B.Bot.Interactives;
 using D3B.Data.Dungeons;
 using D3B.Data.Items;
@@ -367,7 +368,7 @@ public sealed class GameReferences
 
         foreach (var subArea in _atlas.SubAreas.Span)
         {
-            if (within is { } area && subArea.AreaId != area)
+            if (subArea.HarvestableCount > AutomaticPlace.MostListed || (within is { } area && subArea.AreaId != area))
                 continue;
 
             var listed = _atlas.HarvestablesOf(subArea);
@@ -398,7 +399,7 @@ public sealed class GameReferences
 
         foreach (var subArea in _atlas.SubAreas.Span)
         {
-            if (within is { } area && subArea.AreaId != area)
+            if (subArea.HarvestableCount > AutomaticPlace.MostListed || (within is { } area && subArea.AreaId != area))
                 continue;
 
             var living = _atlas.MonstersOf(subArea);
