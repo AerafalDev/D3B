@@ -51,6 +51,9 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
+    // D632: the character's turns in a row that spare an archmonster without casting the capture, before it is fought anyway.
+    private const int MostHeldTurns = 3;
+
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
     private static readonly TimeSpan _placementWait = TimeSpan.FromSeconds(45);
@@ -439,6 +442,8 @@ public static class FightPlay
         var leftOut = unanswered.Where(spell => spell.Value >= UnansweredTurns).Select(spell => spell.Key).ToHashSet();
         var refusals = 0;
         var acted = 0;
+        var holds = false;
+        var captured = false;
         (int ActionPoints, int MovementPoints)? turnPoints = context.State.Fight?.Fighters.GetValueOrDefault(self) is { } own ? (own.ActionPoints, own.MovementPoints) : null;
         ImmutableArray<int>? turnStates = null;
 
@@ -466,8 +471,14 @@ public static class FightPlay
             // The owner's choice (D533): the main tames a wild mount first, and spares the mounts while one may still be tamed.
             var tamed = TamingOf(context, tactics, tables, imagined, self, taming);
 
-            if (tamed.Plan.IsPending)
-                imagined = (imagined.Fight, imagined.Knowledge with { Spared = tamed.Mounts });
+            // The owner's ask (D632): while a stone is worn and the capture's state is not on, no blow kills an archmonster
+            // nor ends the fight, the soul being captured only by a fight that ends in that state.
+            var held = SoulHeldOf(context, tables, imagined.Fight, taming);
+
+            if (tamed.Plan.IsPending || held is not null)
+                imagined = (imagined.Fight, imagined.Knowledge with { Spared = [.. tamed.Plan.IsPending ? tamed.Mounts : [], .. held ?? []], SparesTheEnd = held is not null });
+
+            holds |= held is not null;
 
             // The owner's choice (D565): against an archmonster, the main casts the soul capture whenever it can, before the blows.
             var souled = tamed.Plan.Actions.IsEmpty ? SoulOf(context, tactics, tables, imagined, self, taming) : TamingPlan.None;
@@ -535,9 +546,39 @@ public static class FightPlay
                 if (++refusals >= MostRefusedATurn)
                     break;
             }
+            else if (action.SpellId is SoulCapture.SpellId)
+            {
+                captured = true;
+            }
         }
 
+        HeldSouls(context, self, taming, holds, captured);
+
         await EndTurnAsync(context, self, acted, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void HeldSouls(BotContext context, long self, Taming taming, bool holds, bool captured)
+    {
+        // Counted on the character's own turns only, its summons' coming in the same rounds.
+        if (self != context.State.Key.CharacterId)
+            return;
+
+        if (captured || !holds)
+        {
+            taming.HeldTurns = 0;
+
+            return;
+        }
+
+        // The capture comes back every 3 turns and its state lasts 2: one turn held between two casts is the rule, and more
+        // say the capture cannot be cast, such as AP taken, lest the fight wait forever on the archmonster.
+        FightLog.SoulHeld(context.Log, self);
+
+        if (++taming.HeldTurns >= MostHeldTurns)
+        {
+            taming.SoulsOver = true;
+            FightLog.SoulHeldOver(context.Log, self, taming.HeldTurns);
+        }
     }
 
     private static async Task EndTurnAsync(BotContext context, long self, int acted, CancellationToken cancellationToken)
@@ -595,6 +636,23 @@ public static class FightPlay
         // The capture is cast on the caster itself, as a taming on its mount: the same rules, its cell the only target. With no
         // stone worn, the state it needs is missing and the rules refuse it.
         return tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
+    }
+
+    private static ImmutableArray<long>? SoulHeldOf(BotContext context, GameTables tables, ImaginedFight imagined, Taming taming)
+    {
+        var souls = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } };
+        var character = context.State.Key.CharacterId;
+
+        // The main's turns and its summons', for theirs would end the fight as well; with no stone worn, or a capture the server
+        // refused, none is captured and the archmonster is fought as any monster (D565).
+        if (!souls || taming.SoulsOver || context.Actor.Team?.Role is FightRole.Follows || context.State.Fight is not { } fight
+            || !SoulCapture.HoldsArchmonster(fight, tables.Monsters) || imagined.Find(character) is not { IsAlive: true } capturer
+            || !capturer.HasState(SoulCapture.StoneState) || capturer.HasState(SoulCapture.CaptureState))
+        {
+            return null;
+        }
+
+        return SoulCapture.ArchmonstersAlive(fight, tables.Monsters);
     }
 
     private static bool KeepsChallenge(TamingPlan taming, ImaginedFight fight, TurnChallenge? challenge)
@@ -686,7 +744,10 @@ public static class FightPlay
         // Whether the journal said the character wears no capture net, once a fight.
         public bool Said { get; set; }
 
-        // Whether a soul capture the server did not take ended the fight's.
+        // Whether a soul capture the server did not take, or one held too long for, ended the fight's.
         public bool SoulsOver { get; set; }
+
+        // The character's turns in a row an archmonster was spared without the capture cast (D632).
+        public int HeldTurns { get; set; }
     }
 }

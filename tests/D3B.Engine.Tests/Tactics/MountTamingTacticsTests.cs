@@ -157,4 +157,34 @@ public sealed class MountTamingTacticsTests
 
         Assert.Equal(spared ? Off(-2, 0) : Off(2, 0), Assert.Single(plan.Actions).Cell);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATurnWaitingTheSoulCaptureNeverEndsTheFightAnEnemysSummonLeftOrNot(bool spares)
+    {
+        // D632: the weak enemy's death would end the fight, its summon dying with it; with the end spared, the summon is struck.
+        var character = Caster() with { MovementPoints = 0 };
+        var fight = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 30 }, Enemy(Other, Off(-2, 0)) with { Life = 300, MaxLife = 300, SummonerId = Mount });
+        var knowledge = Knowledge(character, Strike) with { SparesTheEnd = spares };
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.Equal(spares ? Off(-2, 0) : Off(2, 0), Assert.Single(plan.Actions).Cell);
+    }
+
+    [Fact]
+    public void ATurnWaitingTheSoulCaptureStrikesTheLastEnemyOnlyWhereTheBlowLeavesItAlive()
+    {
+        var character = Caster() with { MovementPoints = 0 };
+        var weak = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 30 });
+        var strong = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 300, MaxLife = 300 });
+        var knowledge = Knowledge(character, Strike) with { SparesTheEnd = true };
+
+        var spared = _tactics.Plan(weak, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+        var struck = _tactics.Plan(strong, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.DoesNotContain(spared.Actions, action => action.Kind is TacticActionKind.Cast);
+        Assert.Equal(Off(2, 0), Assert.Single(struck.Actions).Cell);
+    }
 }

@@ -619,6 +619,10 @@ public sealed class FightTactics
                     if (!knowledge.Spared.IsEmpty && KillsSpared(walked, cast, knowledge.Spared))
                         continue;
 
+                    // The owner's ask (D632): a soul is captured only if the fight ends while the capture's state lasts.
+                    if (knowledge.SparesTheEnd && EndsTheFight(walked, cast))
+                        continue;
+
                     ImmutableArray<TacticAction> actions = from is { } walk
                         ? [.. node.Actions, TacticAction.Walk(walk.Cell), TacticAction.Cast(level.SpellId, level.Id, cell)]
                         : [.. node.Actions, TacticAction.Cast(level.SpellId, level.Id, cell)];
@@ -907,6 +911,15 @@ public sealed class FightTactics
         }
 
         return pending ? TamingPlan.Later : TamingPlan.None;
+    }
+
+    private static bool EndsTheFight(ImaginedFight before, ImaginedFight after)
+    {
+        // A summon dies with its summoner, so the enemies' summons alone left end the fight as well.
+        var team = before.Actor.Team;
+
+        return before.Fighters.Any(fighter => fighter.IsAlive && fighter.Team != team && !fighter.IsSummon)
+            && !after.Fighters.Any(fighter => fighter.IsAlive && fighter.Team != team && !fighter.IsSummon);
     }
 
     private static bool KillsSpared(ImaginedFight before, ImaginedFight after, ImmutableArray<long> spared)
