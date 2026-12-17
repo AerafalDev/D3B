@@ -1290,3 +1290,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D630](decisions/d630-d631-release-1-6-0.md#d630-two-pins-carried-since-3825-named-the-wrong-message-a-member-following-is-autofollowactivatedevent-the-proposals-request-challengereadyrequest) Two pins carried since 3.8.2.5 named the wrong message: a member following is `AutoFollowActivatedEvent`, the proposals' request `ChallengeReadyRequest` (2026-12-15)
 - [D631](decisions/d630-d631-release-1-6-0.md#d631-the-apps-release-after-153-is-160-on-mains-stable-line-playing-client-3849-its-files-published-first) The app's release after 1.5.3 is 1.6.0, on `main`'s stable line, playing client 3.8.4.9, its files published first (2026-12-15)
+
+## The soul capture on before the archmonster's death (D632)
+
+- [D632](decisions/d632-soul-capture-before-the-end.md#d632-while-a-soul-stone-is-worn-and-the-captures-state-is-off-the-ai-kills-no-archmonster-and-does-not-end-the-fight-three-turns-held-without-a-capture-and-it-fights-on) While a soul stone is worn and the capture's state is off, the AI kills no archmonster and does not end the fight; three turns held without a capture and it fights on (2026-12-17)

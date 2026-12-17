@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using D3B.Bot.Characters;
 using D3B.Data.Monsters;
 
@@ -14,6 +15,13 @@ public static class SoulCapture
 {
     /// <summary>The spell that captures souls, "Capture d'âmes".</summary>
     public const int SpellId = 413;
+
+    /// <summary>The state the capture puts its caster in, "Capture d'âme": the fight's vanquished souls go to the stone only if it ends while the state lasts.</summary>
+    /// <remarks>Measured in the pack of the client 3.8.4.9 (D632): the spell's effect 950 on its caster, value 2, for 2 turns.</remarks>
+    public const int CaptureState = 2;
+
+    /// <summary>The state a worn soul stone gives the character, which the capture asks for: its criterion HS=2768 (D565).</summary>
+    public const int StoneState = 2_768;
 
     /// <summary>Gets the crafted soul stones, items of type 83, by item: the highest level each captures.</summary>
     /// <remarks>Measured in the client 3.7.14.18 (D533): effect 705 of each, the largest capturing every level.</remarks>
@@ -76,6 +84,18 @@ public static class SoulCapture
         ArgumentNullException.ThrowIfNull(monsters);
 
         return fight.Fighters.Values.Any(fighter => fighter.Team != fight.Team && fighter.MonsterId is { } id && IsArchmonster(id, monsters));
+    }
+
+    /// <summary>Gets the fight's enemy archmonsters still alive, which a capture not yet in its state spares (D632).</summary>
+    /// <param name="fight">The fight, as the bot knows it.</param>
+    /// <param name="monsters">The pack's monsters, whose flags each has.</param>
+    /// <returns>Their fighters' ids.</returns>
+    public static ImmutableArray<long> ArchmonstersAlive(FightState fight, MonsterCatalog monsters)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+        ArgumentNullException.ThrowIfNull(monsters);
+
+        return [.. fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team && fighter.MonsterId is { } id && IsArchmonster(id, monsters)).Select(fighter => fighter.Id)];
     }
 
     private static bool IsArchmonster(int monsterId, MonsterCatalog monsters)

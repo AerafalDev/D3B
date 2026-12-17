@@ -521,7 +521,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   Éleveur level allows (`MountCapture.NetFor`, `Nets`), or, with its flag `CaptureSouls` on and an archmonster in the group,
   the smallest carried soul stone that captures the group's highest level (`SoulCapture.StoneFor`, `Stones`), saying in the
   journal when none fits; in the fight, against an archmonster, the main casts the soul capture, spell 413, on itself
-  whenever the rules allow it, before the blows (`BotActivity.CapturesSouls`), until the server refuses one. Its
+  whenever the rules allow it, before the blows (`BotActivity.CapturesSouls`), until the server refuses one; while its
+  state 2 is off, the archmonsters are spared and no cast ends the fight (`FightKnowledge.SparesTheEnd`, D632), for 3 of
+  its turns at most. Its
   sub-areas are suggested by the
   monsters chosen (`GameReferences.SubAreasLiving`). `FightPreviews`, one per host, says in the profile editor what the
   settings lead to: the ground's mini-map, its maps, monsters and their levels, the nearest bank (`NearestBank`, shared
