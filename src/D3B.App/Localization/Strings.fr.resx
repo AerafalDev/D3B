@@ -2157,7 +2157,7 @@
     <value>Sorts jamais lancés</value>
   </data>
   <data name="SettingFightSpellsRowDetail" xml:space="preserve">
-    <value>L'IA ne lance jamais les sorts listés ici, comme Berserk du Sacrieur, qui peut faire perdre des combats contre les monstres. Une seule liste sert à tous les personnages : chacun écarte ceux de sa classe. S'applique dès le prochain tour de chaque bot.</value>
+    <value>L'IA ne lance jamais les sorts listés ici, comme Berserk du Sacrieur, qui peut faire perdre des combats contre les monstres. Une seule liste sert à tous les personnages : chacun écarte ceux de sa classe, et tous les sorts communs listés, comme l'Invocation de Chaferfu. S'applique dès le prochain tour de chaque bot.</value>
   </data>
   <data name="ExcludeSpell" xml:space="preserve">
     <value>Ajouter un sort…</value>
@@ -2173,6 +2173,9 @@
   </data>
   <data name="BreedNamed" xml:space="preserve">
     <value>Classe {0}</value>
+  </data>
+  <data name="CommonSpells" xml:space="preserve">
+    <value>Commun</value>
   </data>
   <data name="SpellOfBreed" xml:space="preserve">
     <value>{0} ({1})</value>

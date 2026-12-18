@@ -2,14 +2,17 @@ using System.Globalization;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Settings;
 using D3B.Data;
+using D3B.Data.Spells;
 using D3B.Data.Texts;
 
 namespace D3B.App.ViewModels.AppSettings;
 
-/// <summary>The breeds' spells the fights' settings may leave out of the AI's casts, each named with its breed (D621).</summary>
+/// <summary>The spells the fights' settings may leave out of the AI's casts, each named with its breed or as common (D621, D634).</summary>
 /// <remarks>
 /// A breed's spells are those its own list holds, both spells of each pair, and those its lineages give: the spells a
-/// character of it may cast. The breed in the name lets a search find a breed's spells, as "sacri" finds the Sacrier's.
+/// character of it may cast. The common spells, which every character has whatever its breed, such as the Summoning of
+/// Chaferfu, are the pairs the pack gives <see cref="SpellVariant.CommonBreed"/>, no breed of its list (D634). The breed in
+/// the name lets a search find a breed's spells, as "sacri" finds the Sacrier's, and "common" the others.
 /// </remarks>
 internal static class SpellChoices
 {
@@ -53,6 +56,20 @@ internal static class SpellChoices
             {
                 if (spellId > 0 && !named.ContainsKey(spellId))
                     named[spellId] = (breedName, NameOf(spellId, tables, texts, localizer));
+            }
+        }
+
+        var common = localizer["CommonSpells"];
+
+        foreach (var variant in spells.Variants.Span)
+        {
+            if (variant.BreedId is not SpellVariant.CommonBreed)
+                continue;
+
+            foreach (var spellId in (ReadOnlySpan<int>)[variant.SpellId, variant.VariantSpellId])
+            {
+                if (spellId > 0 && !named.ContainsKey(spellId))
+                    named[spellId] = (common, NameOf(spellId, tables, texts, localizer));
             }
         }
 
