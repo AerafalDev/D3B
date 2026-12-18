@@ -2157,7 +2157,7 @@
     <value>Spells never cast</value>
   </data>
   <data name="SettingFightSpellsRowDetail" xml:space="preserve">
-    <value>The AI never casts the spells listed here, such as the Sacrier's Berserk, which can lose fights against monsters. One list serves every character: each leaves out its own breed's. Applies from each bot's next turn.</value>
+    <value>The AI never casts the spells listed here, such as the Sacrier's Berserk, which can lose fights against monsters. One list serves every character: each leaves out its own breed's, and every character the common spells listed, such as the Summoning of Chaferfu. Applies from each bot's next turn.</value>
   </data>
   <data name="ExcludeSpell" xml:space="preserve">
     <value>Add a spell…</value>
@@ -2173,6 +2173,9 @@
   </data>
   <data name="BreedNamed" xml:space="preserve">
     <value>Breed {0}</value>
+  </data>
+  <data name="CommonSpells" xml:space="preserve">
+    <value>Common</value>
   </data>
   <data name="SpellOfBreed" xml:space="preserve">
     <value>{0} ({1})</value>

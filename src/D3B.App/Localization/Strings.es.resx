@@ -2157,7 +2157,7 @@
     <value>Hechizos que nunca lanza</value>
   </data>
   <data name="SettingFightSpellsRowDetail" xml:space="preserve">
-    <value>La IA nunca lanza los hechizos de esta lista, como Berserk del Sacrógrito, que puede hacer perder combates contra monstruos. Una sola lista sirve para todos los personajes: cada uno descarta los de su clase. Se aplica desde el próximo turno de cada bot.</value>
+    <value>La IA nunca lanza los hechizos de esta lista, como Berserk del Sacrógrito, que puede hacer perder combates contra monstruos. Una sola lista sirve para todos los personajes: cada uno descarta los de su clase, y todos los hechizos comunes de la lista, como la Invocación de Chaferfu. Se aplica desde el próximo turno de cada bot.</value>
   </data>
   <data name="ExcludeSpell" xml:space="preserve">
     <value>Añadir un hechizo…</value>
@@ -2173,6 +2173,9 @@
   </data>
   <data name="BreedNamed" xml:space="preserve">
     <value>Clase {0}</value>
+  </data>
+  <data name="CommonSpells" xml:space="preserve">
+    <value>Común</value>
   </data>
   <data name="SpellOfBreed" xml:space="preserve">
     <value>{0} ({1})</value>

@@ -91,7 +91,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   Bots, Fights, Starting cell set to Nearest, then Furthest: the character placed on the free cell nearest the monsters, then
   furthest from them, and in a group each character on its own cell.
 - The spells the AI never casts (D621): tested on the fake game only. To see in game: a Sacrier with Berserk listed in Settings,
-  Bots, Fights, « Spells never cast », fighting monsters without casting it, from the turn after the list changed.
+  Bots, Fights, « Spells never cast », fighting monsters without casting it, from the turn after the list changed; the same with
+  a common spell, such as the Summoning of Chaferfu, offered in the box since D634.
 - The harvest's current tier alone (D599): tested on the fake game only. To see in game: the owner's « Balanced jobs » with its
   `Excluded` lists replaced by `"CurrentTierOnly": true`, each profession's lower tiers left on the maps and on the way, and the
   automatic place following each profession's tier as it rises.

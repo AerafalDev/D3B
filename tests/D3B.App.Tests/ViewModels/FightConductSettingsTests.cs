@@ -16,7 +16,7 @@ namespace D3B.App.Tests.ViewModels;
 [UiThread]
 public sealed class FightConductSettingsTests : IAsyncDisposable
 {
-    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail", "SettingFightPlacementRow", "SettingFightPlacementRowDetail", "FightPlacementJudged", "FightPlacementNearest", "FightPlacementFurthest", "SettingFightSpellsRow", "SettingFightSpellsRowDetail", "ExcludeSpell", "NoExcludedSpell", "SpellNamesLater"];
+    private static readonly string[] _texts = ["GroupFights", "SettingFightSpectatorsRow", "SettingFightSpectatorsRowDetail", "SettingFightReadyAtOnceRow", "SettingFightReadyAtOnceRowDetail", "SettingFightPlacementRow", "SettingFightPlacementRowDetail", "FightPlacementJudged", "FightPlacementNearest", "FightPlacementFurthest", "SettingFightSpellsRow", "SettingFightSpellsRowDetail", "ExcludeSpell", "NoExcludedSpell", "SpellNamesLater", "CommonSpells"];
 
     private readonly TestPlay _play = new();
     private readonly TemporaryDirectory _directory = new();
@@ -246,14 +246,16 @@ public sealed class FightConductSettingsTests : IAsyncDisposable
     }
 
     [Fact]
-    public void TheBoxOffersEachBreedsSpellsAndTheirPairsNamedWithTheirBreed()
+    public void TheBoxOffersEachBreedsSpellsAndTheirPairsNamedWithTheirBreedAndTheCommonSpellsAsCommon()
     {
         using var game = new TestGameData();
 
         var choices = SpellChoices.Of(game.Tables, game.Texts, _localizer);
 
-        Assert.Equal([TestGameData.Berserk, TestGameData.Punishment], choices.Select(choice => (int)choice.Value));
-        Assert.Equal(["Berserk (Sacrier)", "Punishment (Sacrier)"], choices.Select(choice => choice.Name));
+        // D634: the common spells, such as the Summoning of Chaferfu, are no breed's, and offered too.
+        Assert.Equal([TestGameData.Chaferfu, TestGameData.ChaferfuLancer, TestGameData.Berserk, TestGameData.Punishment], choices.Select(choice => (int)choice.Value));
+        Assert.Equal(["Summoning of Chaferfu (Common)", "Summoning of Chaferfu Lancer (Common)", "Berserk (Sacrier)", "Punishment (Sacrier)"], choices.Select(choice => choice.Name));
+        Assert.Contains("Invocación de Chaferfu (Común)", SpellChoices.Of(game.Tables, game.Texts, new Localizer(Localizer.Spanish)).Select(choice => choice.Name));
         Assert.Equal("Castigo", SpellChoices.NameOf(TestGameData.Punishment, game.Tables, game.Texts, new Localizer(Localizer.Spanish)));
         Assert.Equal("Spell 1", SpellChoices.NameOf(1, game.Tables, game.Texts, _localizer));
     }

@@ -40,6 +40,12 @@ internal sealed class TestGameData : IDisposable
     /// <summary>The other spell of the pair.</summary>
     public const int Punishment = 12_736;
 
+    /// <summary>A common spell, which every character has whatever its breed (D634), the first of its pair.</summary>
+    public const int Chaferfu = 373;
+
+    /// <summary>The other common spell of the pair.</summary>
+    public const int ChaferfuLancer = 24_028;
+
     private static readonly (int Id, string French, string English, string Spanish)[] _names =
     [
         (101, "Amakna", "Amakna", "Amakna"),
@@ -74,6 +80,8 @@ internal sealed class TestGameData : IDisposable
         (620, "Sacrieur", "Sacrier", "Sacrógrito"),
         (621, "Berserk", "Berserk", "Berserk"),
         (622, "Punition", "Punishment", "Castigo"),
+        (623, "Invocation de Chaferfu", "Summoning of Chaferfu", "Invocación de Chaferfu"),
+        (624, "Invocation de Chaferfu Lancier", "Summoning of Chaferfu Lancer", "Invocación de Chaferfu Lancero"),
     ];
 
     private static readonly int[] _hintPictures = [311, 410, 422];
@@ -134,14 +142,14 @@ internal sealed class TestGameData : IDisposable
                 Array.Empty<BreedLineage>(),
                 Array.Empty<BreedLineageSpell>()));
             writer.Add(SpellCatalog.EntryName, new SpellCatalog(
-                new[] { new Spell { Id = Berserk, NameId = 621 }, new Spell { Id = Punishment, NameId = 622 } },
+                new[] { new Spell { Id = Chaferfu, NameId = 623 }, new Spell { Id = Berserk, NameId = 621 }, new Spell { Id = Punishment, NameId = 622 }, new Spell { Id = ChaferfuLancer, NameId = 624 } },
                 Array.Empty<SpellLevel>(),
                 Array.Empty<int>(),
                 Array.Empty<SpellEffect>(),
                 Array.Empty<SpellPreviewZone>(),
                 Array.Empty<int>(),
                 Array.Empty<string>(),
-                new[] { new SpellVariant(1, Sacrier, Berserk, Punishment) },
+                new[] { new SpellVariant(1, Sacrier, Berserk, Punishment), new SpellVariant(2, SpellVariant.CommonBreed, Chaferfu, ChaferfuLancer) },
                 Array.Empty<SpellBomb>(),
                 Array.Empty<SpellBombWall>()));
             writer.Complete();

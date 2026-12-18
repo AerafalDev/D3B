@@ -516,7 +516,8 @@ follower) on the same map, the capture of every connection on; a capture's conte
   too. Left: seen in game.
 - **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
   in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
-  settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.
+  settings (Bots, Fights) by name; the common spells too, such as the Summoning of Chaferfu (D634, the owner's ask of 2026-12-18).
+  Left: seen in game; the judgement of a group before attacking it still counts every spell.
 - **The archmonster first on its map** (D622), the owner's ask of 2026-12-14 (an archmonster on the map before every other
   group), made in code and tests: with `CaptureSouls` on, the hunt and the harvest's attacks take a group holding an archmonster
   before the nearer ones the settings allow. Left: seen in game.
