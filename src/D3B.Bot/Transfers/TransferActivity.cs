@@ -71,7 +71,10 @@ public sealed class TransferActivity : BotActivity
     /// <inheritdoc/>
     public override bool BanksByTeleport => _banking.UseZaapsOf(false, _settings.UseZaaps);
 
-    private bool FromBank => _settings.Direction is TransferDirection.BankToGuildChest;
+    private bool FromBank => _settings.Direction is TransferDirection.BankToGuildChest or TransferDirection.BankToBags;
+
+    // Into the bags (D634): what a round takes is where it goes, so there is no put, and one opening takes all the pods hold.
+    private bool ToBags => _settings.Direction is TransferDirection.BankToBags;
 
     /// <summary>Initializes a new instance of the <see cref="TransferActivity"/> class.</summary>
     /// <param name="settings">The transfer's settings.</param>
@@ -91,7 +94,7 @@ public sealed class TransferActivity : BotActivity
         _banking = banking ?? new BankingPreferences();
         _bags = bags ?? new TransferBags();
         _source = PlaceOf(FromBank);
-        _destination = PlaceOf(!FromBank);
+        _destination = ToBags ? "bags" : PlaceOf(!FromBank);
     }
 
     private static ActivityException Failure(string message, string key)
@@ -143,8 +146,13 @@ public sealed class TransferActivity : BotActivity
         if (_disconnected || (!_settings.DryRun && _carry.ConnectionId != context.Actor.ConnectionId))
             Forget(context);
 
-        if (!_emptied && _settings.EmptyBagsFirst && !_settings.DryRun)
+        // Into the bags, emptying them first would only send back what the transfer is to bring (D634).
+        if (!_emptied && _settings.EmptyBagsFirst && !_settings.DryRun && !ToBags)
             return await EmptyBagsAsync(context, cancellationToken).ConfigureAwait(false);
+
+        // A take into the bags a cut left carried is already where it goes.
+        if (ToBags)
+            Arrived(context.State);
 
         _carry.Carrying.RemoveWhere(itemId => Carried(context.State, itemId) <= 0);
 
@@ -237,6 +245,18 @@ public sealed class TransferActivity : BotActivity
         }
 
         await LeaveAsync(context, cancellationToken).ConfigureAwait(false);
+
+        if (ToBags)
+            Arrived(context.State);
+
+        if (took && ToBags)
+        {
+            // What the pods left in the bank stays there: no put frees them for another round.
+            _rounds++;
+            End(context);
+
+            return false;
+        }
 
         if (took)
         {
@@ -629,10 +649,29 @@ public sealed class TransferActivity : BotActivity
         return [.. (state.Storage?.Stacks.Values ?? []).Where(stack => !_givenUp.ContainsKey(stack.ItemId) && _filter.Moves(stack.ItemId)).OrderBy(stack => stack.ItemId).ThenBy(stack => stack.Uid)];
     }
 
+    // What the transfer carried into the bags (D634) counts as moved there, and the stacks become the character's own, never put anywhere.
+    private void Arrived(CharacterState state)
+    {
+        foreach (var itemId in _carry.Carrying)
+        {
+            var arrived = Carried(state, itemId);
+
+            if (arrived > 0)
+                _moved[itemId] = _moved.GetValueOrDefault(itemId) + arrived;
+        }
+
+        _carry.Carrying.Clear();
+
+        foreach (var stack in state.Inventory.Values.Where(stack => !stack.IsWorn))
+            _carry.Own[stack.Uid] = stack.Quantity;
+    }
+
     private int Allowance(CharacterState state, int itemId)
     {
         var allowance = _settings.Quantity switch
         {
+            // Into the bags (D634), the amount is what the bags end up holding: what they held already counts.
+            TransferQuantity.AtMost when ToBags => _settings.Amount - state.Inventory.Values.Where(stack => stack.ItemId == itemId && !stack.IsWorn).Sum(stack => (long)stack.Quantity),
             TransferQuantity.AtMost => _settings.Amount - _taken.GetValueOrDefault(itemId),
             TransferQuantity.KeepInSource => (state.Storage?.Stacks.Values.Where(stack => stack.ItemId == itemId).Sum(stack => (long)stack.Quantity) ?? 0) - _settings.Amount,
             _ => int.MaxValue,

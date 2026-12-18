@@ -68,6 +68,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   that it follows its leader (D630, read in the code only). Not settled without a capture: `ExchangeRequestedEvent`'s two
   characters, `FightMoment`'s turn and round, `FightSpellCooldown`'s two numbers, a fight's attacker and defender. 44 spell
   levels carry a target mask D3B answers as unknown (`imp`, `IMP`).
+- The transfer into the bags and the items a hunt keeps (D634, D635): tested on the fake game only. To see in game: a transfer
+  from the bank to the bags taking one of each item named, and a hunt banking all but the types it keeps.
 - The archmonster first on its map (D622): tested on the fake game only. To see in game: the owner's archmonster profiles, on a
   map holding an archmonster's group and a nearer plain one, the archmonster's attacked first.
 - Client 3.8.2.5's protocol (D607, D609, D611, D613): pinned and renumbered from the schema and the client's code; the

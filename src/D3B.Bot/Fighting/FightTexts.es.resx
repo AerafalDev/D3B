@@ -203,6 +203,18 @@
   <data name="KeepEquipmentHelp" xml:space="preserve">
     <value>Activado, el personaje nunca deposita equipamiento en el banco ni en el cofre del gremio: amuletos a escudos, armas, mascotas y monturas, Dofus y trofeos, deposite lo que deposite. En grupo, sus seguidores guardan también el suyo. Unas bolsas llenas de él detienen el perfil.</value>
   </data>
+  <data name="KeptTypes" xml:space="preserve">
+    <value>Tipos guardados</value>
+  </data>
+  <data name="KeptTypesHelp" xml:space="preserve">
+    <value>Tipos de objetos que el personaje nunca deposita en el banco ni en el cofre del gremio, deposite lo que deposite, como los fragmentos de mapa o las almas capturadas. Unas bolsas llenas de ellos detienen el perfil.</value>
+  </data>
+  <data name="KeptItems" xml:space="preserve">
+    <value>Objetos guardados</value>
+  </data>
+  <data name="KeptItemsHelp" xml:space="preserve">
+    <value>Objetos que el personaje nunca deposita en el banco ni en el cofre del gremio, deposite lo que deposite. Unas bolsas llenas de ellos detienen el perfil.</value>
+  </data>
   <data name="ChallengeReward" xml:space="preserve">
     <value>Bonus de los desafíos</value>
   </data>

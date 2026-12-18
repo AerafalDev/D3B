@@ -203,6 +203,18 @@
   <data name="KeepEquipmentHelp" xml:space="preserve">
     <value>On, the character never puts equipment in the bank or the guild's chest: amulets to shields, weapons, pets and mounts, Dofus and trophies, whatever it deposits. In a group, its followers keep theirs too. Bags full of it stop the profile.</value>
   </data>
+  <data name="KeptTypes" xml:space="preserve">
+    <value>Types kept</value>
+  </data>
+  <data name="KeptTypesHelp" xml:space="preserve">
+    <value>Types of items the character never puts in the bank or the guild's chest, whatever it deposits, such as map fragments or captured souls. Bags full of them stop the profile.</value>
+  </data>
+  <data name="KeptItems" xml:space="preserve">
+    <value>Items kept</value>
+  </data>
+  <data name="KeptItemsHelp" xml:space="preserve">
+    <value>Items the character never puts in the bank or the guild's chest, whatever it deposits. Bags full of them stop the profile.</value>
+  </data>
   <data name="ChallengeReward" xml:space="preserve">
     <value>Challenges' bonus</value>
   </data>

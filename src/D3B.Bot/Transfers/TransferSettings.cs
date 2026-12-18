@@ -31,6 +31,7 @@ public sealed class TransferSettings
     public TransferQuantity Quantity { get; set; }
 
     /// <summary>Gets or sets how many of each item move at most, or stay in the source, as <see cref="Quantity"/> says.</summary>
+    /// <remarks>Into the bags (<see cref="TransferDirection.BankToBags"/>), at most counts what the bags already hold of the item too (D634).</remarks>
     public int Amount { get; set; } = 100;
 
     /// <summary>Gets or sets what the transfer does with an item the destination refuses.</summary>

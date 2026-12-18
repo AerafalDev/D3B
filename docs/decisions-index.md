@@ -1290,3 +1290,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D630](decisions/d630-d631-release-1-6-0.md#d630-two-pins-carried-since-3825-named-the-wrong-message-a-member-following-is-autofollowactivatedevent-the-proposals-request-challengereadyrequest) Two pins carried since 3.8.2.5 named the wrong message: a member following is `AutoFollowActivatedEvent`, the proposals' request `ChallengeReadyRequest` (2026-12-15)
 - [D631](decisions/d630-d631-release-1-6-0.md#d631-the-apps-release-after-153-is-160-on-mains-stable-line-playing-client-3849-its-files-published-first) The app's release after 1.5.3 is 1.6.0, on `main`'s stable line, playing client 3.8.4.9, its files published first (2026-12-15)
+
+## The transfer into the bags, and the items a hunt keeps out of the bank (D634, D635)
+
+- [D634](decisions/d634-d635-keep-and-withdraw.md#d634-the-transfer-may-take-from-the-bank-into-the-bags-in-one-opening-at-most-counting-what-the-bags-already-hold) The transfer may take from the bank into the bags, in one opening, at most counting what the bags already hold (2026-12-18)
+- [D635](decisions/d634-d635-keep-and-withdraw.md#d635-a-hunts-profile-names-the-items-and-the-types-of-items-it-never-banks-whatever-it-deposits) A hunt's profile names the items and the types of items it never banks, whatever it deposits (2026-12-18)

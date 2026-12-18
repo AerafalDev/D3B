@@ -1032,4 +1032,23 @@ public sealed class FightActivityTests : IAsyncDisposable
         Assert.Equal((true, false, false), (all.Deposits(ash), all.Deposits(amulet), all.Keeps(ash)));
         Assert.Equal((true, false), (banked.Deposits(amulet), banked.Keeps(amulet)));
     }
+
+    [Fact]
+    public void AHuntKeepsTheItemsAndTheTypesOfItemsItsProfileKeepsWhateverItBanks()
+    {
+        // The owner's ask of 18 December (D635): everything goes to the bank but the bounty maps' fragments and the captured souls,
+        // named by their types, here the woods' type and one item.
+        var activity = Activity(new FightSettings { Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId], Deposit = FightDeposit.AllButWorn, KeptTypes = [TestPlay.WoodType], KeptItems = [TestPlay.Bread] });
+        var ash = new InventoryItem(20, TestPlay.Ash, 3, InventoryItem.NotWorn);
+        var chestnut = new InventoryItem(21, TestPlay.Chestnut, 2, InventoryItem.NotWorn);
+        var bread = new InventoryItem(22, TestPlay.Bread, 4, InventoryItem.NotWorn);
+        var wheat = new InventoryItem(24, TestPlay.WheatBag, 1, InventoryItem.NotWorn);
+
+        Assert.Equal((false, true), (activity.Deposits(ash), activity.Keeps(ash)));
+        Assert.Equal((false, true), (activity.Deposits(chestnut), activity.Keeps(chestnut)));
+        Assert.Equal((false, true), (activity.Deposits(bread), activity.Keeps(bread)));
+        Assert.Equal((true, false), (activity.Deposits(wheat), activity.Keeps(wheat)));
+        Assert.Empty(new FightSettings().KeptTypes);
+        Assert.Empty(new FightSettings().KeptItems);
+    }
 }

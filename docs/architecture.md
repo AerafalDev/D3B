@@ -192,6 +192,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). The hunt's, the harvest's and the dungeons' also leave out the
   equipment the character does not wear while their profile keeps it (`KeepEquipment`, on by default; `StoredItems.IsEquipment`, the
   inventory's equipment tab), which their `Keeps` says, so that a master's group's bank leaves it with every member too (D592); the
+  hunt's also the items and the types of items its profile keeps (`FightSettings.KeptItems`, `KeptTypes`, D635); the
   transfer between the bank and the guild's chest does not ask. `BankDirectory`, one per host and shared by its bots, holds the banks' insides
   (`WorldInsides`), the bankers and their replies, the insides the server showed holding no banker, and the maps where a
   banker's question offered none of the bank's replies, refused for the run (D251). Walking, using,
@@ -584,6 +585,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   takes whole, weighed so that the pods hold them all, then a stack at a time what it takes in part; a list the pods cut ends the
   opening's takes, one the bank refuses goes a stack at a time (D580). In the chest, a stack at a time. `TransferBags` also keeps, for each character and each way, the items the destination refused for good (`NotExchangeable`, `TypeRefused`), by their ids in the tables, which a run begins with given up (D572). Openings climb the recovery ladder (D518); a missing right, a place out of reach or a
   character too loaded ends it, final. Its report counts the objects moved and each item, and warns of each item given up.
+  From the bank into the bags (`TransferDirection.BankToBags`, D634), a round takes and leaves, and the transfer is done: what it
+  took stays in the bags as the character's own, `AtMost` counts what the bags already hold, and `EmptyBagsFirst` is passed by.
 - **The maps' graphics** (D138), in `D3B.Bot.Interactives`: `GraphicSkills`, one per host, holds what the server said the
   elements of each graphic offer, every skill seen, none for an element that offers none; `GraphicLearner`, an observer of
   the game connections registered by the bots module, teaches it from every map's information any bot receives, by the

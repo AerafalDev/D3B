@@ -70,6 +70,8 @@ public sealed class FightActivity : BotActivity
     private readonly Dictionary<int, long> _loot = [];
     private readonly HashSet<int> _met = [];
     private readonly HashSet<int> _said = [];
+    private readonly HashSet<int> _keptTypes;
+    private readonly HashSet<int> _keptItems;
     private Dictionary<int, long> _held = [];
     private Dictionary<int, int> _lacking = [];
     private HashSet<int>? _setAside;
@@ -164,6 +166,8 @@ public sealed class FightActivity : BotActivity
         _random = random ?? Random.Shared;
         _banking = banking ?? new BankingPreferences();
         _zones = zones;
+        _keptTypes = [.. settings.KeptTypes];
+        _keptItems = [.. settings.KeptItems];
         _report = new ActivityReport { Doing = GameText.Of(FightTexts.Text("DoingStart")) };
     }
 
@@ -258,12 +262,17 @@ public sealed class FightActivity : BotActivity
     }
 
     /// <inheritdoc/>
-    /// <remarks>The equipment it does not wear, when the profile keeps it (D592): neither the bank nor the guild's chest gets it.</remarks>
+    /// <remarks>
+    /// The equipment it does not wear, when the profile keeps it (D592), and the items and types of items the profile keeps (D635):
+    /// neither the bank nor the guild's chest gets them.
+    /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return _settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId);
+        return (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId))
+            || _keptItems.Contains(stack.ItemId)
+            || (_keptTypes.Count > 0 && _tables.Items.TryGetItem(stack.ItemId, out var item) && _keptTypes.Contains(item.TypeId));
     }
 
     /// <inheritdoc/>
