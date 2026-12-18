@@ -56,8 +56,11 @@
   <data name="DirectionGuildChestToBank" xml:space="preserve">
     <value>Du coffre de guilde à la banque</value>
   </data>
+  <data name="DirectionBankToBags" xml:space="preserve">
+    <value>Banque vers les sacs</value>
+  </data>
   <data name="DirectionHelp" xml:space="preserve">
-    <value>D’où les objets sont pris, et où ils vont. Le coffre de guilde ne prend pas de kamas, et le transfert travaille sur l’onglet sur lequel il s’ouvre.</value>
+    <value>D’où les objets sont pris, et où ils vont. Le coffre de guilde ne prend pas de kamas, et le transfert travaille sur l’onglet sur lequel il s’ouvre. Banque vers les sacs retire, en une visite, ce que les pods permettent, et le laisse dans les sacs ; « au plus » compte alors aussi ce que les sacs contiennent déjà.</value>
   </data>
   <data name="Everything" xml:space="preserve">
     <value>Tout ce que la source contient</value>

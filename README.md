@@ -19,14 +19,15 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   can keep a Minor Uchronic Elixir going; it wears the best capture net it carries to capture wild Dragodindes, Muldos and
   Volkornes, and the smallest soul stone that suffices to capture archmonsters' souls. Or it hunts for items: name them and
   an amount of each, and it goes where the monsters drop the most of what is still missing, until your bags and your bank
-  hold them all.
+  hold them all. What it banks leaves out the equipment you carry and any items or types of items your profile keeps.
 - **Dungeons**: runs the dungeons your profile lists, in turn, from the keeper to the exit, with the keyring or the keys
   carried; it banks first when the next run would fill the character. In a group, a master with spare keys gives one to
   each follower that has none before the door.
 - **Fight AI**: plays every class, and the fight's easy challenges.
 - **Groups**: one character leads, the others follow it, fight beside it and bank with it.
-- **Bank and guild chest**: moves items between your bank and your guild's chest, either way: everything, or by category,
-  type or item, with exclusions and quantities, in as many trips as your pods need. A dry run says what would move first.
+- **Bank and guild chest**: moves items between your bank and your guild's chest, either way, or from your bank into your
+  bags: everything, or by category, type or item, with exclusions and quantities, in as many trips as your pods need. A dry
+  run says what would move first.
 - **Studio**: your characters live, profile and route editors, a journal per bot, kept on disk for a week and saved in one click. In French, English and Spanish.
 
 D3B injects nothing into the game and never sees your password.

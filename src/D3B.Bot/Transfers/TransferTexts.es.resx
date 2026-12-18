@@ -56,8 +56,11 @@
   <data name="DirectionGuildChestToBank" xml:space="preserve">
     <value>Del cofre de gremio al banco</value>
   </data>
+  <data name="DirectionBankToBags" xml:space="preserve">
+    <value>Banco a las bolsas</value>
+  </data>
   <data name="DirectionHelp" xml:space="preserve">
-    <value>De dónde se toman los objetos y adónde van. El cofre de gremio no admite kamas, y la transferencia trabaja en la pestaña en la que se abre.</value>
+    <value>De dónde se toman los objetos y adónde van. El cofre de gremio no admite kamas, y la transferencia trabaja en la pestaña en la que se abre. Banco a las bolsas saca, en una visita, lo que permiten los pods y lo deja en las bolsas; «como máximo» cuenta entonces también lo que las bolsas ya contienen.</value>
   </data>
   <data name="Everything" xml:space="preserve">
     <value>Todo lo que contiene el origen</value>

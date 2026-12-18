@@ -56,8 +56,11 @@
   <data name="DirectionGuildChestToBank" xml:space="preserve">
     <value>Guild chest to bank</value>
   </data>
+  <data name="DirectionBankToBags" xml:space="preserve">
+    <value>Bank to bags</value>
+  </data>
   <data name="DirectionHelp" xml:space="preserve">
-    <value>Where the objects are taken from, and where they go. The guild's chest holds no kamas, and the transfer works on the tab it opens on.</value>
+    <value>Where the objects are taken from, and where they go. The guild's chest holds no kamas, and the transfer works on the tab it opens on. Bank to bags takes out, in one visit, what the pods hold, and leaves it in the bags; at most then counts what the bags already hold.</value>
   </data>
   <data name="Everything" xml:space="preserve">
     <value>Everything the source holds</value>

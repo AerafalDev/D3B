@@ -237,6 +237,62 @@ public sealed class TransferActivityTests
     }
 
     [Fact]
+    public async Task IntoTheBagsOneOpeningTakesWhatTheBagsLackOfTheAmountAndTheTransferIsDone()
+    {
+        // The owner's ask of 18 December (D634): one of each bounty map's fragments in the bags, the rest left in the bank. The bags
+        // hold a bread already, so none comes out; one ash of five does, alone, and no chest nor second round follows. Emptying
+        // the bags first is left out: it would bank what the transfer brings.
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheBankAsync(play, 400, Stack(40, TestPlay.Bread, 1));
+        var transfer = Transfer(play, new TransferSettings { Direction = TransferDirection.BankToBags, Items = [TestPlay.Ash, TestPlay.Bread], Quantity = TransferQuantity.AtMost, Amount = 1, EmptyBagsFirst = true });
+        var run = bot.StartActivity(transfer);
+
+        await OpenBankAsync(play, connection, 1, Stack(BankAsh, TestPlay.Ash, 5), Stack(BankBread, TestPlay.Bread, 3));
+        Assert.Equal(new ExchangeObjectMoveRequest { Uid = BankAsh, Quantity = -1 }, await TestWalks.SentAsync(play, connection, 3));
+        connection.Server(new ObjectAddedEvent { Object = Stack(41, TestPlay.Ash, 1) });
+        connection.Server(new StorageObjectUpdateEvent { Object = Stack(BankAsh, TestPlay.Ash, 4) });
+        connection.Server(new InventoryWeightEvent { Weight = 405, MaxWeight = 1_000 });
+        await LeftAsync(play, connection, 4);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(4, connection.Sent.Count);
+        Assert.Equal([TestPlay.Ash], transfer.Report!.Counts.Select(count => count.ItemId));
+        Assert.Contains(play.Log.GetSnapshot(), record => record.Message.Contains("1 objects of 1 items moved in 1 rounds", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task IntoTheBagsTheStacksTheAmountTakesWholeComeOutByOneList()
+    {
+        // At most 10 of each: the bank's 4 breads and 6 ashes fit the amount whole, so the list takes both (D580, D634).
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheBankAsync(play);
+        var transfer = Transfer(play, new TransferSettings { Direction = TransferDirection.BankToBags, Items = [TestPlay.Ash, TestPlay.Bread], Quantity = TransferQuantity.AtMost, Amount = 10 });
+        var run = bot.StartActivity(transfer);
+
+        await OpenBankAsync(play, connection, 1, Stack(BankAsh, TestPlay.Ash, 6), Stack(BankBread, TestPlay.Bread, 4));
+        await TookListAsync(play, connection, 3, 434, Stack(BankAsh, TestPlay.Ash, 6), Stack(BankBread, TestPlay.Bread, 4));
+        await LeftAsync(play, connection, 4);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(4, connection.Sent.Count);
+        Assert.Equal([TestPlay.Ash, TestPlay.Bread], transfer.Report!.Counts.Select(count => count.ItemId));
+    }
+
+    [Fact]
+    public async Task IntoTheBagsABankHoldingNothingTheBagsLackEndsTheTransferAtOnce()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheBankAsync(play, 400, Stack(40, TestPlay.Ash, 2));
+        var run = bot.StartActivity(Transfer(play, new TransferSettings { Direction = TransferDirection.BankToBags, Items = [TestPlay.Ash], Quantity = TransferQuantity.AtMost, Amount = 1 }));
+
+        await OpenBankAsync(play, connection, 1, Stack(BankAsh, TestPlay.Ash, 5));
+        await LeftAsync(play, connection, 3);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.DoesNotContain(connection.Sent, request => request is ExchangeObjectMoveRequest or ExchangeTransferToInventoryRequest);
+    }
+
+    [Fact]
     public async Task ACharacterTooLoadedToTakeAnythingFailsTheTransferSayingSo()
     {
         await using var play = new TestPlay();

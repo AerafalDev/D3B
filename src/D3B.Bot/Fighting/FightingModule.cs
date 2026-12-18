@@ -77,6 +77,8 @@ public sealed class FightingModule : IModule
         settings.Number(s => s.FullAt, FightTexts.Text("FullAt"), 50, 100).Percent().Advanced().VisibleWhen(s => s.OwnBanking && !s.GoOnFull);
         settings.Choice(s => s.Deposit, FightTexts.Text("Deposit"), deposit => FightTexts.Text($"Deposit{deposit}")).VisibleWhen(s => !s.GoOnFull);
         settings.Flag(s => s.KeepEquipment, FightTexts.Text("KeepEquipment")).Help(FightTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull);
+        settings.ItemTypes(s => s.KeptTypes, FightTexts.Text("KeptTypes")).Help(FightTexts.Text("KeptTypesHelp")).Advanced().VisibleWhen(s => !s.GoOnFull);
+        settings.Items(s => s.KeptItems, FightTexts.Text("KeptItems")).Help(FightTexts.Text("KeptItemsHelp")).Advanced().VisibleWhen(s => !s.GoOnFull);
 
         settings.Section(FightTexts.Text("SectionCare"));
         settings.Flag(s => s.Heal, FightTexts.Text("Heal"));

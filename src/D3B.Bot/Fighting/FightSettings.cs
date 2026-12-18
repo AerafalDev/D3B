@@ -78,6 +78,12 @@ public sealed class FightSettings
     /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
     public bool KeepEquipment { get; set; } = true;
 
+    /// <summary>Gets or sets the types of items the character never puts in the bank or the guild's chest, whatever it deposits, by their ids (D635).</summary>
+    public IReadOnlyList<int> KeptTypes { get; set; } = [];
+
+    /// <summary>Gets or sets the items the character never puts in the bank or the guild's chest, whatever it deposits, by their ids (D635).</summary>
+    public IReadOnlyList<int> KeptItems { get; set; } = [];
+
     /// <summary>Gets or sets whether the activity never leaves for the bank on the pods and goes on full, the fights still dropping (D578).</summary>
     public bool GoOnFull { get; set; }
 
