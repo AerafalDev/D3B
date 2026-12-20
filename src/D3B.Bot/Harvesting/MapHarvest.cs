@@ -106,7 +106,7 @@ public static class MapHarvest
     /// <param name="context">The behavior's context.</param>
     /// <param name="targets">The skills wanted, by id.</param>
     /// <param name="state">The character's state.</param>
-    /// <returns>The zones, in ascending order, one for each such element: its lowest zone, unless a zone already chosen for another one borders it; an element with a walkable neighbour in the character's zone is harvested from there, one with no walkable neighbour (water) names none.</returns>
+    /// <returns>The zones, in ascending order, one for each such element: its lowest zone, unless a zone already chosen for another one borders it; an element with a walkable neighbour in the character's zone is harvested from there, one on water that none of its cells reaches names a zone with a cell within its reach (D636).</returns>
     /// <remarks>What a tour that left such elements behind goes to another zone of the map for (D425).</remarks>
     public static IReadOnlyList<int> OtherZones(BotContext context, FrozenDictionary<int, HarvestTarget> targets, CharacterState state)
     {
@@ -122,7 +122,7 @@ public static class MapHarvest
             if (BestTarget(state, targets, element) is null || !ElementUse.TryGetCell(map, element.ElementId, out var elementCell) || ElementCells.UsedFrom(cells, elementCell, zone).Count > 0)
                 continue;
 
-            var zones = ElementCells.NeighbourZones(cells, elementCell);
+            var zones = ElementCells.UseZones(cells, elementCell);
 
             if (zones.Count > 0)
                 left.Add(zones);

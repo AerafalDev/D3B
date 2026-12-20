@@ -3,6 +3,7 @@ using D3B.Bot.Harvesting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Maps;
 using D3B.Engine.Maps;
 using D3B.Protocol.Game;
 
@@ -89,6 +90,30 @@ public sealed class MapHarvestTests
     }
 
     [Fact]
+    public async Task AResourceOnWaterBeyondTheFishingsReachIsNotACandidateNorUsedFromAfar()
+    {
+        // The nearest cells of the character's zone lie 11 away: the server refuses a fishing from there (D636).
+        await using var play = TestPlay.OnWater(ElementCells.MostWaterReach);
+        var (connection, bot) = await play.EnterAsync(433);
+        var skipped = new HashSet<int>();
+
+        Assert.Empty(await bot.RunAsync((context, _) => Task.FromResult(MapHarvest.Candidates(context, Targets(), context.State, skipped)), TestContext.Current.CancellationToken));
+        Assert.Contains(TestPlay.TreeElementId, skipped);
+        Assert.Equal(0, await Harvest(bot, Targets()));
+        Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public async Task AResourceOnWaterWithinTheFishingsReachStaysACandidate()
+    {
+        await using var play = TestPlay.OnWater(ElementCells.MostWaterReach - 1);
+        var (_, bot) = await play.EnterAsync(433);
+        var candidates = await bot.RunAsync((context, _) => Task.FromResult(MapHarvest.Candidates(context, Targets(), context.State, [])), TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.TreeElementId, Assert.Single(candidates).ElementId);
+    }
+
+    [Fact]
     public async Task AResourceWithANeighbourInTheCharactersZoneStaysACandidateWhateverTheOtherNeighboursAre()
     {
         await using var play = TestPlay.WithASecondZone([.. Enumerable.Range(1, 7).Select(direction => MapGeometry.Neighbour(TestPlay.TreeCell, direction))]);
@@ -107,6 +132,27 @@ public sealed class MapHarvestTests
 
         Assert.Equal([2], zones);
         Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public async Task AResourceOnWaterBeyondTheCharactersReachNamesTheZoneWithinReach()
+    {
+        // The second zone's cells lie 3 from the tree, the character's 11 and more (D636).
+        await using var play = TestPlay.OnWater(ElementCells.MostWaterReach, [.. Enumerable.Range(0, MapData.CellCount).Where(cell => MapGeometry.Distance(cell, TestPlay.TreeCell) == 3)]);
+        var (connection, bot) = await play.EnterAsync(433);
+        var zones = await bot.RunAsync((context, _) => Task.FromResult(MapHarvest.OtherZones(context, Targets(), context.State)), TestContext.Current.CancellationToken);
+
+        Assert.Equal([2], zones);
+        Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public async Task AResourceOnWaterWithinTheCharactersReachNamesNoZone()
+    {
+        await using var play = TestPlay.OnWater(ElementCells.MostWaterReach - 1, [.. Enumerable.Range(0, MapData.CellCount).Where(cell => MapGeometry.Distance(cell, TestPlay.TreeCell) == 3)]);
+        var (_, bot) = await play.EnterAsync(433);
+
+        Assert.Empty(await bot.RunAsync((context, _) => Task.FromResult(MapHarvest.OtherZones(context, Targets(), context.State)), TestContext.Current.CancellationToken));
     }
 
     [Fact]

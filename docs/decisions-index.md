@@ -1290,3 +1290,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D630](decisions/d630-d631-release-1-6-0.md#d630-two-pins-carried-since-3825-named-the-wrong-message-a-member-following-is-autofollowactivatedevent-the-proposals-request-challengereadyrequest) Two pins carried since 3.8.2.5 named the wrong message: a member following is `AutoFollowActivatedEvent`, the proposals' request `ChallengeReadyRequest` (2026-12-15)
 - [D631](decisions/d630-d631-release-1-6-0.md#d631-the-apps-release-after-153-is-160-on-mains-stable-line-playing-client-3849-its-files-published-first) The app's release after 1.5.3 is 1.6.0, on `main`'s stable line, playing client 3.8.4.9, its files published first (2026-12-15)
+
+## The fishing's reach on water (D636)
+
+- [D636](decisions/d636-fishing-reach.md#d636-an-element-on-water-is-used-from-a-cell-no-further-than-the-fishings-reach-10-a-zone-with-none-that-near-does-not-reach-it-and-the-tour-goes-to-one-that-does) An element on water is used from a cell no further than the fishing's reach, 10; a zone with none that near does not reach it, and the tour goes to one that does (2026-12-20)

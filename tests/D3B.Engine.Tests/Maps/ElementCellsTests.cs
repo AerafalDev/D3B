@@ -115,7 +115,7 @@ public sealed class ElementCellsTests
 
         cells[161] = new MapCell(MapCellProperties.Walkable, 0, 0, 0, 0, 2 << 4, 0);
 
-        Assert.Equal([1], ElementCells.NeighbourZones(cells, 176));
+        Assert.Equal([1], ElementCells.UseZones(cells, 176));
     }
 
     [Fact]
@@ -127,13 +127,38 @@ public sealed class ElementCellsTests
         cells[190] = new MapCell(MapCellProperties.Walkable, 0, 0, 0, 0, 2 << 4, 0);
         cells[189] = new MapCell(MapCellProperties.Walkable, 0, 0, 0, 0, 2 << 4, 0);
 
-        Assert.Equal([1, 2, 3], ElementCells.NeighbourZones(cells, 176));
+        Assert.Equal([1, 2, 3], ElementCells.UseZones(cells, 176));
     }
 
     [Fact]
-    public void AnElementWithNoWalkableNeighbourHasNoZone()
+    public void AnElementOnWaterIsUsedFromTheZonesWithACellWithinReach()
     {
-        Assert.Empty(ElementCells.NeighbourZones(TestCells.Where(cell => MapGeometry.Distance(cell, 408) >= 3), 408));
+        // The zone of the cells three away reaches it, the other's nearest cells, eleven away, do not (D636).
+        var cells = TestCells.Where(cell => MapGeometry.Distance(cell, 408) is 3 or >= ElementCells.MostWaterReach + 1);
+
+        foreach (var cell in Enumerable.Range(0, MapData.CellCount).Where(cell => MapGeometry.Distance(cell, 408) == 3))
+            cells[cell] = new MapCell(MapCellProperties.Walkable, 0, 0, 0, 0, 2 << 4, 0);
+
+        Assert.Equal([2], ElementCells.UseZones(cells, 408));
+    }
+
+    [Fact]
+    public void AnElementOnWaterNoCellReachesHasNoZone()
+    {
+        Assert.Empty(ElementCells.UseZones(TestCells.Where(cell => MapGeometry.Distance(cell, 408) > ElementCells.MostWaterReach), 408));
+    }
+
+    [Fact]
+    public void AnElementOnWaterIsUsedFromNoFurtherThanTheFishingsReach()
+    {
+        // Measured (D636): the server took a fishing from 10 away and refused one from 11, from the same stand.
+        var reached = TestCells.Where(cell => MapGeometry.Distance(cell, 408) >= ElementCells.MostWaterReach);
+        var beyond = TestCells.Where(cell => MapGeometry.Distance(cell, 408) > ElementCells.MostWaterReach);
+
+        Assert.NotEmpty(ElementCells.UsedFrom(reached, 408, 1));
+        Assert.All(ElementCells.UsedFrom(reached, 408, 1), cell => Assert.Equal(ElementCells.MostWaterReach, MapGeometry.Distance(cell, 408)));
+        Assert.Contains(beyond, cell => cell.IsWalkable);
+        Assert.Empty(ElementCells.UsedFrom(beyond, 408, 1));
     }
 
     [Fact]
