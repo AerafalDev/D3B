@@ -10,10 +10,16 @@ namespace D3B.Engine.Maps;
 /// these, the client's and D3B's. An element whose walkable neighbours all lie in another zone of the map is out of
 /// reach from this one: the nearest cell of the character's zone is no place to use it from (D424). On a map with stairs,
 /// where floors count (D86), the server takes a use only from a neighbour on the element's floor: measured on the owner's
-/// mines, it refused all 124 uses from a neighbour 100 to 190 above the ore and took 427 from 40 or less (D495).
+/// mines, it refused all 124 uses from a neighbour 100 to 190 above the ore and took 427 from 40 or less (D495). The nearest
+/// cell is no further than <see cref="MostWaterReach"/>: the server refuses a fishing from further, so a zone whose nearest cell
+/// lies beyond it does not reach the element (D636).
 /// </remarks>
 public static class ElementCells
 {
+    /// <summary>The furthest (<see cref="MapGeometry.Distance"/>) a cell an element with no walkable neighbour is used from may lie: every fishing skill's range in the pack, which the server holds to (D636).</summary>
+    /// <remarks>Measured on the owner's journals of 15 to 20 December: from the stand where a fish 11 away was refused, one 10 away was taken; the 50 fishings refused on 5 elements of 4 maps were all from 11 to 18 away.</remarks>
+    public const int MostWaterReach = 10;
+
     // The most a use cell's floor was seen to differ from the element's and the server took it (D495); it refused from 100 up.
     private const int MostFloorGap = 40;
 
@@ -21,7 +27,7 @@ public static class ElementCells
     /// <param name="cells">The map's cells, by identifier.</param>
     /// <param name="element">The element's cell.</param>
     /// <param name="zone">The zone the character walks in (<see cref="MapCell.Zone"/>): only its cells can be reached.</param>
-    /// <returns>The walkable neighbours of the element's cell in the zone, on a map with stairs those on its floor when it has some; or, when it has no walkable neighbour in any zone, the zone's walkable cells nearest it; none when the zone has no walkable cell, or when the only walkable neighbours are in another zone.</returns>
+    /// <returns>The walkable neighbours of the element's cell in the zone, on a map with stairs those on its floor when it has some; or, when it has no walkable neighbour in any zone, the zone's walkable cells nearest it, no further than <see cref="MostWaterReach"/>; none when the zone has no walkable cell that near, or when the only walkable neighbours are in another zone.</returns>
     /// <exception cref="ArgumentException">The map does not have <see cref="MapData.CellCount"/> cells.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The element's cell does not exist.</exception>
     public static IReadOnlyList<int> UsedFrom(ReadOnlySpan<MapCell> cells, int element, int zone)
@@ -53,7 +59,7 @@ public static class ElementCells
 
             var distance = MapGeometry.Distance(cell, element);
 
-            if (distance > nearest)
+            if (distance > nearest || distance > MostWaterReach)
                 continue;
 
             if (distance < nearest)
@@ -68,13 +74,13 @@ public static class ElementCells
         return used;
     }
 
-    /// <summary>Lists the zones an element can be used from: those of its walkable neighbours.</summary>
+    /// <summary>Lists the zones an element can be used from: those of its walkable neighbours, or, when it has none, as on water, those with a walkable cell within <see cref="MostWaterReach"/> of it.</summary>
     /// <param name="cells">The map's cells, by identifier.</param>
     /// <param name="element">The element's cell.</param>
-    /// <returns>The zones of the walkable neighbours of the element's cell it is used from (<see cref="UsedFrom"/>), each once, in ascending order; none when it has no walkable neighbour (water).</returns>
+    /// <returns>The zones whose <see cref="UsedFrom"/> is not empty, each once, in ascending order; none when no walkable cell reaches it.</returns>
     /// <exception cref="ArgumentException">The map does not have <see cref="MapData.CellCount"/> cells.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The element's cell does not exist.</exception>
-    public static IReadOnlyList<int> NeighbourZones(ReadOnlySpan<MapCell> cells, int element)
+    public static IReadOnlyList<int> UseZones(ReadOnlySpan<MapCell> cells, int element)
     {
         if (cells.Length != MapData.CellCount)
             throw new ArgumentException($"A map has {MapData.CellCount} cells, not {cells.Length}.", nameof(cells));
@@ -83,9 +89,19 @@ public static class ElementCells
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(element, MapData.CellCount);
 
         var zones = new SortedSet<int>();
+        var neighbours = UseNeighbours(cells, element);
 
-        foreach (var neighbour in UseNeighbours(cells, element))
+        foreach (var neighbour in neighbours)
             zones.Add(cells[neighbour].Zone);
+
+        if (neighbours.Count > 0)
+            return [.. zones];
+
+        for (var cell = 0; cell < MapData.CellCount; cell++)
+        {
+            if (cell != element && cells[cell].IsWalkable && MapGeometry.Distance(cell, element) <= MostWaterReach)
+                zones.Add(cells[cell].Zone);
+        }
 
         return [.. zones];
     }

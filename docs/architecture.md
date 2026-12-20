@@ -1378,8 +1378,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   leaves the map in a direction, which the paths and the app's map share (D121).
 - `ElementCells`: the cells a character uses an element from, as the client chooses them, the walkable neighbours of the
   element's cell in the character's zone; the zone's walkable cells nearest it only when the element has no walkable neighbour in any zone
-  (water); none when its neighbours are all in another zone (D424), which `MapHarvest.Candidates` skips for the visit and `ElementUse`
-  answers `NoPath`; `NeighbourZones` lists the zones of an element's walkable neighbours (D425). On a map with stairs only the
+  (water), and no further than the fishing's reach, `MostWaterReach`, 10 (D636); none when its neighbours are all in another zone (D424),
+  or when the zone has no cell that near, which `MapHarvest.Candidates` skips for the visit and `ElementUse` answers `NoPath`; `UseZones`
+  lists the zones an element can be used from, those of its walkable neighbours or, on water, those with a cell within reach (D425, D636). On a map with stairs only the
   neighbours within 40 of the element's floor count, when it has some: the server refuses a use from above a cliff (D495).
 - `MapEntries`: the cells of a map's edges, side by side, from which a character walks to some cells, and the cell of the
   neighbouring map a scroll leaves from to come onto a cell of an edge, the one straight across (D495).

@@ -243,6 +243,16 @@ internal sealed class TestPlay : IAsyncDisposable
         return new TestPlay([], [], [], otherZone);
     }
 
+    /// <summary>A play whose first map's tree stands on water, as a fishing spot (D636): every cell within <paramref name="water"/> of <see cref="TreeCell"/> is blocked but those of the second zone, which leaves and is entered as <see cref="WithASecondZone"/>'s.</summary>
+    /// <param name="water">The furthest (<see cref="MapGeometry.Distance"/>) a blocked cell lies from the tree.</param>
+    /// <param name="otherZone">The cells of the second zone, walkable within the water.</param>
+    public static TestPlay OnWater(int water, params int[] otherZone)
+    {
+        int[] blocked = [.. Enumerable.Range(0, MapData.CellCount).Where(cell => MapGeometry.Distance(cell, TreeCell) <= water && !otherZone.Contains(cell))];
+
+        return new TestPlay([], [], blocked, otherZone.Length > 0 ? otherZone : null);
+    }
+
     /// <summary>A play whose first map holds stairs and a ledge, as a mine's (D495): the ledge's cells lie on <see cref="LedgeFloor"/>, the others on floor 0, cell <see cref="StairCell"/> a stair, so that floors count and no step joins the ledge to the rest (D86).</summary>
     /// <param name="ledge">The ledge's cells, in the character's zone.</param>
     public static TestPlay WithALedge(params int[] ledge)

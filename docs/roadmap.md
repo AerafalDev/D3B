@@ -517,6 +517,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The spells the AI never casts** (D621), the owner's ask of 2026-12-14 (Berserk loses the Sacrier fights against monsters), made
   in code and tests: `Fights:ExcludedSpells`, none by default, the character's own spells left out of every plan, set from the app's
   settings (Bots, Fights) by name. Left: seen in game; the judgement of a group before attacking it still counts every spell.
+- **The fishing's reach on water** (D636), the owner's report of 2026-12-20 (« Acción imposible » while fishing), made in code and
+  tests: an element on water is used from no further than 10 (`ElementCells.MostWaterReach`), and the tour goes to the zone
+  that reaches it (`ElementCells.UseZones`). Left: seen in game.
 - **The archmonster first on its map** (D622), the owner's ask of 2026-12-14 (an archmonster on the map before every other
   group), made in code and tests: with `CaptureSouls` on, the hunt and the harvest's attacks take a group holding an archmonster
   before the nearer ones the settings allow. Left: seen in game.
