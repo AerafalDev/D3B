@@ -70,6 +70,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   levels carry a target mask D3B answers as unknown (`imp`, `IMP`).
 - The soul capture on before the archmonster's death (D632): tested on the fake game only. To see in game: a fight against an
   archmonster with a stone worn, the killing blow held on the turn between two captures, and the soul in the stone.
+- The soul capture's guard at the blows' worst roll (D637): tested in the engine and on a replay of the capture of 21 December.
+  To see in game: on the turn between two captures, the last enemy left alive even by a critical hit, and the soul in the stone.
 - The archmonster first on its map (D622): tested on the fake game only. To see in game: the owner's archmonster profiles, on a
   map holding an archmonster's group and a nearer plain one, the archmonster's attacked first.
 - Client 3.8.2.5's protocol (D607, D609, D611, D613): pinned and renumbered from the schema and the client's code; the

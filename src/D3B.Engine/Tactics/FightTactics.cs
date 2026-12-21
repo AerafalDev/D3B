@@ -615,12 +615,19 @@ public sealed class FightTactics
                     var walked = from is { } step ? Imagination.Walked(node.Fight, step.Cell, step.Left) : node.Fight;
                     var cast = Imagination.Cast(walked, level, cell);
 
+                    // A guarded death is judged at the blows' worst, a high roll or a critical hit, over the whole turn: one the
+                    // middle of the rolls left alive died to a critical hit, and the soul with it (D637).
+                    var surplus = node.Surplus;
+
+                    if (!knowledge.Spared.IsEmpty || knowledge.SparesTheEnd)
+                        surplus = Surplus(walked, cast, Imagination.MostTaken(walked, level, cell), surplus);
+
                     // The owner's choice (D533): a wild mount is never killed before it is tamed, lest its capture be lost.
-                    if (!knowledge.Spared.IsEmpty && KillsSpared(walked, cast, knowledge.Spared))
+                    if (!knowledge.Spared.IsEmpty && KillsSpared(walked, cast, knowledge.Spared, surplus))
                         continue;
 
                     // The owner's ask (D632): a soul is captured only if the fight ends while the capture's state lasts.
-                    if (knowledge.SparesTheEnd && EndsTheFight(walked, cast))
+                    if (knowledge.SparesTheEnd && EndsTheFight(walked, cast, surplus))
                         continue;
 
                     ImmutableArray<TacticAction> actions = from is { } walk
@@ -633,7 +640,7 @@ public sealed class FightTactics
                     if (keep && node.Challenge is not null && stepped is null)
                         continue;
 
-                    children.Add(new Node(cast, actions, judge.Judge(cast), stepped, node.Broken || (node.Challenge is not null && stepped is null)));
+                    children.Add(new Node(cast, actions, judge.Judge(cast), stepped, node.Broken || (node.Challenge is not null && stepped is null)) { Surplus = surplus });
                     weighed++;
                 }
             }
@@ -913,24 +920,51 @@ public sealed class FightTactics
         return pending ? TamingPlan.Later : TamingPlan.None;
     }
 
-    private static bool EndsTheFight(ImaginedFight before, ImaginedFight after)
+    private static bool EndsTheFight(ImaginedFight before, ImaginedFight after, ImmutableDictionary<long, int> surplus)
     {
         // A summon dies with its summoner, so the enemies' summons alone left end the fight as well.
         var team = before.Actor.Team;
 
         return before.Fighters.Any(fighter => fighter.IsAlive && fighter.Team != team && !fighter.IsSummon)
-            && !after.Fighters.Any(fighter => fighter.IsAlive && fighter.Team != team && !fighter.IsSummon);
+            && !after.Fighters.Any(fighter => fighter.Team != team && !fighter.IsSummon && SurelyAlive(fighter, surplus));
     }
 
-    private static bool KillsSpared(ImaginedFight before, ImaginedFight after, ImmutableArray<long> spared)
+    private static bool KillsSpared(ImaginedFight before, ImaginedFight after, ImmutableArray<long> spared, ImmutableDictionary<long, int> surplus)
     {
         foreach (var id in spared)
         {
-            if (before.Fighters.Any(fighter => fighter.Id == id && fighter.IsAlive) && !after.Fighters.Any(fighter => fighter.Id == id && fighter.IsAlive))
+            if (before.Fighters.Any(fighter => fighter.Id == id && fighter.IsAlive) && !after.Fighters.Any(fighter => fighter.Id == id && SurelyAlive(fighter, surplus)))
                 return true;
         }
 
         return false;
+    }
+
+    private static int Effective(Combatant fighter)
+    {
+        return fighter.Life + Math.Max(0, fighter.Characteristic(FightCharacteristic.Shield));
+    }
+
+    private static bool SurelyAlive(Combatant fighter, ImmutableDictionary<long, int> surplus)
+    {
+        return fighter.IsAlive && Effective(fighter) > surplus.GetValueOrDefault(fighter.Id);
+    }
+
+    private static ImmutableDictionary<long, int> Surplus(ImaginedFight before, ImaginedFight after, ImmutableDictionary<long, int> most, ImmutableDictionary<long, int> surplus)
+    {
+        // What the worst rolls take beyond what the cast is foreseen to take, added up over the turn's casts.
+        foreach (var (id, taken) in most)
+        {
+            if (before.Find(id) is not { IsAlive: true } struck || after.Find(id) is not { } then)
+                continue;
+
+            var foreseen = Math.Max(0, Effective(struck) - (then.IsAlive ? Effective(then) : 0));
+
+            if (taken > foreseen)
+                surplus = surplus.SetItem(id, surplus.GetValueOrDefault(id) + taken - foreseen);
+        }
+
+        return surplus;
     }
 
     private double Ends(Node node, FightJudge judge, FightKnowledge knowledge, bool keep, List<Finalist> finalists, int most, ref int weighed)
@@ -1279,7 +1313,11 @@ public sealed class FightTactics
     }
 
 
-    private sealed record Node(ImaginedFight Fight, ImmutableArray<TacticAction> Actions, double Score, TurnChallenge? Challenge, bool Broken = false);
+    private sealed record Node(ImaginedFight Fight, ImmutableArray<TacticAction> Actions, double Score, TurnChallenge? Challenge, bool Broken = false)
+    {
+        // What the worst rolls of the turn's casts would take from each fighter beyond what they are foreseen to (D637).
+        public ImmutableDictionary<long, int> Surplus { get; init; } = ImmutableDictionary<long, int>.Empty;
+    }
 
     private sealed record Finalist(ImmutableArray<TacticAction> Actions, ImaginedFight End, double Score, bool Keeps);
 }

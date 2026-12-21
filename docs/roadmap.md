@@ -520,6 +520,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The soul capture on before the archmonster's death** (D632), the owner's ask of 2026-12-17 (an archmonster killed with no
   soul), made in code and tests: with a stone worn and the capture's state off, the AI kills no archmonster and ends no fight,
   three turns held without a capture and it fights on. Left: seen in game.
+- **The soul capture's guard at the blows' worst roll** (D637), the owner's report of 2026-12-21 (a fight's last monster killed by a
+  critical hit on the turn between two captures, and no soul), made in code and tests: the guard of D632 and the mounts spared
+  judge each cast at its highest roll and critical hit, added up over the turn (`Imagination.MostTaken`). Left: seen in game.
 - **The archmonster first on its map** (D622), the owner's ask of 2026-12-14 (an archmonster on the map before every other
   group), made in code and tests: with `CaptureSouls` on, the hunt and the harvest's attacks take a group holding an archmonster
   before the nearer ones the settings allow. Left: seen in game.

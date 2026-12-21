@@ -13,6 +13,8 @@ public sealed class MountTamingTacticsTests
 {
     private const int Taming = 10;
     private const int Strike = 40;
+    private const int Rolled = 41;
+    private const int Lucky = 42;
     private const int Captured = 7109;
     private const long Mount = -1;
     private const long Other = -2;
@@ -28,7 +30,8 @@ public sealed class MountTamingTacticsTests
     /// <summary>
     /// Spell 10, as the client 3.7.14.18 holds 32260 "Apprivoisement de monture": 1 AP at a range of 1 to 7 on an enemy, putting
     /// it in state 7109 "Monture capturée", cast once a fight; its using the net and the mount's colour states left out. Spell
-    /// 40, 4 AP at a range of 1 to 4: an earth blow of 40.
+    /// 40, 4 AP at a range of 1 to 4: an earth blow of 40. Spell 41, 3 AP at a range of 1 to 4: an earth blow of 30 to 50. Spell
+    /// 42, 4 AP at a range of 1 to 4: an earth blow of 40, of 60 on a critical hit, which it lands one cast in 10.
     /// </summary>
     private static SpellCatalog Catalog()
     {
@@ -38,16 +41,23 @@ public sealed class MountTamingTacticsTests
         [
             new SpellLevel { Id = 1010, SpellId = Taming, Grade = 1, ApCost = 1, MinRange = 1, Range = 7, MinCastInterval = 63, StatesCriterion = SpellLevel.NoCriterion, FirstEffect = 0, EffectCount = 1 },
             new SpellLevel { Id = 1040, SpellId = Strike, Grade = 1, ApCost = 4, MinRange = 1, Range = 4, StatesCriterion = SpellLevel.NoCriterion, FirstEffect = 1, EffectCount = 1 },
+            new SpellLevel { Id = 1041, SpellId = Rolled, Grade = 1, ApCost = 3, MinRange = 1, Range = 4, StatesCriterion = SpellLevel.NoCriterion, FirstEffect = 2, EffectCount = 1 },
+            new SpellLevel { Id = 1042, SpellId = Lucky, Grade = 1, ApCost = 4, MinRange = 1, Range = 4, CriticalHitProbability = 10, StatesCriterion = SpellLevel.NoCriterion, FirstEffect = 3, EffectCount = 1, CriticalEffectCount = 1 },
         ];
         SpellEffect[] effects =
         [
             new SpellEffect { EffectId = 950, TargetMask = 0, Triggers = 1, Value = Captured, Duration = -1, Zone = point },
             new SpellEffect { EffectId = 97, TargetMask = 0, Triggers = 1, DiceNum = 40, DiceSide = 40, Zone = point },
+            new SpellEffect { EffectId = 97, TargetMask = 0, Triggers = 1, DiceNum = 30, DiceSide = 50, Zone = point },
+            new SpellEffect { EffectId = 97, TargetMask = 0, Triggers = 1, DiceNum = 40, DiceSide = 40, Zone = point },
+            new SpellEffect { EffectId = 97, TargetMask = 0, Triggers = 1, DiceNum = 60, DiceSide = 60, Zone = point },
         ];
         Spell[] spells =
         [
             new Spell { Id = Taming, NameId = 1, FirstLevel = 0, LevelCount = 1 },
             new Spell { Id = Strike, NameId = 2, FirstLevel = 1, LevelCount = 1 },
+            new Spell { Id = Rolled, NameId = 2, FirstLevel = 2, LevelCount = 1 },
+            new Spell { Id = Lucky, NameId = 2, FirstLevel = 3, LevelCount = 1 },
         ];
 
         return new SpellCatalog(spells, levels, levels.Select(level => level.Id).ToArray(), effects, Array.Empty<SpellPreviewZone>(), Array.Empty<int>(), strings,
@@ -186,5 +196,67 @@ public sealed class MountTamingTacticsTests
 
         Assert.DoesNotContain(spared.Actions, action => action.Kind is TacticActionKind.Cast);
         Assert.Equal(Off(2, 0), Assert.Single(struck.Actions).Cell);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATurnWaitingTheSoulCaptureNeverStrikesTheLastEnemyWithABlowWhoseHighestRollKillsIt(bool spares)
+    {
+        // D637: the middle roll, 40, leaves the enemy 5 of its 45; the highest, 50, kills it and ends the fight.
+        var character = Caster() with { MovementPoints = 0, ActionPoints = 3 };
+        var fight = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 45 });
+        var knowledge = Knowledge(character, Rolled) with { SparesTheEnd = spares };
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.Equal(spares ? 0 : 1, plan.Actions.Count(action => action.Kind is TacticActionKind.Cast));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATurnWaitingTheSoulCaptureNeverStrikesTheLastEnemyWithABlowWhoseCriticalHitKillsIt(bool spares)
+    {
+        // D637: as measured live, a blow foreseen at 42, its critical hit weighed by its chance, leaves 8 of 50; its critical hit
+        // of 60 kills.
+        var character = Caster() with { MovementPoints = 0 };
+        var fight = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 50 });
+        var knowledge = Knowledge(character, Lucky) with { SparesTheEnd = spares };
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.Equal(spares ? 0 : 1, plan.Actions.Count(action => action.Kind is TacticActionKind.Cast));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATurnWaitingTheSoulCaptureCountsTheHighestRollsOfAllItsBlowsOnTheLastEnemy(bool spares)
+    {
+        // D637: each blow alone leaves the enemy alive at its highest roll, and both at their middle roll, 80 of 95; both at their
+        // highest, 100, kill it.
+        var character = Caster() with { MovementPoints = 0 };
+        var fight = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 95 });
+        var knowledge = Knowledge(character, Rolled) with { SparesTheEnd = spares };
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.Equal(spares ? 1 : 2, plan.Actions.Count(action => action.Kind is TacticActionKind.Cast));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATurnNeverStrikesASparedFighterWithABlowWhoseHighestRollKillsIt(bool spared)
+    {
+        // D637: the archmonster or mount spared would die at the blow's highest roll; the other enemy is struck instead.
+        var character = Caster() with { MovementPoints = 0, ActionPoints = 3 };
+        var fight = Fight(character, Enemy(Mount, Off(2, 0)) with { Life = 45 }, Enemy(Other, Off(-2, 0)) with { Life = 300, MaxLife = 300 });
+        var knowledge = Knowledge(character, Rolled) with { Spared = spared ? [Mount] : [] };
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Budget = TimeSpan.FromSeconds(30) });
+
+        Assert.Equal(spared ? Off(-2, 0) : Off(2, 0), Assert.Single(plan.Actions).Cell);
     }
 }

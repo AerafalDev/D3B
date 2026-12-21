@@ -1294,3 +1294,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The soul capture on before the archmonster's death (D632)
 
 - [D632](decisions/d632-soul-capture-before-the-end.md#d632-while-a-soul-stone-is-worn-and-the-captures-state-is-off-the-ai-kills-no-archmonster-and-does-not-end-the-fight-three-turns-held-without-a-capture-and-it-fights-on) While a soul stone is worn and the capture's state is off, the AI kills no archmonster and does not end the fight; three turns held without a capture and it fights on (2026-12-17)
+
+## The soul capture's guard at the blows' worst roll (D637)
+
+- [D637](decisions/d637-soul-capture-worst-roll.md#d637-a-cast-that-may-kill-a-spared-fighter-or-end-a-held-fight-at-its-blows-highest-roll-or-critical-hit-added-up-over-the-turn-is-never-planned) A cast that may kill a spared fighter or end a held fight at its blows' highest roll or critical hit, added up over the turn, is never planned (2026-12-21)

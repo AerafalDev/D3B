@@ -216,6 +216,59 @@ public sealed class Imagination
         };
     }
 
+    /// <summary>Gets the most life, shield first, a cast may take from each fighter it reaches: every blow at its highest roll, as a critical hit when the level may land one.</summary>
+    /// <param name="fight">The fight before the cast.</param>
+    /// <param name="level">The level, of the pack's spells.</param>
+    /// <param name="cell">The cell cast on.</param>
+    /// <returns>The most taken, by fighter; a fighter no blow reaches is not in it.</returns>
+    /// <remarks>
+    /// <see cref="Cast"/> foresees the middle of each roll, a critical hit weighed by its chance: a blow it foresees leaving a
+    /// fighter alive kills it on a high roll or a critical hit (D637). An effect its mask only maybe selects, one drawn among
+    /// others, and one waiting for a trigger, such as a poison, count whole. The spells an effect casts, bombs and glyphs, stay
+    /// at what <see cref="Cast"/> foresees of them.
+    /// </remarks>
+    public ImmutableDictionary<long, int> MostTaken(ImaginedFight fight, in SpellLevel level, int cell)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+
+        var caster = fight.Actor;
+        var through = _rules.Passage(fight.Marks, fight.Fighters, caster, level, cell);
+        var at = through?.Target ?? cell;
+        var foreseen = new List<ForeseenEffect>();
+        var normal = Taken(fight, caster, level, at, critical: false, foreseen, through);
+
+        if (EffectFormulas.CriticalChance(level, caster) <= 0)
+            return normal;
+
+        var critical = Taken(fight, caster, level, at, critical: true, foreseen, through);
+
+        foreach (var (id, most) in normal)
+        {
+            if (most > critical.GetValueOrDefault(id))
+                critical = critical.SetItem(id, most);
+        }
+
+        return critical;
+    }
+
+    private ImmutableDictionary<long, int> Taken(ImaginedFight fight, Combatant caster, in SpellLevel level, int at, bool critical, List<ForeseenEffect> foreseen, PortalPassage? through)
+    {
+        var taken = ImmutableDictionary<long, int>.Empty;
+
+        foreseen.Clear();
+        _effects.Foresee(fight.Map, fight.Fighters, caster, level, at, critical, foreseen, through: through);
+
+        foreach (var effect in foreseen)
+        {
+            if (effect.Action.Kind is EffectKind.Damage or EffectKind.Steal or EffectKind.FixedDamage && effect.Value.Max > 0)
+                taken = taken.SetItem(effect.TargetId, taken.GetValueOrDefault(effect.TargetId) + effect.Value.Max);
+        }
+
+        foreseen.Clear();
+
+        return taken;
+    }
+
     /// <summary>Gets the fight as a fighter's turn begins: its marks whose time is out gone, then the glyphs and bombs' walls on its cell struck on it; a Forgelance's lance stays where it lies (D498).</summary>
     /// <param name="fight">The fight.</param>
     /// <param name="fighterId">The fighter whose turn begins.</param>
