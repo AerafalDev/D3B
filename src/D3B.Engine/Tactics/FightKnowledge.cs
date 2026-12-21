@@ -29,6 +29,9 @@ public sealed record FightKnowledge
     /// <summary>Gets the fighters no cast of the fighter playing may kill, such as a wild mount not yet tamed for its capture (D533).</summary>
     public ImmutableArray<long> Spared { get; init; } = [];
 
+    /// <summary>Gets whether no cast of the fighter playing may leave its enemies none alive but summons, which ends the fight, such as while a soul capture waits its state (D632).</summary>
+    public bool SparesTheEnd { get; init; }
+
     /// <summary>Gets what is known, every fighter's spells but some left out.</summary>
     /// <param name="spellIds">The spells left out.</param>
     /// <returns>The knowledge without them.</returns>

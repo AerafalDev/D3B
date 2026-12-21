@@ -198,3 +198,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Fighting by items (D623 to D627)](d623-d627-fight-by-items.md): 5 decisions, 14 KB.
 - [Client 3.8.4.9, the map format unchanged and the first obfuscation rename carried by a new tool (D628, D629)](d628-d629-client-3-8-4-9.md): 2 decisions, 4 KB.
 - [The pins of 3.8.4.9 checked against the client's code, and the app's 1.6.0 (D630, D631)](d630-d631-release-1-6-0.md): 2 decisions, 4 KB.
+- [The soul capture's guard at the blows' worst roll (D637)](d637-soul-capture-worst-roll.md): 1 decision, 3 KB.
